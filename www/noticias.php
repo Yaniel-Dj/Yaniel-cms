@@ -77,7 +77,7 @@ if (!file_exists($noticias_file)) {
         }
 
         /* =========================================
-           NUEVO: ANIMACIONES Y DISEÑO (Solo lo nuevo)
+           NUEVO: ANIMACIONES CALAVERA + CADENA
            ========================================= */
         @keyframes pendulo-perfecto {
             0% { transform: rotate(0deg); }
@@ -106,8 +106,8 @@ if (!file_exists($noticias_file)) {
 
         .bloque-2 {
             animation: pendulo-perfecto 8s linear infinite;
-            animation-delay: -4s; 
-            animation-direction: reverse; 
+            animation-delay: -4s;
+            animation-direction: reverse;
         }
         .bloque-2 .skull-img { animation: flotar-calavera 4s ease-in-out infinite; }
 
@@ -116,31 +116,31 @@ if (!file_exists($noticias_file)) {
             flex-direction: column;
             align-items: center;
             position: relative;
-            margin-bottom: -15px; 
-            z-index: 20; 
+            margin-bottom: -15px;
+            z-index: 20;
         }
 
         .skull-img {
-            width: 90px; 
+            width: 90px;
             height: auto;
             filter: drop-shadow(0 0 15px #588cb8) drop-shadow(0 0 30px #2a4b6b);
-            z-index: 25; 
+            z-index: 25;
         }
 
         .chain-img {
-            width: 40px; 
+            width: 40px;
             height: auto;
-            margin-top: -15px; 
+            margin-top: -15px;
             filter: drop-shadow(0 0 10px rgba(88, 140, 184, 0.6));
             object-fit: contain;
-            z-index: 15; 
+            z-index: 15;
         }
 
         .bloque-animado .noticia {
             position: relative;
-            z-index: 10; 
-            margin-top: 0; 
-            width: 100%; 
+            z-index: 10;
+            margin-top: 0;
+            width: 100%;
         }
     </style>
 </head>
@@ -219,27 +219,25 @@ if (!file_exists($noticias_file)) {
                     <?= t('news_vacio_add') ?> <code>noticias_es.json</code> / <code>noticias_en.json</code>.
                 </div>
             <?php else: ?>
-                
-                <?php 
-                // Contador para alternar animaciones
-                $contador = 1; 
-                foreach ($noticias as $n): 
+                <?php
+                // NUEVO: contador para alternar animaciones
+                $contador = 1;
+                foreach ($noticias as $n):
                     $clase_bloque = ($contador % 2 == 0) ? 'bloque-2' : 'bloque-1';
                 ?>
-                    
-                    <!-- Envoltorio animado -->
+                    <!-- NUEVO: envoltorio animado -->
                     <div class="bloque-animado <?= $clase_bloque ?>">
-                        
-                        <!-- Calavera y Cadena -->
+
+                        <!-- NUEVO: Calavera y Cadena -->
                         <div class="chain-wrapper">
                             <img src="Img/IMG_3627.webp" alt="Calavera" class="skull-img">
                             <img src="Img/IMG_3628.webp" alt="Cadena" class="chain-img">
                         </div>
 
-                        <!-- TU ARTÍCULO ORIGINAL -->
+                        <!-- NOTICIA ORIGINAL -->
                         <article class="noticia">
                             <h2 class="noticia-titulo"><?= htmlspecialchars($n['titulo'] ?? t('news_sin_titulo')) ?></h2>
-                            
+
                             <!-- NUEVO: Imagen de portada (si existe en el JSON) -->
                             <?php if (!empty($n['imagen'])): ?>
                                 <div style="text-align:center; margin: 15px 0;">
@@ -259,11 +257,10 @@ if (!file_exists($noticias_file)) {
                         </article>
 
                     </div>
-                    
-                <?php 
-                    // NUEVO: Incrementamos el contador
-                    $contador++; 
-                endforeach; 
+                <?php
+                    // NUEVO: incrementar contador
+                    $contador++;
+                endforeach;
                 ?>
             <?php endif; ?>
         </div>

@@ -1,34 +1,55 @@
 # ==========================================
-# 1. BLOQUEAR CONFIGURACIÓN
+# 1. SEGURIDAD BÁSICA DEL SERVIDOR
+# ==========================================
+# Evita que se listen los archivos de una carpeta si no hay un index
+Options -Indexes
+# Oculta la versión de Apache y PHP en las cabeceras
+ServerSignature Off
+
+# ==========================================
+# 2. BLOQUEAR ARCHIVOS CRÍTICOS Y OCULTOS
 # ==========================================
 <Files "config.php">
     Require all denied
 </Files>
 
-# ==========================================
-# 2. BLOQUEAR EL PROPIO .HTACCESS
-# ==========================================
-<Files ".htaccess">
+<Files "error_log.txt">
     Require all denied
 </Files>
 
-# ==========================================
-# 3. BLOQUEAR ARCHIVOS OCULTOS (como .env, .git)
-# ==========================================
+<Files ".env">
+    Require all denied
+</Files>
+
+# Bloquear cualquier archivo que empiece con un punto (ej: .git)
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>
 
-# ==========================================
-# 4. BLOQUEAR LOS ARCHIVOS JSON (noticias, reglas)
-# ==========================================
-<FilesMatch "\.(json)$">
+# Bloquear JSONs internos y archivos de backup
+<FilesMatch "\.(json|log|bak|sql|env|ini|sh|swp)$">
     Require all denied
 </FilesMatch>
 
 # ==========================================
-# 5. BLOQUEAR EL ARCHIVO DE ERRORES (NUEVO)
+# 3. CABECERAS DE SEGURIDAD
 # ==========================================
-<Files "error_log.txt">
-    Require all denied
-</Files>
+<IfModule mod_headers.c>
+    # Evita que inyecten scripts maliciosos (XSS)
+    Header set X-XSS-Protection "1; mode=block"
+    # Evita que tu web sea metida en un iframe de otra web (Clickjacking)
+    Header set X-Frame-Options "SAMEORIGIN"
+    # Evita que el navegador adivine el tipo de archivo
+    Header set X-Content-Type-Options "nosniff"
+    # Oculta que usas PHP
+    Header unset X-Powered-By
+</IfModule>
+
+# ==========================================
+# 4. FORZAR HTTPS (Descomenta si tienes SSL)
+# ==========================================
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#     RewriteCond %{HTTPS} off
+#     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>

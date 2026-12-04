@@ -1,16 +1,5 @@
 <?php
 // ============================================
-// SEGURIDAD: OCULTAR ERRORES AL PÚBLICO
-// ============================================
-// No mostrar errores en pantalla (para que los hackers no vean tus tablas)
-ini_set('display_errors', 0);
-ini_set('display_startup_errors', 0);
-ini_set('log_errors', 1);
-// Guardar los errores en un archivo secreto (opcional, pero recomendado)
-ini_set('error_log', __DIR__ . '/error_log.txt');
-error_reporting(E_ALL);
-
-// ============================================
 // CONFIGURACIÓN GLOBAL
 // ============================================
 
@@ -21,7 +10,7 @@ date_default_timezone_set('America/Havana');
 define('DB_HOST', '127.0.0.1');
 define('DB_PORT', '3306');
 define('DB_USER', 'root');
-define('DB_PASS', 'pass');
+define('DB_PASS', 'admin');
 define('DB_NAME', 'acore_auth');
 define('CHAR_DB_NAME', 'acore_characters');
 define('WORLD_DB_NAME', 'acore_world');
@@ -57,8 +46,8 @@ if (!defined('REGLAS_EN_FILE')) define('REGLAS_EN_FILE', __DIR__ . '/reglas_en.j
 define('SOAP_HOST', '127.0.0.1');
 define('SOAP_PORT', 7878);
 define('SOAP_URI', 'urn:AC');
-define('SOAP_GM_USER', 'user');
-define('SOAP_GM_PASS', 'pass');
+define('SOAP_GM_USER', 'YANIEL');
+define('SOAP_GM_PASS', 'yaniel1230');
 
 // Economía
 define('COBRE_POR_ORO', 10000);

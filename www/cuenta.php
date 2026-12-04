@@ -14,26 +14,92 @@ $mensaje = '';
 $tipo = '';
 
 define('COSTE_CAMBIO_PASS', 500);
+define('COSTE_RECUPERAR_PJ', 1000);
 
 // ============================================
-// CARGAR PERSONAJES CON ESTADÍSTICAS
+// CARGAR PERSONAJES ACTIVOS
 // ============================================
 $personajes = [];
 try {
     $pdo_char = new PDO("mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . CHAR_DB_NAME . ";charset=utf8", DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    
-    // Hacemos el JOIN con character_stats para traer vida, mana, armadura, etc.
-    $stmt = $pdo_char->prepare("
-        SELECT c.guid, c.name, c.level, c.race, c.class, c.money, c.online,
-               s.maxhealth, s.maxpower1 AS mana, s.armor, s.attackPower, s.spellPower 
-        FROM characters c
-        LEFT JOIN character_stats s ON c.guid = s.guid
-        WHERE c.account = ? 
-        ORDER BY c.level DESC
-    ");
+    $stmt = $pdo_char->prepare("SELECT guid, name, level, race, class, money, online FROM characters WHERE account = ? ORDER BY level DESC");
     $stmt->execute([$web_id]);
     $personajes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {}
+
+// ============================================
+// RECUPERAR PERSONAJE (POR NOMBRE)
+// ============================================
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['recuperar_personaje'])) {
+    $nombre_a_recuperar = trim($_POST['nombre_recuperar'] ?? '');
+    $char_guid_pago     = (int)($_POST['char_guid_pago'] ?? 0);
+
+    if (empty($nombre_a_recuperar) || $char_guid_pago <= 0) {
+        $mensaje = "Debes escribir el nombre del personaje y seleccionar quién paga."; $tipo = 'error';
+    } else {
+        try {
+            $pdo_char = new PDO("mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . CHAR_DB_NAME . ";charset=utf8", DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            
+            // 1. Verificar que el personaje a recuperar existe en estado eliminado y es del usuario
+            // Buscamos por deleteInfos_Name, que es donde está el nombre real
+            $stmt_eliminado = $pdo_char->prepare("SELECT guid, name, deleteInfos_Name, deleteInfos_Account FROM characters WHERE deleteInfos_Name = ? AND deleteInfos_Account = ?");
+            $stmt_eliminado->execute([$nombre_a_recuperar, $web_id]);
+            $pj_eliminado = $stmt_eliminado->fetch(PDO::FETCH_ASSOC);
+
+            if (!$pj_eliminado) {
+                // Si no lo encuentra por deleteInfos_Name, intentamos por name (por si acaso)
+                $stmt_eliminado2 = $pdo_char->prepare("SELECT guid, name, deleteInfos_Name, deleteInfos_Account FROM characters WHERE name = ? AND deleteInfos_Account = ?");
+                $stmt_eliminado2->execute([$nombre_a_recuperar, $web_id]);
+                $pj_eliminado = $stmt_eliminado2->fetch(PDO::FETCH_ASSOC);
+            }
+
+            if (!$pj_eliminado) {
+                $mensaje = "No se encontró ningún personaje eliminado con ese nombre en tu cuenta."; $tipo = 'error';
+            } else {
+                // 2. Verificar que el personaje que paga es del usuario y tiene oro
+                $stmt_pago = $pdo_char->prepare("SELECT name, money FROM characters WHERE guid = ? AND account = ?");
+                $stmt_pago->execute([$char_guid_pago, $web_id]);
+                $pj_pago = $stmt_pago->fetch(PDO::FETCH_ASSOC);
+
+                $coste_en_cobre = COSTE_RECUPERAR_PJ * COBRE_POR_ORO;
+
+                if (!$pj_pago) {
+                    $mensaje = "El personaje que paga no pertenece a tu cuenta."; $tipo = 'error';
+                } elseif ($pj_pago['money'] < $coste_en_cobre) {
+                    $mensaje = "No tienes suficiente oro. Necesitas " . number_format(COSTE_RECUPERAR_PJ) . " de oro."; $tipo = 'error';
+                } else {
+                    // 3. Restaurar vía SOAP usando el NOMBRE
+                    try {
+                        $conn = new SoapClient(NULL, array(
+                            'location' => "http://" . SOAP_HOST . ":" . SOAP_PORT . "/",
+                            'uri'      => SOAP_URI,
+                            'style'    => SOAP_RPC,
+                            'login'    => SOAP_GM_USER,
+                            'password' => SOAP_GM_PASS,
+                            'connection_timeout' => 5
+                        ));
+                        
+                        // Usamos el nombre real (deleteInfos_Name) para el comando
+                        $nombre_comando = $pj_eliminado['deleteInfos_Name'] ?: $pj_eliminado['name'];
+                        $comando = ".character deleted restore " . $nombre_comando;
+                        
+                        $conn->executeCommand(new SoapParam($comando, 'command'));
+                        
+                        // 4. Descontar el oro
+                        $stmt_oro = $pdo_char->prepare("UPDATE characters SET money = money - ? WHERE guid = ?");
+                        $stmt_oro->execute([$coste_en_cobre, $char_guid_pago]);
+
+                        $mensaje = "¡Personaje '{$nombre_comando}' recuperado con éxito! Se descontaron " . number_format(COSTE_RECUPERAR_PJ) . " de oro de {$pj_pago['name']}."; $tipo = 'exito';
+                    } catch (Exception $e) {
+                        $mensaje = "Error al restaurar el personaje (SOAP): " . $e->getMessage(); $tipo = 'error';
+                    }
+                }
+            }
+        } catch (PDOException $e) {
+            $mensaje = "Error de base de datos: " . $e->getMessage(); $tipo = 'error';
+        }
+    }
+}
 
 // ============================================
 // CARGAR HISTORIAL DE COMPRAS
@@ -70,9 +136,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['comprar_boleto_cuenta
     $char_guid = (int)($_POST['char_guid_rifa'] ?? 0);
 
     if (!$rifa) {
-        $mensaje = t('raffle_no_active'); $tipo = 'error';
+        $mensaje = "No hay rifa activa."; $tipo = 'error';
     } elseif ($char_guid <= 0) {
-        $mensaje = t('required_fields'); $tipo = 'error';
+        $mensaje = "Debes seleccionar un personaje."; $tipo = 'error';
     } else {
         try {
             $pdo_char = new PDO("mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . CHAR_DB_NAME . ";charset=utf8", DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -83,12 +149,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['comprar_boleto_cuenta
             $personaje = $stmt_char->fetch(PDO::FETCH_ASSOC);
 
             if (!$personaje) {
-                $mensaje = t('char_not_yours'); $tipo = 'error';
+                $mensaje = "Ese personaje no pertenece a tu cuenta."; $tipo = 'error';
             } else {
                 $coste_total = $rifa['precio_boleto'] * $cantidad * COBRE_POR_ORO;
                 
                 if ($personaje['money'] < $coste_total) {
-                    $mensaje = t('not_enough_gold') . ' ' . t('need') . ' ' . number_format($rifa['precio_boleto'] * $cantidad) . ' ' . t('gold'); $tipo = 'error';
+                    $mensaje = "No tienes suficiente oro. Necesitas " . number_format($rifa['precio_boleto'] * $cantidad) . " de oro."; $tipo = 'error';
                 } else {
                     $stmt_oro = $pdo_char->prepare("UPDATE characters SET money = money - ? WHERE guid = ?");
                     $stmt_oro->execute([$coste_total, $char_guid]);
@@ -96,11 +162,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['comprar_boleto_cuenta
                     $stmt_insert = $pdo_shop->prepare("INSERT INTO web_rifas_boletos (rifa_id, account_id, character_guid, character_name, cantidad) VALUES (?, ?, ?, ?, ?)");
                     $stmt_insert->execute([$rifa['id'], $web_id, $char_guid, $personaje['name'], $cantidad]);
 
-                    $mensaje = t('raffle_tickets_bought') . ' ' . $cantidad . ' ' . t('raffle_tickets_bought_2') . ' ' . htmlspecialchars($rifa['item_nombre']) . '!'; $tipo = 'exito';
+                    $mensaje = "¡Has comprado " . $cantidad . " boleto(s) para la rifa de " . htmlspecialchars($rifa['item_nombre']) . "!"; $tipo = 'exito';
                 }
             }
         } catch (PDOException $e) {
-            $mensaje = t('db_error') . ': ' . $e->getMessage(); $tipo = 'error';
+            $mensaje = "Error de base de datos: " . $e->getMessage(); $tipo = 'error';
         }
     }
 }
@@ -153,13 +219,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_pass'])) {
     $char_guid   = (int)($_POST['char_guid'] ?? 0);
 
     if (empty($pass_actual) || empty($pass_nueva) || empty($pass_nueva2)) {
-        $mensaje = t('required_fields'); $tipo = 'error';
+        $mensaje = "Debes rellenar todos los campos."; $tipo = 'error';
     } elseif ($char_guid <= 0) {
-        $mensaje = t('char_that_pays') . ': ' . t('required_fields'); $tipo = 'error';
+        $mensaje = "Debes seleccionar el personaje que pagará."; $tipo = 'error';
     } elseif (strlen($pass_nueva) < MIN_PASSWORD_LENGTH || strlen($pass_nueva) > MAX_PASSWORD_LENGTH) {
-        $mensaje = t('register_password_len') . ' ' . MIN_PASSWORD_LENGTH . ' ' . t('and') . ' ' . MAX_PASSWORD_LENGTH; $tipo = 'error';
+        $mensaje = "La contraseña debe tener entre " . MIN_PASSWORD_LENGTH . " y " . MAX_PASSWORD_LENGTH . " caracteres."; $tipo = 'error';
     } elseif ($pass_nueva !== $pass_nueva2) {
-        $mensaje = t('register_pass_mismatch'); $tipo = 'error';
+        $mensaje = "Las contraseñas no coinciden."; $tipo = 'error';
     } else {
         try {
             $pdo = new PDO("mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8", DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -172,9 +238,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_pass'])) {
             $coste_en_cobre = COSTE_CAMBIO_PASS * COBRE_POR_ORO;
 
             if (!$pj) {
-                $mensaje = t('char_not_yours'); $tipo = 'error';
+                $mensaje = "Ese personaje no pertenece a tu cuenta."; $tipo = 'error';
             } elseif ($pj['money'] < $coste_en_cobre) {
-                $mensaje = t('not_enough_gold') . ' ' . t('need') . ' ' . number_format(COSTE_CAMBIO_PASS) . ' ' . t('gold'); $tipo = 'error';
+                $mensaje = "No tienes suficiente oro. Necesitas " . number_format(COSTE_CAMBIO_PASS) . " de oro."; $tipo = 'error';
             } else {
                 $stmt = $pdo->prepare("SELECT salt, verifier FROM account WHERE id = ?");
                 $stmt->execute([$web_id]);
@@ -190,7 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_pass'])) {
                 $verifier_bin = str_pad($verifier_bin, 32, chr(0), STR_PAD_RIGHT);
 
                 if (!hash_equals($cuenta['verifier'], $verifier_bin)) {
-                    $mensaje = t('pass_wrong'); $tipo = 'error';
+                    $mensaje = "La contraseña actual es incorrecta."; $tipo = 'error';
                 } else {
                     $nuevo_srp = calculateSRP6Verifier($web_user, $pass_nueva);
                     
@@ -200,11 +266,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cambiar_pass'])) {
                     $stmt_upd = $pdo->prepare("UPDATE account SET salt = ?, verifier = ? WHERE id = ?");
                     $stmt_upd->execute([$nuevo_srp['salt'], $nuevo_srp['verifier'], $web_id]);
 
-                    $mensaje = t('pass_changed') . ' ' . number_format(COSTE_CAMBIO_PASS) . ' ' . t('gold') . '.'; $tipo = 'exito';
+                    $mensaje = "¡Contraseña cambiada! Se descontaron " . number_format(COSTE_CAMBIO_PASS) . " de oro."; $tipo = 'exito';
                 }
             }
         } catch (PDOException $e) {
-            $mensaje = t('db_error') . ': ' . $e->getMessage(); $tipo = 'error';
+            $mensaje = "Error de base de datos: " . $e->getMessage(); $tipo = 'error';
         }
     }
 }
@@ -235,27 +301,10 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
         .seccion-cuenta.activa { display: block; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Estilos mejorados para la tarjeta del personaje */
-        .char-card { 
-            background: rgba(0,10,30,0.6); 
-            border: 1px solid rgba(212,175,55,0.3); 
-            border-radius: 10px; 
-            padding: 20px; 
-            margin-bottom: 20px; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 15px; 
-        }
-        .char-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
-        .char-info h4 { color: #f0c94a; margin-bottom: 5px; font-size: 18px; }
-        .char-info span { font-size: 13px; color: #9db4d8; margin-right: 10px; }
-        .char-oro { color: #f0c94a; font-weight: bold; font-size: 16px; background: rgba(240,201,74,0.1); padding: 5px 10px; border-radius: 8px; }
-        
-        .char-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid rgba(212,175,55,0.1); }
-        .stat-box { text-align: center; }
-        .stat-icon { font-size: 18px; margin-bottom: 3px; }
-        .stat-name { font-size: 11px; color: #9db4d8; text-transform: uppercase; letter-spacing: 0.5px; }
-        .stat-value { color: #fff; font-weight: bold; font-size: 14px; }
+        .char-card { background: rgba(0,10,30,0.6); border: 1px solid rgba(212,175,55,0.3); border-radius: 10px; padding: 15px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .char-info h4 { color: #f0c94a; margin-bottom: 5px; font-size: 16px; }
+        .char-info span { font-size: 12px; color: #9db4d8; margin-right: 10px; }
+        .char-oro { color: #f0c94a; font-weight: bold; font-size: 14px; }
 
         .compra-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
         .compra-item:last-child { border-bottom: none; }
@@ -296,7 +345,7 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
 </div>
 
 <!-- ============================================
-     SIDEBAR VERTICAL (igual que index.php)
+     SIDEBAR VERTICAL
      ============================================ -->
 <div class="topbar">
     <nav class="nav nav-vertical">
@@ -307,13 +356,13 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
             <?php if (!empty($_SESSION['es_admin'])): ?>
                 <a href="admin/index.php" class="btn-nav btn-gm-priority"><span class="ico">👑</span> <?= t('gm_panel') ?></a>
             <?php endif; ?>
-            <a href="cuenta.php" class="btn-nav"><span class="ico">👤</span> <?= t('my_account') ?></a>
+            <a href="cuenta.php" class="btn-nav primary"><span class="ico">👤</span> <?= t('my_account') ?></a>
             <a href="tienda.php" class="btn-nav"><span class="ico">🛒</span> <?= t('shop') ?></a>
             <a href="noticias.php" class="btn-nav"><span class="ico">📰</span> <?= t('news_titulo') ?></a>
             <a href="guias.php" class="btn-nav"><span class="ico">📖</span> <?= t('guias_titulo') ?></a>
             <a href="reglas.php" class="btn-nav"><span class="ico">📜</span> <?= t('rules') ?></a>
             <a href="sanciones.php" class="btn-nav"><span class="ico">🚫</span> <?= t('sanctions_title') ?></a>
-			<a href="ranking.php" class="btn-nav"><span class="ico">🏆</span> Ranking</a>
+            <a href="ranking.php" class="btn-nav"><span class="ico">🏆</span> Ranking</a>
         </div>
     </nav>
 </div>
@@ -334,59 +383,24 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
             <a href="?tab=historial" class="cuenta-tab <?= (($_GET['tab'] ?? '') === 'historial') ? 'active' : '' ?>">📜 <?= t('purchase_history') ?></a>
             <a href="?tab=canjear" class="cuenta-tab <?= (($_GET['tab'] ?? '') === 'canjear') ? 'active' : '' ?>">🎁 <?= t('redeem_code') ?></a>
             <a href="?tab=rifa" class="cuenta-tab <?= (($_GET['tab'] ?? '') === 'rifa') ? 'active' : '' ?>">🎟️ <?= t('current_raffle') ?></a>
+            <a href="?tab=recuperar" class="cuenta-tab <?= (($_GET['tab'] ?? '') === 'recuperar') ? 'active' : '' ?>">♻️ Recuperar Personaje</a>
         </div>
 
         <?php $tab_actual = $_GET['tab'] ?? 'personajes'; ?>
 
-        <!-- 1. MIS PERSONAJES (DISEÑO MEJORADO) -->
+        <!-- 1. MIS PERSONAJES -->
         <div class="seccion-cuenta <?= $tab_actual === 'personajes' ? 'activa' : '' ?>">
             <?php if (empty($personajes)): ?>
-                <div class="vacio"><?= t('no_characters') ?></div>
+                <div class="vacio">No tienes personajes en este servidor.</div>
             <?php else: ?>
                 <?php foreach ($personajes as $pj): ?>
                     <div class="char-card">
-                        
-                        <!-- Cabecera del personaje -->
-                        <div class="char-header">
-                            <div class="char-info">
-                                <h4>
-                                    <?= htmlspecialchars($pj['name']) ?> 
-                                    <?php if ($pj['online']): ?><span style="color:#5ac86b; font-size:11px;">● <?= t('online_status') ?></span><?php endif; ?>
-                                </h4>
-                                <span>Nivel <?= $pj['level'] ?> — <?= $razas[$pj['race']] ?? '?' ?> / <?= $clases[$pj['class']] ?? '?' ?></span>
-                            </div>
-                            <div class="char-oro">💰 <?= number_format(floor($pj['money'] / COBRE_POR_ORO)) ?> <?= t('gold') ?></div>
+                        <div class="char-info">
+                            <h4><?= htmlspecialchars($pj['name']) ?> <?php if ($pj['online']): ?><span style="color:#5ac86b; font-size:11px;">● Online</span><?php endif; ?></h4>
+                            <span>Nivel <?= $pj['level'] ?></span>
+                            <span><?= $razas[$pj['race']] ?? '?' ?> / <?= $clases[$pj['class']] ?? '?' ?></span>
                         </div>
-
-                        <!-- Estadísticas -->
-                        <div class="char-stats">
-                            <div class="stat-box">
-                                <div class="stat-icon" style="color: #ff5c5c;">❤️</div>
-                                <div class="stat-name">Vida</div>
-                                <div class="stat-value"><?= number_format($pj['maxhealth'] ?? 0) ?></div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-icon" style="color: #3399ff;">🔮</div>
-                                <div class="stat-name">Maná</div>
-                                <div class="stat-value"><?= number_format($pj['mana'] ?? 0) ?></div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-icon" style="color: #f0c94a;">🛡️</div>
-                                <div class="stat-name">Armadura</div>
-                                <div class="stat-value"><?= number_format($pj['armor'] ?? 0) ?></div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-icon" style="color: #ffaa00;">⚔️</div>
-                                <div class="stat-name">Ataque</div>
-                                <div class="stat-value"><?= number_format($pj['attackPower'] ?? 0) ?></div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-icon" style="color: #a335ee;">✨</div>
-                                <div class="stat-name">Poder Mág.</div>
-                                <div class="stat-value"><?= number_format($pj['spellPower'] ?? 0) ?></div>
-                            </div>
-                        </div>
-
+                        <div class="char-oro">💰 <?= number_format(floor($pj['money'] / COBRE_POR_ORO)) ?> oro</div>
                     </div>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -395,32 +409,32 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
         <!-- 2. CAMBIAR CONTRASEÑA -->
         <div class="seccion-cuenta <?= $tab_actual === 'password' ? 'activa' : '' ?>">
             <p style="color:#9db4d8; font-size:13px; margin-bottom:20px;">
-                <?= t('change_pass_cost') ?> <strong style="color:#f0c94a;"><?= number_format(COSTE_CAMBIO_PASS) ?> <?= t('gold') ?></strong> <?= t('change_pass_cost_2') ?>
+                El coste para cambiar la contraseña es de <strong style="color:#f0c94a;"><?= number_format(COSTE_CAMBIO_PASS) ?> de oro</strong> (se descuenta del personaje que elijas).
             </p>
             <?php if (empty($personajes)): ?>
-                <div class="vacio"><?= t('no_characters') ?></div>
+                <div class="vacio">No tienes personajes.</div>
             <?php else: ?>
                 <form method="POST">
-                    <label for="char_guid"><?= t('char_that_pays') ?></label>
+                    <label for="char_guid">Personaje que pagará</label>
                     <select id="char_guid" name="char_guid" required>
-                        <option value="">-- <?= t('select_char') ?> --</option>
+                        <option value="">-- Selecciona personaje --</option>
                         <?php foreach ($personajes as $pj): ?>
                             <option value="<?= $pj['guid'] ?>">
-                                <?= htmlspecialchars($pj['name']) ?> (<?= number_format(floor($pj['money'] / COBRE_POR_ORO)) ?> <?= t('gold') ?>)
+                                <?= htmlspecialchars($pj['name']) ?> (<?= number_format(floor($pj['money'] / COBRE_POR_ORO)) ?> oro)
                             </option>
                         <?php endforeach; ?>
                     </select>
 
-                    <label for="pass_actual"><?= t('current_password') ?></label>
+                    <label for="pass_actual">Contraseña actual</label>
                     <input type="password" id="pass_actual" name="pass_actual" required>
 
-                    <label for="pass_nueva"><?= t('new_password') ?></label>
+                    <label for="pass_nueva">Nueva contraseña</label>
                     <input type="password" id="pass_nueva" name="pass_nueva" required minlength="<?= MIN_PASSWORD_LENGTH ?>" maxlength="<?= MAX_PASSWORD_LENGTH ?>">
 
-                    <label for="pass_nueva2"><?= t('repeat_new_password') ?></label>
+                    <label for="pass_nueva2">Repetir nueva contraseña</label>
                     <input type="password" id="pass_nueva2" name="pass_nueva2" required minlength="<?= MIN_PASSWORD_LENGTH ?>" maxlength="<?= MAX_PASSWORD_LENGTH ?>">
 
-                    <button type="submit" name="cambiar_pass"><?= t('change_password') ?></button>
+                    <button type="submit" name="cambiar_pass">Cambiar Contraseña</button>
                 </form>
             <?php endif; ?>
         </div>
@@ -428,7 +442,7 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
         <!-- 3. HISTORIAL DE COMPRAS -->
         <div class="seccion-cuenta <?= $tab_actual === 'historial' ? 'activa' : '' ?>">
             <?php if (empty($compras)): ?>
-                <div class="vacio"><?= t('no_purchases') ?></div>
+                <div class="vacio">No has realizado compras todavía.</div>
             <?php else: ?>
                 <?php foreach ($compras as $c): ?>
                     <div class="compra-item">
@@ -440,9 +454,9 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
                             </span>
                         </div>
                         <div style="text-align:right;">
-                            <span style="color:#f0c94a; font-weight:bold;"><?= number_format($c['precio_pagado'] / COBRE_POR_ORO) ?> <?= t('gold') ?></span><br>
+                            <span style="color:#f0c94a; font-weight:bold;"><?= number_format($c['precio_pagado'] / COBRE_POR_ORO) ?> oro</span><br>
                             <span style="font-size:10px; color:<?= $c['estado'] === 'enviado' ? '#5ac86b' : ($c['estado'] === 'fallido' ? '#ff5c5c' : '#f0c94a') ?>;">
-                                <?= t('status_' . $c['estado']) ?? ucfirst($c['estado']) ?>
+                                <?= ucfirst($c['estado']) ?>
                             </span>
                         </div>
                     </div>
@@ -452,66 +466,66 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
 
         <!-- 4. CANJEAR CÓDIGO -->
         <div class="seccion-cuenta <?= $tab_actual === 'canjear' ? 'activa' : '' ?>">
-            <p style="color:#9db4d8; font-size:13px; margin-bottom:20px;"><?= t('redeem_code') ?></p>
+            <p style="color:#9db4d8; font-size:13px; margin-bottom:20px;">Canjea tu código de regalo.</p>
             <form action="canjear.php" method="POST">
-                <label for="codigo"><?= t('code') ?></label>
-                <input type="text" id="codigo" name="codigo" placeholder="<?= t('code_ph') ?>" required style="text-transform: uppercase;">
-                <label for="char_guid_canjear"><?= t('select_char') ?></label>
+                <label for="codigo">Código</label>
+                <input type="text" id="codigo" name="codigo" placeholder="Ej: BIENVENIDO2026" required style="text-transform: uppercase;">
+                <label for="char_guid_canjear">Selecciona personaje</label>
                 <select id="char_guid_canjear" name="char_guid" required>
-                    <option value="">-- <?= t('select_char') ?> --</option>
+                    <option value="">-- Selecciona personaje --</option>
                     <?php foreach ($personajes as $pj): ?>
                         <option value="<?= $pj['guid'] ?>"><?= htmlspecialchars($pj['name']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <button type="submit" name="canjear"><?= t('redeem_btn') ?></button>
+                <button type="submit" name="canjear">Canjear Código</button>
             </form>
         </div>
 
         <!-- 5. RIFA ACTUAL -->
         <div class="seccion-cuenta <?= $tab_actual === 'rifa' ? 'activa' : '' ?>">
             <?php if (!$rifa): ?>
-                <div class="vacio"><span class="icono">🎟️</span><?= t('raffle_no_active') ?></div>
+                <div class="vacio">No hay ninguna rifa activa en este momento.</div>
             <?php else: ?>
                 <div class="rifa-card-cuenta">
-                    <h3>🎟️ <?= t('raffle_prize') ?>: <?= htmlspecialchars($nombre_rifa) ?></h3>
-                    <p style="color:#9db4d8; font-size:13px;"><?= t('raffle_buy_tickets') ?></p>
+                    <h3>🎟️ Rifa: <?= htmlspecialchars($nombre_rifa) ?></h3>
+                    <p style="color:#9db4d8; font-size:13px;">¡Compra boletos y llévate este item!</p>
                     
                     <div class="timer">
-                        ⏳ <?= t('raffle_ends_in') ?>: <span id="countdown-cuenta"></span>
+                        ⏳ Termina en: <span id="countdown-cuenta"></span>
                     </div>
-                    <div class="precio"><?= t('raffle_ticket_price') ?>: <span><?= number_format($rifa['precio_boleto']) ?> <?= t('gold') ?></span></div>
+                    <div class="precio">Precio por boleto: <span><?= number_format($rifa['precio_boleto']) ?> oro</span></div>
 
                     <?php if (empty($personajes)): ?>
-                        <p style="color:#ff9aa4;"><?= t('no_characters') ?></p>
+                        <p style="color:#ff9aa4;">No tienes personajes.</p>
                     <?php else: ?>
                         <form method="POST" style="max-width: 400px; margin: 0 auto;">
-                            <label for="char_guid_rifa"><?= t('select_char') ?></label>
+                            <label for="char_guid_rifa">Selecciona personaje</label>
                             <select id="char_guid_rifa" name="char_guid_rifa" required>
-                                <option value="">-- <?= t('select_char') ?> --</option>
+                                <option value="">-- Selecciona personaje --</option>
                                 <?php foreach ($personajes as $pj): ?>
                                     <option value="<?= $pj['guid'] ?>">
-                                        <?= htmlspecialchars($pj['name']) ?> (<?= number_format(floor($pj['money'] / COBRE_POR_ORO)) ?> <?= t('gold') ?>)
+                                        <?= htmlspecialchars($pj['name']) ?> (<?= number_format(floor($pj['money'] / COBRE_POR_ORO)) ?> oro)
                                     </option>
                                 <?php endforeach; ?>
                             </select>
 
-                            <label for="cantidad"><?= t('raffle_quantity') ?></label>
+                            <label for="cantidad">Cantidad de boletos</label>
                             <input type="number" id="cantidad" name="cantidad" value="1" min="1" required>
 
-                            <button type="submit" name="comprar_boleto_cuenta">🎟️ <?= t('raffle_buy_btn') ?></button>
+                            <button type="submit" name="comprar_boleto_cuenta">🎟️ Comprar Boleto(s)</button>
                         </form>
                     <?php endif; ?>
                 </div>
 
-                <h4 style="color:#f0c94a; text-align:center; margin-bottom:10px;"><?= t('raffle_participants') ?></h4>
+                <h4 style="color:#f0c94a; text-align:center; margin-bottom:10px;">Participantes actuales</h4>
                 <?php if (empty($participantes)): ?>
-                    <p style="text-align:center; color:#9db4d8;"><?= t('raffle_no_participants') ?></p>
+                    <p style="text-align:center; color:#9db4d8;">Aún nadie ha comprado boletos. ¡Sé el primero!</p>
                 <?php else: ?>
                     <table class="tabla-participantes-cuenta">
                         <thead>
                             <tr>
-                                <th><?= t('name') ?></th>
-                                <th><?= t('quantity') ?></th>
+                                <th>Nombre</th>
+                                <th>Cantidad</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -524,6 +538,37 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
                         </tbody>
                     </table>
                 <?php endif; ?>
+            <?php endif; ?>
+        </div>
+
+        <!-- 6. RECUPERAR PERSONAJE (POR NOMBRE) -->
+        <div class="seccion-cuenta <?= $tab_actual === 'recuperar' ? 'activa' : '' ?>">
+            <h3 style="color:#f0c94a; text-align:center; margin-bottom:15px;">♻️ Recuperar Personaje Eliminado</h3>
+            <p style="color:#9db4d8; font-size:13px; text-align:center; margin-bottom:25px;">
+                Escribe el nombre exacto del personaje eliminado y paga <strong style="color:#f0c94a;"><?= number_format(COSTE_RECUPERAR_PJ) ?> de oro</strong> desde otro de tus personajes activos para restaurarlo.
+            </p>
+
+            <?php if (empty($personajes)): ?>
+                <div class="vacio">Necesitas al menos un personaje activo para poder pagar la recuperación.</div>
+            <?php else: ?>
+                <form method="POST" style="max-width: 500px; margin: 0 auto;">
+                    <label for="nombre_recuperar">Nombre exacto del personaje eliminado</label>
+                    <input type="text" id="nombre_recuperar" name="nombre_recuperar" placeholder="Ej: Casito" required maxlength="36">
+
+                    <label for="char_guid_pago">Personaje que pagará el oro</label>
+                    <select id="char_guid_pago" name="char_guid_pago" required>
+                        <option value="">-- Selecciona el personaje que paga --</option>
+                        <?php foreach ($personajes as $pj): ?>
+                            <option value="<?= $pj['guid'] ?>">
+                                <?= htmlspecialchars($pj['name']) ?> (<?= number_format(floor($pj['money'] / COBRE_POR_ORO)) ?> oro)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <button type="submit" name="recuperar_personaje" style="background: linear-gradient(135deg, #28a745, #1e7e34); border-color: #8ff0a0; color: #fff;">
+                        ♻️ Recuperar Personaje (<?= number_format(COSTE_RECUPERAR_PJ) ?> oro)
+                    </button>
+                </form>
             <?php endif; ?>
         </div>
 
@@ -540,7 +585,7 @@ $clases = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 =
         if (distancia < 0) {
             clearInterval(timer);
             var el = document.getElementById("countdown-cuenta");
-            if (el) el.innerHTML = "<?= t('raffle_ended') ?>";
+            if (el) el.innerHTML = "¡La rifa ha terminado!";
             return;
         }
         var dias = Math.floor(distancia / (1000 * 60 * 60 * 24));
