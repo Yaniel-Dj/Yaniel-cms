@@ -41,6 +41,43 @@
 }
 
 /* ============================================
+   CURSORES PERSONALIZADOS
+   ============================================ */
+* {
+    cursor: url('../Img/cursor/cursordefault.png'), auto;
+}
+
+a,
+button,
+input[type="submit"],
+input[type="button"],
+input[type="reset"],
+input[type="checkbox"],
+input[type="radio"],
+select,
+label,
+summary,
+[role="button"],
+[onclick],
+.nice_button,
+.btn-nav,
+.btn-lang-fixed,
+.btn-logout-fixed,
+.pna-fila,
+.rank-item {
+    cursor: url('../Img/cursor/cursorpointer.png'), auto;
+}
+
+/* Visor 3D: respeta grab/grabbing */
+#contenedor-3d,
+#contenedor-3d canvas {
+    cursor: grab;
+}
+#contenedor-3d canvas:active {
+    cursor: grabbing;
+}
+
+/* ============================================
    HTML / BODY
    ============================================ */
 html {
