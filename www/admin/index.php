@@ -2,11 +2,8 @@
 require_once __DIR__ . '/../lang.php';
 require_once __DIR__ . '/../config.php';
 
-// ============================================
-// SEGURIDAD DEL PANEL ADMIN
-// ============================================
-// 1. Verificación estricta: debe estar logueado y ser admin (true)
-if (empty($_SESSION['web_logueado']) || $_SESSION['es_admin'] !== true) {
+// Solo admin
+if (empty($_SESSION['es_admin'])) {
     header('Location: ../index.php');
     exit;
 }

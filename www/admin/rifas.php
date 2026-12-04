@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_rifa'])) {
     }
 }
 
-// FINALIZAR RIFA
+// FINALIZAR RIFA (marca como finalizada siempre, aunque SOAP falle)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['finalizar_rifa'])) {
     $rifa_id = (int)($_POST['rifa_id'] ?? 0);
     if ($rifa_id <= 0) {
@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['finalizar_rifa'])) {
         try {
             $pdo_shop = new PDO("mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . SHOP_DB_NAME . ";charset=utf8", DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
             
+            // Verificar que la rifa existe
             $stmt_rifa = $pdo_shop->prepare("SELECT * FROM web_rifas WHERE id = ?");
             $stmt_rifa->execute([$rifa_id]);
             $rifa = $stmt_rifa->fetch(PDO::FETCH_ASSOC);
@@ -84,6 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['finalizar_rifa'])) {
                 if (empty($boletos)) {
                     $mensaje = t('raffle_no_participants_err') . ' (No se puede finalizar sin participantes)'; $tipo = 'error';
                 } else {
+                    // Elegir ganador
                     $pool = [];
                     foreach ($boletos as $b) {
                         for ($i = 0; $i < $b['cantidad']; $i++) {
@@ -92,9 +94,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['finalizar_rifa'])) {
                     }
                     $ganador = $pool[array_rand($pool)];
 
+                    // Marcar como finalizada ANTES de SOAP (para que no se quede colgada)
                     $stmt_upd = $pdo_shop->prepare("UPDATE web_rifas SET estado = 'finalizada', ganador_guid = ?, ganador_nombre = ? WHERE id = ?");
                     $stmt_upd->execute([$ganador['guid'], $ganador['name'], $rifa_id]);
 
+                    // Intentar enviar el item por SOAP
                     $detalle_soap = '';
                     try {
                         $conn = new SoapClient(NULL, array(
@@ -120,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['finalizar_rifa'])) {
     }
 }
 
-// BORRAR RIFA
+// BORRAR RIFA (manual)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['borrar_rifa'])) {
     $del_id = (int)($_POST['delete_id'] ?? 0);
     if ($del_id > 0) {

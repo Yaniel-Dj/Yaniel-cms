@@ -14,9 +14,14 @@ if (!is_dir($uploads_dir)) {
     @mkdir($uploads_dir, 0775, true);
 }
 
+/**
+ * Sube una imagen, la redimensiona a 500x500 (centrada, sin deformar)
+ * y la guarda como JPG calidad 85.
+ * Devuelve [ok, nombre_archivo|null, error|null]
+ */
 function subirImagenTienda($file, $uploads_dir, $tamano = 500) {
     if (empty($file) || !isset($file['name']) || $file['error'] === UPLOAD_ERR_NO_FILE || $file['name'] === '') {
-        return [true, null, null];
+        return [true, null, null]; // sin imagen
     }
     if ($file['error'] !== UPLOAD_ERR_OK) {
         return [false, null, 'Error al subir el archivo (código ' . $file['error'] . ')'];
@@ -31,15 +36,18 @@ function subirImagenTienda($file, $uploads_dir, $tamano = 500) {
         return [false, null, 'Formato no permitido (solo jpg, png, gif, webp)'];
     }
 
+    // Validar que sea imagen real
     $info = @getimagesize($file['tmp_name']);
     if ($info === false) {
         return [false, null, 'El archivo no es una imagen válida'];
     }
 
+    // Comprobar GD
     if (!function_exists('imagecreatetruecolor')) {
         return [false, null, 'La extensión GD de PHP no está activada. Actívala en php.ini'];
     }
 
+    // Cargar la imagen original según su tipo
     $origen = null;
     switch ($info[2]) {
         case IMAGETYPE_JPEG: $origen = @imagecreatefromjpeg($file['tmp_name']); break;
@@ -54,20 +62,24 @@ function subirImagenTienda($file, $uploads_dir, $tamano = 500) {
     $ancho_orig = imagesx($origen);
     $alto_orig  = imagesy($origen);
 
+    // Crear lienzo cuadrado de 500x500 con fondo blanco
     $lienzo = imagecreatetruecolor($tamano, $tamano);
     $blanco = imagecolorallocate($lienzo, 255, 255, 255);
     imagefill($lienzo, 0, 0, $blanco);
 
+    // Calcular escala para que quepa dentro de 500x500 (sin deformar)
     $escala = min($tamano / $ancho_orig, $tamano / $alto_orig);
     $nuevo_ancho = (int)round($ancho_orig * $escala);
     $nuevo_alto  = (int)round($alto_orig * $escala);
 
+    // Centrar la imagen en el lienzo
     $x = (int)round(($tamano - $nuevo_ancho) / 2);
     $y = (int)round(($tamano - $nuevo_alto) / 2);
 
     imagecopyresampled($lienzo, $origen, $x, $y, 0, 0, $nuevo_ancho, $nuevo_alto, $ancho_orig, $alto_orig);
     imagedestroy($origen);
 
+    // Guardar siempre como JPG (calidad 85) para que pese poco
     if (!is_dir($uploads_dir)) {
         @mkdir($uploads_dir, 0775, true);
     }
@@ -237,6 +249,9 @@ try {
     <div class="alerta <?= $tipo ?>"><?= htmlspecialchars($mensaje) ?></div>
 <?php endif; ?>
 
+<!-- ============================================
+     FORM AÑADIR ITEM
+     ============================================ -->
 <div class="admin-section">
     <h3><?= t('add_item') ?></h3>
     <form method="POST" enctype="multipart/form-data">
@@ -277,6 +292,9 @@ try {
     </form>
 </div>
 
+<!-- ============================================
+     LISTA DE ITEMS
+     ============================================ -->
 <div class="admin-section">
     <h3><?= t('manage_items') ?></h3>
     <?php if (empty($productos_admin)): ?>
@@ -329,6 +347,7 @@ try {
                                 </form>
                             </div>
 
+                            <!-- Formulario de edición oculto -->
                             <div id="edit-form-<?= $p['id'] ?>" style="display:none; margin-top:15px; padding:15px; background:rgba(0,0,0,0.4); border-radius:8px; border:1px solid #444; text-align:left;">
                                 <form method="POST" enctype="multipart/form-data">
                                     <input type="hidden" name="edit_id" value="<?= $p['id'] ?>">

@@ -7,6 +7,7 @@ $reglas_en_file = __DIR__ . '/../reglas_en.json';
 $mensaje = '';
 $tipo = '';
 
+// Cargar reglas ES
 $reglas = [];
 if (file_exists($reglas_es_file)) {
     $json = file_get_contents($reglas_es_file);
@@ -14,6 +15,7 @@ if (file_exists($reglas_es_file)) {
     if (is_array($datos)) $reglas = $datos;
 }
 
+// Cargar reglas EN
 $reglas_en = [];
 if (file_exists($reglas_en_file)) {
     $json = file_get_contents($reglas_en_file);
@@ -42,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_regla'])) {
         $reglas_en[] = ['id' => $nuevo_id, 'titulo' => $titulo_en, 'contenido' => $contenido_en];
         file_put_contents($reglas_en_file, json_encode($reglas_en, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        header('Location: index.php?tab=reglas&msg=created');
+        echo '<script>window.location.href = "index.php?tab=reglas&msg=created";</script>';
         exit;
     }
 }
@@ -78,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_regla'])) {
         unset($r);
         file_put_contents($reglas_en_file, json_encode($reglas_en, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        header('Location: index.php?tab=reglas&msg=updated');
+        echo '<script>window.location.href = "index.php?tab=reglas&msg=updated";</script>';
         exit;
     }
 }
@@ -97,11 +99,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_regla'])) {
         });
         file_put_contents($reglas_en_file, json_encode(array_values($reglas_en), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        header('Location: index.php?tab=reglas&msg=deleted');
+        echo '<script>window.location.href = "index.php?tab=reglas&msg=deleted";</script>';
         exit;
     }
 }
 
+// Mensajes
 if (isset($_GET['msg'])) {
     if ($_GET['msg'] === 'created') { $mensaje = t('rule_added'); $tipo = 'exito'; }
     elseif ($_GET['msg'] === 'updated') { $mensaje = t('rule_updated'); $tipo = 'exito'; }
