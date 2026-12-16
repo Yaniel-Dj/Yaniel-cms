@@ -1,216 +1,243 @@
-# Yaniel CMS
+# Yaniel CMS MVC
 
-CMS web para administrar y ofrecer servicios a servidores privados de **World of Warcraft: Wrath of the Lich King 3.3.5a**, basado en **AzerothCore**.
+CMS en PHP + MySQL para servidores **World of Warcraft: Wrath of the Lich King 3.3.5a**, compatible con **AzerothCore**.
 
-El repositorio contiene la versión PHP publicada actualmente. La aplicación está dentro de `www/`; esa carpeta es el directorio público que debe servir Apache o Nginx. Este README distingue las funciones que ya aparecen en el código de las mejoras de arquitectura que están planificadas.
+Esta edición utiliza una arquitectura MVC propia, sin Composer ni frameworks externos. El punto de entrada de la aplicación es `index.php`, ubicado en la raíz del sitio.
 
----
-
-## Características actuales
-
-- **Cuentas:** registro e inicio de sesión mediante autenticación SRP6 compatible con AzerothCore.
-- **Panel de cuenta:** información de cuenta y personajes, funciones de gestión disponibles en la web e historial relacionado con la tienda.
-- **Armería:** consulta de personajes y equipamiento, con visualización 3D y recursos gráficos propios.
-- **Ranking:** página de clasificación de personajes.
-- **Sanciones:** consulta de sanciones.
-- **Facciones:** información y recuento de personajes por facción.
-- **Tienda:** catálogo de artículos, imágenes y operaciones de compra integradas con la economía del servidor.
-- **Noticias y reglas:** contenido en español e inglés.
-- **Guías:** guías de profesiones.
-- **Rifas y códigos:** páginas para participar en rifas y canjear códigos.
-- **Administración GM:** herramientas para gestionar artículos, noticias, reglas, usuarios, códigos y rifas.
-- **Idiomas:** sistema de traducciones español/inglés.
-- **Estado del servidor:** indicador de disponibilidad y tiempo activo (uptime).
-- **Interfaz:** estilos propios, recursos gráficos, cursores personalizados y diseño adaptable.
-
-Las funciones concretas disponibles dependen también de la configuración de las bases de datos y de los servicios de AzerothCore.
+> **Sobre esta documentación:** la estructura descrita corresponde al paquete instalable **Yaniel CMS MVC v2**. Los archivos PHP originales que ya estaban publicados en `www/` se mantienen sin modificaciones en este repositorio; esta actualización cambia únicamente este README.
 
 ---
+
+## Características
+
+- Registro e inicio de sesión con autenticación SRP6 compatible con AzerothCore.
+- Gestión de cuenta, personajes e historial de compras.
+- Tienda con pagos en oro del personaje desconectado y entrega mediante SOAP.
+- Panel GM para administrar artículos, imágenes, noticias, reglas, cuentas, rangos GM, sanciones, códigos y rifas.
+- Canje de códigos por oro u objetos.
+- Guías de profesiones WotLK 1–450 en español e inglés.
+- Ranking, facciones, sanciones públicas, perfiles y armería 2D.
+- Traducciones español/inglés.
+- Instalador y actualización de tablas del CMS.
+- Registro de operaciones y protecciones CSRF y de sesión.
+
+La disponibilidad de cada función depende de la configuración de MySQL y de los servicios de AzerothCore.
 
 ## Tecnologías
 
-- PHP puro.
-- MySQL o MariaDB.
+- PHP 8.1 o superior.
+- MySQL / MariaDB mediante PDO.
 - HTML, CSS y JavaScript.
-- PDO para el acceso a bases de datos.
-- GMP para las operaciones criptográficas SRP6.
-- SOAP para las operaciones que requieren comunicación con el servidor de juego.
-- Three.js y sus controles/cargadores para la visualización 3D de la armería.
+- MVC propio: controladores, modelos/repositorios, servicios y vistas.
+- SRP6 mediante GMP.
+- SOAP para operaciones con AzerothCore.
+- Apache con `mod_rewrite`.
 
-No se utiliza Composer en la estructura publicada actualmente.
+No requiere Composer.
 
-## Requisitos
+## Requisitos del servidor
 
-- PHP **8.0 o superior**.
-- Extensiones PHP necesarias según las funciones habilitadas: `pdo_mysql`, `gmp`, `soap`, `json` y `session`.
-- MySQL 5.7+ o MariaDB compatible.
-- Apache o Nginx.
-- Servidor AzerothCore WotLK 3.3.5a.
-- SOAP habilitado y configurado en AzerothCore para las funciones administrativas que lo utilicen.
+Extensiones PHP:
+
+- `pdo_mysql`
+- `gmp`
+- `soap`
+- `gd`
+- `mbstring`
+- `fileinfo`
+- `json`
+- `session`
+
+También se necesita:
+
+- Apache con `mod_rewrite` habilitado.
+- Permisos de escritura para `storage/` y `uploads/tienda/`.
+- Para subir imágenes: `upload_max_filesize` y `post_max_size` de al menos 5 MB (8 MB recomendado).
+- SOAP de AzerothCore habilitado y accesible desde el servidor web. Se recomienda una cuenta GM de servicio dedicada con los permisos necesarios y `RealmID = -1`.
 
 ---
 
-## Estructura publicada del repositorio
+## Estructura del paquete MVC v2
 
-La estructura de GitHub está organizada de esta manera:
+El ZIP se extrae directamente en la raíz del dominio o en la carpeta pública configurada en el hosting. El archivo `index.php` queda en esa raíz.
 
 ```text
-Yaniel-cms/
+YanielCMS/
+├── index.php                    # Entrada principal y enrutamiento
+├── router.php                   # Enrutador para servidor PHP integrado
+├── .htaccess                    # Reglas Apache y URLs amigables
+├── .env.example                 # Plantilla de configuración
+├── install.php                  # Instalador y actualización de tablas
+├── favicon.svg                  # Icono del sitio
 ├── README.md
-├── Mantenimiento.html
-├── acore_shop.sql
-└── www/                         # Raíz pública de la aplicación
-    ├── .htaccess
-    ├── config.php
-    ├── index.php
-    ├── cuenta.php
-    ├── perfil.php
-    ├── armeria.php
-    ├── ranking.php
-    ├── sanciones.php
-    ├── facciones.php
-    ├── tienda.php
-    ├── noticias.php
-    ├── reglas.php
-    ├── guias.php
-    ├── rifa.php
-    ├── canjear.php
-    ├── lang.php
-    ├── lang_es.php
-    ├── lang_en.php
-    ├── noticias_es.json
-    ├── noticias_en.json
-    ├── reglas_es.json
-    ├── reglas_en.json
-    ├── admin/
-    │   ├── index.php
-    │   ├── codigos.php
-    │   ├── items.php
-    │   ├── noticias.php
-    │   ├── reglas.php
-    │   ├── rifas.php
-    │   └── usuarios.php
-    ├── ccs/                     # Nombre actual de la carpeta de estilos
-    │   ├── admin.css
-    │   ├── armeria.css
-    │   ├── base.css
-    │   ├── forms.css
-    │   ├── guias.css
-    │   ├── layout.css
-    │   ├── noticias.css
-    │   └── tienda.css
-    ├── js/
-    │   ├── armeria.js
-    │   ├── tabs.js
-    │   ├── uptime.js
-    │   ├── three.min.js
-    │   ├── three.module.js
-    │   ├── GLTFLoader.js
-    │   └── OrbitControls.js
-    ├── Img/
-    │   ├── armeria/
-    │   │   ├── 3dmodels/
-    │   │   ├── avatares/
-    │   │   ├── clases/
-    │   │   ├── facciones/
-    │   │   ├── fondo/
-    │   │   └── slots/
-    │   ├── cursor/
-    │   ├── fondo.jpeg
-    │   ├── Alianza.webp
-    │   └── Horda.webp
-    └── uploads/
-        └── tienda/
+├── README-INSTALACION.md
+├── MIGRATION_STATUS.md
+├── ESTADO-MIGRACION.md
+│
+├── app/
+│   ├── bootstrap.php             # Inicialización de la aplicación
+│   ├── Core/                     # Núcleo MVC y componentes comunes
+│   │   ├── Auth.php
+│   │   ├── Csrf.php
+│   │   ├── Database.php
+│   │   ├── Env.php
+│   │   ├── Flash.php
+│   │   ├── Guard.php
+│   │   ├── Http.php
+│   │   ├── JsonStore.php
+│   │   ├── Router.php
+│   │   ├── Session.php
+│   │   ├── Translator.php
+│   │   └── View.php
+│   ├── Controllers/              # Controladores de cada módulo
+│   │   ├── AccountController.php
+│   │   ├── AdminController.php
+│   │   ├── AuthController.php
+│   │   ├── HomeController.php
+│   │   ├── PublicPageController.php
+│   │   ├── RaffleController.php
+│   │   ├── RedeemController.php
+│   │   └── ShopController.php
+│   ├── Models/                   # Repositorios y acceso a datos
+│   │   ├── AccountRepository.php
+│   │   ├── CharacterRepository.php
+│   │   ├── ContentRepository.php
+│   │   ├── GuideRepository.php
+│   │   ├── RaffleRepository.php
+│   │   └── ShopRepository.php
+│   ├── Services/                 # Lógica de negocio e integraciones
+│   │   ├── AccountService.php
+│   │   ├── ContentSeedService.php
+│   │   ├── GameStatusService.php
+│   │   ├── GiftCodeService.php
+│   │   ├── ImageUploadService.php
+│   │   ├── OperationLedger.php
+│   │   ├── RaffleService.php
+│   │   ├── ShopPurchaseService.php
+│   │   ├── SoapService.php
+│   │   └── Srp6Service.php
+│   └── Views/                   # Plantillas de presentación
+│       ├── account/
+│       ├── admin/
+│       ├── armory/
+│       ├── content/
+│       ├── errors/
+│       ├── guides/
+│       ├── home/
+│       ├── layouts/
+│       ├── news/
+│       ├── ranking/
+│       ├── raffle/
+│       ├── redeem/
+│       ├── rules/
+│       ├── sanctions/
+│       └── shop/
+│
+├── assets/
+│   ├── css/
+│   │   └── site.css
+│   └── js/
+│       └── site.js
+│
+├── database/
+│   ├── migrations/               # Cambios incrementales del esquema
+│   │   ├── 001_operation_ledger.sql
+│   │   └── 002_shop_runtime.sql
+│   └── seeds/                    # Contenido inicial ES/EN
+│       ├── guias_en.json
+│       ├── guias_es.json
+│       ├── noticias_en.json
+│       ├── noticias_es.json
+│       ├── reglas_en.json
+│       └── reglas_es.json
+│
+├── storage/
+│   ├── backups/
+│   ├── cache/
+│   ├── content/                  # Contenido administrable
+│   └── logs/
+│
+├── uploads/
+│   └── tienda/                   # Imágenes subidas para la tienda
+│
+└── tests/
+    ├── admin_content.php
+    ├── seeds.php
+    └── smoke.php
 ```
 
-**Importante:** los nombres `Img/` y `ccs/` respetan las mayúsculas y la escritura que existen actualmente en GitHub. En servidores Linux las rutas distinguen mayúsculas y minúsculas. No renombres estas carpetas sin actualizar también todas las referencias PHP, CSS y JavaScript.
+### Responsabilidad de las carpetas
+
+| Ruta | Función |
+|---|---|
+| `app/Core/` | Sesiones, seguridad, base de datos, rutas, vistas y traducciones. |
+| `app/Controllers/` | Recibe las solicitudes y coordina cada módulo. |
+| `app/Models/` | Consulta y organiza los datos de MySQL. |
+| `app/Services/` | Ejecuta reglas de negocio, SRP6, SOAP, tienda y rifas. |
+| `app/Views/` | Contiene las plantillas HTML/PHP. |
+| `assets/` | CSS y JavaScript del sitio. |
+| `database/` | Migraciones SQL y datos iniciales en español e inglés. |
+| `storage/` | Contenido, caché, registros y copias de seguridad. |
+| `uploads/` | Archivos cargados desde el panel, como imágenes de tienda. |
+| `tests/` | Pruebas de humo y comprobaciones internas. |
 
 ---
 
 ## Instalación
 
-1. Clona el repositorio:
+1. Haz una copia de seguridad de los archivos y de todas las bases de datos.
+2. Sube y extrae el paquete MVC v2 en la raíz pública del dominio. Deben quedar `index.php` e `install.php` directamente en esa carpeta.
+3. Configura Apache para permitir las reglas de `.htaccess` y habilita `mod_rewrite`.
+4. Abre `/install.php` desde el navegador y completa la configuración de las bases de datos `acore_auth`, `acore_characters`, `acore_world` y `acore_shop), además de los datos del servidor y SOAP.
+5. Comprueba desde el instalador la conexión MySQL y la conexión SOAP.
+6. Inicia sesión con una cuenta GM autorizada y verifica los módulos que vayas a utilizar.
 
-   ```bash
-   git clone https://github.com/Yaniel-Dj/Yaniel-cms.git
-   ```
+Para actualizar una instalación MVC anterior, conserva el archivo `.env`, `storage/content/` y `uploads/tienda/`; reemplaza el código y utiliza la opción **Actualizar tablas del CMS** del instalador.
 
-2. Configura Apache o Nginx para que el **document root** apunte a la carpeta `Yaniel-cms/www`. No publiques la raíz completa del repositorio como directorio web.
-
-3. Crea o importa las bases de datos de AzerothCore que utiliza tu instalación: autenticación, personajes, mundo y la base de datos de tienda. Revisa `acore_shop.sql` para el esquema de la tienda.
-
-4. Edita `www/config.php` y configura los datos de conexión de tu propio entorno:
-   - Host y puerto MySQL.
-   - Base de datos de autenticación.
-   - Base de datos de personajes.
-   - Base de datos del mundo.
-   - Base de datos de tienda.
-   - Parámetros de conexión SOAP y cuenta GM, cuando corresponda.
-
-5. Configura los permisos de escritura únicamente para los directorios o archivos que la aplicación necesite modificar, como el área de cargas de imágenes y los archivos JSON de contenido, si se administran desde la web.
-
-6. Habilita y configura SOAP en AzerothCore si vas a utilizar las funciones que dependen de él.
-
-7. Abre el dominio o la dirección local configurada en tu servidor web.
-
-No copies credenciales de ejemplo a producción. Usa las credenciales reales de tu instalación y evita publicar secretos.
-
----
+No sobrescribas una base de datos que ya tenga información con volcados SQL históricos sin revisar primero su contenido. Algunos volcados pueden contener instrucciones destructivas como `DROP TABLE`.
 
 ## Configuración y seguridad
 
-- `www/config.php` contiene configuración sensible. No lo expongas ni publiques contraseñas reales.
-- Usa HTTPS en producción.
-- Usa un usuario MySQL con los privilegios mínimos necesarios; evita usar `root` desde la aplicación.
-- Protege el panel `www/admin/` y conserva las comprobaciones de permisos GM.
-- Restringe los permisos de escritura a los directorios que realmente los necesiten.
-- Mantén copias de seguridad de las bases de datos antes de actualizar.
-- Si alguna contraseña o clave real estuvo comprometida o subida al repositorio, cámbiala; quitarla del código no invalida una credencial ya expuesta.
-- Revisa las reglas de `.htaccess` al desplegar en Apache. Si usas Nginx, configura reglas equivalentes para impedir el acceso a archivos de configuración, copias de seguridad y datos privados.
+- Copia `.env.example` como `.env` y configura allí los valores privados que solicite el instalador.
+- No publiques `.env`, contraseñas, claves ni credenciales SOAP.
+- Utiliza HTTPS en producción.
+- Utiliza un usuario MySQL con privilegios mínimos; no uses `root` desde la aplicación.
+- Limita los permisos de escritura a `storage/` y `uploads/tienda/`.
+- Restringe el acceso al panel GM y utiliza una cuenta de servicio SOAP dedicada.
+- Mantén copias de seguridad antes de actualizar.
+- Cambia inmediatamente cualquier credencial que haya sido expuesta.
 
----
+## Integración con AzerothCore
 
-## Arquitectura y evolución
+La aplicación está orientada a AzerothCore WotLK 3.3.5a. Las operaciones que requieren comunicación con el reino dependen de que SOAP esté habilitado, que el hosting pueda alcanzar `SOAP_HOST` y que la cuenta de servicio tenga los permisos adecuados.
 
-La versión que está publicada en `main` sigue siendo la aplicación PHP existente, con páginas y módulos organizados en `www/`. La nueva organización modular se plantea como una evolución del proyecto y no debe confundirse con una migración ya terminada.
+La tienda realiza operaciones relacionadas con el oro del personaje y la entrega por SOAP. Debe probarse primero en un entorno de pruebas para verificar la configuración y el comportamiento de entrega y reembolso.
 
-La dirección de trabajo prevista es:
+## Limitaciones conocidas
 
-- Separar configuración, núcleo común, rutas, controladores, modelos y vistas.
-- Mantener cada módulo funcional independiente (cuentas, armería, tienda, ranking, sanciones, noticias, guías y administración).
-- Centralizar autenticación, sesiones, permisos, conexión a bases de datos y traducciones.
-- Mantener compatibilidad con AzerothCore WotLK 3.3.5a.
-- Mejorar la seguridad de formularios y operaciones sensibles.
-- Conservar las funciones existentes y aplicar cambios de base de datos mediante actualizaciones controladas y no destructivas.
-
-Las mejoras visuales solicitadas —incluida la unificación de iconos usando como referencia la armería, las rutas de imágenes de `Img/` y la presentación del uptime en días y horas— deben documentarse como terminadas únicamente cuando estén incorporadas y verificadas en el código de la versión correspondiente.
-
----
+- La armería MVC v2 presenta personajes, equipo, nivel de objeto, estadísticas y reputaciones en 2D. No incorpora el visor 3D original porque el paquete de recursos GLTF y texturas no está incluido.
+- El tema MVC no es una reproducción exacta píxel por píxel del diseño PHP original.
+- La integración debe validarse en un entorno de pruebas contra las bases MySQL y el servidor AzerothCore reales. Las pruebas locales del paquete no sustituyen esa validación.
+- La carpeta de imágenes original `Img/` no forma parte de este paquete MVC v2; si se reutilizan esos recursos, deben copiarse por separado y sus rutas deben estar configuradas en las vistas correspondientes.
 
 ## Pruebas recomendadas
 
-Después de instalar o actualizar, comprueba:
-
-1. Registro, inicio y cierre de sesión.
-2. Consulta de cuenta y personajes.
-3. Carga de la armería y visualización 3D.
-4. Ranking, sanciones y facciones.
-5. Navegación por tienda y flujo de compra en un entorno de pruebas.
-6. Noticias, reglas y guías en español e inglés.
-7. Canje de códigos y participación en rifas.
-8. Acceso al panel GM con una cuenta autorizada.
-9. Conexión SOAP, si está habilitada.
-10. Rutas de imágenes, estilos, JavaScript y visualización del estado del servidor.
-
----
+- Registro, inicio y cierre de sesión.
+- Consulta de cuenta y personajes.
+- Ranking, facciones, sanciones, perfil y armería.
+- Navegación y compra de artículos en un reino de pruebas.
+- Canje de códigos y participación en rifas.
+- Gestión de noticias y reglas en ambos idiomas.
+- Administración GM y operaciones SOAP.
+- Carga de imágenes y permisos de escritura.
+- Rutas amigables, CSS, JavaScript y favicon.
 
 ## Créditos
 
 - [AzerothCore](https://www.azerothcore.org/) — emulador del servidor.
-- [Three.js](https://threejs.org/) — renderizado 3D de la armería.
-- [Font Awesome](https://fontawesome.com/) — iconografía, cuando se utiliza.
-- [Wowhead](https://www.wowhead.com/) — referencia de recursos e iconos de objetos.
+- [PHP](https://www.php.net/) — lenguaje de la aplicación.
+- [Three.js](https://threejs.org/) — proyecto original, cuando corresponda a recursos externos reutilizados.
 
 ---
 
-**Yaniel CMS** — herramientas web para tu comunidad de World of Warcraft. 🐉
+**Yaniel CMS** — plataforma web para tu comunidad de World of Warcraft. 🐉
