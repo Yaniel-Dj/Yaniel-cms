@@ -1,185 +1,216 @@
 # Yaniel CMS
 
-Panel web de gestión para servidores privados de **World of Warcraft (AzerothCore 3.3.5a)**. Totalmente bilingüe (Español / Inglés), con tienda, noticias, reglas, rifas, códigos de regalo, guías de profesiones, panel de usuario y un completo panel de administración para GMs.
+CMS web para administrar y ofrecer servicios a servidores privados de **World of Warcraft: Wrath of the Lich King 3.3.5a**, basado en **AzerothCore**.
+
+El repositorio contiene la versión PHP publicada actualmente. La aplicación está dentro de `www/`; esa carpeta es el directorio público que debe servir Apache o Nginx. Este README distingue las funciones que ya aparecen en el código de las mejoras de arquitectura que están planificadas.
 
 ---
 
-## 📋 Características
+## Características actuales
 
-- **Autenticación SRP6** compatible con AzerothCore (login y registro).
-- **Bilingüe (ES/EN)** en todas las páginas: noticias, reglas, tienda, rifas, guías, panel GM, etc.
-- **Tienda** con categorías e items bilingües, compra con oro y envío de items por SOAP.
-- **Noticias** bilingües gestionadas desde el panel GM (`noticias_es.json` / `noticias_en.json`).
-- **Reglas** bilingües gestionadas desde el panel GM (`reglas_es.json` / `reglas_en.json`).
-- **Rifas** con compra de boletos, cuenta atrás, participantes y envío automático del premio al ganador.
-- **Códigos de regalo** de un solo uso (oro o item), con usos máximos y fecha de expiración.
-- **Guías de profesiones** bilingües (14 profesiones, niveles 1–450).
-- **Panel de usuario** con personajes, cambio de contraseña (coste en oro), historial de compras, canje de códigos y rifa.
-- **Panel GM** con gestión de items, noticias, usuarios (baneos/rangos), reglas, códigos y rifas.
-- **Caja fija** en todas las páginas con nombre de usuario, selector de idioma, botón de atrás y cerrar sesión.
-- **Diseño responsive** con temática dorada/azul y fondo personalizable.
+- **Cuentas:** registro e inicio de sesión mediante autenticación SRP6 compatible con AzerothCore.
+- **Panel de cuenta:** información de cuenta y personajes, funciones de gestión disponibles en la web e historial relacionado con la tienda.
+- **Armería:** consulta de personajes y equipamiento, con visualización 3D y recursos gráficos propios.
+- **Ranking:** página de clasificación de personajes.
+- **Sanciones:** consulta de sanciones.
+- **Facciones:** información y recuento de personajes por facción.
+- **Tienda:** catálogo de artículos, imágenes y operaciones de compra integradas con la economía del servidor.
+- **Noticias y reglas:** contenido en español e inglés.
+- **Guías:** guías de profesiones.
+- **Rifas y códigos:** páginas para participar en rifas y canjear códigos.
+- **Administración GM:** herramientas para gestionar artículos, noticias, reglas, usuarios, códigos y rifas.
+- **Idiomas:** sistema de traducciones español/inglés.
+- **Estado del servidor:** indicador de disponibilidad y tiempo activo (uptime).
+- **Interfaz:** estilos propios, recursos gráficos, cursores personalizados y diseño adaptable.
 
----
-
-## 🛠️ Requisitos
-
-- **PHP 8.0 o superior** con extensiones: `pdo_mysql`, `soap`, `gmp`, `session`, `json`.
-- **MySQL 5.7 / MariaDB 10.3 o superior**.
-- **Apache** (o Nginx) con `mod_rewrite` opcional.
-- **AzerothCore** instalado y funcionando (worldserver + authserver).
-- **SOAP habilitado** en el worldserver (`WorldServer.conf` → `SOAP.Enabled = 1`).
+Las funciones concretas disponibles dependen también de la configuración de las bases de datos y de los servicios de AzerothCore.
 
 ---
 
-## 🚀 Instalación
+## Tecnologías
 
-1. **Clona el repositorio** en la carpeta de tu servidor web (ej: `C:\laragon\www`):
+- PHP puro.
+- MySQL o MariaDB.
+- HTML, CSS y JavaScript.
+- PDO para el acceso a bases de datos.
+- GMP para las operaciones criptográficas SRP6.
+- SOAP para las operaciones que requieren comunicación con el servidor de juego.
+- Three.js y sus controles/cargadores para la visualización 3D de la armería.
+
+No se utiliza Composer en la estructura publicada actualmente.
+
+## Requisitos
+
+- PHP **8.0 o superior**.
+- Extensiones PHP necesarias según las funciones habilitadas: `pdo_mysql`, `gmp`, `soap`, `json` y `session`.
+- MySQL 5.7+ o MariaDB compatible.
+- Apache o Nginx.
+- Servidor AzerothCore WotLK 3.3.5a.
+- SOAP habilitado y configurado en AzerothCore para las funciones administrativas que lo utilicen.
+
+---
+
+## Estructura publicada del repositorio
+
+La estructura de GitHub está organizada de esta manera:
+
+```text
+Yaniel-cms/
+├── README.md
+├── Mantenimiento.html
+├── acore_shop.sql
+└── www/                         # Raíz pública de la aplicación
+    ├── .htaccess
+    ├── config.php
+    ├── index.php
+    ├── cuenta.php
+    ├── perfil.php
+    ├── armeria.php
+    ├── ranking.php
+    ├── sanciones.php
+    ├── facciones.php
+    ├── tienda.php
+    ├── noticias.php
+    ├── reglas.php
+    ├── guias.php
+    ├── rifa.php
+    ├── canjear.php
+    ├── lang.php
+    ├── lang_es.php
+    ├── lang_en.php
+    ├── noticias_es.json
+    ├── noticias_en.json
+    ├── reglas_es.json
+    ├── reglas_en.json
+    ├── admin/
+    │   ├── index.php
+    │   ├── codigos.php
+    │   ├── items.php
+    │   ├── noticias.php
+    │   ├── reglas.php
+    │   ├── rifas.php
+    │   └── usuarios.php
+    ├── ccs/                     # Nombre actual de la carpeta de estilos
+    │   ├── admin.css
+    │   ├── armeria.css
+    │   ├── base.css
+    │   ├── forms.css
+    │   ├── guias.css
+    │   ├── layout.css
+    │   ├── noticias.css
+    │   └── tienda.css
+    ├── js/
+    │   ├── armeria.js
+    │   ├── tabs.js
+    │   ├── uptime.js
+    │   ├── three.min.js
+    │   ├── three.module.js
+    │   ├── GLTFLoader.js
+    │   └── OrbitControls.js
+    ├── Img/
+    │   ├── armeria/
+    │   │   ├── 3dmodels/
+    │   │   ├── avatares/
+    │   │   ├── clases/
+    │   │   ├── facciones/
+    │   │   ├── fondo/
+    │   │   └── slots/
+    │   ├── cursor/
+    │   ├── fondo.jpeg
+    │   ├── Alianza.webp
+    │   └── Horda.webp
+    └── uploads/
+        └── tienda/
+```
+
+**Importante:** los nombres `Img/` y `ccs/` respetan las mayúsculas y la escritura que existen actualmente en GitHub. En servidores Linux las rutas distinguen mayúsculas y minúsculas. No renombres estas carpetas sin actualizar también todas las referencias PHP, CSS y JavaScript.
+
+---
+
+## Instalación
+
+1. Clona el repositorio:
 
    ```bash
-   git clone /https://github.com/Yaniel-Dj/Yaniel-cms/tree/main
+   git clone https://github.com/Yaniel-Dj/Yaniel-cms.git
    ```
 
-2. **Configura `config.php`** con tus credenciales de base de datos y SOAP:
+2. Configura Apache o Nginx para que el **document root** apunte a la carpeta `Yaniel-cms/www`. No publiques la raíz completa del repositorio como directorio web.
 
-   ```php
-   define('DB_HOST', '127.0.0.1');
-   define('DB_PORT', '3306');
-   define('DB_USER', 'root');
-   define('DB_PASS', 'tu_contraseña');
-   define('DB_NAME', 'acore_auth');
-   define('CHAR_DB_NAME', 'acore_characters');
-   define('WORLD_DB_NAME', 'acore_world');
-   define('SHOP_DB_NAME', 'acore_shop');
+3. Crea o importa las bases de datos de AzerothCore que utiliza tu instalación: autenticación, personajes, mundo y la base de datos de tienda. Revisa `acore_shop.sql` para el esquema de la tienda.
 
-   define('SOAP_HOST', '127.0.0.1');
-   define('SOAP_PORT', 7878);
-   define('SOAP_URI', 'urn:AC');
-   define('SOAP_GM_USER', 'TU_USUARIO_GM');
-   define('SOAP_GM_PASS', 'TU_CONTRASEÑA_GM');
-   ```
+4. Edita `www/config.php` y configura los datos de conexión de tu propio entorno:
+   - Host y puerto MySQL.
+   - Base de datos de autenticación.
+   - Base de datos de personajes.
+   - Base de datos del mundo.
+   - Base de datos de tienda.
+   - Parámetros de conexión SOAP y cuenta GM, cuando corresponda.
 
-3. **Coloca una imagen de fondo** en `img/fondo.jpg` (opcional).
+5. Configura los permisos de escritura únicamente para los directorios o archivos que la aplicación necesite modificar, como el área de cargas de imágenes y los archivos JSON de contenido, si se administran desde la web.
 
-4. **Asegúrate de que los archivos JSON tengan permisos de escritura**:
-   - `noticias_es.json`, `noticias_en.json`
-   - `reglas_es.json`, `reglas_en.json`
+6. Habilita y configura SOAP en AzerothCore si vas a utilizar las funciones que dependen de él.
 
-5. **Abre `http://localhost/index.php`** en el navegador.
+7. Abre el dominio o la dirección local configurada en tu servidor web.
+
+No copies credenciales de ejemplo a producción. Usa las credenciales reales de tu instalación y evita publicar secretos.
 
 ---
 
-## 📁 Estructura del proyecto
+## Configuración y seguridad
 
-```
-yaniel-cms/
-├── config.php                 # Configuración global (BD, SOAP, economía)
-├── lang.php                   # Cargador de idiomas (ES/EN)
-├── lang_es.php                # Traducciones en español
-├── lang_en.php                # Traducciones en inglés
-├── index.php                  # Página principal (login/registro/dashboard)
-├── cuenta.php                 # Panel de usuario
-├── tienda.php                 # Tienda con categorías
-├── noticias.php               # Listado público de noticias
-├── reglas.php                 # Página pública de reglas
-├── canjear.php                # Canjear códigos de regalo
-├── rifa.php                   # Rifa activa
-├── guias.php                  # Guías de profesiones
-├── personajes.php             # (Opcional) Listado de personajes
-├── cambiar_password.php       # (Opcional) Cambio de contraseña
-├── noticias_es.json           # Noticias en español
-├── noticias_en.json           # Noticias en inglés
-├── reglas_es.json             # Reglas en español
-├── reglas_en.json             # Reglas en inglés
-├── img/
-│   └── fondo.jpg              # Imagen de fondo
-├── css/
-│   ├── base.css
-│   ├── layout.css
-│   ├── forms.css
-│   ├── noticias.css
-│   ├── tienda.css
-│   ├── admin.css
-│   └── guias.css
-├── js/
-│   ├── tabs.js
-│   └── uptime.js
-└── admin/
-    ├── index.php              # Panel GM (pestañas)
-    ├── items.php              # Gestión de items
-    ├── noticias.php           # Gestión de noticias
-    ├── usuarios.php           # Gestión de usuarios
-    ├── reglas.php             # Gestión de reglas
-    ├── codigos.php            # Gestión de códigos
-    └── rifas.php              # Gestión de rifas
-```
+- `www/config.php` contiene configuración sensible. No lo expongas ni publiques contraseñas reales.
+- Usa HTTPS en producción.
+- Usa un usuario MySQL con los privilegios mínimos necesarios; evita usar `root` desde la aplicación.
+- Protege el panel `www/admin/` y conserva las comprobaciones de permisos GM.
+- Restringe los permisos de escritura a los directorios que realmente los necesiten.
+- Mantén copias de seguridad de las bases de datos antes de actualizar.
+- Si alguna contraseña o clave real estuvo comprometida o subida al repositorio, cámbiala; quitarla del código no invalida una credencial ya expuesta.
+- Revisa las reglas de `.htaccess` al desplegar en Apache. Si usas Nginx, configura reglas equivalentes para impedir el acceso a archivos de configuración, copias de seguridad y datos privados.
 
 ---
 
-## 🔐 Seguridad
+## Arquitectura y evolución
 
-- Cambia `DB_PASS`, `SOAP_GM_USER` y `SOAP_GM_PASS` por credenciales seguras.
-- Habilita HTTPS en producción.
-- No expongas `config.php` públicamente (colócalo fuera del webroot si es posible).
-- Revisa los permisos de escritura de los archivos JSON.
-- Limita el acceso a `admin/` por IP si es necesario.
+La versión que está publicada en `main` sigue siendo la aplicación PHP existente, con páginas y módulos organizados en `www/`. La nueva organización modular se plantea como una evolución del proyecto y no debe confundirse con una migración ya terminada.
 
----
+La dirección de trabajo prevista es:
 
-## 🎮 Uso
+- Separar configuración, núcleo común, rutas, controladores, modelos y vistas.
+- Mantener cada módulo funcional independiente (cuentas, armería, tienda, ranking, sanciones, noticias, guías y administración).
+- Centralizar autenticación, sesiones, permisos, conexión a bases de datos y traducciones.
+- Mantener compatibilidad con AzerothCore WotLK 3.3.5a.
+- Mejorar la seguridad de formularios y operaciones sensibles.
+- Conservar las funciones existentes y aplicar cambios de base de datos mediante actualizaciones controladas y no destructivas.
 
-### Usuario
-- Regístrate o inicia sesión.
-- Accede a **Mi Cuenta** para ver personajes, cambiar contraseña, historial de compras, canjear códigos y participar en rifas.
-- Compra en la **Tienda** (solo con personajes desconectados).
-- Consulta **Noticias**, **Reglas** y **Guías**.
-
-### GM
-- Accede a `admin/index.php` (requiere `gmlevel >= 3`).
-- Gestiona **items**, **noticias**, **usuarios**, **reglas**, **códigos** y **rifas**.
-- Los cambios se guardan en la base de datos o en los archivos JSON correspondientes.
+Las mejoras visuales solicitadas —incluida la unificación de iconos usando como referencia la armería, las rutas de imágenes de `Img/` y la presentación del uptime en días y horas— deben documentarse como terminadas únicamente cuando estén incorporadas y verificadas en el código de la versión correspondiente.
 
 ---
 
-## 🧪 Pruebas
+## Pruebas recomendadas
 
-1. Regístrate, inicia sesión y compra un item.
-2. Canjea un código de regalo.
-3. Participa en una rifa.
-4. Cambia de idioma con los botones ES/EN y verifica que todo se traduce.
-5. Entra al panel GM y gestiona items, noticias, usuarios, reglas, códigos y rifas.
+Después de instalar o actualizar, comprueba:
 
----
-
-## 📝 Notas
-
-- El oro se almacena en **cobre** en la base de datos. `COBRE_POR_ORO = 10000`.
-- Las fechas se muestran con `fechaBonita()` en español o inglés según el idioma.
-- Los códigos de regalo y las rifas son **desechables** (una vez usados/finalizados, no se pueden reutilizar).
-- Los archivos `noticias.json` y `reglas.json` (antiguos) pueden eliminarse; ahora se usan `noticias_es.json`, `noticias_en.json`, `reglas_es.json` y `reglas_en.json`.
-- `personajes.php` y `cambiar_password.php` son redundantes si usas `cuenta.php` (que ya incluye esas funciones). Puedes eliminarlos si no los necesitas.
+1. Registro, inicio y cierre de sesión.
+2. Consulta de cuenta y personajes.
+3. Carga de la armería y visualización 3D.
+4. Ranking, sanciones y facciones.
+5. Navegación por tienda y flujo de compra en un entorno de pruebas.
+6. Noticias, reglas y guías en español e inglés.
+7. Canje de códigos y participación en rifas.
+8. Acceso al panel GM con una cuenta autorizada.
+9. Conexión SOAP, si está habilitada.
+10. Rutas de imágenes, estilos, JavaScript y visualización del estado del servidor.
 
 ---
 
-## 📄 Licencia
+## Créditos
 
-Este proyecto está bajo la licencia **MIT**. Puedes usarlo, modificarlo y distribuirlo libremente, siempre que se mantenga el aviso de copyright.
-
----
-
-## 👨‍💻 Autor
-
-**Yaniel**  
-Proyecto: **Yaniel CMS**  
-Repositorio: [https://github.com/Yaniel-Dj/yaniel-cms](https://github.com/Yaniel-Dj/Yaniel-cms)
+- [AzerothCore](https://www.azerothcore.org/) — emulador del servidor.
+- [Three.js](https://threejs.org/) — renderizado 3D de la armería.
+- [Font Awesome](https://fontawesome.com/) — iconografía, cuando se utiliza.
+- [Wowhead](https://www.wowhead.com/) — referencia de recursos e iconos de objetos.
 
 ---
 
-## 🙏 Agradecimientos
-
-- [AzerothCore](https://www.azerothcore.org/) por el servidor.
-- [Font Awesome](https://fontawesome.com/) por los iconos.
-- [Wowhead](https://www.wowhead.com/) por los iconos de items.
-
----
-
-**¡Disfruta de tu servidor!** 🐉⚔️
+**Yaniel CMS** — herramientas web para tu comunidad de World of Warcraft. 🐉
