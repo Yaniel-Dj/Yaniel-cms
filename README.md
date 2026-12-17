@@ -1,64 +1,45 @@
-# Yaniel CMS
+# Yaniel CMS MVC — PHP + MySQL para AzerothCore
 
-Portal web MVC en PHP para un reino **World of Warcraft: Wrath of the Lich King 3.3.5a** basado en AzerothCore.
+Este paquete se extrae directamente en `public_html`: `index.php` y `install.php` están en la raíz. Usa MVC propio en PHP y no requiere Composer ni frameworks.
+
+## Instalación / actualización
+
+1. Haz copia de seguridad del sitio y de las bases de datos antes de reemplazar archivos.
+2. Extrae el ZIP en la raíz del dominio.
+3. Para una instalación nueva, abre `/install.php` y configura las bases `acore_auth`, `acore_characters`, `acore_world`, `acore_shop`, el servidor y SOAP.
+4. Para actualizar una instalación MVC anterior, conserva `.env`, `storage/content/` y `uploads/tienda/`; reemplaza el código y abre `/install.php` → **Actualizar tablas del CMS**.
+5. En el instalador prueba **bases MySQL** y **SOAP**. Después cierra sesión y vuelve a entrar con la cuenta GM.
+6. No importes el volcado histórico `acore_shop.sql` sobre una base que ya contenga datos: ese archivo incluye `DROP TABLE`.
 
 ## Módulos
-- Inicio con estado del reino, uptime y temporizador de Conquista del Invierno.
-- Registro e inicio de sesión compatibles con SRP6 de AzerothCore.
-- Mi cuenta: personajes, cambio de contraseña, historial de compras, canje de códigos y rifas. La recuperación de personajes no forma parte de esta versión.
-- Tienda con catálogo, imágenes, compras y entrega mediante SOAP.
-- Armería pública con equipo, estadísticas y reputaciones.
-- Noticias, reglas, guías bilingües, facciones, rankings y sanciones.
-- Panel GM para administrar contenido, tienda, cuentas, rangos, sanciones, códigos y rifas.
 
-## Estructura real del repositorio
-
-El punto de entrada (index.php), el instalador (install.php) y el router (router.php) están en la **raíz del repositorio**. No se utiliza una carpeta www/.
-
-- **app/**: controladores, núcleo, modelos, servicios, soporte y vistas MVC.
-- **assets/**: CSS y JavaScript.
-- **database/**: migraciones y datos iniciales JSON.
-- **storage/**: contenido, registros y copias de seguridad.
-- **tests/**: pruebas de humo, cuenta, armería, contenido y Wintergrasp.
-- **Img/**: recursos gráficos originales, iconos de razas y clases y recursos de armería. **Conservar esta carpeta y su contenido.**
-- **uploads/tienda/**: imágenes subidas para los productos. **Conservar esta carpeta y sus imágenes.**
-
-Los archivos históricos SQL que ya existan en el repositorio deben conservarse. Las migraciones nuevas del CMS se mantienen separadas en database/migrations/.
+- Inicio, registro e inicio de sesión SRP6 compatible con AzerothCore.
+- Mi cuenta con cinco pestañas: personajes, cambio de contraseña, historial, canjear código y rifa actual; la recuperación de personajes ya no forma parte del apartado.
+- Tienda con pago en oro del personaje desconectado, correo de entrega por SOAP y reembolso ante un fallo de entrega confirmado.
+- Panel GM: artículos e imágenes, noticias y reglas ES/EN con alta/edición/eliminación, cuentas, rangos GM, baneos de cuentas y personajes, códigos de canje y rifas.
+- Canje de códigos en oro u objetos.
+- 14 guías de profesiones WotLK 1–450 en español e inglés.
+- Facciones, ranking, sanciones públicas, perfil y armería 2D con equipo, estadísticas y reputaciones.
+- Temporizador de Conquista del Invierno sincronizado con los estados de batalla de AzerothCore.
 
 ## Requisitos
-- PHP 8.1 o superior.
-- MySQL o MariaDB.
-- Extensiones PHP: pdo_mysql, gmp, soap, gd, mbstring, fileinfo, json y session.
-- Apache con mod_rewrite.
-- Permisos de escritura sólo en los directorios que la aplicación necesita, especialmente storage/ y uploads/tienda/.
-- Acceso a las bases de datos de AzerothCore: auth, characters, world y la base configurada para la tienda.
-- SOAP habilitado y accesible desde el servidor web para las funciones que interactúan con el reino.
 
-## Instalación y actualización
-1. Haz una copia de seguridad de los archivos y las bases de datos.
-2. Configura las variables de entorno usando .env.example como referencia; guarda las credenciales reales en .env y nunca las publiques.
-3. Sube el contenido del proyecto manteniendo la estructura de carpetas de este repositorio.
-4. Para una instalación nueva, abre /install.php y configura las conexiones, el servidor y SOAP.
-5. Ejecuta sólo las migraciones correspondientes a la versión instalada.
-6. Prueba inicio de sesión, armería, tienda, SOAP, sanciones, panel GM y temporizador antes de habilitarlo en producción.
+PHP 8.1+, `pdo_mysql`, `gmp`, `soap`, `gd`, `mbstring`, `fileinfo`, `json` y `session`; Apache con `mod_rewrite`; permisos de escritura en `storage/` y `uploads/tienda/`. Para fotos, configura `upload_max_filesize` y `post_max_size` en al menos 5 MB (8 MB recomendado).
 
-**Precaución SQL:** no importes volcados históricos sobre una base de datos que ya contenga información sin revisar su contenido; pueden incluir instrucciones destructivas como DROP TABLE.
+SOAP de AzerothCore debe estar habilitado, permitir la IP del hosting y utilizar una cuenta GM de servicio con permisos de administrador y `RealmID = -1`. `SOAP_HOST` debe ser accesible desde el servidor donde corre PHP.
 
-## Temporizador de Conquista del Invierno
+## Límites conocidos y seguridad
 
-El contador lee los estados persistidos por AzerothCore en la tabla worldstates de la base World:
-- **entry = 3781**: tiempo restante de la batalla, almacenado en milisegundos.
-- **entry = 3801**: indica si la batalla está activa.
+- La armería incluida muestra equipo, item level, estadísticas y reputaciones; no incluye el visor 3D original porque el repositorio público recuperable no contiene los modelos GLTF ni sus texturas.
+- El tema MVC no es una reproducción píxel por píxel del diseño original.
+- La integración debe probarse en staging contra tu MySQL y AzerothCore real. El entorno que generó el ZIP no tiene `pdo_mysql`, `gmp`, `soap` ni `gd`, así que no afirmamos haber ejecutado compras/canjes/baneos/subidas contra tu reino.
+- Conserva el sitio PHP original como respaldo. No subas `.env` a Git y cambia cualquier credencial que haya sido expuesta anteriormente.
 
-Conquista del Invierno debe estar habilitada en la configuración del reino (Wintergrasp.Enable = 1) y el usuario MySQL del CMS necesita permiso de lectura sobre worldstates. El contador refleja los valores del servidor; no reemplaza la configuración ni el sistema de eventos de AzerothCore.
 
-## Seguridad y mantenimiento
-- Usa HTTPS y contraseñas robustas.
-- Mantén APP_DEBUG=false en producción.
-- Usa credenciales MySQL con privilegios mínimos y una cuenta SOAP dedicada.
-- No subas .env, contraseñas, tokens ni copias de seguridad.
-- Conserva Img/ y uploads/tienda/ al actualizar el código.
-- Haz respaldo y prueba los cambios en un entorno de pruebas antes de producción.
+### Mi cuenta
 
-## Repositorio
-[Yaniel-Dj/Yaniel-cms](https://github.com/Yaniel-Dj/Yaniel-cms)
+La ruta `/cuenta` conserva cinco pestañas: personajes, cambio de contraseña, historial de compras, canje de código y rifa actual. La recuperación de personajes se retiró de la interfaz y de sus acciones. La presentación está en `app/Views/account/index.php`, los estilos en `assets/css/account.css` y el contador de la rifa en `assets/js/account.js`. Las operaciones usan `AccountController`, `AccountService`, `RaffleService` y `GiftCodeService`.
+
+### Temporizador de Conquista del Invierno
+
+El inicio muestra la cuenta atrás que guarda AzerothCore en `acore_world.worldstates`: `entry=3781` contiene el tiempo restante en milisegundos y `entry=3801` indica si la batalla está activa. El reino debe tener `Wintergrasp.Enable = 1` y el usuario MySQL del CMS debe poder leer `worldstates`. No se añade ni modifica ninguna tabla.
