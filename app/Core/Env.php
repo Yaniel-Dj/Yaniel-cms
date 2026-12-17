@@ -63,7 +63,6 @@ final class Env
         if ($value === null || trim($value) === '') {
             throw new \RuntimeException('Falta una variable de entorno requerida: ' . $name);
         }
-
         return $value;
     }
 

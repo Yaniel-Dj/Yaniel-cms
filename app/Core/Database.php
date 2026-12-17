@@ -50,7 +50,7 @@ final class Database
                 PDO::ATTR_TIMEOUT => 5,
             ]);
         } catch (PDOException $exception) {
-            // Keep connection details and credentials out of browser responses.
+            // No se propagan credenciales, host ni detalles del servidor al navegador.
             error_log(sprintf('[database:%s] %s', $name, $exception->getMessage()));
             throw new RuntimeException('No se pudo conectar con la base de datos.');
         }
