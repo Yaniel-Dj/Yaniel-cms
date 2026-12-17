@@ -16,7 +16,6 @@ spl_autoload_register(static function (string $class): void {
 
     $relative = substr($class, strlen($prefix));
     $file = YANIEL_ROOT . '/app/' . str_replace('\\', '/', $relative) . '.php';
-
     if (is_file($file)) {
         require $file;
     }
@@ -28,7 +27,6 @@ date_default_timezone_set(Env::get('APP_TIMEZONE', 'America/Havana') ?? 'America
 
 $environment = Env::get('APP_ENV', 'production');
 $debug = Env::bool('APP_DEBUG', false) && $environment !== 'production';
-
 ini_set('display_errors', $debug ? '1' : '0');
 ini_set('display_startup_errors', $debug ? '1' : '0');
 ini_set('log_errors', '1');
@@ -41,7 +39,6 @@ ini_set('error_log', rtrim($logDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPAR
 
 set_exception_handler(static function (Throwable $exception) use ($debug): void {
     error_log((string) $exception);
-
     if (!headers_sent()) {
         http_response_code(500);
         header('Content-Type: text/html; charset=UTF-8');
