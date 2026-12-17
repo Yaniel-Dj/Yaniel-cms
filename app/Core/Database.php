@@ -21,16 +21,26 @@ final class Database
 
     public static function connection(string $name = 'auth'): PDO
     {
-        if (!isset(self::DATABASES[$name])) throw new RuntimeException('Conexión de base de datos no permitida.');
-        if (isset(self::$connections[$name])) return self::$connections[$name];
+        if (!isset(self::DATABASES[$name])) {
+            throw new RuntimeException('Conexión de base de datos no permitida.');
+        }
+
+        if (isset(self::$connections[$name])) {
+            return self::$connections[$name];
+        }
 
         $host = Env::required('DB_HOST');
         $port = Env::get('DB_PORT', '3306');
         $database = Env::required(self::DATABASES[$name]);
         $username = Env::required('DB_USERNAME');
         $password = Env::required('DB_PASSWORD');
-        if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) throw new RuntimeException('Nombre de base de datos no válido en la configuración.');
+
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
+            throw new RuntimeException('Nombre de base de datos no válido en la configuración.');
+        }
+
         $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $database);
+
         try {
             self::$connections[$name] = new PDO($dsn, $username, $password, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -40,11 +50,16 @@ final class Database
                 PDO::ATTR_TIMEOUT => 5,
             ]);
         } catch (PDOException $exception) {
+            // Keep connection details and credentials out of browser responses.
             error_log(sprintf('[database:%s] %s', $name, $exception->getMessage()));
             throw new RuntimeException('No se pudo conectar con la base de datos.');
         }
+
         return self::$connections[$name];
     }
 
-    public static function closeAll(): void { self::$connections = []; }
+    public static function closeAll(): void
+    {
+        self::$connections = [];
+    }
 }
