@@ -1,0 +1,79 @@
+<?php
+declare(strict_types=1);
+
+namespace Yaniel\Controllers;
+
+use Throwable;
+use Yaniel\Core\{Auth, Flash, Guard, Http, Translator, View};
+use Yaniel\Models\{CharacterRepository, RaffleRepository, ShopRepository};
+use Yaniel\Services\{AccountService, GiftCodeService, RaffleService};
+
+final class AccountController
+{
+    private const VALID_TABS = ['personajes', 'password', 'historial', 'canjear', 'rifa'];
+
+    public function action(): void
+    {
+        Guard::login();
+        Guard::post();
+        $accountId = (int) Auth::id();
+        $operationKey = (string) ($_POST['_operation'] ?? '');
+        $type = (string) ($_POST['action'] ?? '');
+        $tab = 'personajes';
+        try {
+            switch ($type) {
+                case 'change_password':
+                    $tab = 'password';
+                    [$ok, $message] = (new AccountService())->changePassword($accountId,(int) ($_POST['char_guid'] ?? 0),(string) ($_POST['pass_actual'] ?? ''),(string) ($_POST['pass_nueva'] ?? ''),(string) ($_POST['pass_nueva2'] ?? ''),$operationKey);
+                    break;
+                case 'buy_raffle_ticket':
+                    $tab = 'rifa';
+                    [$ok, $message] = (new RaffleService())->buy($accountId,(int) ($_POST['char_guid_rifa'] ?? 0),(int) ($_POST['cantidad'] ?? 1),$operationKey);
+                    break;
+                case 'redeem_code':
+                    $tab = 'canjear';
+                    [$ok, $message] = (new GiftCodeService())->redeem($accountId,(int) ($_POST['char_guid_canjear'] ?? 0),(string) ($_POST['codigo'] ?? ''));
+                    break;
+                default:
+                    $ok = false; $message = 'Acción no válida.';
+                    $postedTab = (string) ($_POST['return_tab'] ?? 'personajes');
+                    $tab = in_array($postedTab, self::VALID_TABS, true) ? $postedTab : 'personajes';
+                    break;
+            }
+        } catch (Throwable $error) {
+            error_log('[account:action] ' . $error->getMessage());
+            $ok = false;
+            $message = 'No se pudo completar la operación. Revisa los datos e inténtalo de nuevo.';
+        }
+        Flash::set($ok ? 'success' : 'error', (string) $message);
+        Http::redirect('/cuenta?tab=' . rawurlencode($tab));
+    }
+
+    public function index(): void
+    {
+        Guard::login();
+        $accountId = (int) Auth::id();
+        $characters = []; $purchases = []; $raffle = null; $participants = [];
+        try { $characters = (new CharacterRepository())->forAccount($accountId); }
+        catch (Throwable $error) { error_log('[account:characters] ' . $error->getMessage()); }
+        try { $purchases = array_slice((new ShopRepository())->purchaseHistory($accountId), 0, 10); }
+        catch (Throwable $error) { error_log('[account:purchases] ' . $error->getMessage()); }
+        try {
+            $raffleRepository = new RaffleRepository();
+            $raffle = $raffleRepository->activeForAccountPage();
+            if ($raffle !== null) $participants = $raffleRepository->participants((int) $raffle['id']);
+        } catch (Throwable $error) { error_log('[account:raffles] ' . $error->getMessage()); }
+        $tab = (string) ($_GET['tab'] ?? 'personajes');
+        if (!in_array($tab, self::VALID_TABS, true)) $tab = 'personajes';
+        $language = Translator::lang();
+        $raffleName = (string) ($raffle['item_nombre'] ?? '');
+        if ($raffle !== null && $language === 'en' && !empty($raffle['item_nombre_en'])) $raffleName = (string) $raffle['item_nombre_en'];
+        $deadline = $raffle !== null ? strtotime((string) ($raffle['fecha_fin'] ?? '')) : false;
+        View::render('account/index', [
+            'pageTitle' => Translator::t('my_account'),'pageStylesheets' => ['/assets/css/account.css'],'pageScripts' => ['/assets/js/account.js'],
+            'characters' => $characters,'purchases' => $purchases,'raffle' => $raffle,'raffleName' => $raffleName,
+            'raffleDeadlineMs' => $deadline !== false ? $deadline * 1000 : 0,'participants' => $participants,'activeTab' => $tab,
+            'passwordOperationKey' => bin2hex(random_bytes(24)),'raffleOperationKey' => bin2hex(random_bytes(24)),'flash' => Flash::take(),
+        ]);
+    }
+}
