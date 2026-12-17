@@ -1,0 +1,3 @@
+<?php use Yaniel\Core\Http; ?>
+<section class="page-heading"><div class="eyebrow">COMUNIDAD DEL REINO</div><h1><?= Http::escape($contentTitle) ?></h1></section>
+<?php if(empty($rows)): ?><div class="empty">No hay contenido publicado todavía.</div><?php else: ?><div class="content-list"><?php foreach($rows as $row): ?><article class="panel content-card"><div class="eyebrow"><?= Http::escape($row['fecha']??'') ?> · <?= Http::escape($row['autor']??'') ?></div><h2><?= Http::escape($row['titulo']??'') ?></h2><div class="content-body"><?= nl2br(Http::escape($row['contenido']??'')) ?></div></article><?php endforeach; ?></div><?php endif; ?>
