@@ -1,0 +1,75 @@
+<?php
+declare(strict_types=1);
+
+// Front controller for shared hosting (public_html / document root).
+// Keep app/, storage/, database/ and tests/ blocked by .htaccess.
+require __DIR__ . '/app/bootstrap.php';
+
+use Yaniel\Core\{Router,Http};
+use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, PublicPageController, RaffleController, RedeemController, ShopController};
+
+$router = new Router();
+$home = new HomeController();
+$auth = new AuthController();
+$account = new AccountController();
+$shop = new ShopController();
+$raffle = new RaffleController();
+$redeem = new RedeemController();
+$pages = new PublicPageController();
+$armory = new ArmoryController();
+$admin = new AdminController();
+
+$router->get('/', [$home, 'index']);
+$router->post('/login', [$auth, 'login']);
+$router->post('/register', [$auth, 'register']);
+$router->post('/logout', [$auth, 'logout']);
+$router->get('/cuenta', [$account, 'index']);
+$router->post('/cuenta/accion', [$account, 'action']);
+$router->get('/tienda', [$shop, 'index']);
+$router->post('/tienda/comprar', [$shop, 'purchase']);
+$router->get('/rifa', [$raffle, 'index']);
+$router->post('/rifa/comprar', [$raffle, 'buy']);
+$router->get('/canjear', [$redeem, 'index']);
+$router->post('/canjear', [$redeem, 'redeem']);
+$router->get('/noticias', [$pages, 'news']);
+$router->get('/reglas', [$pages, 'rules']);
+$router->get('/guias', [$pages, 'guides']);
+$router->get('/facciones', [$pages, 'factions']);
+$router->get('/ranking', [$pages, 'ranking']);
+$router->get('/sanciones', [$pages, 'sanctions']);
+$router->get('/perfil', [$pages, 'profile']);
+$router->get('/armeria', [$armory, 'index']);
+
+// Compatibility for bookmarks and links from the original standalone PHP website.
+$legacyPages = [
+    '/index.php' => '/', '/cuenta.php' => '/cuenta', '/tienda.php' => '/tienda',
+    '/rifa.php' => '/rifa', '/canjear.php' => '/canjear', '/noticias.php' => '/noticias',
+    '/reglas.php' => '/reglas', '/guias.php' => '/guias', '/facciones.php' => '/facciones',
+    '/ranking.php' => '/ranking', '/sanciones.php' => '/sanciones', '/armeria.php' => '/armeria',
+    '/perfil.php' => '/perfil',
+];
+foreach ($legacyPages as $legacyPath => $newPath) {
+    $router->get($legacyPath, static function () use ($newPath): void {
+        $query = (string)($_SERVER['QUERY_STRING'] ?? '');
+        Http::redirect($newPath . ($query !== '' ? '?' . $query : ''), 302);
+    });
+}
+$legacyAdminTabs = [
+    '/admin/index.php' => 'items', '/admin/items.php' => 'items',
+    '/admin/noticias.php' => 'noticias', '/admin/reglas.php' => 'reglas',
+    '/admin/usuarios.php' => 'usuarios', '/admin/codigos.php' => 'codigos',
+    '/admin/rifas.php' => 'rifas',
+];
+foreach ($legacyAdminTabs as $legacyPath => $tabName) {
+    $router->get($legacyPath, static function () use ($tabName): void {
+        Http::redirect('/admin?tab=' . rawurlencode($tabName), 302);
+    });
+}
+$router->get('/admin', [$admin, 'index']);
+$router->post('/admin/accion', [$admin, 'action']);
+$router->get('/salud', static function (): void {
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['application' => 'Yaniel CMS MVC', 'status' => 'ok'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+});
+
+$router->dispatch();
