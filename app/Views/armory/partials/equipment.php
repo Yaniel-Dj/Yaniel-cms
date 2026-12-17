@@ -1,0 +1,41 @@
+<?php
+use Yaniel\Core\Http;
+use Yaniel\Support\ArmoryPresenter;
+
+$slotGroups = ArmoryPresenter::slotGroups();
+$modelPath = ArmoryPresenter::modelPath((int) $character['race'], (int) ($character['gender'] ?? 0));
+?>
+<section class="equipment-wrapper" aria-label="Equipo del personaje">
+  <div class="equipment-grid">
+    <div class="gear-column left" aria-label="Equipo izquierdo">
+      <?php foreach ($slotGroups['left'] as $slot): ?>
+        <?php require __DIR__ . '/equipment-slot.php'; ?>
+      <?php endforeach; ?>
+    </div>
+
+    <div
+      class="gear-center-spacer"
+      id="contenedor-3d"
+      data-model-path="<?= Http::escape($modelPath) ?>"
+      data-character-name="<?= Http::escape($character['name']) ?>"
+      aria-label="Modelo 3D del personaje"
+    >
+      <div class="spinner-3d" id="loader-3d">
+        <div class="ring"></div>
+        <span>Cargando modelo 3D…</span>
+      </div>
+    </div>
+
+    <div class="gear-column right" aria-label="Equipo derecho">
+      <?php foreach ($slotGroups['right'] as $slot): ?>
+        <?php require __DIR__ . '/equipment-slot.php'; ?>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+  <div class="bottom-slots" aria-label="Armas y equipo a distancia">
+    <?php foreach ($slotGroups['bottom'] as $slot): ?>
+      <?php require __DIR__ . '/equipment-slot.php'; ?>
+    <?php endforeach; ?>
+  </div>
+</section>
