@@ -1,0 +1,23 @@
+# Estado de migración — Yaniel CMS MVC
+
+Este archivo remite al estado actualizado del paquete. Consulta `ESTADO-MIGRACION.md` y `README-INSTALACION.md` para el inventario de módulos, correcciones aplicadas, requisitos y límites de verificación.
+
+## Correcciones incluidas en esta revisión
+
+- Panel GM: reconocimiento de nivel GM sin RealmID codificado y persistencia del valor de acción en los formularios que usan botones con `name`.
+- Gestión bilingüe ES/EN de noticias y reglas: crear, editar y eliminar.
+- Administración de cuentas y personajes: ban, desban, rangos GM y expulsión por SOAP cuando procede.
+- Códigos de regalo: alta, activación/desactivación, eliminación y canje en oro u objetos.
+- Tienda: compra con oro del personaje, reserva anti-repetición, envío SOAP y devolución cuando la entrega falla y se confirma el reembolso.
+- Fotografías de artículos: validación MIME/tamaño/dimensiones, conversión JPG, previsualización, sustitución y eliminación.
+- Mi cuenta: cinco pestañas funcionales (personajes, cambio de contraseña, historial, canjear código y rifa actual). La recuperación de personajes se eliminó de la interfaz y de las acciones.
+- Guías bilingües de 14 profesiones, armería con equipo, estadísticas y reputaciones, y temporizador de Conquista del Invierno sincronizado con `acore_world.worldstates`.
+- Instalador con migraciones aditivas, recuperación de JSON antiguos vacíos y diagnóstico de las cuatro bases de datos y SOAP.
+
+## Límites conocidos
+
+- La armería no incluye el visor 3D original porque el repositorio público recuperable no contiene los modelos GLTF y sus texturas.
+- El tema MVC no es una reproducción píxel por píxel del sitio original.
+- La entrega no puede afirmar una prueba de integración contra el AzerothCore real: el entorno de construcción no dispone de `pdo_mysql`, `gmp`, `soap` ni `gd`.
+
+Haz copia de seguridad y ejecuta `install.php` → **Actualizar tablas del CMS** antes de probar. No importes el dump histórico `acore_shop.sql` sobre una base que ya tenga datos.
