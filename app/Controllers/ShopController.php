@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Yaniel\Controllers;
 use Throwable;
-use Yaniel\Core\{Auth,Flash,Guard,Http,Translator,View};
+use Yaniel\Core\{Auth,Env,Flash,Guard,Http,Translator,View};
 use Yaniel\Models\{CharacterRepository,ShopRepository};
 use Yaniel\Services\ShopPurchaseService;
 final class ShopController
