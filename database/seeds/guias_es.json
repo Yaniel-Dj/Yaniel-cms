@@ -1,0 +1,629 @@
+[
+  {
+    "slug": "mineria",
+    "nombre": "Minería",
+    "icono": "⛏",
+    "color": "#b8923e",
+    "niveles": [
+      {
+        "rango": "1–65",
+        "zonas": "Durotar, Dun Morogh, Elwynn, Teldrassil, Mulgore y Tirisfal",
+        "consejo": "Cobre. Funde hasta ~25 y continúa minando. Prioriza cuevas y recorridos circulares cerca de las montañas."
+      },
+      {
+        "rango": "65–125",
+        "zonas": "Los Baldíos, Mil Agujas, Crestagrana y Bosque de Argénteos",
+        "consejo": "Estaño y algo de plata. Funde bronce (cobre + estaño) para acelerar el tramo inicial."
+      },
+      {
+        "rango": "125–175",
+        "zonas": "Tierras Altas de Arathi, Mil Agujas y Tierras del Interior",
+        "consejo": "Hierro; el oro aparece asociado a vetas de hierro. Arathi tiene rutas cómodas."
+      },
+      {
+        "rango": "175–245",
+        "zonas": "Arathi, Tierras del Interior, Feralas y Tanaris",
+        "consejo": "Mithril como mineral principal; veraplata en vetas poco frecuentes. Recorre los bordes montañosos."
+      },
+      {
+        "rango": "245–275",
+        "zonas": "Frondavil, Cráter de Un’Goro y Silithus",
+        "consejo": "Comienza el torio. Frondavil es más tranquilo; Un’Goro tiene más vetas y más enemigos."
+      },
+      {
+        "rango": "275–300",
+        "zonas": "Silithus, Frondavil y Tierras de la Peste del Este",
+        "consejo": "Torio enriquecido y vetas de torio. Alterna Silithus y Frondavil según la población."
+      },
+      {
+        "rango": "300–325",
+        "zonas": "Península del Fuego Infernal y Marisma de Zangar",
+        "consejo": "Aprende Gran Maestro en Terrallende. Empieza con hierro vil; fundir puede ayudar al principio."
+      },
+      {
+        "rango": "325–350",
+        "zonas": "Nagrand, Espina de Sangre y Marisma de Zangar",
+        "consejo": "Hierro vil hasta alrededor de 340 y después adamantita. Las cuevas de Nagrand son útiles."
+      },
+      {
+        "rango": "350–375",
+        "zonas": "Nagrand, Valle Sombraluna y Espina de Sangre",
+        "consejo": "Adamantita y adamantita enriquecida. Ten cuidado con enemigos de nivel alto en Sombraluna."
+      },
+      {
+        "rango": "375–400",
+        "zonas": "Tundra Boreal y Fiordo Aquilonal",
+        "consejo": "Aprende Gran Maestro en Rasganorte y recolecta cobalto por rutas circulares."
+      },
+      {
+        "rango": "400–425",
+        "zonas": "Cuenca de Sholazar, Zul’Drak y Colinas Pardas",
+        "consejo": "Saronita. Sholazar permite recorrer muchos puntos de aparición; guarda el titanio."
+      },
+      {
+        "rango": "425–450",
+        "zonas": "Sholazar, Corona de Hielo y Cumbres Tormentosas",
+        "consejo": "Continúa con saronita hasta 450. El titanio es escaso y útil para fabricar objetos de alto nivel."
+      }
+    ]
+  },
+  {
+    "slug": "herboristeria",
+    "nombre": "Herboristería",
+    "icono": "🌿",
+    "color": "#5a8a5e",
+    "niveles": [
+      {
+        "rango": "1–70",
+        "zonas": "Zonas iniciales de ambas facciones",
+        "consejo": "Hierba paz y hoja de plata. Sigue los bordes de las zonas y recoge cada planta visible."
+      },
+      {
+        "rango": "70–115",
+        "zonas": "Mulgore, Los Baldíos, Argénteos y Loch Modan",
+        "consejo": "Raíz de tierra y marregal. Los Baldíos ofrece recorridos largos y sencillos."
+      },
+      {
+        "rango": "115–160",
+        "zonas": "Los Baldíos, Ashenvale, Trabalomas y Mil Agujas",
+        "consejo": "Brezospina y estrangulapoto. Cambia a Ashenvale cuando las plantas verdes dejen de subir."
+      },
+      {
+        "rango": "160–210",
+        "zonas": "Desolace, Tuercespina, Feralas y Tierras del Interior",
+        "consejo": "Mostacho de Khadgar y fuego solar. Recorre las costas y caminos interiores."
+      },
+      {
+        "rango": "210–245",
+        "zonas": "Feralas, Tierras del Interior y Tuercespina",
+        "consejo": "Hierba de ensueño y solea. Feralas suele tener buena densidad de nodos."
+      },
+      {
+        "rango": "245–280",
+        "zonas": "Feralas, Tuercespina y Tierras del Interior",
+        "consejo": "Solea y hierba de ensueño. Guarda materiales si también subes Alquimia."
+      },
+      {
+        "rango": "280–300",
+        "zonas": "Frondavil, Un’Goro y Silithus",
+        "consejo": "Gromsanguina, sansam dorado y hierba del sol. Elige rutas seguras si vas solo."
+      },
+      {
+        "rango": "300–325",
+        "zonas": "Península del Fuego Infernal y Marisma de Zangar",
+        "consejo": "Aprende Gran Maestro. Recolecta hierba vil y capuchina de setelo según tu habilidad."
+      },
+      {
+        "rango": "325–350",
+        "zonas": "Nagrand y Bosque de Terokkar",
+        "consejo": "Hierba vil y cardo de maná. Nagrand es práctico para recorrer el mapa en círculo."
+      },
+      {
+        "rango": "350–375",
+        "zonas": "Nagrand y Tormenta Abisal",
+        "consejo": "Cardo de maná y gloria de ensueño. Mantén la ruta y evita campamentos de enemigos."
+      },
+      {
+        "rango": "375–400",
+        "zonas": "Tundra Boreal y Fiordo Aquilonal",
+        "consejo": "Aprende Gran Maestro en Rasganorte y recoge trébol de oro."
+      },
+      {
+        "rango": "400–425",
+        "zonas": "Cuenca de Sholazar y Zul’Drak",
+        "consejo": "Lirio atigrado y lengua de víboris. Sholazar tiene grandes zonas verdes."
+      },
+      {
+        "rango": "425–450",
+        "zonas": "Sholazar, Corona de Hielo y Cumbres Tormentosas",
+        "consejo": "Loto helado y lengua de víboris. Guarda el loto para frascos y recetas de nivel alto."
+      }
+    ]
+  },
+  {
+    "slug": "peleteria",
+    "nombre": "Peletería",
+    "icono": "🧵",
+    "color": "#7a6040",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Cualquier capital y zonas iniciales",
+        "consejo": "Cuero ligero y cuero basto. Fabrica refuerzos de armadura ligeros y piezas verdes de cuero. Aprende patrones del instructor y revisa vendedores."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Los Baldíos, Crestagrana, Bosque de Argénteos y subasta",
+        "consejo": "Usa cuero medio y cuero curado medio. Los cinturones, botas y guantes de cuero fino permiten avanzar; compra patrones nuevos al llegar a cada tramo."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina, Tierras del Interior, Feralas y Tanaris",
+        "consejo": "Reúne cuero pesado y cuero grueso. Refuerzos de armadura pesados, brazales y guantes barbáricos son opciones útiles. Guarda escamas de tortuga."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Feralas, Un’Goro, Silithus y Tierras de la Peste",
+        "consejo": "Trabaja con cuero grueso y cuero basto. Fabrica piezas de acechador nocturno y cuero maligno; aprende Peletería tribal, elemental o dragontina si deseas especializarte."
+      },
+      {
+        "rango": "300–325",
+        "zonas": "Península del Fuego Infernal y Marisma de Zangar",
+        "consejo": "Aprende Gran Maestro en Terrallende. El cuero nudoso es la base; fabrica refuerzos de armadura nudosos y piezas sencillas para alcanzar el siguiente tramo."
+      },
+      {
+        "rango": "325–350",
+        "zonas": "Nagrand, Bosque de Terokkar y Marisma de Zangar",
+        "consejo": "Combina cuero nudoso pesado y cuero de uñagrieta. Los patrones de uñagrieta y los refuerzos de armadura pesados ayudan a subir."
+      },
+      {
+        "rango": "350–375",
+        "zonas": "Nagrand, Valle Sombraluna y Tormenta Abisal",
+        "consejo": "Aprovecha escamas de cobra, escamas de dragón abisal y cuero de escórpido vil cuando tengas patrones. Comprueba los instructores y vendedores de reputación."
+      },
+      {
+        "rango": "375–400",
+        "zonas": "Tundra Boreal, Fiordo Aquilonal y Dalaran",
+        "consejo": "Aprende Gran Maestro en Rasganorte. Usa cuero boreal para refuerzos de armadura boreales, botas y guantes; guarda cuero boreal pesado para recetas posteriores."
+      },
+      {
+        "rango": "400–425",
+        "zonas": "Cuenca de Sholazar, Zul’Drak y Corona de Hielo",
+        "consejo": "Fabrica cuero boreal pesado y piezas con escamas de jormungar o quitina nerubiana. Prioriza patrones amarillos o naranjas para reducir materiales desperdiciados."
+      },
+      {
+        "rango": "425–450",
+        "zonas": "Corona de Hielo, Cuenca de Sholazar y vendedores de reputación",
+        "consejo": "Completa con cuero boreal pesado, escamas de dragón helado y patrones de alto nivel. Los refuerzos de armadura y piezas épicas pueden servir; compara el coste en subasta antes de fabricar."
+      }
+    ]
+  },
+  {
+    "slug": "sastreria",
+    "nombre": "Sastrería",
+    "icono": "🧵",
+    "color": "#7a5a86",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Capitales y zonas iniciales",
+        "consejo": "Usa paño de lino de humanoides. Fabrica camisas, vendas y piezas simples; evita recetas caras de subasta."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Los Baldíos, Argénteos y Mil Agujas",
+        "consejo": "Paño de lana. Las bolsas y piezas de bajo coste ayudan a subir."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina y Tierras del Interior",
+        "consejo": "Paño de seda y tejido mágico. Fabrica piezas de seda hasta que las recetas se pongan verdes."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Feralas, Tanaris y Silithus",
+        "consejo": "Paño rúnico y tejido mágico. Completa misiones de sastrería si están disponibles en tu reino."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende",
+        "consejo": "Paño de tejido abisal. Aprende Gran Maestro y usa bolsas, túnicas y recetas de entrenador."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Rasganorte",
+        "consejo": "Paño de escarcha. Las bolsas de 20 espacios y las piezas de nivel alto son útiles para cerrar el tramo."
+      }
+    ]
+  },
+  {
+    "slug": "herreria",
+    "nombre": "Herrería",
+    "icono": "🔨",
+    "color": "#6b7a8a",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Capitales y zonas iniciales",
+        "consejo": "Barras de cobre y piedra férrea. Fabrica piedras de afilar y piezas básicas."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Los Baldíos, Loch Modan y subasta",
+        "consejo": "Bronce e hierro. Funde bronce con cobre y estaño; fabrica piezas amarillas para aprovechar materiales."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tierras del Interior, Arathi y subasta",
+        "consejo": "Acero y mithril. Reserva carbón y materiales secundarios antes de comenzar."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Frondavil, Silithus y Tierras de la Peste",
+        "consejo": "Barras de torio. Alterna piezas de armadura y armas según las recetas disponibles."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende",
+        "consejo": "Hierro vil y adamantita. Aprende Gran Maestro y completa los encargos de herrería disponibles."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Rasganorte",
+        "consejo": "Cobalto y saronita. Usa recetas de entrenador y luego patrones de reputación para el tramo final."
+      }
+    ]
+  },
+  {
+    "slug": "joyeria",
+    "nombre": "Joyería",
+    "icono": "💎",
+    "color": "#a05a86",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Capitales y subasta",
+        "consejo": "Barras de cobre y gemas comunes. Fabrica engarces, anillos y collares de bajo coste."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Zonas de nivel medio",
+        "consejo": "Bronce, plata y gemas verdes. Guarda gemas que necesiten otras profesiones."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina y Tierras del Interior",
+        "consejo": "Mithril, oro y gemas verdes. Alterna diseños de anillos y collares según el precio de los materiales."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Zonas de alto nivel y subasta",
+        "consejo": "Torio y gemas de Azeroth. Revisa las recetas del instructor y las misiones de joyería."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende",
+        "consejo": "Hierro vil, adamantita y gemas de Terrallende. Corta gemas para aprovechar puntos de habilidad."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Rasganorte",
+        "consejo": "Cobalto, saronita y gemas de Rasganorte. Usa diseños diarios y recetas de reputación cuando estén disponibles."
+      }
+    ]
+  },
+  {
+    "slug": "alquimia",
+    "nombre": "Alquimia",
+    "icono": "⚗️",
+    "color": "#5a8a8a",
+    "niveles": [
+      {
+        "rango": "1–60",
+        "zonas": "Zonas iniciales",
+        "consejo": "Hierba paz y hoja de plata. Fabrica pociones básicas de curación y de resistencia."
+      },
+      {
+        "rango": "60–150",
+        "zonas": "Zonas de nivel medio",
+        "consejo": "Marregal, brezoespina y otras hierbas comunes. Alterna pociones según el precio de los materiales."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina, Feralas y Tierras del Interior",
+        "consejo": "Mostacho de Khadgar, fuego solar y hierbas de nivel medio-alto. Guarda esencias para recetas posteriores."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Feralas, Frondavil y Un’Goro",
+        "consejo": "Hierba de ensueño y sansam dorado. Las pociones de maná y elixires ayudan a completar este tramo."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende",
+        "consejo": "Hierba vil y hierba de maná. Aprende Gran Maestro; usa elixires y transmutaciones que estén disponibles."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Rasganorte",
+        "consejo": "Trébol de oro, lengua de víboris y loto helado. Los frascos de banda son recetas muy útiles al final."
+      }
+    ]
+  },
+  {
+    "slug": "encantamiento",
+    "nombre": "Encantamiento",
+    "icono": "✨",
+    "color": "#6b6ba0",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Objetos verdes de nivel bajo",
+        "consejo": "Desencanta objetos verdes y fabrica encantamientos básicos para brazales y capas."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Objetos verdes de nivel 15–40",
+        "consejo": "Usa esencias y polvos obtenidos al desencantar. Compra solo objetos baratos de la casa de subastas."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Objetos verdes de nivel 30–50",
+        "consejo": "Continúa con esencias astrales y polvo de alma. Alterna encantamientos de arma y brazales."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Objetos verdes de nivel 50–60",
+        "consejo": "Reúne polvo ilusorio y esencia eterna. Comprueba que cada receta todavía otorgue habilidad."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Objetos de Terrallende",
+        "consejo": "Desencanta equipo verde de Terrallende y aprende recetas de Gran Maestro."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Objetos de Rasganorte",
+        "consejo": "Usa polvo infinito y esencias cósmicas. Las recetas de reputación y de entrenador completan el tramo."
+      }
+    ]
+  },
+  {
+    "slug": "ingenieria",
+    "nombre": "Ingeniería",
+    "icono": "⚙️",
+    "color": "#8a6b4a",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Capitales y zonas iniciales",
+        "consejo": "Barras de cobre y piedra férrea. Fabrica pólvora, tubos y herramientas básicas."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Zonas de nivel medio",
+        "consejo": "Bronce e hierro. Fabrica mecanismos y dispositivos que consuman los materiales disponibles."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina, Arathi y subasta",
+        "consejo": "Acero y mithril. Reúne telas, cuero y piedras además de las barras."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Frondavil y Silithus",
+        "consejo": "Torio y materiales de alto nivel. Los robots y miras pueden ayudar a completar el tramo."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende",
+        "consejo": "Hierro vil y adamantita. Aprende Gran Maestro y compara recetas de entrenador y vendedor."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Rasganorte",
+        "consejo": "Cobalto y saronita. Fabrica piezas de equipo, gafas y dispositivos de ingeniería."
+      }
+    ]
+  },
+  {
+    "slug": "inscripcion",
+    "nombre": "Inscripción",
+    "icono": "📜",
+    "color": "#8a7048",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Hierbas de zonas iniciales",
+        "consejo": "Muele hierbas de bajo nivel para obtener pigmentos. Fabrica tintas y glifos de nivel bajo."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Hierbas de nivel medio",
+        "consejo": "Muele marregal, brezoespina y hierbas equivalentes. Fabrica glifos que consuman tintas comunes."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Hierbas de nivel medio-alto",
+        "consejo": "Muele hierbas de zonas de nivel medio y fabrica glifos mayores."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Hierbas de alto nivel",
+        "consejo": "Usa pigmentos de hierba de ensueño y gromsanguina. Revisa las investigaciones disponibles."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Hierbas de Terrallende",
+        "consejo": "Muele hierba vil y hierba de maná. Aprende recetas de Gran Maestro y organiza las tintas por nivel."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Hierbas de Rasganorte",
+        "consejo": "Muele hierbas de Rasganorte para tintas de nivel alto. Completa investigaciones y recetas de glifos."
+      }
+    ]
+  },
+  {
+    "slug": "desuello",
+    "nombre": "Desuello",
+    "icono": "🦴",
+    "color": "#7a4a3a",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Zonas iniciales",
+        "consejo": "Desuella bestias de nivel 5–15 y recoge cuero ligero. No abandones cadáveres que permitan desuello."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Los Baldíos, Mil Agujas, Argénteos y Loch Modan",
+        "consejo": "Busca bestias de nivel 15–30 para cuero medio. Raptors, osos y jabalíes son objetivos frecuentes."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina y Tierras del Interior",
+        "consejo": "Bestias de nivel 30–45. Reúne cuero pesado y escamas cuando estén disponibles."
+      },
+      {
+        "rango": "225–275",
+        "zonas": "Feralas, Tanaris y Un’Goro",
+        "consejo": "Bestias de nivel 45–55 para cuero grueso. Un’Goro tiene muchos dinosaurios desollables."
+      },
+      {
+        "rango": "275–300",
+        "zonas": "Silithus, Frondavil y Peste del Este",
+        "consejo": "Continúa con bestias de nivel 55–60. Alterna las zonas si hay demasiada competencia."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende",
+        "consejo": "Cuero nudoso y pellejos de Terrallende. Los clefthoofs de Nagrand son una fuente constante."
+      },
+      {
+        "rango": "375–405",
+        "zonas": "Tundra Boreal y Fiordo Aquilonal",
+        "consejo": "Desuella bestias de Rasganorte para cuero boreal. Mantén el nivel de desuello al día."
+      },
+      {
+        "rango": "405–450",
+        "zonas": "Sholazar, Zul’Drak y Corona de Hielo",
+        "consejo": "Busca bestias de nivel alto para cuero ártico y escamas. Sholazar ofrece rutas amplias."
+      }
+    ]
+  },
+  {
+    "slug": "cocina",
+    "nombre": "Cocina",
+    "icono": "🍖",
+    "color": "#a0703e",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Zonas iniciales y capitales",
+        "consejo": "Usa carne de jabalí y lobo. Compra recetas al instructor y cocina cada lote hasta que deje de subir."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Los Baldíos y Crestagrana",
+        "consejo": "Reúne carne de bestias de nivel medio. Completa las misiones de cocina si tu reino las tiene activas."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tierras del Interior y Tanaris",
+        "consejo": "Usa pescado y carne de zonas 30–45. Revisa vendedores de recetas en Gadgetzan."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Feralas y Silithus",
+        "consejo": "Reúne carne de bestias de nivel alto. Aprende recetas nuevas en las capitales y asentamientos."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Península del Fuego Infernal y Nagrand",
+        "consejo": "Usa carne de Terrallende y recetas de festín. Mantén una reserva de especias y condimentos."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Tundra Boreal y Cuenca de Sholazar",
+        "consejo": "Reúne ingredientes de Rasganorte y completa recetas de festín para bandas."
+      }
+    ]
+  },
+  {
+    "slug": "pesca",
+    "nombre": "Pesca",
+    "icono": "🎣",
+    "color": "#4a7090",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Capitales y zonas iniciales",
+        "consejo": "Pesca en aguas cercanas a tu zona inicial. Compra una caña básica y cebos cuando puedas."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Los Baldíos, Argénteos y Loch Modan",
+        "consejo": "Cambia a aguas de nivel medio y usa cebos para reducir fallos de captura."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina, Tierras del Interior y Tanaris",
+        "consejo": "Pesca en costas y ríos de zonas medias-altas. Aprende la siguiente habilidad del instructor."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Feralas, Silithus y Frondavil",
+        "consejo": "Usa aguas de nivel alto y completa la misión de pesca avanzada si está disponible."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende: Fuego Infernal, Nagrand y Zangar",
+        "consejo": "Pesca en lagos y ríos de Terrallende. Los bancos de peces son útiles para Cocina."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Rasganorte: Tundra, Sholazar y Corona de Hielo",
+        "consejo": "Pesca en aguas frías y reúne peces para recetas de Cocina de nivel 80."
+      }
+    ]
+  },
+  {
+    "slug": "primeros_auxilios",
+    "nombre": "Primeros Auxilios",
+    "icono": "🩹",
+    "color": "#8a4a4a",
+    "niveles": [
+      {
+        "rango": "1–75",
+        "zonas": "Humanoides de zonas iniciales",
+        "consejo": "Recoge paño de lino y fabrica vendas ligeras. Compra hilo al vendedor de suministros."
+      },
+      {
+        "rango": "75–150",
+        "zonas": "Humanoides de nivel 15–30",
+        "consejo": "Usa paño de lana y fabrica vendas gruesas. Aprende las recetas del instructor."
+      },
+      {
+        "rango": "150–225",
+        "zonas": "Tuercespina y zonas de nivel medio",
+        "consejo": "Usa paño de seda. Fabrica vendas de seda y seda gruesa a medida que desbloquees las recetas."
+      },
+      {
+        "rango": "225–300",
+        "zonas": "Humanoides de nivel 40–60",
+        "consejo": "Combina paño de tejido mágico y paño rúnico. Completa el libro o misión de experto si corresponde."
+      },
+      {
+        "rango": "300–375",
+        "zonas": "Terrallende",
+        "consejo": "Usa paño de tejido abisal y aprende las vendas de Terrallende."
+      },
+      {
+        "rango": "375–450",
+        "zonas": "Rasganorte",
+        "consejo": "Usa paño de escarcha. Fabrica vendas de escarcha y completa la receta superior disponible."
+      }
+    ]
+  }
+]
