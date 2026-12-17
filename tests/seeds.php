@@ -32,11 +32,12 @@ try {
 } finally {
     foreach (glob($contentDir . '/*') ?: [] as $file) if (is_file($file)) unlink($file);
     foreach (glob($contentDir . '/.*') ?: [] as $file) if (is_file($file)) unlink($file);
-    @rmdir($contentDIr);
+    @rmdir($contentDir);
     @rmdir($contentDir . '/..');
     @rmdir($root . '/storage/content');
     @rmdir($root . '/storage');
     @rmdir($seedDir);
     @rmdir($root . '/database/seeds');
+    @rmdir($root . '/database');
     @rmdir($root);
 }

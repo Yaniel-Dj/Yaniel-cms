@@ -61,11 +61,11 @@ $checks['layout_loads_external_3d_libraries_and_viewer'] = str_contains($html, '
 ob_start();
 View::render('armory/index', [
     'character'=>null,
-    'results'=>[['guid'=>124,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,'online'==0]],
-    'search'=>'TestHunter','characterGuid'=>0,'tab'='equipo','error'=>'','pageTitle'=>'Armería',
+    'results'=>[['guid'=>124,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,'online'=>0]],
+    'search'=>'TestHunter','characterGuid'=>0,'tab'=>'equipo','error'=>'','pageTitle'=>'Armería',
 ], '');
 $listHtml = (string) ob_get_clean();
-$checks['results_list_shows_class_icon_with_name'] = str_contains($listHtml, '/Img/armeria/classes/3.png') && str_contains($listHtml, 'TestHunter');
+$checks['results_list_shows_class_icon_with_name'] = str_contains($listHtml, '/Img/armeria/clases/3.png') && str_contains($listHtml, 'TestHunter');
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) {
@@ -74,7 +74,8 @@ foreach ($checks as $name => $passed) {
 
 $iterator = new RecursiveIteratorIterator(
     new RecursiveDirectoryIterator($testRoot, FilesystemIterator::SKIP_DOTS),
-    RecursiveIteratorIterator::CHILD_FIRST);
+    RecursiveIteratorIterator::CHILD_FIRST
+);
 foreach ($iterator as $entry) {
     $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
 }
