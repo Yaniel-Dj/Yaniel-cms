@@ -1,0 +1,3 @@
+<?php use Yaniel\Core\{Csrf,Http}; ?>
+<section class="page-heading"><div class="eyebrow">RECOMPENSAS</div><h1>Canjear código</h1><p>Los códigos pueden entregar oro o un objeto al personaje seleccionado.</p></section>
+<section class="panel form narrow"><form method="post" action="/canjear"><?= Csrf::field() ?><label>Código<input name="code" maxlength="64" required autocomplete="off"></label><label>Personaje<select name="character_guid" required><option value="">Selecciona...</option><?php foreach($characters as $character): ?><option value="<?= (int)$character['guid'] ?>"><?= Http::escape($character['name']) ?></option><?php endforeach; ?></select></label><button class="button button-gold" type="submit">Canjear</button></form></section>
