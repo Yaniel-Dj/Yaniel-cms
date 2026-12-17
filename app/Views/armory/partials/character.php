@@ -1,0 +1,56 @@
+<?php
+use Yaniel\Core\Http;
+use Yaniel\Support\ArmoryPresenter;
+use Yaniel\Support\CharacterIcons;
+
+$race = (int) $character['race'];
+$class = (int) $character['class'];
+$gender = (int) ($character['gender'] ?? 0);
+$horde = ArmoryPresenter::isHorde($race);
+$preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
+?>
+<header class="char-header <?= $horde ? 'horde' : 'alliance' ?>">
+  <div class="char-avatar">
+    <?= CharacterIcons::avatar($race, $gender, 'char-avatar-img') ?>
+  </div>
+
+  <div class="char-identity-copy">
+    <h2 class="char-title" style="color:<?= Http::escape(ArmoryPresenter::classColor($class)) ?>;">
+      <?= CharacterIcons::classOnly($class, 'lg') ?>
+      <span><?= Http::escape($character['name']) ?></span>
+      <?php if (!empty($character['title_name'])): ?>
+        <span class="title-name"><?= Http::escape($character['title_name']) ?></span>
+      <?php endif; ?>
+    </h2>
+    <div class="char-subtitle">
+      Nivel <?= (int) $character['level'] ?>
+      <?php if ((int) $character['online'] === 1): ?>
+        <span class="online-status">● Online</span>
+      <?php else: ?>
+        <span class="offline-status">● Offline</span>
+      <?php endif; ?>
+    </div>
+    <?php if (!empty($character['guild']['guild_name'])): ?>
+      <a href="/ranking?tipo=nivel" class="char-guild">♜ &lt;<?= Http::escape($character['guild']['guild_name']) ?>&gt;</a>
+    <?php endif; ?>
+  </div>
+
+  <div class="char-header-actions">
+    <?= CharacterIcons::faction($race, 'lg') ?>
+    <a href="/armeria<?= $search !== '' ? '?search=' . rawurlencode($search) : '' ?>" class="nice_button back-button">← Volver</a>
+  </div>
+</header>
+
+<nav class="char-tabs" aria-label="Secciones de la armería">
+  <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=equipo<?= $preservedSearch ?>" class="char-tab <?= $tab === 'equipo' ? 'active' : '' ?>">Equipo</a>
+  <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=stats<?= $preservedSearch ?>" class="char-tab <?= $tab === 'stats' ? 'active' : '' ?>">Estadísticas</a>
+  <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=reputacion<?= $preservedSearch ?>" class="char-tab <?= $tab === 'reputacion' ? 'active' : '' ?>">Reputación</a>
+</nav>
+
+<?php if ($tab === 'equipo'): ?>
+  <?php require __DIR__ . '/equipment.php'; ?>
+<?php elseif ($tab === 'stats'): ?>
+  <?php require __DIR__ . '/stats.php'; ?>
+<?php else: ?>
+  <?php require __DIR__ . '/reputations.php'; ?>
+<?php endif; ?>
