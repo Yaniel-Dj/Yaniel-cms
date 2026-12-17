@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+namespace Yaniel\Services;
+use Throwable;
+use Yaniel\Core\Database;
+use Yaniel\Models\CharacterRepository;
+use Yaniel\Models\ShopRepository;
+final class ShopPurchaseService
+{
+    public function __construct(
+        private readonly CharacterRepository $characters = new CharacterRepository(),
+        private readonly ShopRepository $shop = new ShopRepository(),
+        private readonly SoapService $soap = new SoapService(),
+        private readonly OperationLedger $ledger = new OperationLedger()
+    ) {}
+
+    public function buy(int $accountId, int $characterGuid, int $itemId, string $requestKey): array
+    {
+        if ($accountId <= 0 || $characterGuid <= 0 || $itemId <= 0) {
+            return [false, 'Selecciona un personaje y un artículo válidos.'];
+        }
+
+        try {
+            $item = $this->shop->item($itemId);
+            if (!$item) return [false, 'El artículo no existe o está desactivado.'];
+
+            $character = $this->characters->owned($characterGuid, $accountId);
+            if (!$character) return [false, 'El personaje seleccionado no pertenece a tu cuenta.'];
+            if ((int)$character['online'] !== 0) return [false, 'El personaje debe estar desconectado para comprar.'];
+
+            $price = (int)$item['precio'];
+            $entry = (int)$item['item_entry'];
+            if ($entry <= 0 || $price <= 0 || $price > 4294967295) {
+                return [false, 'El precio o el ID del artículo no son válidos. Contacta con un GM.'];
+            }
+
+            // Reserve the browser request before charging. The unique key prevents double clicks/retries.
+            if (!$this->ledger->reserve($accountId, 'shop_purchase', $requestKey)) {
+                return [false, 'Esta solicitud ya fue procesada o caducó. Vuelve a cargar la tienda antes de comprar otra vez.'];
+            }
+        } catch (Throwable $error) {
+            error_log('[shop:preflight] ' . $error->getMessage());
+            return [false, 'La tienda no está preparada para registrar compras. Aplica la actualización de base de datos del CMS y vuelve a intentarlo.'];
+        }
+
+        $debited = false;
+        $purchaseId = 0;
+        $delivered = false;
+        try {
+            $debited = $this->characters->debit($characterGuid, $accountId, $price);
+            if (!$debited) {
+                $this->ledger->finish($accountId, $requestKey, 'rejected', 'Saldo insuficiente o personaje conectado.');
+                return [false, 'No tienes suficiente oro o el personaje está conectado.'];
+            }
+
+            $shopDb = Database::connection('shop');
+            $stmt = $shopDb->prepare("INSERT INTO web_shop_purchases (account_id, character_guid, item_entry, cantidad, precio_pagado, estado) VALUES (?, ?, ?, 1, ?, 'pendiente')");
+            $stmt->execute([$accountId, $characterGuid, $entry, $price]);
+            $purchaseId = (int)$shopDb->lastInsertId();
+
+            try {
+                $this->soap->sendItem((string)$character['name'], $entry, 1, 'Tienda');
+                $delivered = true;
+            } catch (Throwable $soapError) {
+                $refunded = $this->characters->refund($characterGuid, $price, $accountId);
+                if ($refunded) $debited = false; // prevent a second credit if audit persistence fails
+                $status = $refunded ? 'fallido' : 'pendiente';
+                $upd = $shopDb->prepare('UPDATE web_shop_purchases SET estado=? WHERE id=?');
+                $upd->execute([$status, $purchaseId]);
+                $this->ledger->finish($accountId, $requestKey, $refunded ? 'refunded' : 'failed', $refunded ? 'SOAP no entregó; oro devuelto.' : 'SOAP falló y no se pudo confirmar el reembolso. Revisar manualmente.');
+                error_log('[shop:soap] ' . $soapError->getMessage());
+                return $refunded
+                    ? [false, 'No se pudo entregar el artículo. El oro fue devuelto a tu personaje.']
+                    : [false, 'Falló la entrega y no se pudo confirmar la devolución del oro. No repitas la compra; contacta con un GM.'];
+            }
+
+            // The item has been sent. Never refund after this point due to a history/audit write failure.
+            try {
+                $upd = $shopDb->prepare("UPDATE web_shop_purchases SET estado='enviado' WHERE id=?");
+                $upd->execute([$purchaseId]);
+                $this->ledger->finish($accountId, $requestKey, 'completed', 'Compra ' . $purchaseId . ' entregada.');
+                return [true, '¡Compra realizada! El artículo fue enviado por correo a ' . (string)$character['name'] . '.'];
+            } catch (Throwable $auditError) {
+                error_log('[shop:delivered-audit] ' . $auditError->getMessage());
+                return [true, 'El artículo fue enviado, pero el historial no pudo actualizarse automáticamente. No repitas la compra; contacta con un GM si no aparece en el correo.'];
+            }
+        } catch (Throwable $error) {
+            error_log('[shop:purchase] ' . $error->getMessage());
+            if ($delivered) {
+                // Delivery is already confirmed: do not credit the player again.
+                return [true, 'El artículo fue enviado. El registro de la compra necesita revisión administrativa.'];
+            }
+
+            $refundConfirmed = true;
+            if ($debited) {
+                try {
+                    $refundConfirmed = $this->characters->refund($characterGuid, $price, $accountId);
+                    if (!$refundConfirmed) error_log('[shop:refund] No se confirmó el reembolso para la compra ' . $purchaseId);
+                } catch (Throwable $refundError) {
+                    $refundConfirmed = false;
+                    error_log('[shop:refund] ' . $refundError->getMessage());
+                }
+            }
+            if ($purchaseId > 0) {
+                try {
+                    $upd = Database::connection('shop')->prepare("UPDATE web_shop_purchases SET estado='fallido' WHERE id=? AND estado='pendiente'");
+                    $upd->execute([$purchaseId]);
+                } catch (Throwable $ignored) {}
+            }
+            try {
+                $this->ledger->finish($accountId, $requestKey, $debited ? ($refundConfirmed ? 'refunded' : 'failed') : 'failed', 'Error interno antes de confirmar la entrega.');
+            } catch (Throwable $ignored) {}
+
+            if ($debited && !$refundConfirmed) {
+                return [false, 'La compra no se pudo completar y no se pudo confirmar el reembolso. No vuelvas a intentarlo; contacta con un GM.'];
+            }
+            return [false, $debited ? 'La compra no pudo completarse. El oro fue devuelto a tu personaje.' : 'No se pudo completar la compra. No se descontó oro.'];
+        }
+    }
+}
