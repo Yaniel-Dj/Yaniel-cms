@@ -24,6 +24,7 @@ $raceNames = $labels['race_names'] ?? [];
 </section>
 
 <section class="ranking-panel" aria-label="<?= Http::escape($labels['title'] ?? 'Ranking') ?>">
+  <!-- Pestañas del ranking original -->
   <nav class="ranking-tabs" aria-label="<?= Http::escape($labels['title'] ?? 'Ranking') ?>">
     <?php foreach ($rankings as $key => $definition): ?>
       <a href="/ranking?tipo=<?= rawurlencode((string) $key) ?>"
@@ -35,6 +36,7 @@ $raceNames = $labels['race_names'] ?? [];
     <?php endforeach; ?>
   </nav>
 
+  <!-- Tabla completa: posición, personaje, nivel, raza, clase y valor del ranking -->
   <?php if (!empty($databaseError)): ?>
     <div class="ranking-empty" role="alert">
       <span aria-hidden="true">⚠</span><?= Http::escape($labels['db_error'] ?? 'No se pudo cargar el ranking.') ?>
