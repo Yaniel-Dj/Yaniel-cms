@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Yaniel\Services;
+use PDO;
 use Yaniel\Core\Database;
 
 /** Idempotency ledger: it prevents browser retries/double clicks from repeating money actions. */

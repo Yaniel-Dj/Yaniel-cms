@@ -12,7 +12,8 @@ final class RaffleService
     {
         $raffle=$this->raffles->active();
         if (!$raffle) return [false,'No hay ninguna rifa activa.'];
-        $quantity=max(1,min(100,(int)$quantity)); $price=(int)$raffle['precio_boleto'];
+        $quantity=max(1,min(100,(int)$quantity));
+        $price=(int)$raffle['precio_boleto'];
         if ($price<=0 || $price>1000000) return [false,'El precio de los boletos no es válido.'];
         $character=$this->characters->owned($characterGuid,$accountId);
         if (!$character) return [false,'El personaje seleccionado no pertenece a tu cuenta.'];
@@ -35,7 +36,9 @@ final class RaffleService
             }
             try { $this->ledger->finish($accountId,$key,$refundConfirmed?'refunded':'failed',$refundConfirmed?'No se guardaron los boletos; oro devuelto.':'Falló el registro y no se pudo confirmar la devolución.'); } catch(Throwable $ignored){}
             error_log('[raffle:purchase] '.$error->getMessage());
-            return $refundConfirmed ? [false,'No se pudo registrar la compra. El oro fue devuelto a tu personaje.'] : [false,'No se pudo registrar la compra y no se confirmó el reembolso. No repitas la operación; contacta con un GM.'];
+            return $refundConfirmed
+                ? [false,'No se pudo registrar la compra. El oro fue devuelto a tu personaje.']
+                : [false,'No se pudo registrar la compra y no se confirmó el reembolso. No repitas la operación; contacta con un GM.'];
         }
     }
 }

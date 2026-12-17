@@ -6,6 +6,7 @@ use Yaniel\Models\{AccountRepository,CharacterRepository};
 final class AccountService
 {
     public function __construct(private readonly AccountRepository $accounts=new AccountRepository(),private readonly CharacterRepository $characters=new CharacterRepository(),private readonly Srp6Service $srp=new Srp6Service(),private readonly OperationLedger $ledger=new OperationLedger()){}
+
     public function changePassword(int $accountId,int $characterGuid,string $current,string $new,string $confirm,string $requestKey): array
     {
         if(strlen($new)<6||strlen($new)>16||$new!==$confirm)return [false,'La nueva contraseña debe tener entre 6 y 16 caracteres y ambas entradas deben coincidir.'];
@@ -29,4 +30,6 @@ final class AccountService
             error_log('[account:password] '.$error->getMessage());return [false,'No se pudo cambiar la contraseña. Si se descontó oro, se ha solicitado su devolución.'];
         }
     }
+
+
 }

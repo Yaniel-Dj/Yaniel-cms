@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
-
 namespace Yaniel\Services;
-
 use Yaniel\Core\Env;
-
 final class GameStatusService
 {
     public function online(): bool
@@ -13,11 +10,7 @@ final class GameStatusService
         $port = (int) Env::get('GAME_PORT', '8085');
         $timeout = max(1, min(3, (int) Env::get('GAME_TIMEOUT', '1')));
         $socket = @fsockopen($host, $port, $errno, $error, $timeout);
-
-        if (!$socket) {
-            return false;
-        }
-
+        if (!$socket) return false;
         fclose($socket);
         return true;
     }
@@ -25,19 +18,10 @@ final class GameStatusService
     public function uptimeSeconds(): int
     {
         try {
-            $row = \Yaniel\Core\Database::connection('auth')
-                ->query('SELECT starttime FROM uptime ORDER BY starttime DESC LIMIT 1')
-                ->fetch();
-
-            if (!$row || (int) $row['starttime'] <= 0) {
-                return 0;
-            }
-
+            $row = \Yaniel\Core\Database::connection('auth')->query('SELECT starttime FROM uptime ORDER BY starttime DESC LIMIT 1')->fetch();
+            if (!$row || (int) $row['starttime'] <= 0) return 0;
             return max(0, time() - (int) $row['starttime']);
-        } catch (\Throwable $exception) {
-            error_log('[uptime] ' . $exception->getMessage());
-            return 0;
-        }
+        } catch (\Throwable $exception) { error_log('[uptime] ' . $exception->getMessage()); return 0; }
     }
 
     /**
@@ -58,10 +42,8 @@ final class GameStatusService
                 $states[(int) $row['entry']] = (int) $row['value'];
             }
 
-            // The timer may be absent before the core initializes Wintergrasp.
-            if (!array_key_exists(3781, $states)) {
-                return null;
-            }
+            // No timer row usually means Wintergrasp has not initialized in the core.
+            if (!array_key_exists(3781, $states)) return null;
 
             return [
                 'available' => true,

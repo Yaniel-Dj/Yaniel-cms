@@ -20,15 +20,24 @@ final class GiftCodeService
             $pdo->beginTransaction();
             $stmt=$pdo->prepare('SELECT * FROM web_gift_codes WHERE codigo=? FOR UPDATE');
             $stmt->execute([$code]); $gift=$stmt->fetch();
-            if (!$gift || (int)$gift['activo']!==1 || (!empty($gift['fecha_expiracion']) && strtotime((string)$gift['fecha_expiracion'])<time()) || (int)$gift['usos_actuales'] >= (int)$gift['usos_maximos']) { $pdo->rollBack(); return [false,'El código no existe, está inactivo, caducó o alcanzó su límite de usos.']; }
+            if (!$gift || (int)$gift['activo']!==1 || (!empty($gift['fecha_expiracion']) && strtotime((string)$gift['fecha_expiracion'])<time()) || (int)$gift['usos_actuales'] >= (int)$gift['usos_maximos']) {
+                $pdo->rollBack(); return [false,'El código no existe, está inactivo, caducó o alcanzó su límite de usos.'];
+            }
             $check=$pdo->prepare('SELECT id FROM web_gift_redemptions WHERE codigo_id=? AND account_id=? LIMIT 1');
             $check->execute([(int)$gift['id'],$accountId]);
             if ($check->fetch()) { $pdo->rollBack(); return [false,'Tu cuenta ya utilizó este código.']; }
             $ins=$pdo->prepare('INSERT INTO web_gift_redemptions (codigo_id,account_id,character_guid) VALUES (?,?,?)');
             $ins->execute([(int)$gift['id'],$accountId,$characterGuid]);
-            $rewardType=(string)$gift['tipo']; $rewardValue=(int)$gift['valor'];
-            if (!in_array($rewardType,['oro','item'],true) || $rewardValue<=0 || ($rewardType==='oro' && $rewardValue>429496)) { $pdo->rollBack(); return [false,'La recompensa de este código no es válida. Contacta con un GM.']; }
-            if ($rewardType==='oro' && (int)($character['online']??0) !== 0) { $pdo->rollBack(); return [false,'Desconecta el personaje antes de canjear un código de oro.']; }
+            $rewardType=(string)$gift['tipo'];
+            $rewardValue=(int)$gift['valor'];
+            if (!in_array($rewardType,['oro','item'],true) || $rewardValue<=0 || ($rewardType==='oro' && $rewardValue>429496)) {
+                $pdo->rollBack();
+                return [false,'La recompensa de este código no es válida. Contacta con un GM.'];
+            }
+            if ($rewardType==='oro' && (int)($character['online']??0) !== 0) {
+                $pdo->rollBack();
+                return [false,'Desconecta el personaje antes de canjear un código de oro.'];
+            }
             $upd=$pdo->prepare('UPDATE web_gift_codes SET activo=IF(usos_actuales+1>=usos_maximos,0,activo), usos_actuales=usos_actuales+1 WHERE id=?');
             $upd->execute([(int)$gift['id']]);
             $reserved=['id'=>(int)$gift['id'],'type'=>$rewardType,'value'=>$rewardValue];
@@ -37,14 +46,19 @@ final class GiftCodeService
             if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('[gift:reserve] '.$error->getMessage()); return [false,'No se pudo procesar el código.'];
         }
+
         try {
             if ($reserved['type']==='oro') {
                 $amount=$reserved['value']*10000;
                 if ($amount<=0 || !$this->characters->credit($characterGuid,$accountId,$amount)) throw new \RuntimeException('No se pudo abonar la recompensa de oro.');
-            } elseif ($reserved['type']==='item') $this->soap->sendItem((string)$character['name'],$reserved['value'],1,'CodigoRegalo');
-            else throw new \RuntimeException('Tipo de recompensa desconocido.');
+            } elseif ($reserved['type']==='item') {
+                $this->soap->sendItem((string)$character['name'],$reserved['value'],1,'CodigoRegalo');
+            } else {
+                throw new \RuntimeException('Tipo de recompensa desconocido.');
+            }
             return [true,'Código canjeado correctamente.'];
         } catch(Throwable $error) {
+            // Revert the reservation so that an undelivered reward does not consume a use.
             try {
                 $pdo->beginTransaction();
                 $del=$pdo->prepare('DELETE FROM web_gift_redemptions WHERE codigo_id=? AND account_id=?'); $del->execute([$reserved['id'],$accountId]);
