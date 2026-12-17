@@ -8,7 +8,8 @@ document.addEventListener('click', function (event) {
 });
 document.querySelectorAll('form').forEach((form) => {
   form.addEventListener('submit', (event) => {
-    // Preserve named submit buttons because their name/value selects the server action.
+    // Prevent repeated submits without disabling a named submitter: its name/value
+    // carries the selected GM action (ban, unban, toggle, delete, finish, etc.).
     if (form.dataset.submitting === '1') {
       event.preventDefault();
       return;
@@ -25,7 +26,8 @@ document.querySelectorAll('form').forEach((form) => {
   });
 });
 
-// Immediate preview and client-side validation for shop item images.
+
+// Immediate preview for new and replacement shop item photos.
 document.addEventListener('change', function (event) {
   const input = event.target;
   if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.files || !input.files[0]) return;
@@ -54,6 +56,7 @@ document.addEventListener('change', function (event) {
   };
   reader.readAsDataURL(file);
 });
+
 
 // Wintergrasp countdown: starts from the timer persisted by AzerothCore.
 (() => {
