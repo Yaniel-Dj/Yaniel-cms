@@ -9,6 +9,7 @@ final class RaffleRepository
         $stmt=Database::connection('shop')->query("SELECT * FROM web_rifas WHERE estado='activa' AND fecha_fin > NOW() ORDER BY id DESC LIMIT 1");
         return $stmt->fetch() ?: null;
     }
+
     /** Match the original cuenta.php lookup: latest row marked active, while the page timer shows whether it has expired. */
     public function activeForAccountPage(): ?array
     {

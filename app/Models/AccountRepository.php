@@ -30,6 +30,7 @@ final class AccountRepository
     }
     public function gmLevel(int $accountId): int
     {
+        // The original CMS accepted GM access from any realm. Do not hard-code RealmID=1: many realms use a different ID.
         $stmt = Database::connection('auth')->prepare('SELECT COALESCE(MAX(gmlevel),0) FROM account_access WHERE id = ?');
         $stmt->execute([$accountId]);
         return (int) $stmt->fetchColumn();

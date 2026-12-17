@@ -10,6 +10,10 @@ final class ContentRepository
         $safe = in_array($language,['en','es'],true) ? $language : 'es';
         return rtrim(Env::get('CONTENT_DIRECTORY', dirname(__DIR__,2).'/storage/content'),'/\\') . DIRECTORY_SEPARATOR . $name . '_' . $safe . '.json';
     }
-    public function all(string $name, string $language): array { return JsonStore::read($this->path($name,$language)); }
+    public function all(string $name, string $language): array
+    {
+        $rows=JsonStore::read($this->path($name,$language));
+        return $rows;
+    }
     public function save(string $name, string $language, array $rows): void { JsonStore::write($this->path($name,$language),$rows); }
 }
