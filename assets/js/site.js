@@ -8,6 +8,7 @@ document.addEventListener('click', function (event) {
 });
 document.querySelectorAll('form').forEach((form) => {
   form.addEventListener('submit', (event) => {
+    // Preserve named submit buttons because their name/value selects the server action.
     if (form.dataset.submitting === '1') {
       event.preventDefault();
       return;
@@ -24,6 +25,7 @@ document.querySelectorAll('form').forEach((form) => {
   });
 });
 
+// Immediate preview and client-side validation for shop item images.
 document.addEventListener('change', function (event) {
   const input = event.target;
   if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.files || !input.files[0]) return;
@@ -53,11 +55,14 @@ document.addEventListener('change', function (event) {
   reader.readAsDataURL(file);
 });
 
+// Wintergrasp countdown: starts from the timer persisted by AzerothCore.
 (() => {
   const clock = document.querySelector('[data-wintergrasp-countdown]');
   if (!clock) return;
+
   const initialSeconds = Number.parseInt(clock.dataset.remainingSeconds || '0', 10);
   if (!Number.isFinite(initialSeconds) || initialSeconds < 0) return;
+
   const hoursNode = clock.querySelector('[data-wg-hours]');
   const minutesNode = clock.querySelector('[data-wg-minutes]');
   const secondsNode = clock.querySelector('[data-wg-seconds]');
@@ -66,6 +71,7 @@ document.addEventListener('change', function (event) {
   const english = document.documentElement.lang === 'en';
   const startedAt = Date.now();
   let refreshScheduled = false;
+
   const pad = (value) => String(value).padStart(2, '0');
   const update = () => {
     const elapsed = Math.floor((Date.now() - startedAt) / 1000);
@@ -73,9 +79,11 @@ document.addEventListener('change', function (event) {
     const hours = Math.floor(remaining / 3600);
     const minutes = Math.floor((remaining % 3600) / 60);
     const seconds = remaining % 60;
+
     if (hoursNode) hoursNode.textContent = pad(hours);
     if (minutesNode) minutesNode.textContent = pad(minutes);
     if (secondsNode) secondsNode.textContent = pad(seconds);
+
     if (remaining === 0 && !refreshScheduled) {
       refreshScheduled = true;
       if (phaseNode) phaseNode.textContent = english ? 'Updating battlefield status' : 'Actualizando estado del campo de batalla';
@@ -83,6 +91,7 @@ document.addEventListener('change', function (event) {
       window.setTimeout(() => window.location.reload(), 65000);
     }
   };
+
   update();
   window.setInterval(update, 1000);
 })();
