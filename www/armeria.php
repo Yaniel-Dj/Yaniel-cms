@@ -322,9 +322,9 @@ function renderSlot($slotNum, $item, $slotFiles, $slotLabels) {
 .faction-1{background-image:url('/Img/armeria/facciones/1 2.png');}
 .faction-2{background-image:url('/Img/armeria/facciones/2 2.png');}
 .char-header{display:flex;align-items:center;gap:15px;padding:15px;background:linear-gradient(90deg,rgba(21, 26, 36, 0.9),rgba(11, 15, 23, 0.9));border:1px solid #2a3142;border-radius:8px;margin-bottom:15px;}
-.char-avatar{width:64px;height:64px;border-radius:6px;border:2px solid #d4af37;object-fit:cover;background:#222;}
+.char-avatar{width:48px;height:48px;border-radius:6px;border:2px solid #d4af37;object-fit:cover;background:#222;}
 .char-title{margin:0;font-size:22px; display:flex; align-items:center; gap:10px;}
-.char-title img{width:30px; height:30px; border-radius:4px; border:1px solid #d4af37;}
+.char-title img{width:18px; height:18px; border-radius:4px; border:1px solid #d4af37;}
 .char-subtitle{color:#999;font-size:13px;margin-top:2px;}
 .char-guild{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.4);border-radius:12px;color:#f0c94a;font-size:12px;text-decoration:none;transition:background 0.2s ease;}
 .char-guild:hover{background:rgba(212,175,55,0.25);color:#fff;}
@@ -434,8 +434,8 @@ function renderSlot($slotNum, $item, $slotFiles, $slotLabels) {
                     <?php else: foreach ($personajes as $p): ?>
                         <?php $avatarPath = getAvatar($p['race'], $p['gender']); $classIcon = getClassIcon($p['class']); ?>
                         <tr>
-                            <td><?php if ($avatarPath): ?><img src="<?= $avatarPath ?>" class="char-avatar" style="width:40px; height:40px; border-width:1px;"><?php else: ?><img src="<?= avatarSvg() ?>" class="char-avatar" style="width:40px; height:40px; border-width:1px; opacity:0.5;"><?php endif; ?></td>
-                            <td><div style="display:flex; align-items:center; gap:8px;"><?php if ($classIcon): ?><img src="<?= $classIcon ?>" style="width:24px; height:24px; border-radius:4px; border:1px solid #d4af37;"><?php endif; ?><span style="color:<?= getClassColor($p['class']) ?>;font-weight:bold;"><?= htmlspecialchars($p['name']) ?></span></div></td>
+                            <td><?php if ($avatarPath): ?><img src="<?= $avatarPath ?>" class="char-avatar" style="width:32px; height:32px; border-width:1px;"><?php else: ?><img src="<?= avatarSvg() ?>" class="char-avatar" style="width:40px; height:40px; border-width:1px; opacity:0.5;"><?php endif; ?></td>
+                            <td><div style="display:flex; align-items:center; gap:8px;"><?php if ($classIcon): ?><img src="<?= $classIcon ?>" style="width:18px; height:18px; border-radius:3px; border:1px solid #d4af37;"><?php endif; ?><span style="color:<?= getClassColor($p['class']) ?>;font-weight:bold;"><?= htmlspecialchars($p['name']) ?></span></div></td>
                             <td><?= (int)$p['level'] ?></td>
                             <td><span class="faction-<?= $p['faction'] ?>"></span></td>
                             <td><a href="armeria.php?search=<?= urlencode($search) ?>&guid=<?= (int)$p['guid'] ?>" class="nice_button" style="padding:5px 10px;font-size:12px;text-decoration:none;display:inline-block;">Ver Equipo</a></td>
@@ -457,7 +457,6 @@ function renderSlot($slotNum, $item, $slotFiles, $slotLabels) {
                 <?php endif; ?>
                 <div>
                     <h2 class="char-title" style="color:<?= getClassColor($personajeSel['class']) ?>;">
-                        <?php if ($classIcon): ?><img src="<?= $classIcon ?>" alt="clase"><?php endif; ?>
                         <?= htmlspecialchars($personajeSel['name']) ?>
                         <?php if (!empty($tituloNombre)): ?>
                             <span style="font-size:14px; color:#f0c94a; font-weight:normal; margin-left:5px;"><?= htmlspecialchars($tituloNombre) ?></span>
