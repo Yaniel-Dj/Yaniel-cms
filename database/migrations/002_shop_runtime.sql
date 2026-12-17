@@ -1,6 +1,7 @@
 -- Yaniel CMS safe runtime schema.
 -- All statements are additive: CREATE TABLE IF NOT EXISTS and INSERT IGNORE only.
 -- Does not DROP, truncate, overwrite or delete existing game/shop data.
+
 CREATE TABLE IF NOT EXISTS web_shop_categories (
   id INT NOT NULL AUTO_INCREMENT,
   nombre VARCHAR(100) NOT NULL,
