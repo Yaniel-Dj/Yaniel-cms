@@ -27,6 +27,7 @@ $router->post('/register', [$auth, 'register']);
 $router->post('/logout', [$auth, 'logout']);
 $router->get('/cuenta', [$account, 'index']);
 $router->post('/cuenta/accion', [$account, 'action']);
+$router->post('/cuenta/perfil', [$account, 'avatarAction']);
 $router->get('/tienda', [$shop, 'index']);
 $router->post('/tienda/comprar', [$shop, 'purchase']);
 $router->get('/rifa', [$raffle, 'index']);
