@@ -50,7 +50,8 @@ final class AccountRepository
         $q = chr(96);
         $accountColumn = $q . $columns['account'] . $q;
         $levelColumn = $q . $columns['level'] . $q;
-        $stmt = $pdo->prepare("SELECT COALESCE(MAX({$levelColumn}),0) FROM account_access WHERE {$accountColumn} = ?");
+        $realmWhere = $columns['realm'] !== null ? ' AND ' . $q . $columns['realm'] . $q . ' IN (-1,1)' : '';
+        $stmt = $pdo->prepare("SELECT COALESCE(MAX({$levelColumn}),0) FROM account_access WHERE {$accountColumn} = ?{$realmWhere}");
         $stmt->execute([$accountId]);
         return (int) $stmt->fetchColumn();
     }
@@ -100,4 +101,5 @@ final class AccountRepository
         $needle = '%' . $search . '%';
         $stmt->execute($search !== '' ? [$needle, $needle] : []);
         return $stmt->fetchAll();
-    }}
+    }
+}
