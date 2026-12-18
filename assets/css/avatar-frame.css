@@ -62,3 +62,11 @@
   .account-profile-preview.avatar-frame-royal{width:88px;height:88px}
   .header-avatar-frame{width:34px;height:34px}
 }
+
+
+/* Marco SVG seleccionado: se muestra también en la cabecera global. */
+.header-avatar-frame{position:relative;display:grid;place-items:center;overflow:visible;padding:0}
+.header-avatar-inner{width:25px;height:25px;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#081321;border:1px solid rgba(218,181,91,.6)}
+.header-avatar-inner img{display:block;width:100%;height:100%;object-fit:cover}
+.header-avatar-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.header-avatar-fallback{color:#e6c36b;font-size:12px;font-weight:900}
