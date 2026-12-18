@@ -1,0 +1,54 @@
+name: Clasificar cambios del repositorio en Discord
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clasificar commits y avisar en Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          COMMITS_JSON: ${{ toJson(github.event.commits) }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          COMPARE_URL: ${{ github.event.compare }}
+        run: |
+          REPORT=$(jq -r '
+            def category:
+              (.message | split("\n")[0] | ascii_downcase) as $m
+              | if ($m | test("^(feat|feature)(\\(|:|!)")) then "✨ Funciones nuevas"
+                elif ($m | test("^(fix|bugfix|hotfix)(\\(|:|!)")) then "🐛 Correcciones"
+                elif ($m | test("^(security|sec)(\\(|:|!)")) then "🛡️ Seguridad"
+                elif ($m | test("^(docs|doc)(\\(|:|!)")) then "📚 Documentación"
+                elif ($m | test("^(refactor|perf|style)(\\(|:|!)")) then "⚙️ Mejoras técnicas"
+                elif ($m | test("^(test|tests|ci|build|chore)(\\(|:|!)")) then "🧪 Mantenimiento y pruebas"
+                else "📌 Otros cambios"
+                end;
+            sort_by(category) | group_by(category)
+            | map("**" + (.[0] | category) + "**\n" +
+              (map("- " + (.message | split("\n")[0] | .[0:180])) | join("\n")))
+            | join("\n\n")
+          ' <<< "$COMMITS_JSON")
+
+          [ -n "$REPORT" ] || REPORT="No se recibieron detalles de commits en este evento."
+
+          PAYLOAD=$(jq -n             --arg repo "$REPO"             --arg actor "$ACTOR"             --arg report "$REPORT"             --arg compare "$COMPARE_URL"             '{
+              username: "Yaniel CMS",
+              embeds: [{
+                title: "🗂️ Clasificación de cambios",
+                description: ("**Repositorio:** " + $repo +
+                  "\n**Publicado por:** " + $actor +
+                  "\n\n" + $report),
+                url: $compare,
+                color: 3447003,
+                footer: {text: "Yaniel CMS • Cambios agrupados por categoría"}
+              }]
+            }')
+
+          curl --fail --silent --show-error             -H "Content-Type: application/json"             -d "$PAYLOAD"             "$WEBHOOK"
