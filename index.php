@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController};
+use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController};
 
 $router = new Router();
 $home = new HomeController();
@@ -18,6 +18,7 @@ $redeem = new RedeemController();
 $pages = new PublicPageController();
 $armory = new ArmoryController();
 $professions = new ProfessionsController();
+$teleport = new TeleportController();
 $admin = new AdminController();
 
 $router->get('/', [$home, 'index']);
@@ -41,6 +42,8 @@ $router->get('/sanciones', [$pages, 'sanctions']);
 $router->get('/perfil', [$pages, 'profile']);
 $router->get('/armeria', [$armory, 'index']);
 $router->get('/profesiones', [$professions, 'index']);
+$router->get('/teletransporte', [$teleport, 'index']);
+$router->post('/teletransporte/comprar', [$teleport, 'purchase']);
 
 // Compatibility for bookmarks and links from the original standalone PHP website.
 $legacyPages = [
@@ -48,7 +51,7 @@ $legacyPages = [
     '/rifa.php' => '/rifa', '/canjear.php' => '/canjear', '/noticias.php' => '/noticias',
     '/reglas.php' => '/reglas', '/guias.php' => '/guias', '/facciones.php' => '/facciones',
     '/ranking.php' => '/ranking', '/sanciones.php' => '/sanciones', '/armeria.php' => '/armeria',
-    '/perfil.php' => '/perfil', '/profesiones.php' => '/profesiones',
+    '/perfil.php' => '/perfil', '/profesiones.php' => '/profesiones', '/teletransporte.php' => '/teletransporte',
 ];
 foreach ($legacyPages as $legacyPath => $newPath) {
     $router->get($legacyPath, static function () use ($newPath): void {
