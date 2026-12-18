@@ -287,9 +287,10 @@ function testSoapConnection(array $cfg): string
     $host = (string) $cfg['SOAP_HOST'];
     $port = (int) ($cfg['SOAP_PORT'] ?? 7878);
     if ($port < 1 || $port > 65535) throw new RuntimeException('Puerto SOAP no válido.');
+    $defaultUri = (($cfg['GAME_CORE'] ?? 'azerothcore') === 'trinitycore') ? 'urn:TC' : 'urn:AC';
     $client = new SoapClient(null, [
         'location' => sprintf('http://%s:%d/', $host, $port),
-        'uri' => (string) ($cfg['SOAP_URI'] ?? 'urn:AC'),
+        'uri' => (string) ($cfg['SOAP_URI'] ?? $defaultUri),
         'style' => SOAP_RPC,
         'login' => (string) $cfg['SOAP_USERNAME'],
         'password' => (string) $cfg['SOAP_PASSWORD'],
