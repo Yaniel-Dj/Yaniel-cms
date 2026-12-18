@@ -387,6 +387,7 @@ $defaults = [
     'DB_CHARACTERS_DATABASE' => 'acore_characters',
     'DB_WORLD_DATABASE' => 'acore_world',
     'DB_SHOP_DATABASE' => 'acore_shop',
+    'GAME_CORE' => 'azerothcore',
     'GAME_HOST' => '127.0.0.1',
     'GAME_PORT' => '8085',
     'GAME_TIMEOUT' => '1',
@@ -456,6 +457,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
         }
 
         try {
+            if (!in_array($values['GAME_CORE'], ['azerothcore', 'trinitycore'], true)) {
+                throw new RuntimeException('Selecciona un emulador válido.');
+            }
+            if ($values['SOAP_URI'] === 'urn:AC' && $values['GAME_CORE'] === 'trinitycore') {
+                $values['SOAP_URI'] = 'urn:TC';
+            } elseif ($values['SOAP_URI'] === 'urn:TC' && $values['GAME_CORE'] === 'azerothcore') {
+                $values['SOAP_URI'] = 'urn:AC';
+            }
             if (in_array(false, $requirements, true)) {
                 throw new RuntimeException('El servidor no tiene todos los requisitos PHP obligatorios. Activa las extensiones indicadas y vuelve a cargar el instalador.');
             }
@@ -551,6 +560,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
 <?php foreach($errors as $error): ?><div class="err"><?= h($error) ?></div><?php endforeach; ?>
 <form method="post" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>">
+<h2>Emulador del servidor</h2><div class="grid"><div class="field full"><label for="GAME_CORE">Selecciona el emulador</label><select id="GAME_CORE" name="GAME_CORE" required style="width:100%;padding:11px;border:1px solid #425775;border-radius:7px;background:#061126;color:#fff"><option value="azerothcore" <?= $values['GAME_CORE']==='azerothcore'?'selected':'' ?>>AzerothCore</option><option value="trinitycore" <?= $values['GAME_CORE']==='trinitycore'?'selected':'' ?>>TrinityCore LK 3.3.5a</option></select><small>La selección se guarda durante la instalación. La adaptación de consultas se realizará mediante el perfil correspondiente.</small></div></div>
 <h2>Conexión MySQL</h2><div class="grid">
 <?php
 $fields = [
@@ -562,12 +572,24 @@ foreach($fields as [$key,$label,$placeholder,$type]): ?><div class="field"><labe
 <h2>Servidor de juego</h2><div class="grid">
 <?php foreach([['GAME_HOST','IP del servidor','127.0.0.1','text'],['GAME_PORT','Puerto del reino','8085','number'],['GAME_TIMEOUT','Tiempo de espera (segundos)','1','number'],['GAME_EXPANSION','Expansión (2 = WotLK)','2','number'],['SERVER_NAME','Nombre del servidor','Yaniel CMS','text']] as [$key,$label,$placeholder,$type]): ?><div class="field"><label for="<?= h($key) ?>"><?= h($label) ?></label><input id="<?= h($key) ?>" name="<?= h($key) ?>" type="<?= h($type) ?>" value="<?= h($values[$key]) ?>" placeholder="<?= h($placeholder) ?>"></div><?php endforeach; ?>
 </div>
-<h2>SOAP AzerothCore</h2><div class="grid">
+<h2>Conexión SOAP</h2><p class="muted">Introduce el usuario y la contraseña de la cuenta GM que utilizará el CMS para ejecutar comandos del servidor.</p><div class="grid">
 <?php foreach([['SOAP_HOST','Host SOAP','127.0.0.1','text'],['SOAP_PORT','Puerto SOAP','7878','number'],['SOAP_URI','URI SOAP','urn:AC','text'],['SOAP_USERNAME','Usuario GM SOAP','','text'],['SOAP_PASSWORD','Contraseña GM SOAP','','password']] as [$key,$label,$placeholder,$type]): ?><div class="field"><label for="<?= h($key) ?>"><?= h($label) ?></label><input id="<?= h($key) ?>" name="<?= h($key) ?>" type="<?= h($type) ?>" value="<?= h($values[$key]) ?>" placeholder="<?= h($placeholder) ?>" <?= in_array($key,['SOAP_HOST','SOAP_PORT','SOAP_URI','SOAP_USERNAME','SOAP_PASSWORD'],true)?'required':'' ?>></div><?php endforeach; ?>
 <div class="field"><label for="APP_TIMEZONE">Zona horaria</label><input id="APP_TIMEZONE" name="APP_TIMEZONE" value="<?= h($values['APP_TIMEZONE']) ?>" required></div>
 </div>
 <div class="box"><label class="check"><input type="checkbox" name="skip_db_test" value="1"> Guardar sin probar conexiones MySQL (solo para hosting donde las bases aún no están accesibles).</label><p class="muted">Solo se crea o actualiza <code>acore_shop</code>. Las bases auth, characters y world no se crean ni modifican. Si omites la prueba, podrás ejecutar la instalación segura después.</p></div>
 <div class="actions"><button type="submit" <?= in_array(false,$requirements,true)?'disabled':'' ?>>Guardar configuración e instalar</button><span class="tag">PHP <?= h(PHP_VERSION) ?></span></div>
 </form>
+<script>
+(() => {
+ const core = document.getElementById('GAME_CORE');
+ const uri = document.getElementById('SOAP_URI');
+ if (!core || !uri) return;
+ core.addEventListener('change', () => {
+   if (uri.value === 'urn:AC' || uri.value === 'urn:TC') {
+     uri.value = core.value === 'trinitycore' ? 'urn:TC' : 'urn:AC';
+   }
+ });
+})();
+</script>
 <?php endif; ?>
 </main></body></html>
