@@ -152,7 +152,7 @@
 
 
 /* Temporizador sincronizado de Conquista del Invierno. */
-.wintergrasp-widget{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) auto minmax(190px,.8fr);align-items:center;gap:clamp(18px,3vw,34px);margin:8px 0 28px;padding:22px 26px;overflow:hidden;border-color:rgba(118,166,218,.32);background:radial-gradient(ellipse at 12% 50%,rgba(38,105,171,.2),transparent 42%),linear-gradient(120deg,rgba(16,33,54,.98),rgba(8,16,28,.98));}
+.wintergrasp-widget{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) auto minmax(190px,.8fr);align-items:center;gap:clamp(18px,3vw,34px);margin:8px 0 28px;padding:22px 26px;overflow:hidden;border-color:rgba(118,166,218,.42);background:linear-gradient(90deg,rgba(5,12,22,.96) 0%,rgba(5,12,22,.88) 44%,rgba(5,12,22,.48) 100%),url("/assets/images/wintergrasp.webp") center 48%/cover no-repeat}
 .wintergrasp-widget:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#9fd5ff,#3979ba,#e7bd54);}
 .wintergrasp-intro{display:flex;align-items:center;gap:16px;min-width:0}
 .wintergrasp-emblem{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border:1px solid rgba(135,190,239,.4);border-radius:15px;background:linear-gradient(145deg,rgba(61,131,197,.25),rgba(10,24,41,.8));color:#b9e2ff;font-size:30px;text-shadow:0 0 18px rgba(109,184,245,.5)}

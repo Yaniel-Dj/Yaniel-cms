@@ -25,9 +25,8 @@ final class GameStatusService
     }
 
     /**
-     * Returns Wintergrasp's current phase and remaining time from AzerothCore.
-     * WORLD_STATE_BATTLEFIELD_WG_CLOCK (3781) is stored in milliseconds;
-     * WORLD_STATE_BATTLEFIELD_WG_ACTIVE (3801) indicates whether the battle is running.
+     * Conserva una fecha límite compartida para que recargar la web no reinicie
+     * el contador. En AzerothCore, el worldstate 3801 vale 0 durante la batalla.
      */
     public function wintergraspStatus(): ?array
     {
@@ -36,21 +35,48 @@ final class GameStatusService
                 'SELECT entry, value FROM worldstates WHERE entry IN (?, ?)'
             );
             $statement->execute([3781, 3801]);
-
             $states = [];
-            foreach ($statement->fetchAll() as $row) {
-                $states[(int) $row['entry']] = (int) $row['value'];
-            }
-
-            // No timer row usually means Wintergrasp has not initialized in the core.
+            foreach ($statement->fetchAll() as $row) $states[(int) $row['entry']] = (int) $row['value'];
             if (!array_key_exists(3781, $states)) return null;
 
-            return [
-                'available' => true,
-                'remainingSeconds' => max(0, (int) ceil(max(0, $states[3781]) / 1000)),
-                'inBattle' => ((int) ($states[3801] ?? 0)) === 1,
-                'observedAt' => time(),
-            ];
+            $now = time();
+            $rawSeconds = max(0, (int) ceil(max(0, $states[3781]) / 1000));
+            $inBattle = ((int) ($states[3801] ?? 1)) === 0;
+            $phase = $inBattle ? 1 : 0;
+
+            $directory = dirname(__DIR__, 2) . '/storage/cache';
+            if (!is_dir($directory)) @mkdir($directory, 0775, true);
+            $cacheFile = $directory . '/wintergrasp-clock.json';
+            $lock = @fopen($cacheFile . '.lock', 'c');
+            if (!$lock) return ['available'=>true,'remainingSeconds'=>$rawSeconds,'inBattle'=>$inBattle,'observedAt'=>$now];
+
+            try {
+                if (!flock($lock, LOCK_EX)) return ['available'=>true,'remainingSeconds'=>$rawSeconds,'inBattle'=>$inBattle,'observedAt'=>$now];
+                $cached = json_decode((string) @file_get_contents($cacheFile), true);
+                $valid = is_array($cached) && isset($cached['phase'], $cached['deadline'])
+                    && (int) $cached['phase'] === $phase && is_numeric($cached['deadline']);
+
+                if (!$valid) {
+                    $deadline = $now + $rawSeconds;
+                } else {
+                    $deadline = (int) $cached['deadline'];
+                    $cachedRemaining = max(0, $deadline - $now);
+                    // worldstates puede conservar el último valor guardado por el core.
+                    // No se reinicia el reloj al recargar: solo se resincroniza ante un
+                    // cambio claro del valor persistido o un cambio de fase.
+                    if ($deadline > $now && $rawSeconds > 0
+                        && ($rawSeconds < $cachedRemaining - 30 || $rawSeconds > $cachedRemaining + 300)) {
+                        $deadline = $now + $rawSeconds;
+                    }
+                }
+
+                $payload = json_encode(['phase'=>$phase,'deadline'=>$deadline,'updatedAt'=>$now], JSON_UNESCAPED_SLASHES);
+                if ($payload !== false) @file_put_contents($cacheFile, $payload, LOCK_EX);
+                return ['available'=>true,'remainingSeconds'=>max(0, $deadline - $now),'inBattle'=>$inBattle,'observedAt'=>$now];
+            } finally {
+                flock($lock, LOCK_UN);
+                fclose($lock);
+            }
         } catch (\Throwable $exception) {
             error_log('[wintergrasp] ' . $exception->getMessage());
             return null;
