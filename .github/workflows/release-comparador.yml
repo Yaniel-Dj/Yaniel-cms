@@ -1,0 +1,65 @@
+name: Comparador de versiones
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Etiqueta de versión para comparar
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Comparar con la versión anterior
+        id: diff
+        env:
+          CURRENT_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          git fetch --force --tags
+          PREVIOUS_TAG=$(git tag --sort=-version:refname | grep -Fvx "$CURRENT_TAG" | head -n 1 || true)
+          if [ -z "$PREVIOUS_TAG" ]; then
+            echo "previous=Sin versión anterior" >> "$GITHUB_OUTPUT"
+            echo "summary=Primera etiqueta disponible; no hay versión anterior." >> "$GITHUB_OUTPUT"
+            echo "files=No hay comparación previa." >> "$GITHUB_OUTPUT"
+            echo "compare=https://github.com/$REPO/releases" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-status "$PREVIOUS_TAG" "$CURRENT_TAG" > /tmp/version-diff.txt
+          ADDED=$(awk '$1=="A"{n++} END{print n+0}' /tmp/version-diff.txt)
+          MODIFIED=$(awk '$1=="M"{n++} END{print n+0}' /tmp/version-diff.txt)
+          DELETED=$(awk '$1=="D"{n++} END{print n+0}' /tmp/version-diff.txt)
+          RENAMED=$(awk '$1 ~ /^R/{n++} END{print n+0}' /tmp/version-diff.txt)
+          FILES=$(awk 'NR<=12 {printf "- %s %s\n",$1,$2} END{if(NR>12) printf "… y %d archivos más\n",NR-12}' /tmp/version-diff.txt)
+          {
+            echo "previous=$PREVIOUS_TAG"
+            echo "summary=Agregados: $ADDED | modificados: $MODIFIED | eliminados: $DELETED | renombrados: $RENAMED"
+            echo "files<<EOF"
+            printf '%s\n' "$FILES"
+            echo "EOF"
+            echo "compare=https://github.com/$REPO/compare/$PREVIOUS_TAG...$CURRENT_TAG"
+          } >> "$GITHUB_OUTPUT"
+      - name: Enviar comparación a Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          PREVIOUS: ${{ steps.diff.outputs.previous }}
+          SUMMARY: ${{ steps.diff.outputs.summary }}
+          FILES: ${{ steps.diff.outputs.files }}
+          COMPARE: ${{ steps.diff.outputs.compare }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "Webhook no configurado"; exit 0; fi
+          PAYLOAD=$(jq -n --arg tag "$TAG" --arg previous "$PREVIOUS" --arg summary "$SUMMARY" --arg files "$FILES" --arg compare "$COMPARE" --arg repo "$REPO" '{username:"Yaniel CMS",embeds:[{title:("🔎 Cambios de versión: "+$tag),description:("**Repositorio:** "+$repo+"\n**Versión anterior:** "+$previous+"\n**Resumen:** "+$summary+"\n\n**Archivos (máximo 12):**\n"+$files),url:$compare,color:3447003,footer:{text:"Yaniel CMS • Comparación automática de versiones"}}]}')
+          curl --fail --silent --show-error -H "Content-Type: application/json" -d "$PAYLOAD" "$WEBHOOK"
