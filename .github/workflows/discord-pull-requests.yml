@@ -1,0 +1,59 @@
+name: Avisos de Pull Requests en Discord
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, closed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisar en Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ACTION: ${{ github.event.action }}
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          URL: ${{ github.event.pull_request.html_url }}
+          BODY: ${{ github.event.pull_request.body }}
+          MERGED: ${{ github.event.pull_request.merged }}
+        run: |
+          case "$ACTION" in
+            opened|reopened) STATUS="📥 Nuevo Pull Request"; COLOR=5793266 ;;
+            synchronize) STATUS="🔄 Pull Request actualizado"; COLOR=3447003 ;;
+            ready_for_review) STATUS="👀 Listo para revisión"; COLOR=15844367 ;;
+            converted_to_draft) STATUS="📝 Convertido en borrador"; COLOR=9807270 ;;
+            closed)
+              if [ "$MERGED" = "true" ]; then
+                STATUS="✅ Pull Request integrado"; COLOR=5763719
+              else
+                STATUS="⛔ Pull Request cerrado sin integrar"; COLOR=10038562
+              fi
+              ;;
+            *) STATUS="🔔 Actualización de Pull Request"; COLOR=3447003 ;;
+          esac
+
+          DESCRIPTION=$(jq -n             --arg title "$TITLE"             --arg author "$AUTHOR"             --arg base "$BASE"             --arg head "$HEAD"             --arg body "${BODY:-Sin descripción}"             --arg number "$NUMBER"             '{title: $title, author: $author, number: $number, base: $base, head: $head, body: ($body | .[0:900])}')
+
+          PAYLOAD=$(jq -n             --arg status "$STATUS"             --arg repo "${{ github.repository }}"             --argjson details "$DESCRIPTION"             --arg url "$URL"             --argjson color "$COLOR"             '{
+              username: "Yaniel CMS",
+              embeds: [{
+                title: ($status + " #" + $details.number + " — " + $details.title),
+                description: ("**Repositorio:** " + $repo +
+                  "\n**Autor:** " + $details.author +
+                  "\n**Rama:** " + $details.head + " → " + $details.base +
+                  "\n\n" + $details.body),
+                url: $url,
+                color: $color,
+                footer: {text: "Yaniel CMS • Seguimiento de Pull Requests"}
+              }]
+            }')
+
+          curl --fail --silent --show-error             -H "Content-Type: application/json"             -d "$PAYLOAD"             "$WEBHOOK"
