@@ -226,6 +226,7 @@ function runShopMigrations(array $cfg, string $root): array
         ['001', '001_operation_ledger.sql', ['web_operation_requests']],
         ['002', '002_shop_runtime.sql', ['web_shop_categories', 'web_shop_items', 'web_shop_purchases', 'web_gift_codes', 'web_gift_redemptions', 'web_rifas', 'web_rifas_boletos']],
         ['003', '003_shop_account_points.sql', ['web_account_points']],
+        ['004', '004_teleport_service.sql', ['web_teleport_destinations', 'web_teleport_orders']],
     ];
     $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
     $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
@@ -247,7 +248,7 @@ function runShopMigrations(array $cfg, string $root): array
         'web_account_points', 'web_gift_codes', 'web_gift_redemptions',
         'web_rifas', 'web_rifas_boletos', 'web_shop_categories',
         'web_shop_items', 'web_shop_purchases', 'web_operation_requests',
-        'web_schema_migrations', 'web_install_state',
+        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders',
     ];
     $placeholders = implode(',', array_fill(0, count($requiredTables), '?'));
     $verify = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ($placeholders)");
