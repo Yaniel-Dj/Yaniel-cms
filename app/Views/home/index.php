@@ -62,7 +62,7 @@
           <p class="auth-form-footer">¿Ya tienes una cuenta? <a href="#login">Iniciar sesión</a></p>
         </form>
       </div>
-      <div class="auth-security"><span aria-hidden="true">🔒</span> Acceso protegido · Autenticación SRP6 de AzerothCore</div>
+      <div class="auth-security"><span aria-hidden="true">🔒</span> Acceso protegido · Autenticación SRP6 de WoW 3.3.5a</div>
     </section>
   <?php else: ?>
     <div class="auth-story">
