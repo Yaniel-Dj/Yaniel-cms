@@ -4,6 +4,7 @@ $lang=Translator::lang();
 $flash=$flash??null;
 $siteJsFile=dirname(__DIR__,3).'/assets/js/site.js';
 $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
+$navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg#'.Http::escape($name).'"></use></svg>';
 ?>
 <!doctype html>
 <html lang="<?= Http::escape($lang) ?>">
@@ -13,6 +14,7 @@ $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title><?= Http::escape($pageTitle??'Yaniel CMS') ?> · <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?></title>
   <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/nav-icons.css">
   <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?>
     <link rel="stylesheet" href="<?= Http::escape($stylesheet) ?>">
   <?php endforeach; ?>
@@ -20,16 +22,16 @@ $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
 <body>
 <header class="site-header">
   <a class="brand" href="/">YANIEL <span>CMS</span></a>
-  <nav class="main-nav">
-    <a href="/noticias">Noticias</a><a href="/reglas">Reglas</a><a href="/guias">Guías</a><a href="/facciones">Facciones</a><a href="/ranking">Ranking</a><a href="/sanciones">Sanciones</a><a href="/armeria">Armería</a><a href="/profesiones">Profesiones</a>
+  <nav class="main-nav" aria-label="<?= Http::escape($lang === 'en' ? 'Main navigation' : 'Navegación principal') ?>">
+    <a href="/noticias"><?= $navIcon('newspaper') ?><span>Noticias</span></a><a href="/reglas"><?= $navIcon('scroll') ?><span>Reglas</span></a><a href="/guias"><?= $navIcon('book-open') ?><span>Guías</span></a><a href="/facciones"><?= $navIcon('users') ?><span>Facciones</span></a><a href="/ranking"><?= $navIcon('trophy') ?><span>Ranking</span></a><a href="/sanciones"><?= $navIcon('ban') ?><span>Sanciones</span></a><a href="/armeria"><?= $navIcon('shield') ?><span>Armería</span></a><a href="/profesiones"><?= $navIcon('briefcase') ?><span>Profesiones</span></a>
     <?php if(Auth::check()): ?>
-      <a href="/cuenta">Mi cuenta</a><a href="/tienda">Tienda</a><a href="/teletransporte">Teletransporte</a><a href="/rifa">Rifa</a><a href="/canjear">Canjear</a>
-      <?php if(Auth::isAdmin()): ?><a class="gm-link" href="/admin">Panel GM</a><?php endif; ?>
+      <a href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a><a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a><a href="/rifa"><?= $navIcon('ticket') ?><span>Rifa</span></a><a href="/canjear"><?= $navIcon('ticket') ?><span>Canjear</span></a>
+      <?php if(Auth::isAdmin()): ?><a class="gm-link" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a><?php endif; ?>
     <?php endif; ?>
   </nav>
   <div class="header-actions">
-    <a class="lang" href="?lang=es">ES</a><a class="lang" href="?lang=en">EN</a>
-    <?php if(Auth::check()): ?><span class="signed-user"><?= Http::escape(Auth::username()) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit">Salir</button></form><?php endif; ?>
+    <a class="lang" href="?lang=es" aria-label="Español"><?= $navIcon('languages') ?><span>ES</span></a><a class="lang" href="?lang=en" aria-label="English"><span>EN</span></a>
+    <?php if(Auth::check()): ?><span class="signed-user"><?= Http::escape(Auth::username()) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit"><?= $navIcon('log-out') ?><span>Salir</span></button></form><?php endif; ?>
   </div>
 </header>
 <main class="container">
