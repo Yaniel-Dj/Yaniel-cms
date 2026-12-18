@@ -18,6 +18,7 @@ $checks = [
     'mounts_keep_azerothcore_specmask_query' => str_contains($armory, 'specMask > 0'),
     'mounts_support_trinitycore_disabled_flag' => str_contains($armory, 'disabled = 0'),
     'newest_characters_fall_back_to_guid_for_trinitycore' => str_contains($characters, "SHOW COLUMNS FROM characters LIKE 'creation_date'") && str_contains($characters, ": 'guid DESC'"),
+    'arena_ranking_has_a_wotlk_team_table_fallback' => str_contains($characters, 'arena_team_member') && str_contains($characters, 'personalRating AS matchmakerRating'),
     'soap_namespace_follows_selected_core' => str_contains($soap, "'urn:TC' : 'urn:AC'"),
     'installer_exposes_both_wotlk_cores' => str_contains($installer, 'value="azerothcore"') && str_contains($installer, 'value="trinitycore"'),
     'installer_keeps_shop_separate_from_game_databases' => str_contains($installer, 'Las bases auth, characters y world del emulador no se crean ni modifican'),
