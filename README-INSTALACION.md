@@ -32,7 +32,7 @@ Este paquete es una versión MVC propia en PHP + MySQL, sin Composer ni framewor
 - 14 guías de profesiones WotLK 1–450: Minería, Herboristería, Peletería, Sastrería, Herrería, Joyería, Alquimia, Encantamiento, Ingeniería, Inscripción, Desuello, Cocina, Pesca y Primeros Auxilios.
 - Facciones, ranking, sanciones públicas paginadas, perfil público por `?guid=` y armería con equipo, estadísticas y reputaciones.
 - Mi cuenta: las tres acciones POST (cambio de contraseña, canje y compra de boletos) pasan por CSRF; descuentos y cobros reutilizan los servicios con control de repetición y comprobación de propiedad del personaje.
-- Temporizador de Conquista del Invierno: lee el tiempo restante y el estado de batalla directamente desde `acore_world.worldstates`.
+- Temporizador de Conquista del Invierno: lee el tiempo restante y el estado de batalla directamente desde `acore_characters.worldstates`.
 - Armería pública migrada a MVC: `ArmoryController` gestiona la petición, `ArmoryRepository` consulta personajes/equipo/reputación, `ArmoryPresenter` concentra presentación y las vistas están divididas en parciales. Conserva búsqueda, ficha del personaje, gremio, título, equipo, tooltips, estadísticas, reputaciones y visor 3D original.
 - Los iconos de clase usan el ID real de `characters.class` y la ruta exacta `Img/armeria/clases/{ID}.png`; los avatares usan `Img/armeria/avatares/{raza}-{género}.png`, sin sustituir una clase ausente por el icono de Guerrero.
 - Compatibilidad de redirección para las antiguas rutas `.php` (incluidas las páginas del panel GM), conservando sus parámetros GET.
@@ -41,7 +41,7 @@ Este paquete es una versión MVC propia en PHP + MySQL, sin Composer ni framewor
 
 - PHP 8.1 o superior.
 - Extensiones: `pdo_mysql`, `gmp`, `soap`, `gd`, `mbstring`, `fileinfo`, `json` y `session`.
-- MySQL/MariaDB con permisos para consultar las bases `acore_auth`, `acore_characters`, `acore_world` y para crear/actualizar las tablas del CMS en `acore_shop`. El temporizador de Wintergrasp necesita permiso de lectura sobre `acore_world.worldstates` y que `Wintergrasp.Enable = 1` en `worldserver.conf`.
+- MySQL/MariaDB con permisos para consultar las bases `acore_auth`, `acore_characters`, `acore_world` y para crear/actualizar las tablas del CMS en `acore_shop`. El temporizador de Wintergrasp necesita permiso de lectura sobre `acore_characters.worldstates` y que `Wintergrasp.Enable = 1` en `worldserver.conf`.
 - Apache con `mod_rewrite` y `AllowOverride All`, o reglas equivalentes en el servidor.
 - Worldserver SOAP accesible desde PHP. En AzerothCore, habilita `SOAP.Enabled`, permite la IP del hosting en la lista de IP autorizadas y configura una cuenta GM de servicio con permisos de administrador y `RealmID = -1`. `SOAP_HOST` debe apuntar al worldserver desde la máquina donde corre PHP; no uses `127.0.0.1` si el CMS y el worldserver están en servidores distintos.
 - Para subir fotos, activa GD y Fileinfo, configura `upload_max_filesize` y `post_max_size` en al menos 5 MB (8 MB recomendado) y permite escribir en `uploads/tienda/`.

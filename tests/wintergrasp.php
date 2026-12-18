@@ -10,6 +10,8 @@ $css = file_get_contents($root . '/assets/css/site.css');
 
 $checks = [
     'reads_wintergrasp_timer_worldstate' => str_contains($service, "'SELECT entry, value FROM worldstates WHERE entry IN (?, ?)'"),
+    'reads_worldstates_from_characters_database' => str_contains($service, "Database::connection('characters')"),
+    'does_not_read_worldstates_from_world_database' => !str_contains($service, "Database::connection('world')->prepare("),
     'uses_azerothcore_timer_state_3781' => str_contains($service, 'execute([3781, 3801])'),
     'reads_battle_active_state_3801' => str_contains($service, "'inBattle' => ((int) (\$states[3801] ?? 0)) === 1"),
     'handles_unavailable_worldstate_safely' => str_contains($service, 'if (!array_key_exists(3781, $states)) return null;'),

@@ -46,4 +46,4 @@ La ruta `/cuenta` conserva cinco pestañas: personajes, cambio de contraseña, h
 
 ### Temporizador de Conquista del Invierno
 
-El inicio muestra la cuenta atrás que guarda AzerothCore en `acore_world.worldstates`: `entry=3781` contiene el tiempo restante en milisegundos y `entry=3801` indica si la batalla está activa. El reino debe tener `Wintergrasp.Enable = 1` y el usuario MySQL del CMS debe poder leer `worldstates`. No se añade ni modifica ninguna tabla.
+El inicio muestra la cuenta atrás que guarda AzerothCore en `acore_characters.worldstates`: `entry=3781` contiene el tiempo restante en milisegundos y `entry=3801` indica si la batalla está activa. El reino debe tener `Wintergrasp.Enable = 1` y el usuario MySQL del CMS debe poder leer `worldstates`. No se añade ni modifica ninguna tabla.

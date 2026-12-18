@@ -32,7 +32,7 @@ final class GameStatusService
     public function wintergraspStatus(): ?array
     {
         try {
-            $statement = \Yaniel\Core\Database::connection('world')->prepare(
+            $statement = \Yaniel\Core\Database::connection('characters')->prepare(
                 'SELECT entry, value FROM worldstates WHERE entry IN (?, ?)'
             );
             $statement->execute([3781, 3801]);
