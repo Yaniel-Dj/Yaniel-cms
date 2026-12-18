@@ -26,7 +26,7 @@ $passwordMaxLength = 16;
             <?php if (!empty($avatarUrl)): ?>
                 <img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil">
             <?php else: ?>
-                <span aria-hidden="true"><?= Http::escape(mb_substr((string) \\Yaniel\\Core\\Auth::username(), 0, 1)) ?></span>
+                <span aria-hidden="true"><?= Http::escape(mb_substr((string) \Yaniel\Core\Auth::username(), 0, 1)) ?></span>
             <?php endif; ?>
         </div>
         <div class="account-profile-copy">
