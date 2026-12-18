@@ -228,6 +228,7 @@ function runShopMigrations(array $cfg, string $root): array
         ['003', '003_shop_account_points.sql', ['web_account_points']],
         ['004', '004_teleport_service.sql', ['web_teleport_destinations', 'web_teleport_orders']],
         ['005', '005_account_profiles.sql', ['web_account_profiles']],
+        ['006', '006_account_avatar_frames.sql', ['web_account_profiles']],
     ];
     $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
     $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
