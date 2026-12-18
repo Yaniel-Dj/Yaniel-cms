@@ -111,7 +111,7 @@ final class AccountController
 
         $allowedFrames = ['marco-bronce', 'marco-arcano', 'marco-legendario', 'marco-esmeralda', 'marco-escarcha', 'marco-sombra'];
         $frame = (string) ($_POST['avatar_frame'] ?? '');
-        if ($frame !== 'ninguno' && !in_array($frame, $allowedFrames, true)) {
+        if (!in_array($frame, $allowedFrames, true)) {
             Flash::set('error', 'El marco seleccionado no es válido.');
             Http::redirect('/cuenta?tab=perfil');
         }
