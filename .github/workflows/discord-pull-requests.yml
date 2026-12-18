@@ -24,14 +24,23 @@ jobs:
           URL: ${{ github.event.pull_request.html_url }}
           BODY: ${{ github.event.pull_request.body }}
           MERGED: ${{ github.event.pull_request.merged }}
+        shell: bash
         run: |
-          case "$ACTION" in
+          set -euo pipefail
+
+          # Dependabot y los PR externos pueden ejecutarse sin acceso a secretos.
+          if [ -z "${WEBHOOK:-}" ]; then
+            echo "DISCORD_WEBHOOK_URL no está disponible para este Pull Request; se omite la notificación."
+            exit 0
+          fi
+
+          case "${ACTION:-}" in
             opened|reopened) STATUS="📥 Nuevo Pull Request"; COLOR=5793266 ;;
             synchronize) STATUS="🔄 Pull Request actualizado"; COLOR=3447003 ;;
             ready_for_review) STATUS="👀 Listo para revisión"; COLOR=15844367 ;;
             converted_to_draft) STATUS="📝 Convertido en borrador"; COLOR=9807270 ;;
             closed)
-              if [ "$MERGED" = "true" ]; then
+              if [ "${MERGED:-false}" = "true" ]; then
                 STATUS="✅ Pull Request integrado"; COLOR=5763719
               else
                 STATUS="⛔ Pull Request cerrado sin integrar"; COLOR=10038562
@@ -40,20 +49,41 @@ jobs:
             *) STATUS="🔔 Actualización de Pull Request"; COLOR=3447003 ;;
           esac
 
-          DESCRIPTION=$(jq -n             --arg title "$TITLE"             --arg author "$AUTHOR"             --arg base "$BASE"             --arg head "$HEAD"             --arg body "${BODY:-Sin descripción}"             --arg number "$NUMBER"             '{title: $title, author: $author, number: $number, base: $base, head: $head, body: ($body | .[0:900])}')
+          DESCRIPTION=$(jq -n \
+            --arg title "${TITLE:-Sin título}" \
+            --arg author "${AUTHOR:-desconocido}" \
+            --arg base "${BASE:-}" \
+            --arg head "${HEAD:-}" \
+            --arg body "${BODY:-Sin descripción}" \
+            --arg number "${NUMBER:-0}" \
+            '{title: $title, author: $author, number: $number, base: $base, head: $head, body: ($body | .[0:900])}')
 
-          PAYLOAD=$(jq -n             --arg status "$STATUS"             --arg repo "${{ github.repository }}"             --argjson details "$DESCRIPTION"             --arg url "$URL"             --argjson color "$COLOR"             '{
+          PAYLOAD=$(jq -n \
+            --arg status "$STATUS" \
+            --arg repo "${GITHUB_REPOSITORY}" \
+            --argjson details "$DESCRIPTION" \
+            --arg url "${URL:-https://github.com/${GITHUB_REPOSITORY}}" \
+            --argjson color "$COLOR" \
+            '{
               username: "Yaniel CMS",
               embeds: [{
                 title: ($status + " #" + $details.number + " — " + $details.title),
                 description: ("**Repositorio:** " + $repo +
-                  "\n**Autor:** " + $details.author +
-                  "\n**Rama:** " + $details.head + " → " + $details.base +
-                  "\n\n" + $details.body),
+                  "\\n**Autor:** " + $details.author +
+                  "\\n**Rama:** " + $details.head + " → " + $details.base +
+                  "\\n\\n" + $details.body),
                 url: $url,
                 color: $color,
                 footer: {text: "Yaniel CMS • Seguimiento de Pull Requests"}
               }]
             }')
 
-          curl --fail --silent --show-error             -H "Content-Type: application/json"             -d "$PAYLOAD"             "$WEBHOOK"
+          if [ -z "$PAYLOAD" ]; then
+            echo "No se pudo construir el mensaje JSON para Discord."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            -H "Content-Type: application/json" \
+            --data-binary "$PAYLOAD" \
+            "$WEBHOOK"
