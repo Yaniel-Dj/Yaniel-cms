@@ -7,7 +7,7 @@ use Yaniel\Models\AccountRepository;
 use Yaniel\Services\SoapService;
 final class AdminController
 {
-    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas'];
+    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas'];
 
     public function index(): void
     {
@@ -22,6 +22,7 @@ final class AdminController
             if($tab==='personajes'){$data['characters']=(new \Yaniel\Models\CharacterRepository())->searchForModeration((string)($_GET['buscar']??''),100);$data['characterBanTableAvailable']=(bool)Database::connection('characters')->query("SHOW TABLES LIKE 'character_banned'")->fetchColumn();}
             if($tab==='codigos')$data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
             if($tab==='rifas')$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();
+            if($tab==='monturas'){$data['mounts']=\\Yaniel\\Models\\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
         }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());$data['loadError']='No se pudieron cargar todos los datos de administración. Revisa las conexiones y que se haya ejecutado install.php / Actualizar esquema.';}
         View::render('admin/index',$data);
     }
@@ -41,6 +42,7 @@ final class AdminController
                 case 'gift_create': $this->createGiftCode(); break;
                 case 'gift_toggle': $this->giftToggle((int)($_POST['id']??0)); break;
                 case 'gift_delete': $this->giftDelete((int)($_POST['id']??0)); break;
+                case 'mount_update': (new \\Yaniel\\Services\\MountAdminService())->save($_POST, $_FILES['mount_image'] ?? []); break;
                 case 'item_create': $this->itemCreate(); break;
                 case 'item_update': $this->itemUpdate(); break;
                 case 'item_toggle': $this->itemToggle((int)($_POST['id']??0)); break;
@@ -59,7 +61,7 @@ final class AdminController
             Flash::set('success',Translator::t('admin_saved'));
         }catch(Throwable $e){error_log('[admin:action] '.$e->getMessage());$safeMessage = ($e instanceof \RuntimeException && !$e instanceof \PDOException) ? $e->getMessage() : 'No se pudo completar la operación. Revisa los registros del servidor.';Flash::set('error',$safeMessage);}
         $tab=(string)($_POST['tab']??'items'); if(!in_array($tab,self::TABS,true))$tab='items';
-        Http::redirect('/admin?tab='.$tab);
+        $suffix=$tab==='monturas'&&isset($_POST['mount_key'])?'&mount='.rawurlencode((string)$_POST['mount_key']):''; Http::redirect('/admin?tab='.$tab.$suffix);
     }
 
     private function contentName(string $tab,string $lang): string { return $tab; }

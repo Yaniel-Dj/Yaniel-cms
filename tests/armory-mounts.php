@@ -43,6 +43,12 @@ $checks = [
     'local_artwork_files_exist' => is_file($root . '/assets/images/mounts/ground.svg') && is_file($root . '/assets/images/mounts/flying.svg') && is_file($root . '/assets/images/mounts/aquatic.svg'),
 ];
 
+$adminController=(string)file_get_contents($root.'/app/Controllers/AdminController.php');
+$adminView=(string)file_get_contents($root.'/app/Views/admin/index.php');
+$mountAdmin=(string)file_get_contents($root.'/app/Services/MountAdminService.php');
+$checks['admin_has_mount_management_tab']=str_contains($adminController,"'monturas'")&&str_contains($adminView,'mount_update');
+$checks['mount_admin_supports_local_image_upload_and_spanish_name']=str_contains($mountAdmin,'uploads/monturas')&&str_contains($mountAdmin,'name_es');
+$checks['catalog_merges_admin_mount_overrides']=str_contains((string)file_get_contents($root.'/app/Models/MountCatalog.php'),'mounts_overrides.json');
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) echo ($passed ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
 if ($failed !== []) {

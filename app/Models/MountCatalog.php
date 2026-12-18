@@ -26,6 +26,12 @@ final class MountCatalog
         $rows = is_array($decoded) ? ($decoded['mounts'] ?? []) : [];
         $mounts = [];
         $seenKeys = [];
+        $overridesPath = $root . '/storage/data/mounts_overrides.json';
+        $overrides = [];
+        if (is_file($overridesPath) && is_readable($overridesPath)) {
+            $decodedOverrides = json_decode((string) file_get_contents($overridesPath), true);
+            $overrides = is_array($decodedOverrides) ? $decodedOverrides : [];
+        }
 
         foreach ($rows as $row) {
             if (!is_array($row)) continue;
@@ -42,10 +48,12 @@ final class MountCatalog
             )));
             if (!$spellIds) continue;
 
+            $override = is_array($overrides[$key] ?? null) ? $overrides[$key] : [];
             $mounts[] = [
                 'key' => $key,
-                'name_es' => $nameEs,
+                'name_es' => trim((string)($override['name_es'] ?? '')) !== '' ? trim((string)$override['name_es']) : $nameEs,
                 'name_en' => $nameEn,
+                'image' => (string)($override['image'] ?? ''),
                 'spell_ids' => $spellIds,
                 'type' => $type,
             ];
