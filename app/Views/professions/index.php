@@ -197,7 +197,7 @@ $listQuery = array_filter([
         <?php endif; ?>
       <?php endif; ?>
 
-      <p class="profession-local-note"><?= $isEnglish ? 'Information is read locally from the AzerothCore characters database. No external API is used.' : 'La información se consulta localmente en la base de personajes de AzerothCore. No se utiliza ninguna API externa.' ?></p>
+      <p class="profession-local-note"><?= $isEnglish ? 'Information is read locally from the AzerothCore characters database. No external API is used.' : 'La información se consulta localmente en la base de personajes del emulador WotLK configurado. No se utiliza ninguna API externa.' ?></p>
     </div>
   </section>
 </div>
