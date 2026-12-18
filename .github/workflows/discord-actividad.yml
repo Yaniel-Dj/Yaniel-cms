@@ -10,7 +10,7 @@ on:
   create:
   delete:
   workflow_run:
-    workflows: ["Pruebas PHP", "Análisis de seguridad CodeQL"]
+    workflows: ["Pruebas PHP", "Análisis de seguridad PHP (Semgrep)"]
     types: [completed]
 
 permissions:
