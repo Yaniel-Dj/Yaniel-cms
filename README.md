@@ -17,7 +17,7 @@ Este paquete se extrae directamente en `public_html`: `index.php` y `install.php
 
 ## Módulos
 
-- Inicio, registro e inicio de sesión SRP6 compatible con AzerothCore.
+- Inicio, registro e inicio de sesión SRP6 WotLK compatible con AzerothCore y TrinityCore LK.
 - Mi cuenta con cinco pestañas: personajes, cambio de contraseña, historial, canjear código y rifa actual; la recuperación de personajes ya no forma parte del apartado.
 - Tienda con pago en oro del personaje desconectado, correo de entrega por SOAP y reembolso ante un fallo de entrega confirmado.
 - Panel GM: artículos e imágenes, noticias y reglas ES/EN con alta/edición/eliminación, cuentas, rangos GM, baneos de cuentas y personajes, códigos de canje y rifas.
@@ -30,7 +30,7 @@ Este paquete se extrae directamente en `public_html`: `index.php` y `install.php
 
 PHP 8.1+, `pdo_mysql`, `gmp`, `soap`, `gd`, `mbstring`, `fileinfo`, `json` y `session`; Apache con `mod_rewrite`; permisos de escritura en `storage/` y `uploads/tienda/`. Para fotos, configura `upload_max_filesize` y `post_max_size` en al menos 5 MB (8 MB recomendado).
 
-SOAP de AzerothCore debe estar habilitado, permitir la IP del hosting y utilizar una cuenta GM de servicio con permisos de administrador y `RealmID = -1`. `SOAP_HOST` debe ser accesible desde el servidor donde corre PHP.
+El servicio SOAP del emulador seleccionado debe estar habilitado, permitir la IP del hosting y utilizar una cuenta GM de servicio con permisos suficientes (normalmente acceso global `RealmID = -1`). Usa `urn:AC` para AzerothCore o `urn:TC` para TrinityCore LK. `SOAP_HOST` debe ser accesible desde el servidor donde corre PHP.
 
 ## Límites conocidos y seguridad
 
@@ -52,8 +52,8 @@ El inicio muestra la cuenta atrás que guarda AzerothCore en `acore_characters.w
 
 El instalador permite seleccionar **AzerothCore** o **TrinityCore LK 3.3.5a**. En ambos casos se configuran por separado las bases `auth`, `characters`, `world` y la base propia del CMS `acore_shop`. El instalador solo comprueba las bases del emulador; no importa ni modifica sus esquemas.
 
-La capa de compatibilidad detecta las columnas de `account_access` para admitir tanto `id/gmlevel` (AzerothCore) como `AccountID/SecurityLevel` (TrinityCore). También adapta las consultas de monturas (`character_spell.specMask` frente al esquema TrinityCore con `disabled`) y el orden de personajes recientes (AzerothCore `creation_date`; TrinityCore por GUID). El resto de las consultas WotLK compartidas se mantiene común.
+La capa de compatibilidad inspecciona el esquema real en tiempo de ejecución: reconoce variantes de `account_access` (`id/gmlevel` y `AccountID/SecurityLevel`), limita la lectura de rangos al acceso global y al reino principal, y al cambiar un rango GM solo modifica el permiso global `RealmID = -1`, conservando los permisos de otros reinos. La lista de cuentas agrega los permisos y detecta las columnas disponibles de `account_banned` sin asumir un único nombre para el identificador.\n\nEl cambio de contraseña mantiene SRP6 WotLK y limpia las claves de sesión que existan en la tabla `account`: `session_key` (AzerothCore) y/o `session_key_auth` / `session_key_bnet` (TrinityCore). SOAP usa llamadas RPC con usuario y contraseña configurados, además del namespace correspondiente (`urn:AC` / `urn:TC`). Las consultas compartidas de personajes, profesiones, oro, inventario, tienda y teletransporte se mantienen sobre las tablas WotLK comunes; la armería adapta la lectura de hechizos de montura y el ranking de arena tiene alternativa para `arena_team_member` / `arena_team`. El orden de personajes recientes usa `creation_date` si existe y GUID como fallback.
 
 Para TrinityCore LK, usa el URI SOAP `urn:TC`; para AzerothCore, `urn:AC`. El instalador ajusta el valor predeterminado al cambiar el emulador. La cuenta SOAP debe tener permisos suficientes para los comandos que utilizará el CMS.
 
-**Alcance:** esta compatibilidad está dirigida exclusivamente a TrinityCore LK 3.3.5a y AzerothCore WotLK. No incluye TrinityCore Master ni otras expansiones. Las operaciones reales de login, GM, tienda, correo SOAP, teletransporte, armería y monturas deben validarse contra una instancia de cada emulador antes de fusionar a `main`.
+**Alcance y validación:** esta compatibilidad está dirigida exclusivamente a TrinityCore LK 3.3.5a y AzerothCore WotLK. No incluye TrinityCore Master ni otras expansiones. Los checks automatizados verifican sintaxis y contratos estáticos; no sustituyen una prueba de integración. Antes de fusionar a `main`, hay que probar login, cambio de contraseña, rangos GM por reino, baneos, tienda/correo SOAP, teletransporte, armería, profesiones y monturas contra una instancia real de cada emulador.
