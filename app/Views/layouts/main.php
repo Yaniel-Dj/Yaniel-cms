@@ -23,7 +23,7 @@ $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
   <nav class="main-nav">
     <a href="/noticias">Noticias</a><a href="/reglas">Reglas</a><a href="/guias">Guías</a><a href="/facciones">Facciones</a><a href="/ranking">Ranking</a><a href="/sanciones">Sanciones</a><a href="/armeria">Armería</a><a href="/profesiones">Profesiones</a>
     <?php if(Auth::check()): ?>
-      <a href="/cuenta">Mi cuenta</a><a href="/tienda">Tienda</a><a href="/rifa">Rifa</a><a href="/canjear">Canjear</a>
+      <a href="/cuenta">Mi cuenta</a><a href="/tienda">Tienda</a><a href="/teletransporte">Teletransporte</a><a href="/rifa">Rifa</a><a href="/canjear">Canjear</a>
       <?php if(Auth::isAdmin()): ?><a class="gm-link" href="/admin">Panel GM</a><?php endif; ?>
     <?php endif; ?>
   </nav>
