@@ -79,7 +79,7 @@ $typeNames = [
             data-mount-status="<?= $owned ? 'owned' : 'missing' ?>">
             <div class="mount-collection-art <?= Http::escape($type) ?>">
               <?php $mountImage=(string)($mount['image']??''); $mountImageFile=basename($mountImage); $hasMountImage=$mountImageFile!=='' && $mountImageFile===$mountImage && is_file(YANIEL_ROOT.'/uploads/monturas/'.$mountImageFile); ?>
-              <?php if($hasMountImage): ?><img src="/uploads/monturas/<?= rawurlencode($mountImageFile) ?>" alt="<?= Http::escape($name) ?>" loading="lazy"><?php else: ?><img src="/assets/images/mounts/<?= Http::escape($type) ?>.svg" alt="" loading="lazy"><?php endif;
+              <?php if($hasMountImage): ?><img src="/uploads/monturas/<?= rawurlencode($mountImageFile) ?>" alt="<?= Http::escape($name) ?>" loading="lazy"><?php else: ?><img src="/assets/images/mounts/<?= Http::escape($type) ?>.svg" alt="" loading="lazy"><?php endif; ?>
               <?php if ($owned): ?><span class="mount-owned-check" title="<?= $isEnglish ? 'Collected' : 'Conseguida' ?>">✓</span><?php else: ?><span class="mount-missing-lock" aria-hidden="true">◇</span><?php endif; ?>
             </div>
             <div class="mount-collection-info">

@@ -42,7 +42,7 @@ final class AdminController
                 case 'gift_create': $this->createGiftCode(); break;
                 case 'gift_toggle': $this->giftToggle((int)($_POST['id']??0)); break;
                 case 'gift_delete': $this->giftDelete((int)($_POST['id']??0)); break;
-                case 'mount_update': (new \\Yaniel\\Services\\MountAdminService())->save($_POST, $_FILES['mount_image'] ?? []); break;
+                case 'mount_update': (new \Yaniel\Services\MountAdminService())->save($_POST, $_FILES['mount_image'] ?? []); break;
                 case 'item_create': $this->itemCreate(); break;
                 case 'item_update': $this->itemUpdate(); break;
                 case 'item_toggle': $this->itemToggle((int)($_POST['id']??0)); break;
