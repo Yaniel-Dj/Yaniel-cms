@@ -1,0 +1,46 @@
+name: Pruebas PHP
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    name: Revisar sintaxis PHP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar PHP 8.1
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: none
+          coverage: none
+      - name: Validar todos los archivos PHP
+        id: lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' PHP_FILES < <(find . -type f -name '*.php' -not -path './vendor/*' -not -path './.git/*' -print0)
+          if [ "${#PHP_FILES[@]}" -eq 0 ]; then echo "No se encontraron archivos PHP."; exit 1; fi
+          printf 'Archivos PHP encontrados: %s\n' "${#PHP_FILES[@]}"
+          for file in "${PHP_FILES[@]}"; do php -l "$file"; done
+      - name: Avisar resultado en Discord (solo push)
+        if: always() && github.event_name == 'push'
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RESULT: ${{ steps.lint.outcome }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "Webhook no configurado; se omite el aviso."; exit 0; fi
+          if [ "$RESULT" = "success" ]; then TITLE="✅ Pruebas PHP superadas"; COLOR=5763719; else TITLE="❌ Fallaron las pruebas PHP"; COLOR=15548997; fi
+          PAYLOAD=$(jq -n --arg title "$TITLE" --arg repo "$REPO" --arg branch "$BRANCH" --arg commit "${COMMIT:0:7}" --arg url "$RUN_URL" --argjson color "$COLOR" '{username:"Yaniel CMS",embeds:[{title:$title,color:$color,description:("**Repositorio:** "+$repo+"\n**Rama:** "+$branch+"\n**Commit:** `"+$commit+"`\n[Ver ejecución]("+$url+")"),footer:{text:"Yaniel CMS • Control de calidad PHP"}}]}')
+          curl --fail --silent --show-error -H "Content-Type: application/json" -d "$PAYLOAD" "$WEBHOOK"
