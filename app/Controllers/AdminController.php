@@ -7,7 +7,7 @@ use Yaniel\Models\AccountRepository;
 use Yaniel\Services\SoapService;
 final class AdminController
 {
-    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas'];
+    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas','teletransporte'];
 
     public function index(): void
     {
