@@ -22,7 +22,7 @@ $passwordMaxLength = 16;
     </header>
 
     <section class="account-profile panel" aria-label="Foto de perfil">
-        <div class="account-profile-preview">
+        <div class="account-profile-preview avatar-frame-royal">
             <?php if (!empty($avatarUrl)): ?>
                 <img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil">
             <?php else: ?>
