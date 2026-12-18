@@ -134,3 +134,13 @@ Prueba cada flujo contra una instancia real de AzerothCore y otra de TrinityCore
 - La interfaz MVC no es una reproducción píxel por píxel del diseño original.
 - La disponibilidad de funciones depende de las tablas, columnas, permisos y servicios habilitados en el emulador.
 - Las pruebas estáticas no sustituyen una prueba de integración en el hosting y contra los dos cores.
+
+## Licencia
+
+Yaniel CMS se distribuye bajo la licencia **GNU General Public License v3.0 (GPL-3.0)**. Puedes consultar los términos completos en el archivo [LICENSE](LICENSE).
+
+## Contribuidores
+
+Gracias a todas las personas que contribuyen al desarrollo, revisión, pruebas y mejora de Yaniel CMS.
+
+La lista actualizada de contribuidores se puede consultar en la sección [Contributors de GitHub](https://github.com/Yaniel-Dj/Yaniel-cms/graphs/contributors). Si deseas colaborar, puedes abrir un *issue* o enviar un *pull request*.
