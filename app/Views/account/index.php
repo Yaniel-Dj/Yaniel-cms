@@ -2,11 +2,8 @@
 use Yaniel\Core\{Csrf, Http, Translator};
 
 $tabs = [
-    'personajes' => '👥 ' . Translator::t('my_characters'),
-    'password' => '🔑 ' . Translator::t('change_password'),
-    'historial' => '📜 ' . Translator::t('purchase_history'),
-    'canjear' => '🎁 ' . Translator::t('redeem_code'),
-    'rifa' => '🎟️ ' . Translator::t('current_raffle'),
+    'perfil' => 'Perfil', 'personajes' => 'Personajes', 'password' => 'Contraseña',
+    'historial' => 'Historial', 'canjear' => 'Canjear código', 'rifa' => 'Rifa',
 ];
 $goldPerCopper = 10000;
 $races = [1 => 'Humano', 2 => 'Orco', 3 => 'Enano', 4 => 'Elfo de la Noche', 5 => 'No-Muerto', 6 => 'Tauren', 7 => 'Gnomo', 8 => 'Trol', 10 => 'Elfo de Sangre', 11 => 'Draenei'];
@@ -15,47 +12,60 @@ $passwordMinLength = 6;
 $passwordMaxLength = 16;
 ?>
 
-<div class="account-page">
-    <header class="account-heading">
-        <h1>👤 <?= Http::escape(Translator::t('my_account')) ?></h1>
-        <p><?= Http::escape(Translator::t('my_account_subtitle')) ?></p>
-    </header>
-
-    <section class="account-profile panel" aria-label="Foto de perfil">
-        <div class="account-profile-preview avatar-frame-royal">
-            <?php if (!empty($avatarUrl)): ?>
-                <img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil">
-            <?php else: ?>
-                <span aria-hidden="true"><?= Http::escape(mb_substr((string) \Yaniel\Core\Auth::username(), 0, 1)) ?></span>
-            <?php endif; ?>
-        </div>
-        <div class="account-profile-copy">
-            <h2>Foto de perfil</h2>
-            <p class="muted">Sube una imagen JPG, PNG o WEBP de hasta 5 MB. Se guardará en el servidor y se mostrará junto a tu usuario.</p>
-            <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
-                <?= Csrf::field() ?>
-                <input type="hidden" name="avatar_action" value="upload">
-                <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required>
-                <button class="button button-gold" type="submit">Guardar foto</button>
-            </form>
-            <?php if (!empty($avatarUrl)): ?>
-                <form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');">
-                    <?= Csrf::field() ?>
-                    <input type="hidden" name="avatar_action" value="delete">
-                    <button class="button button-danger" type="submit">Eliminar foto</button>
+<div class="account-page account-dashboard">
+    <header class="account-heading"><div><span class="account-eyebrow">YANIEL REALM · CENTRO DE JUGADOR</span><h1>Mi cuenta</h1><p>Administra tu perfil, tus personajes y los servicios del reino.</p></div></header>
+    <div class="account-layout">
+        <aside class="account-sidebar">
+            <div class="account-sidebar-label">MI ESPACIO</div>
+            <nav class="account-side-nav" aria-label="Secciones de mi cuenta">
+                <?php foreach ($tabs as $tabKey => $tabLabel): ?>
+                    <a href="/cuenta?tab=<?= Http::escape($tabKey) ?>" class="account-side-link<?= $activeTab === $tabKey ? ' active' : '' ?>" <?= $activeTab === $tabKey ? 'aria-current="page"' : '' ?>>
+                        <span class="account-side-icon" aria-hidden="true"><?= ['perfil'=>'◈','personajes'=>'⚔','password'=>'♜','historial'=>'▤','canjear'=>'✧','rifa'=>'🎟'][$tabKey] ?></span><span><?= Http::escape($tabLabel) ?></span>
+                        <?php if ($activeTab === $tabKey): ?><span class="account-side-current"></span><?php endif; ?>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+            <div class="account-sidebar-divider"></div><div class="account-sidebar-label">MUNDO DE AZEROTH</div>
+            <a class="account-side-link" href="/profesiones"><span class="account-side-icon">⚒</span><span>Profesiones</span><span class="account-side-arrow">↗</span></a>
+            <a class="account-side-link" href="/armeria"><span class="account-side-icon">♜</span><span>Armería</span><span class="account-side-arrow">↗</span></a>
+            <a class="account-side-link" href="/tienda"><span class="account-side-icon">◇</span><span>Tienda</span><span class="account-side-arrow">↗</span></a>
+            <div class="account-sidebar-foot">Tu aventura continúa.</div>
+        </aside>
+        <div class="account-main">
+            <section class="account-profile-hero panel" aria-label="Perfil de jugador">
+                <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo">
+                    <?php if (!empty($avatarUrl)): ?><img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) \Yaniel\Core\Auth::username(), 0, 1)) ?></span><?php endif; ?>
+                </div><img class="account-avatar-frame-art" src="<?= Http::escape($avatarFrameUrl) ?>" alt=""></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
+                <div class="account-profile-copy"><span class="account-eyebrow">PERFIL DEL JUGADOR</span><h2><?= Http::escape(\Yaniel\Core\Auth::username()) ?></h2>
+                    <p>Esta es tu identidad en Yaniel. Personaliza tu retrato y el marco que verán los demás jugadores.</p>
+                    <div class="account-profile-actions">
+                        <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
+                            <?= Csrf::field() ?><input type="hidden" name="avatar_action" value="upload">
+                            <label class="account-file-button">Cambiar foto<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+                            <button class="button button-gold" type="submit">Guardar foto</button>
+                        </form>
+                        <?php if (!empty($avatarUrl)): ?><form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');"><?= Csrf::field() ?><input type="hidden" name="avatar_action" value="delete"><button class="button button-danger" type="submit">Eliminar</button></form><?php endif; ?>
+                    </div><small class="account-upload-hint">JPG, PNG o WEBP · Máximo 5 MB · Se guarda en tu servidor.</small>
+                </div>
+            </section>
+            <section class="account-frame-panel panel">
+                <div class="account-section-heading"><div><span class="account-eyebrow">PERSONALIZACIÓN</span><h2>Marcos de perfil</h2><p>Elige el marco que acompañará tu avatar en la cabecera y en tu cuenta.</p></div></div>
+                <form method="post" action="/cuenta/marco" class="account-frame-form"><?= Csrf::field() ?>
+                    <div class="account-frame-options">
+                        <?php foreach ($availableAvatarFrames as $frameKey => $frameLabel): ?>
+                            <label class="account-frame-option<?= $avatarFrame === $frameKey ? ' selected' : '' ?>">
+                                <input type="radio" name="avatar_frame" value="<?= Http::escape($frameKey) ?>" <?= $avatarFrame === $frameKey ? 'checked' : '' ?>>
+                                <span class="account-frame-thumb"><img src="/assets/images/avatar-frames/<?= Http::escape($frameKey) ?>.svg" alt=""></span><span class="account-frame-name"><?= Http::escape($frameLabel) ?></span><span class="account-frame-check">✓</span>
+                            </label>
+                        <?php endforeach; ?>
+                        <label class="account-frame-option account-frame-none<?= $avatarFrame === '' ? ' selected' : '' ?>"><input type="radio" name="avatar_frame" value="ninguno" <?= $avatarFrame === '' ? 'checked' : '' ?>><span class="account-frame-no-art">Ø</span><span class="account-frame-name">Sin marco</span><span class="account-frame-check">✓</span></label>
+                    </div><button class="button button-gold" type="submit">Aplicar marco seleccionado</button>
                 </form>
-            <?php endif; ?>
-        </div>
-    </section>
-
-    <nav class="cuenta-tabs" aria-label="Secciones de mi cuenta">
-        <?php foreach ($tabs as $tabKey => $tabLabel): ?>
-            <a href="/cuenta?tab=<?= Http::escape($tabKey) ?>"
-               class="cuenta-tab<?= $activeTab === $tabKey ? ' active' : '' ?>"
-               <?= $activeTab === $tabKey ? 'aria-current="page"' : '' ?>><?= $tabLabel ?></a>
-        <?php endforeach; ?>
-    </nav>
-
+            </section>
+            <section class="seccion-cuenta<?= $activeTab === 'perfil' ? ' activa' : '' ?>" id="perfil">
+                <div class="account-welcome-panel"><div><span class="account-eyebrow">TU CUENTA, TU AVENTURA</span><h2>Bienvenido a tu centro de jugador</h2><p>Desde aquí puedes gestionar tus personajes, proteger tu cuenta y consultar tus movimientos en el reino.</p></div><div class="account-welcome-mark">✦</div></div>
+                <div class="account-shortcuts"><a href="/cuenta?tab=personajes"><strong><?= count($characters) ?></strong><span>Personajes</span></a><a href="/profesiones"><strong>⚒</strong><span>Profesiones</span></a><a href="/armeria"><strong>♜</strong><span>Armería</span></a><a href="/cuenta?tab=historial"><strong><?= count($purchases) ?></strong><span>Compras recientes</span></a></div>
+            </section>
     <!-- 1. MIS PERSONAJES -->
     <section class="seccion-cuenta<?= $activeTab === 'personajes' ? ' activa' : '' ?>" id="personajes">
         <?php if (empty($characters)): ?>
@@ -229,4 +239,6 @@ $passwordMaxLength = 16;
     </section>
 
 
+        </div>
+    </div>
 </div>
