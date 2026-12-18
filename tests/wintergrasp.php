@@ -14,7 +14,7 @@ $checks = [
     'reads_worldstates_from_characters_database' => str_contains($service, "Database::connection('characters')"),
     'does_not_read_worldstates_from_world_database' => !str_contains($service, "Database::connection('world')->prepare("),
     'uses_azerothcore_timer_state_3781' => str_contains($service, 'execute([3781, 3801])'),
-    'reads_battle_active_state_3801_with_azerothcore_polarity' => str_contains($service, "($states[3801] ?? 1)) === 0"),
+    'reads_battle_active_state_3801_with_azerothcore_polarity' => str_contains($service, '($states[3801] ?? 1)) === 0'),
     'handles_unavailable_worldstate_safely' => str_contains($service, 'if (!array_key_exists(3781, $states)) return null;'),
     'controller_passes_wintergrasp_status' => str_contains($controller, "'wintergrasp'=>\$wintergrasp"),
     'homepage_renders_countdown' => str_contains($view, 'data-wintergrasp-countdown'),
