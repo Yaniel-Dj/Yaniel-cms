@@ -1,9 +1,12 @@
 <?php
 use Yaniel\Core\{Auth,Csrf,Http,Translator};
+use Yaniel\Models\AccountProfileRepository;
 $lang=Translator::lang();
 $flash=$flash??null;
 $siteJsFile=dirname(__DIR__,3).'/assets/js/site.js';
 $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
+$avatarUrl=null;
+if(Auth::check()){try{$avatar=(new AccountProfileRepository())->avatarFor((int)Auth::id());if($avatar)$avatarUrl='/uploads/perfiles/'.rawurlencode($avatar);}catch(\Throwable $error){error_log('[layout:avatar] '.$error->getMessage());}}
 $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg#'.Http::escape($name).'"></use></svg>';
 ?>
 <!doctype html>
@@ -31,7 +34,7 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   </nav>
   <div class="header-actions">
     <a class="lang" href="?lang=es" aria-label="Español"><?= $navIcon('languages') ?><span>ES</span></a><a class="lang" href="?lang=en" aria-label="English"><span>EN</span></a>
-    <?php if(Auth::check()): ?><span class="signed-user"><?= Http::escape(Auth::username()) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit"><?= $navIcon('log-out') ?><span>Salir</span></button></form><?php endif; ?>
+    <?php if(Auth::check()): ?><?php if($avatarUrl): ?><img class="header-avatar" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil"><?php else: ?><span class="header-avatar header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span><?php endif; ?><span class="signed-user"><?= Http::escape(Auth::username()) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit"><?= $navIcon('log-out') ?><span>Salir</span></button></form><?php endif; ?>
   </div>
 </header>
 <main class="container">
