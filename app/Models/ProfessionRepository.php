@@ -6,7 +6,7 @@ namespace Yaniel\Models;
 use Yaniel\Core\Database;
 
 /**
- * Read-only local profession data for AzerothCore / WotLK 3.3.5a.
+ * Read-only local profession data for AzerothCore and TrinityCore LK / WotLK 3.3.5a.
  * The catalogue is bundled with the CMS; no external APIs or DBC downloads are used.
  */
 final class ProfessionRepository
