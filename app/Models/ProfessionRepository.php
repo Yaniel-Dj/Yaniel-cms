@@ -149,7 +149,7 @@ final class ProfessionRepository
         $ids = array_keys(self::CATALOG);
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $stmt = Database::connection('characters')->prepare(
-            "SELECT skill, value AS skill_value, \`max\` AS skill_max
+            "SELECT skill, value AS skill_value, `max` AS skill_max
              FROM character_skills
              WHERE guid = ? AND skill IN ({$placeholders}) AND value > 0
              ORDER BY skill ASC"

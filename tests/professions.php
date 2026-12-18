@@ -12,6 +12,7 @@ $css = file_get_contents($root . '/assets/css/professions.css');
 $checks = [
     'reads_local_character_profession_skills' => str_contains($model, 'FROM character_skills') && str_contains($model, 'Database::connection(\'characters\')'),
     'uses_skill_value_and_maximum' => str_contains($model, 'value AS skill_value') && str_contains($model, '`max` AS skill_max'),
+    'max_column_sql_identifier_has_no_literal_backslashes' => !str_contains($model, '\\`max\\`'),
     'uses_wotlk_primary_and_secondary_professions' => str_contains($model, '171 =>') && str_contains($model, '773 =>') && str_contains($model, '129 =>') && str_contains($model, '356 =>'),
     'directory_returns_one_row_per_character' => str_contains($model, 'COUNT(DISTINCT cs.skill) AS profession_count') && str_contains($model, 'GROUP BY c.guid'),
     'filters_unique_character_search_with_prepared_parameters' => str_contains($model, 'countCharacters(') && str_contains($model, '$stmt->execute($params)'),
