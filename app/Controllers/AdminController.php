@@ -293,11 +293,17 @@ final class AdminController
         $levelColumn=$q.$columns['level'].$q;
         $pdo->beginTransaction();
         try {
-            $s=$pdo->prepare("DELETE FROM account_access WHERE {$accountColumn}=?");
+            // Manage only the global (-1) grant. Realm-specific permissions
+            // for this account are preserved instead of being deleted.
+            if($columns['realm']!==null) {
+                $realmColumn=$q.$columns['realm'].$q;
+                $s=$pdo->prepare("DELETE FROM account_access WHERE {$accountColumn}=? AND {$realmColumn}=-1");
+            } else {
+                $s=$pdo->prepare("DELETE FROM account_access WHERE {$accountColumn}=?");
+            }
             $s->execute([$id]);
             if($level>0) {
                 if($columns['realm']!==null) {
-                    $realmColumn=$q.$columns['realm'].$q;
                     $s=$pdo->prepare("INSERT INTO account_access ({$accountColumn},{$levelColumn},{$realmColumn}) VALUES (?,?,-1)");
                 } else {
                     $s=$pdo->prepare("INSERT INTO account_access ({$accountColumn},{$levelColumn}) VALUES (?,?)");
