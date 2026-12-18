@@ -1,0 +1,95 @@
+/* Profession directory follows the same compact character-armory visual language. */
+.professions-armory .armeria-container{border-color:rgba(212,175,55,.3)}
+.profession-directory-heading{margin:0 0 20px}
+.profession-directory-heading .eyebrow,.profession-profile-title .eyebrow{color:#c6a84a;font-size:10px;font-weight:800;letter-spacing:1.4px}
+.profession-directory-heading h1,.profession-profile-title h2{margin:5px 0;color:#f0d27b;font-size:clamp(25px,3.5vw,34px);line-height:1.2}
+.profession-directory-heading p,.profession-profile-title p{margin:5px 0 0;color:#a5b2c5;font-size:13px}
+.profession-directory-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.profession-directory-stats article,.profession-profile-stat{display:grid;gap:5px;min-width:0;padding:14px 16px;background:linear-gradient(135deg,rgba(21,31,48,.96),rgba(9,15,25,.96));border:1px solid rgba(212,175,55,.18);border-radius:9px}
+.profession-directory-stats span,.profession-profile-stat span{color:#9eacc0;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.profession-directory-stats strong,.profession-profile-stat strong{color:#f0d27b;font-size:27px;font-variant-numeric:tabular-nums;line-height:1.1}
+.profession-directory-search{margin-bottom:12px}
+.profession-directory-search input{min-height:43px}
+.profession-directory-search .profession-clear-button{color:#c4cfde;background:#1a2230;border:1px solid #343e50}
+.profession-directory-filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:22px;padding:13px 14px;background:rgba(9,15,24,.72);border:1px solid rgba(212,175,55,.16);border-radius:8px}
+.profession-directory-filters label{display:grid;flex:1 1 200px;gap:5px;color:#9eacc0;font-size:11px;font-weight:800}
+.profession-directory-filters select{width:100%;min-height:39px;padding:8px 10px;color:#e9edf4;background:#151a24;border:1px solid #30394a;border-radius:6px;font:inherit}
+.profession-directory-results-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:10px 0 13px;padding-bottom:10px;border-bottom:1px solid rgba(212,175,55,.18)}
+.profession-directory-results-heading .eyebrow{color:#a38e56;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.profession-directory-results-heading h2{margin:3px 0 0;color:#e8edf5;font-size:19px}
+.profession-directory-count{color:#c5a950;font-size:11px;font-weight:800;white-space:nowrap}
+.profession-character-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:11px;margin:0 0 20px}
+.professions-armory .profession-directory-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:104px;padding:13px;color:#e9edf4;text-decoration:none;background:linear-gradient(125deg,rgba(17,27,43,.96),rgba(7,13,23,.96));border:1px solid rgba(160,180,210,.17);border-radius:9px;transition:border-color .18s,transform .18s,background .18s}
+.professions-armory .profession-directory-card:hover{color:#fff;border-color:rgba(212,175,55,.72);background:linear-gradient(125deg,rgba(35,39,47,.98),rgba(11,17,27,.98));transform:translateY(-2px)}
+.professions-armory .profession-directory-card.alliance{border-left:3px solid #477fbd}
+.professions-armory .profession-directory-card.horde{border-left:3px solid #b94a54}
+.profession-directory-avatar{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;overflow:hidden;background:#151a24;border:1px solid rgba(212,175,55,.5);border-radius:8px}
+.profession-directory-avatar-img{display:block;width:100%;height:100%;object-fit:cover}
+.professions-armory .profession-directory-copy{display:grid;gap:5px;flex:1;min-width:0}
+.professions-armory .profession-directory-copy>strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.professions-armory .profession-directory-copy>small{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#9ba9bd;font-size:10px}
+.profession-directory-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.profession-directory-chips i{padding:3px 6px;color:#d6c58e;font-size:9px;font-style:normal;line-height:1.2;background:rgba(212,175,55,.09);border:1px solid rgba(212,175,55,.15);border-radius:4px}
+.profession-directory-card-side{display:grid;justify-items:center;gap:2px;flex:0 0 48px;padding-left:8px;border-left:1px solid rgba(212,175,55,.15)}
+.profession-directory-card-side b{color:#f0d27b;font-size:20px;line-height:1}
+.profession-directory-card-side small{color:#8d9aaf;font-size:8px;text-align:center}
+.profession-directory-card-side>span{color:#d4af37;font-size:19px;line-height:1}
+.profession-directory-pagination{display:flex;align-items:center;justify-content:center;gap:13px;margin:20px 0}
+.profession-directory-pagination>span{color:#aab6c7;font-size:11px;font-weight:800}
+.profession-profile-topbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:15px}
+.profession-profile-topbar .nice_button{padding:8px 13px;font-size:12px}
+.profession-back-button{color:#d7dfea;background:#1a2230;border:1px solid #394357}
+.profession-armory-button{color:#080b10;background:#d4af37}
+.profession-armory-button:hover{background:#e5c158}
+.profession-character-header{margin-bottom:22px}
+.profession-character-level{padding:5px 9px;color:#f0d27b;font-size:10px;font-weight:900;white-space:nowrap;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.28);border-radius:5px}
+.profession-profile-title{margin:0 0 14px}
+.profession-profile-title h2{font-size:25px}
+.profession-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:22px}
+.profession-profile-stat strong small{color:#8e9bb0;font-size:12px;font-weight:600}
+.profession-detail-section{margin:18px 0 24px}
+.profession-detail-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(212,175,55,.2)}
+.profession-detail-heading .eyebrow{color:#a38e56;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.profession-detail-heading h3{margin:4px 0 1px;color:#f0d27b;font-size:18px}
+.profession-detail-heading p{margin:0;color:#8e9bb0;font-size:10px}
+.profession-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profession-detail-card{min-width:0;padding:15px;background:linear-gradient(125deg,rgba(18,29,46,.96),rgba(8,14,24,.96));border:1px solid rgba(160,180,210,.16);border-radius:9px}
+.profession-detail-card-top{display:flex;align-items:center;gap:10px;min-width:0}
+.profession-detail-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;color:#f0d27b;font-size:19px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.24);border-radius:7px}
+.profession-detail-copy{display:grid;gap:3px;flex:1;min-width:0}
+.profession-detail-copy strong{color:#edf2f8;font-size:13px;overflow-wrap:anywhere}
+.profession-detail-copy small{color:#8291a7;font-size:9px}
+.profession-detail-value{color:#f0d27b;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.profession-detail-value small{color:#8d9aae;font-size:11px;font-weight:600}
+.profession-detail-progress{height:8px;margin-top:14px;overflow:hidden;background:#202b3d;border:1px solid rgba(255,255,255,.035);border-radius:20px}
+.profession-detail-progress span{display:block;height:100%;background:linear-gradient(90deg,#8c692b,#f0d27b);border-radius:20px;box-shadow:0 0 10px rgba(231,189,84,.18)}
+.profession-detail-footer{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:#8492a7;font-size:9px}
+.profession-detail-footer strong{color:#cbb36e;font-size:10px}
+.profession-profile-empty{display:grid;justify-items:center;padding:36px 15px;text-align:center;background:rgba(9,15,24,.72);border:1px solid rgba(212,175,55,.18);border-radius:9px}
+.profession-profile-empty>span{display:grid;place-items:center;width:54px;height:54px;color:#f0d27b;font-size:25px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.24);border-radius:13px}
+.profession-profile-empty h3{margin:13px 0 4px;color:#e8edf5;font-size:16px}
+.profession-profile-empty p{margin:0;color:#8e9bb0;font-size:11px}
+.profession-local-note{margin:19px 0 0;padding-top:12px;color:#74849a;font-size:10px;text-align:center;border-top:1px solid rgba(212,175,55,.12)}
+@media(max-width:760px){.profession-detail-grid{grid-template-columns:1fr}.profession-directory-stats{gap:8px}.profession-directory-stats article{padding:12px}.profession-directory-stats strong{font-size:23px}}
+@media(max-width:520px){.professions-armory .armeria-container{padding:14px}.profession-directory-stats{grid-template-columns:1fr}.profession-directory-stats article{grid-template-columns:1fr auto;align-items:center}.profession-directory-stats strong{grid-column:2;grid-row:1 / span 2}.profession-directory-search{flex-wrap:wrap}.profession-directory-search input{flex:1 1 100%;width:100%}.profession-directory-search .nice_button{flex:1}.profession-directory-filters{align-items:stretch;flex-direction:column}.profession-directory-filters label{flex-basis:auto}.profession-character-grid{grid-template-columns:1fr}.profession-profile-topbar{flex-wrap:wrap}.profession-profile-topbar .nice_button{flex:1;text-align:center}.profession-profile-stats{gap:7px}.profession-profile-stat{padding:11px 9px}.profession-profile-stat span{font-size:8px}.profession-profile-stat strong{font-size:22px}.profession-character-header .char-header-actions{width:100%;justify-content:space-between}.profession-detail-card{padding:12px}}
+
+
+/* Character profile profession cards: restore the original compact card layout. */
+.profession-profile-title-simple{margin:0 0 17px}
+.profession-profile-title-simple h2{margin:4px 0;font-size:25px}
+.profession-profile-title-simple p{margin:4px 0 0;color:#a5b2c5;font-size:12px}
+.profession-detail-section{margin:18px 0 23px}
+.profession-detail-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(212,175,55,.2)}
+.profession-detail-heading .eyebrow{color:#a38e56;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.profession-detail-heading h3{margin:4px 0 1px;color:#f0d27b;font-size:18px}
+.profession-detail-heading p{margin:0;color:#8e9bb0;font-size:10px}
+.profession-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profession-profile-card{min-width:0;padding:14px;border:1px solid rgba(160,180,210,.14);border-radius:12px;background:linear-gradient(125deg,rgba(15,28,45,.94),rgba(7,14,24,.94));transition:border-color .18s,transform .18s}
+.profession-profile-card:hover{border-color:rgba(231,189,84,.38);transform:translateY(-1px)}
+.profession-profile-card .profession-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:11px}
+.profession-profile-card .profession-name{color:#f1d27b;font-size:12px;font-weight:900}
+.profession-profile-card .profession-rank{color:#dfe8f4;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.profession-profile-card .profession-progress{height:7px;margin-top:0;overflow:hidden;border-radius:10px;background:#1a2b40}
+.profession-profile-card .profession-progress span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8a6727,#f0d27b);box-shadow:0 0 10px rgba(231,189,84,.18)}
+.profession-profile-card .profession-card-footer{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:#9ba9bd;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+@media(max-width:600px){.profession-detail-grid{grid-template-columns:1fr}.profession-profile-card{padding:13px}}
