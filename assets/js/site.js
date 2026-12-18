@@ -58,13 +58,16 @@ document.addEventListener('change', function (event) {
 });
 
 
-// Wintergrasp countdown: starts from the timer persisted by AzerothCore.
+// Wintergrasp countdown: live client-side clock based on AzerothCore's saved timer.
 (() => {
-  const clock = document.querySelector('[data-wintergrasp-countdown]');
-  if (!clock) return;
+  'use strict';
 
-  const initialSeconds = Number.parseInt(clock.dataset.remainingSeconds || '0', 10);
-  if (!Number.isFinite(initialSeconds) || initialSeconds < 0) return;
+  const clock = document.querySelector('[data-wintergrasp-countdown]');
+  if (!clock || clock.dataset.timerInitialized === '1') return;
+  clock.dataset.timerInitialized = '1';
+
+  const initialSeconds = Number.parseInt(clock.getAttribute('data-remaining-seconds') || '0', 10);
+  if (!Number.isSafeInteger(initialSeconds) || initialSeconds < 0) return;
 
   const hoursNode = clock.querySelector('[data-wg-hours]');
   const minutesNode = clock.querySelector('[data-wg-minutes]');
@@ -72,13 +75,13 @@ document.addEventListener('change', function (event) {
   const phaseNode = document.querySelector('[data-wintergrasp-phase]');
   const captionNode = document.querySelector('[data-wintergrasp-caption]');
   const english = document.documentElement.lang === 'en';
-  const startedAt = Date.now();
+  const deadline = Date.now() + (initialSeconds * 1000);
   let refreshScheduled = false;
 
   const pad = (value) => String(value).padStart(2, '0');
   const update = () => {
-    const elapsed = Math.floor((Date.now() - startedAt) / 1000);
-    const remaining = Math.max(0, initialSeconds - elapsed);
+    // Use an absolute deadline so delayed/background browser ticks do not freeze or drift.
+    const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     const hours = Math.floor(remaining / 3600);
     const minutes = Math.floor((remaining % 3600) / 60);
     const seconds = remaining % 60;
@@ -96,5 +99,9 @@ document.addEventListener('change', function (event) {
   };
 
   update();
-  window.setInterval(update, 1000);
+  window.setInterval(update, 250);
+  window.addEventListener('pageshow', update);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) update();
+  });
 })();

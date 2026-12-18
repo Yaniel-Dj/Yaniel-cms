@@ -2,6 +2,8 @@
 use Yaniel\Core\{Auth,Csrf,Http,Translator};
 $lang=Translator::lang();
 $flash=$flash??null;
+$siteJsFile=dirname(__DIR__,3).'/assets/js/site.js';
+$siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
 ?>
 <!doctype html>
 <html lang="<?= Http::escape($lang) ?>">
@@ -38,5 +40,5 @@ $flash=$flash??null;
 <?php foreach (($pageScripts ?? []) as $script): ?>
 <script src="<?= Http::escape($script) ?>" defer></script>
 <?php endforeach; ?>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/site.js?v=<?= Http::escape($siteJsVersion) ?>" defer></script>
 </body></html>
