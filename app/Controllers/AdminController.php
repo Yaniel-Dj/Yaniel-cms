@@ -286,7 +286,29 @@ final class AdminController
     private function userGm(int $id,int $level): void
     {
         if($id<=0||$id===(int)Auth::id()||$level<0||$level>3)throw new \RuntimeException('Rango GM no válido.');
-        $pdo=Database::connection('auth');$pdo->beginTransaction();try{$s=$pdo->prepare('DELETE FROM account_access WHERE id=?');$s->execute([$id]);if($level>0){$s=$pdo->prepare('INSERT INTO account_access (id,gmlevel,RealmID) VALUES (?,?,-1)');$s->execute([$id,$level]);}$pdo->commit();}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+        $pdo=Database::connection('auth');
+        $columns=\Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
+        $q=chr(96);
+        $accountColumn=$q.$columns['account'].$q;
+        $levelColumn=$q.$columns['level'].$q;
+        $pdo->beginTransaction();
+        try {
+            $s=$pdo->prepare("DELETE FROM account_access WHERE {$accountColumn}=?");
+            $s->execute([$id]);
+            if($level>0) {
+                if($columns['realm']!==null) {
+                    $realmColumn=$q.$columns['realm'].$q;
+                    $s=$pdo->prepare("INSERT INTO account_access ({$accountColumn},{$levelColumn},{$realmColumn}) VALUES (?,?,-1)");
+                } else {
+                    $s=$pdo->prepare("INSERT INTO account_access ({$accountColumn},{$levelColumn}) VALUES (?,?)");
+                }
+                $s->execute([$id,$level]);
+            }
+            $pdo->commit();
+        } catch(Throwable $e) {
+            if($pdo->inTransaction())$pdo->rollBack();
+            throw $e;
+        }
     }
     private function raffleCreate(): void
     {
