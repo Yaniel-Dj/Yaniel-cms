@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - main
+  release:
+    types:
+      - published
 
 jobs:
-  discord:
+  discord-push:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Notificar cambios en Discord
@@ -45,6 +49,55 @@ jobs:
                 footer: {
                   text: "Yaniel CMS • Avisos automáticos de GitHub"
                 }
+              }]
+            }')
+
+          curl --fail --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$WEBHOOK"
+
+  discord-release:
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Anunciar nueva versión en Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          ZIP_URL: ${{ github.event.release.zipball_url }}
+          AUTHOR: ${{ github.event.release.author.login }}
+        run: |
+          TITLE="${RELEASE_NAME:-Yaniel CMS ${TAG}}"
+          NOTES="${RELEASE_BODY:-Consulta GitHub para ver los detalles de esta versión.}"
+
+          PAYLOAD=$(jq -n \
+            --arg title "$TITLE" \
+            --arg tag "$TAG" \
+            --arg repo "$REPO" \
+            --arg author "$AUTHOR" \
+            --arg notes "$NOTES" \
+            --arg release "$RELEASE_URL" \
+            --arg zip "$ZIP_URL" \
+            '{
+              username: "Yaniel CMS",
+              embeds: [{
+                title: ("📦 Nueva versión: " + $title),
+                description: ("**Versión:** " + $tag +
+                  "\n**Repositorio:** " + $repo +
+                  "\n**Publicada por:** " + $author +
+                  "\n\n**Novedades y correcciones:**\n" + $notes),
+                url: $release,
+                color: 5763719,
+                fields: [
+                  {name: "📥 Descargar código ZIP", value: ("[Descargar esta versión](" + $zip + ")"), inline: false},
+                  {name: "🔗 Página de la versión", value: ("[Ver Release en GitHub](" + $release + ")"), inline: false}
+                ],
+                footer: {text: "Yaniel CMS • Versiones oficiales"}
               }]
             }')
 
