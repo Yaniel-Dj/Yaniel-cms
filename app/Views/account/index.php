@@ -58,7 +58,6 @@ $passwordMaxLength = 16;
                                 <span class="account-frame-thumb"><img src="/assets/images/avatar-frames/<?= Http::escape($frameKey) ?>.svg" alt=""></span><span class="account-frame-name"><?= Http::escape($frameLabel) ?></span><span class="account-frame-check">✓</span>
                             </label>
                         <?php endforeach; ?>
-                        <label class="account-frame-option account-frame-none<?= $avatarFrame === '' ? ' selected' : '' ?>"><input type="radio" name="avatar_frame" value="ninguno" <?= $avatarFrame === '' ? 'checked' : '' ?>><span class="account-frame-no-art">Ø</span><span class="account-frame-name">Sin marco</span><span class="account-frame-check">✓</span></label>
                     </div><button class="button button-gold" type="submit">Aplicar marco seleccionado</button>
                 </form>
             </section>
