@@ -170,7 +170,7 @@ final class AccountController
             error_log('[account:raffles] ' . $error->getMessage());
         }
 
-        $tab = (string) ($_GET['tab'] ?? 'personajes');
+        $tab = (string) ($_GET['tab'] ?? 'perfil');
         if (!in_array($tab, self::VALID_TABS, true)) {
             $tab = 'personajes';
         }
