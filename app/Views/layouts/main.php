@@ -18,6 +18,7 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <title><?= Http::escape($pageTitle??'Yaniel CMS') ?> · <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?></title>
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/nav-icons.css">
+  <link rel="stylesheet" href="/assets/css/avatar-frame.css">
   <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?>
     <link rel="stylesheet" href="<?= Http::escape($stylesheet) ?>">
   <?php endforeach; ?>
@@ -34,7 +35,7 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   </nav>
   <div class="header-actions">
     <a class="lang" href="?lang=es" aria-label="Español"><?= $navIcon('languages') ?><span>ES</span></a><a class="lang" href="?lang=en" aria-label="English"><span>EN</span></a>
-    <?php if(Auth::check()): ?><?php if($avatarUrl): ?><img class="header-avatar" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil"><?php else: ?><span class="header-avatar header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span><?php endif; ?><span class="signed-user"><?= Http::escape(Auth::username()) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit"><?= $navIcon('log-out') ?><span>Salir</span></button></form><?php endif; ?>
+    <?php if(Auth::check()): ?><?php if($avatarUrl): ?><span class="header-avatar-frame avatar-frame-royal"><img src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil"></span><?php else: ?><span class="header-avatar-frame avatar-frame-royal header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span><?php endif; ?><span class="signed-user"><?= Http::escape(Auth::username()) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit"><?= $navIcon('log-out') ?><span>Salir</span></button></form><?php endif; ?>
   </div>
 </header>
 <main class="container">
