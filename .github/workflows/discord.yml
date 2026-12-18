@@ -1,0 +1,54 @@
+name: Avisos Yaniel CMS en Discord
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  discord:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notificar cambios en Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          COMPARE_URL: ${{ github.event.compare }}
+          COMMITS_JSON: ${{ toJson(github.event.commits) }}
+        run: |
+          MESSAGE=$(jq -r '
+            if length == 0 then
+              "Se han subido cambios al repositorio."
+            else
+              map("- `" + (.message | split("\n")[0]) + "`") | join("\n")
+            end
+          ' <<< "$COMMITS_JSON")
+
+          PAYLOAD=$(jq -n \
+            --arg repo "$REPO" \
+            --arg actor "$ACTOR" \
+            --arg branch "$BRANCH" \
+            --arg commits "$MESSAGE" \
+            --arg compare "$COMPARE_URL" \
+            '{
+              username: "Yaniel CMS",
+              embeds: [{
+                title: "🚀 Nueva actualización de Yaniel CMS",
+                description: ("**Repositorio:** " + $repo +
+                  "\n**Publicado por:** " + $actor +
+                  "\n**Rama:** " + $branch +
+                  "\n\n**Cambios:**\n" + $commits),
+                url: $compare,
+                color: 15844367,
+                footer: {
+                  text: "Yaniel CMS • Avisos automáticos de GitHub"
+                }
+              }]
+            }')
+
+          curl --fail --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$WEBHOOK"
