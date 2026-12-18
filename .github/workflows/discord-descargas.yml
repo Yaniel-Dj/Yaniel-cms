@@ -1,0 +1,40 @@
+name: Estadísticas de descargas de versiones
+
+on:
+  schedule:
+    - cron: '30 15 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar descargas de los ZIP publicados
+        id: downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          RELEASES=$(gh api --paginate --slurp "repos/$REPO/releases?per_page=100")
+          REPORT=$(jq -r '[.[][]? | select(.draft == false) as $release | $release.assets[]? | select(.name | test("\\.zip$";"i")) | {tag:$release.tag_name,name:.name,count:.download_count}] | sort_by(-.count) | .[:15] | if length == 0 then "Todavía no hay ZIPs adjuntos a Releases." else map("- **"+.tag+"** · "+.name+": **"+(.count|tostring)+"** descargas") | join("\n") end' <<< "$RELEASES")
+          TOTAL=$(jq '[.[][]? | select(.draft == false) | .assets[]? | select(.name | test("\\.zip$";"i")) | .download_count] | add // 0' <<< "$RELEASES")
+          {
+            echo "report<<EOF"
+            printf '%s\n' "$REPORT"
+            echo "EOF"
+            echo "total=$TOTAL"
+          } >> "$GITHUB_OUTPUT"
+      - name: Enviar informe a Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          REPORT: ${{ steps.downloads.outputs.report }}
+          TOTAL: ${{ steps.downloads.outputs.total }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "Webhook no configurado"; exit 0; fi
+          PAYLOAD=$(jq -n --arg repo "$REPO" --arg report "$REPORT" --arg total "$TOTAL" '{username:"Yaniel CMS",embeds:[{title:"📥 Descargas de versiones",description:("**Repositorio:** "+$repo+"\n**Descargas acumuladas de ZIPs:** "+$total+"\n\n**Detalle por versión (máximo 15):**\n"+$report),url:("https://github.com/"+$repo+"/releases"),color:5763719,footer:{text:"Yaniel CMS • Estadísticas de assets de Releases"}}]}')
+          curl --fail --silent --show-error -H "Content-Type: application/json" -d "$PAYLOAD" "$WEBHOOK"
