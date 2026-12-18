@@ -104,6 +104,28 @@ final class AccountController
         Http::redirect('/cuenta');
     }
 
+    public function frameAction(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        $allowedFrames = ['marco-bronce', 'marco-arcano', 'marco-legendario', 'marco-esmeralda', 'marco-escarcha', 'marco-sombra'];
+        $frame = (string) ($_POST['avatar_frame'] ?? '');
+        if ($frame !== 'ninguno' && !in_array($frame, $allowedFrames, true)) {
+            Flash::set('error', 'El marco seleccionado no es válido.');
+            Http::redirect('/cuenta?tab=perfil');
+        }
+
+        try {
+            (new AccountProfileRepository())->saveFrame((int) Auth::id(), $frame === 'ninguno' ? '' : $frame);
+            Flash::set('success', 'Marco de perfil actualizado.');
+        } catch (Throwable $error) {
+            error_log('[account:frame] ' . $error->getMessage());
+            Flash::set('error', 'No se pudo guardar el marco de perfil.');
+        }
+        Http::redirect('/cuenta?tab=perfil');
+    }
+
     public function index(): void
     {
         Guard::login();
@@ -114,7 +136,16 @@ final class AccountController
         $raffle = null;
         $participants = [];
         $avatar = null;
-        try { $avatar = (new AccountProfileRepository())->avatarFor($accountId); } catch (Throwable $error) { error_log('[account:profile] ' . $error->getMessage()); }
+        $avatarFrame = 'marco-legendario';
+        try {
+            $profileRepository = new AccountProfileRepository();
+            $avatar = $profileRepository->avatarFor($accountId);
+            $avatarFrame = $profileRepository->frameFor($accountId);
+        } catch (Throwable $error) {
+            error_log('[account:profile] ' . $error->getMessage());
+        }
+        $allowedFrames = ['marco-bronce', 'marco-arcano', 'marco-legendario', 'marco-esmeralda', 'marco-escarcha', 'marco-sombra'];
+        if (!in_array($avatarFrame, $allowedFrames, true)) $avatarFrame = 'marco-legendario';
 
         try {
             $characters = (new CharacterRepository())->forAccount($accountId);
@@ -158,6 +189,16 @@ final class AccountController
             'pageScripts' => ['/assets/js/account.js'],
             'characters' => $characters,
             'avatarUrl' => $avatar ? '/uploads/perfiles/' . rawurlencode($avatar) : null,
+            'avatarFrame' => $avatarFrame,
+            'avatarFrameUrl' => '/assets/images/avatar-frames/' . $avatarFrame . '.svg',
+            'availableAvatarFrames' => [
+                'marco-bronce' => 'Bronce',
+                'marco-arcano' => 'Arcano',
+                'marco-legendario' => 'Legendario',
+                'marco-esmeralda' => 'Esmeralda',
+                'marco-escarcha' => 'Escarcha',
+                'marco-sombra' => 'Sombra',
+            ],
             'purchases' => $purchases,
             'raffle' => $raffle,
             'raffleName' => $raffleName,
