@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Yaniel\Models;
 
-use Yaniel\Core\\Database;
+use Yaniel\Core\Database;
 
 final class AccountProfileRepository
 {
