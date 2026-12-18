@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Instalador local de Yaniel CMS MVC.
- * Genera .env, valida extensiones PHP y comprueba las cuatro bases AzerothCore.
+ * Genera .env, valida extensiones PHP y comprueba las bases seleccionadas del emulador.
  * No crea ni elimina tablas del servidor del juego.
  */
 if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -310,8 +310,8 @@ function phpChecks(): array
         'PHP 8.1 o superior' => version_compare(PHP_VERSION, '8.1.0', '>='),
         'PDO' => extension_loaded('pdo'),
         'PDO MySQL' => extension_loaded('pdo_mysql'),
-        'GMP (SRP6 AzerothCore)' => extension_loaded('gmp'),
-        'SOAP (integración con AzerothCore)' => extension_loaded('soap'),
+        'GMP (autenticación SRP6 WoW 3.3.5a)' => extension_loaded('gmp'),
+        'SOAP (integración con el emulador)' => extension_loaded('soap'),
         'GD (imágenes)' => extension_loaded('gd'),
         'Mbstring' => extension_loaded('mbstring'),
         'Fileinfo' => extension_loaded('fileinfo'),
@@ -416,7 +416,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $alreadyInstalled && (is
             } else {
                 $soapOutput = testSoapConnection($existingConfig);
                 $soapTestOk = true;
-                $soapTestMessage = 'Conexión SOAP correcta. Respuesta de AzerothCore: ' . $soapOutput;
+                $coreLabel = (($existingConfig['GAME_CORE'] ?? 'azerothcore') === 'trinitycore') ? 'TrinityCore LK' : 'AzerothCore';
+                $soapTestMessage = 'Conexión SOAP correcta. Respuesta de ' . $coreLabel . ': ' . $soapOutput;
             }
         } catch (Throwable $e) {
             error_log('[Yaniel installer][diagnostic] ' . $e->getMessage());
@@ -492,7 +493,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
             if (empty($_POST['skip_db_test'])) {
                 $dbResults = testDatabaseConnections($values, false);
                 if (in_array(false, $dbResults, true)) {
-                    throw new RuntimeException('No se pudo conectar con una de las bases de AzerothCore (auth, characters o world). Revisa los nombres, permisos y credenciales.');
+                    throw new RuntimeException('No se pudo conectar con una de las bases del emulador (auth, characters o world). Revisa los nombres, permisos y credenciales.');
                 }
                 // acore_shop es propia del CMS: se crea si falta y se instala sin tocar las otras tres.
                 $shopInstallResult = runShopMigrations($values, $root);
@@ -544,14 +545,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
 </style>
 </head><body><main class="wrap">
 <h1>Yaniel CMS · Instalación MVC</h1>
-<p class="muted">Configura las conexiones de AzerothCore. El instalador crea e instala únicamente <code>acore_shop</code>; las bases auth, characters y world solo se comprueban.</p>
+<p class="muted">Configura las conexiones de AzerothCore o TrinityCore LK. El instalador crea e instala únicamente <code>acore_shop</code>; las bases auth, characters y world solo se comprueban.</p>
 <?php if ($installed): ?>
 <div class="box"><h2>Instalación configurada</h2><p class="ok">Se guardó la configuración y el instalador quedó protegido contra una segunda instalación.</p><?php if($schemaMigrated): ?><p class="ok">✓ Se verificó acore_shop y se aplicaron las migraciones necesarias sin borrar datos anteriores.</p><?php if(!empty($shopInstallResult['original_imported'])): ?><p class="ok">Se importó el SQL original porque la base estaba nueva o vacía.</p><?php else: ?><p class="ok">Se detectó una base existente: no se volvió a importar el SQL original.</p><?php endif; ?><?php else: ?><p class="warn">La prueba de base de datos fue omitida. Ejecuta ahora la instalación segura de <code>acore_shop</code>.</p><?php endif; ?><p>Abre la página principal desde <a href="/">el sitio web</a>.</p></div>
 <?php if(!$schemaMigrated): ?><div class="box"><h2>Actualizar tablas del CMS</h2><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="upgrade_schema" value="1">Aplicar actualización segura</button></form></div><?php endif; ?>
-<div class="box"><h2>Diagnóstico de conexiones</h2><p class="muted">Comprueba MySQL y SOAP sin modificar cuentas, personajes ni monedas.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><?php foreach($dbTestResults as $label=>$ok): ?><div class="<?= $ok?'ok':'bad' ?>"><?= $ok?'✓':'✗' ?> <?= h($label) ?></div><?php endforeach; ?><?php if($soapTestMessage!==''): ?><p class="<?= $soapTestOk?'ok':'bad' ?>"><?= h($soapTestMessage) ?></p><?php endif; ?><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_connections" value="1">Probar bases MySQL</button></form><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_soap" value="1">Probar SOAP</button></form></div><p class="muted">Para SOAP, AzerothCore debe tener SOAP habilitado, permitir la IP del hosting y usar una cuenta GM con permisos de administrador y RealmID -1.</p></div>
+<div class="box"><h2>Diagnóstico de conexiones</h2><p class="muted">Comprueba MySQL y SOAP sin modificar cuentas, personajes ni monedas.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><?php foreach($dbTestResults as $label=>$ok): ?><div class="<?= $ok?'ok':'bad' ?>"><?= $ok?'✓':'✗' ?> <?= h($label) ?></div><?php endforeach; ?><?php if($soapTestMessage!==''): ?><p class="<?= $soapTestOk?'ok':'bad' ?>"><?= h($soapTestMessage) ?></p><?php endif; ?><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_connections" value="1">Probar bases MySQL</button></form><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_soap" value="1">Probar SOAP</button></form></div><p class="muted">El emulador debe tener SOAP habilitado, permitir la IP del hosting y usar una cuenta GM con permisos suficientes.</p></div>
 <?php elseif ($alreadyInstalled): ?>
 <div class="box"><h2>Yaniel CMS ya está instalado</h2><p class="warn">La configuración .env existente se conserva. Esta herramienta no permite sobrescribir contraseñas ni datos del servidor.</p><p>El instalador detecta si <code>acore_shop</code> ya tiene tablas. Si está instalada, no vuelve a importar el SQL original: solo aplica migraciones aditivas pendientes. No elimina ni reinicia compras, códigos, puntos o artículos.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="upgrade_schema" value="1">Actualizar tablas del CMS</button></form><p><a href="/">Ir a Yaniel CMS</a></p></div>
-<div class="box"><h2>Diagnóstico de conexiones</h2><p class="muted">Comprueba MySQL y SOAP sin modificar datos del reino.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><?php foreach($dbTestResults as $label=>$ok): ?><div class="<?= $ok?'ok':'bad' ?>"><?= $ok?'✓':'✗' ?> <?= h($label) ?></div><?php endforeach; ?><?php if($soapTestMessage!==''): ?><p class="<?= $soapTestOk?'ok':'bad' ?>"><?= h($soapTestMessage) ?></p><?php endif; ?><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_connections" value="1">Probar bases MySQL</button></form><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_soap" value="1">Probar SOAP</button></form></div><p class="muted">Para compras y envíos, SOAP debe estar habilitado, permitir la IP del hosting y usar una cuenta GM con permisos de administrador y RealmID -1.</p></div>
+<div class="box"><h2>Diagnóstico de conexiones</h2><p class="muted">Comprueba MySQL y SOAP sin modificar datos del reino.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><?php foreach($dbTestResults as $label=>$ok): ?><div class="<?= $ok?'ok':'bad' ?>"><?= $ok?'✓':'✗' ?> <?= h($label) ?></div><?php endforeach; ?><?php if($soapTestMessage!==''): ?><p class="<?= $soapTestOk?'ok':'bad' ?>"><?= h($soapTestMessage) ?></p><?php endif; ?><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_connections" value="1">Probar bases MySQL</button></form><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_soap" value="1">Probar SOAP</button></form></div><p class="muted">Para compras y envíos, SOAP debe estar habilitado, permitir la IP del hosting y usar una cuenta GM con permisos suficientes.</p></div>
 <?php else: ?>
 <div class="box"><strong>Comprobaciones del servidor</strong>
 <?php foreach ($requirements as $label=>$ok): ?><div class="<?= $ok?'ok':'bad' ?>"><?= $ok?'✓':'✗' ?> <?= h($label) ?></div><?php endforeach; ?>
@@ -560,7 +561,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
 <?php foreach($errors as $error): ?><div class="err"><?= h($error) ?></div><?php endforeach; ?>
 <form method="post" autocomplete="off">
 <input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>">
-<h2>Emulador del servidor</h2><div class="grid"><div class="field full"><label for="GAME_CORE">Selecciona el emulador</label><select id="GAME_CORE" name="GAME_CORE" required style="width:100%;padding:11px;border:1px solid #425775;border-radius:7px;background:#061126;color:#fff"><option value="azerothcore" <?= $values['GAME_CORE']==='azerothcore'?'selected':'' ?>>AzerothCore</option><option value="trinitycore" <?= $values['GAME_CORE']==='trinitycore'?'selected':'' ?>>TrinityCore LK 3.3.5a</option></select><small>La selección se guarda durante la instalación. La adaptación de consultas se realizará mediante el perfil correspondiente.</small></div></div>
+<h2>Emulador del servidor</h2><div class="grid"><div class="field full"><label for="GAME_CORE">Selecciona el emulador</label><select id="GAME_CORE" name="GAME_CORE" required style="width:100%;padding:11px;border:1px solid #425775;border-radius:7px;background:#061126;color:#fff"><option value="azerothcore" <?= $values['GAME_CORE']==='azerothcore'?'selected':'' ?>>AzerothCore</option><option value="trinitycore" <?= $values['GAME_CORE']==='trinitycore'?'selected':'' ?>>TrinityCore LK 3.3.5a</option></select><small>La selección activa las consultas compatibles con AzerothCore o TrinityCore LK 3.3.5a.</small></div></div>
 <h2>Conexión MySQL</h2><div class="grid">
 <?php
 $fields = [
@@ -576,7 +577,7 @@ foreach($fields as [$key,$label,$placeholder,$type]): ?><div class="field"><labe
 <?php foreach([['SOAP_HOST','Host SOAP','127.0.0.1','text'],['SOAP_PORT','Puerto SOAP','7878','number'],['SOAP_URI','URI SOAP','urn:AC','text'],['SOAP_USERNAME','Usuario GM SOAP','','text'],['SOAP_PASSWORD','Contraseña GM SOAP','','password']] as [$key,$label,$placeholder,$type]): ?><div class="field"><label for="<?= h($key) ?>"><?= h($label) ?></label><input id="<?= h($key) ?>" name="<?= h($key) ?>" type="<?= h($type) ?>" value="<?= h($values[$key]) ?>" placeholder="<?= h($placeholder) ?>" <?= in_array($key,['SOAP_HOST','SOAP_PORT','SOAP_URI','SOAP_USERNAME','SOAP_PASSWORD'],true)?'required':'' ?>></div><?php endforeach; ?>
 <div class="field"><label for="APP_TIMEZONE">Zona horaria</label><input id="APP_TIMEZONE" name="APP_TIMEZONE" value="<?= h($values['APP_TIMEZONE']) ?>" required></div>
 </div>
-<div class="box"><label class="check"><input type="checkbox" name="skip_db_test" value="1"> Guardar sin probar conexiones MySQL (solo para hosting donde las bases aún no están accesibles).</label><p class="muted">Solo se crea o actualiza <code>acore_shop</code>. Las bases auth, characters y world no se crean ni modifican. Si omites la prueba, podrás ejecutar la instalación segura después.</p></div>
+<div class="box"><label class="check"><input type="checkbox" name="skip_db_test" value="1"> Guardar sin probar conexiones MySQL (solo para hosting donde las bases aún no están accesibles).</label><p class="muted">Solo se crea o actualiza <code>acore_shop</code>. Las bases auth, characters y world del emulador no se crean ni modifican. Si omites la prueba, podrás ejecutar la instalación segura después.</p></div>
 <div class="actions"><button type="submit" <?= in_array(false,$requirements,true)?'disabled':'' ?>>Guardar configuración e instalar</button><span class="tag">PHP <?= h(PHP_VERSION) ?></span></div>
 </form>
 <script>
