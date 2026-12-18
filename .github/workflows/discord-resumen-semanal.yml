@@ -1,0 +1,53 @@
+name: Resumen semanal de Yaniel CMS en Discord
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recopilar actividad de los últimos siete días
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          SINCE=$(date -u -d '7 days ago' '+%Y-%m-%dT%H:%M:%SZ')
+          COMMITS=$(gh api --paginate --slurp "repos/$REPO/commits?since=$SINCE&per_page=100")
+
+          SUMMARY=$(jq -r '
+            [ .[][]? ] as $commits
+            | if ($commits | length) == 0 then
+                "No se registraron commits durante los últimos siete días."
+              else
+                "**Commits:** " + (($commits | length) | tostring) + "\n" +
+                "**Autores:** " + ([$commits[].commit.author.name // "Desconocido"] | unique | join(", ")) + "\n\n" +
+                "**Actividad reciente:**\n" +
+                ([$commits[:15][] | "- " + ((.commit.message // "Sin mensaje") | split("\n")[0] | .[0:180]) +
+                  " — " + (.sha[:7])] | join("\n")) +
+                (if ($commits | length) > 15 then "\n…y más commits en GitHub." else "" end)
+              end
+          ' <<< "$COMMITS")
+
+          COUNT=$(jq '[.[][]?] | length' <<< "$COMMITS")
+          PAYLOAD=$(jq -n             --arg repo "$REPO"             --arg summary "$SUMMARY"             --arg count "$COUNT"             --arg since "$SINCE"             --arg url "https://github.com/$REPO/commits/main"             '{
+              username: "Yaniel CMS",
+              embeds: [{
+                title: "📊 Resumen semanal de Yaniel CMS",
+                description: ("**Repositorio:** " + $repo +
+                  "\n**Periodo:** últimos siete días desde " + $since +
+                  "\n**Total de commits:** " + $count +
+                  "\n\n" + $summary),
+                url: $url,
+                color: 10181046,
+                footer: {text: "Yaniel CMS • Informe automático semanal"}
+              }]
+            }')
+
+          curl --fail --silent --show-error             -H "Content-Type: application/json"             -d "$PAYLOAD"             "$WEBHOOK"
