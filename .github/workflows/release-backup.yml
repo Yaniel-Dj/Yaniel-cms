@@ -1,0 +1,64 @@
+name: Crear copia ZIP de cada versión
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código de la versión publicada
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - name: Crear ZIP de respaldo
+        id: package
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          ARCHIVE="YanielCMS-${TAG}.zip"
+          git archive --format=zip --output="$ARCHIVE" "$TAG"
+          echo "archive=$ARCHIVE" >> "$GITHUB_OUTPUT"
+          sha256sum "$ARCHIVE" | tee "$ARCHIVE.sha256"
+
+      - name: Adjuntar ZIP y checksum a la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: |
+          gh release upload "$TAG" "$ARCHIVE" "$ARCHIVE.sha256" --clobber
+
+      - name: Publicar resumen de respaldo en Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          REPO: ${{ github.repository }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: |
+          DOWNLOAD_URL="https://github.com/$REPO/releases/download/$TAG/$ARCHIVE"
+          CHECKSUM_URL="https://github.com/$REPO/releases/download/$TAG/$ARCHIVE.sha256"
+
+          PAYLOAD=$(jq -n             --arg tag "$TAG"             --arg repo "$REPO"             --arg release "$RELEASE_URL"             --arg zip "$DOWNLOAD_URL"             --arg checksum "$CHECKSUM_URL"             '{
+              username: "Yaniel CMS",
+              embeds: [{
+                title: ("🗄️ Copia de seguridad creada: " + $tag),
+                description: ("Se ha generado y adjuntado una copia ZIP del código de esta versión.\n\n**Repositorio:** " + $repo),
+                color: 5763719,
+                fields: [
+                  {name: "📦 Descargar respaldo ZIP", value: ("[Descargar " + $tag + "](" + $zip + ")"), inline: false},
+                  {name: "🔐 Verificar integridad (SHA-256)", value: ("[Descargar checksum](" + $checksum + ")"), inline: false},
+                  {name: "🏷️ Release oficial", value: ("[Abrir versión en GitHub](" + $release + ")"), inline: false}
+                ],
+                footer: {text: "Yaniel CMS • Respaldo automático por versión"}
+              }]
+            }')
+
+          curl --fail --silent --show-error             -H "Content-Type: application/json"             -d "$PAYLOAD"             "$WEBHOOK"
