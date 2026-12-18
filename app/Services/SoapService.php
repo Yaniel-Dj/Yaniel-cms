@@ -11,9 +11,10 @@ final class SoapService
         if (strlen($command) > 500 || preg_match('/[\r\n\x00]/', $command)) throw new RuntimeException('Comando SOAP no válido.');
         $host = Env::required('SOAP_HOST');
         $port = (int) Env::get('SOAP_PORT', '7878');
+        $defaultUri = \Yaniel\Core\GameCoreSchema::name() === 'trinitycore' ? 'urn:TC' : 'urn:AC';
         $client = new \SoapClient(null, [
             'location' => sprintf('http://%s:%d/', $host, $port),
-            'uri' => Env::get('SOAP_URI', 'urn:AC'),
+            'uri' => Env::get('SOAP_URI', $defaultUri),
             'style' => SOAP_RPC,
             'login' => Env::required('SOAP_USERNAME'),
             'password' => Env::required('SOAP_PASSWORD'),
