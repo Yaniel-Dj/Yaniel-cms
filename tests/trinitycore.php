@@ -12,7 +12,7 @@ $installer = (string) file_get_contents($root . '/install.php');
 
 $checks = [
     'core_selector_accepts_only_supported_wotlk_cores' => str_contains($schema, "'azerothcore', 'trinitycore'"),
-    'account_access_maps_azerothcore_and_trinitycore_columns' => str_contains($schema, "$map['id']") && str_contains($schema, "$map['accountid']") && str_contains($schema, "$map['gmlevel']") && str_contains($schema, "$map['securitylevel']"),
+    'account_access_maps_azerothcore_and_trinitycore_columns' => str_contains($schema, "'accountid'") && str_contains($schema, "'securitylevel'") && str_contains($schema, "'gmlevel'") && str_contains($schema, "'id'"),
     'account_login_and_gm_listing_use_detected_columns' => str_contains($accounts, 'GameCoreSchema::accountAccessColumns'),
     'gm_admin_action_uses_detected_account_access_columns' => str_contains($admin, 'GameCoreSchema::accountAccessColumns'),
     'mounts_keep_azerothcore_specmask_query' => str_contains($armory, 'specMask > 0'),
