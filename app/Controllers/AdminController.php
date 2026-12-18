@@ -22,7 +22,7 @@ final class AdminController
             if($tab==='personajes'){$data['characters']=(new \Yaniel\Models\CharacterRepository())->searchForModeration((string)($_GET['buscar']??''),100);$data['characterBanTableAvailable']=(bool)Database::connection('characters')->query("SHOW TABLES LIKE 'character_banned'")->fetchColumn();}
             if($tab==='codigos')$data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
             if($tab==='rifas')$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();
-            if($tab==='monturas'){$data['mounts']=\\Yaniel\\Models\\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
+            if($tab==='monturas'){$data['mounts']=\Yaniel\Models\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
         }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());$data['loadError']='No se pudieron cargar todos los datos de administración. Revisa las conexiones y que se haya ejecutado install.php / Actualizar esquema.';}
         View::render('admin/index',$data);
     }

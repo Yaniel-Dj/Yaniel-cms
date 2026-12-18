@@ -23,7 +23,7 @@ final class MountAdminService
             if($error!==UPLOAD_ERR_OK) throw new RuntimeException('No se pudo recibir la imagen. Comprueba el límite de subida de PHP.');
             if((int)($file['size']??0)<1||(int)$file['size']>8*1024*1024||empty($file['tmp_name'])||!is_uploaded_file((string)$file['tmp_name'])) throw new RuntimeException('La imagen debe pesar entre 1 byte y 8 MB.');
             if(!extension_loaded('fileinfo')||!function_exists('getimagesize')) throw new RuntimeException('Faltan Fileinfo o GD para validar la imagen.');
-            $tmp=(string)$file['tmp_name']; $mime=(new \\finfo(FILEINFO_MIME_TYPE))->file($tmp); $extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp']; $info=@getimagesize($tmp);
+            $tmp=(string)$file['tmp_name']; $mime=(new \finfo(FILEINFO_MIME_TYPE))->file($tmp); $extensions=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp']; $info=@getimagesize($tmp);
             if(!isset($extensions[$mime])||$info===false||(int)$info[0]>8192||(int)$info[1]>8192) throw new RuntimeException('Formato no válido. Usa JPG, PNG o WEBP de hasta 8192 × 8192.');
             $directory=$root.'/uploads/monturas'; if(!is_dir($directory)&&!mkdir($directory,0775,true)&&!is_dir($directory)) throw new RuntimeException('No se pudo crear uploads/monturas.');
             if(!is_writable($directory)) throw new RuntimeException('La carpeta uploads/monturas no tiene permisos de escritura.');

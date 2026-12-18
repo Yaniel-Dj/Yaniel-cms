@@ -1,11 +1,11 @@
 {
   "version": "3.3.5a",
-  "description": "Catálogo local base de monturas WotLK. Los hechizos aprendidos se verifican contra characters.character_spell.",
+  "description": "Catálogo local de monturas WotLK 3.3.5a con nombres en español. Los hechizos aprendidos se verifican contra characters.character_spell.",
   "attribution": "Lista base de IDs/nombres contrastada con azerothcore/mod-npc-all-mounts; la web no ejecuta ni instala ese módulo.",
   "mounts": [
     {
       "key": "acherusdeathcharger",
-      "name_es": "Acherus Deathcharger",
+      "name_es": "Destrero de la muerte de Acherus",
       "name_en": "Acherus Deathcharger",
       "spell_ids": [
         48778
@@ -14,7 +14,7 @@
     },
     {
       "key": "albinodrake",
-      "name_es": "Albino Drake",
+      "name_es": "Draco albino",
       "name_en": "Albino Drake",
       "spell_ids": [
         60025
@@ -23,7 +23,7 @@
     },
     {
       "key": "amaniwarbear",
-      "name_es": "Amani War Bear",
+      "name_es": "Oso de guerra Amani",
       "name_en": "Amani War Bear",
       "spell_ids": [
         43688
@@ -32,7 +32,7 @@
     },
     {
       "key": "ancientfrostsaber",
-      "name_es": "Ancient Frostsaber",
+      "name_es": "Ancient Sable de hielo",
       "name_en": "Ancient Frostsaber",
       "spell_ids": [
         16056
@@ -41,7 +41,7 @@
     },
     {
       "key": "arcticwolf",
-      "name_es": "Arctic Wolf",
+      "name_es": "Arctic Lobo",
       "name_en": "Arctic Wolf",
       "spell_ids": [
         16081
@@ -50,7 +50,7 @@
     },
     {
       "key": "argentcharger",
-      "name_es": "Argent Charger",
+      "name_es": "Destrero Argenta",
       "name_en": "Argent Charger",
       "spell_ids": [
         66906
@@ -59,7 +59,7 @@
     },
     {
       "key": "argenthippogryph",
-      "name_es": "Argent Hippogryph",
+      "name_es": "Hipogrifo Argenta",
       "name_en": "Argent Hippogryph",
       "spell_ids": [
         63844
@@ -68,7 +68,7 @@
     },
     {
       "key": "argentwarhorse",
-      "name_es": "Argent Warhorse",
+      "name_es": "Caballo de guerra Argenta",
       "name_en": "Argent Warhorse",
       "spell_ids": [
         66907,
@@ -78,7 +78,7 @@
     },
     {
       "key": "armoredbluewindrider",
-      "name_es": "Armored Blue Wind Rider",
+      "name_es": "Jinete del viento azul acorazado",
       "name_en": "Armored Blue Wind Rider",
       "spell_ids": [
         61230
@@ -87,7 +87,7 @@
     },
     {
       "key": "armoredbrownbear",
-      "name_es": "Armored Brown Bear",
+      "name_es": "Riendas del oso marrón acorazado",
       "name_en": "Armored Brown Bear",
       "spell_ids": [
         60114,
@@ -97,7 +97,7 @@
     },
     {
       "key": "armoredsnowygryphon",
-      "name_es": "Armored Snowy Gryphon",
+      "name_es": "Grifo nevado acorazado",
       "name_en": "Armored Snowy Gryphon",
       "spell_ids": [
         61229
@@ -106,7 +106,7 @@
     },
     {
       "key": "ashesofal_ar",
-      "name_es": "Ashes of Al'ar",
+      "name_es": "Cenizas de Al'ar",
       "name_en": "Ashes of Al'ar",
       "spell_ids": [
         40192
@@ -115,7 +115,7 @@
     },
     {
       "key": "azuredrake",
-      "name_es": "Azure Drake",
+      "name_es": "Riendas del draco azur",
       "name_en": "Azure Drake",
       "spell_ids": [
         59567
@@ -124,7 +124,7 @@
     },
     {
       "key": "azurenetherwingdrake",
-      "name_es": "Azure Netherwing Drake",
+      "name_es": "Azur Draco Ala Abisal",
       "name_en": "Azure Netherwing Drake",
       "spell_ids": [
         41514
@@ -133,7 +133,7 @@
     },
     {
       "key": "bigbattlebear",
-      "name_es": "Big Battle Bear",
+      "name_es": "Oso de batalla Grane",
       "name_en": "Big Battle Bear",
       "spell_ids": [
         51412
@@ -142,7 +142,7 @@
     },
     {
       "key": "bigblizzardbear",
-      "name_es": "Big Blizzard Bear",
+      "name_es": "Oso de Blizzard Grane",
       "name_en": "Big Blizzard Bear",
       "spell_ids": [
         58983
@@ -151,7 +151,7 @@
     },
     {
       "key": "bigloverocket",
-      "name_es": "Big Love Rocket",
+      "name_es": "Rompecorazones X-45",
       "name_en": "Big Love Rocket",
       "spell_ids": [
         71342
@@ -160,7 +160,7 @@
     },
     {
       "key": "blackbattlestrider",
-      "name_es": "Black Battlestrider",
+      "name_es": "Negro Battlestrider",
       "name_en": "Black Battlestrider",
       "spell_ids": [
         22719
@@ -169,7 +169,7 @@
     },
     {
       "key": "blackdrake",
-      "name_es": "Black Drake",
+      "name_es": "Riendas del draco negro",
       "name_en": "Black Drake",
       "spell_ids": [
         59650
@@ -178,7 +178,7 @@
     },
     {
       "key": "blackhawkstrider",
-      "name_es": "Black Hawkstrider",
+      "name_es": "Negro Halcón zancudo",
       "name_en": "Black Hawkstrider",
       "spell_ids": [
         35022
@@ -187,7 +187,7 @@
     },
     {
       "key": "blacknightsaber",
-      "name_es": "Black Nightsaber",
+      "name_es": "Negro Sable de la noche",
       "name_en": "Black Nightsaber",
       "spell_ids": [
         16055
@@ -196,7 +196,7 @@
     },
     {
       "key": "blackproto_drake",
-      "name_es": "Black Proto-Drake",
+      "name_es": "Riendas del protodraco negro",
       "name_en": "Black Proto-Drake",
       "spell_ids": [
         59976
@@ -205,7 +205,7 @@
     },
     {
       "key": "blackqirajibattletank",
-      "name_es": "Black Qiraji Battle Tank",
+      "name_es": "Tanque de batalla qiraji negro",
       "name_en": "Black Qiraji Battle Tank",
       "spell_ids": [
         25863,
@@ -216,7 +216,7 @@
     },
     {
       "key": "blackram",
-      "name_es": "Black Ram",
+      "name_es": "Negro Carnero",
       "name_en": "Black Ram",
       "spell_ids": [
         17461
@@ -225,7 +225,7 @@
     },
     {
       "key": "blackskeletalhorse",
-      "name_es": "Black Skeletal Horse",
+      "name_es": "Negro Caballo esquelético",
       "name_en": "Black Skeletal Horse",
       "spell_ids": [
         64977
@@ -234,7 +234,7 @@
     },
     {
       "key": "blackstallion",
-      "name_es": "Black Stallion",
+      "name_es": "Negro Semental",
       "name_en": "Black Stallion",
       "spell_ids": [
         470
@@ -243,7 +243,7 @@
     },
     {
       "key": "blackwarbear",
-      "name_es": "Black War Bear",
+      "name_es": "Riendas del oso de guerra negro",
       "name_en": "Black War Bear",
       "spell_ids": [
         60118,
@@ -253,7 +253,7 @@
     },
     {
       "key": "blackwarelekk",
-      "name_es": "Black War Elekk",
+      "name_es": "Negro War Elekk",
       "name_en": "Black War Elekk",
       "spell_ids": [
         48027
@@ -262,7 +262,7 @@
     },
     {
       "key": "blackwarkodo",
-      "name_es": "Black War Kodo",
+      "name_es": "Negro Kodo de guerra",
       "name_en": "Black War Kodo",
       "spell_ids": [
         22718
@@ -271,7 +271,7 @@
     },
     {
       "key": "blackwarmammoth",
-      "name_es": "Black War Mammoth",
+      "name_es": "Riendas del mamut de guerra negro",
       "name_en": "Black War Mammoth",
       "spell_ids": [
         59785,
@@ -281,7 +281,7 @@
     },
     {
       "key": "blackwarram",
-      "name_es": "Black War Ram",
+      "name_es": "Negro Carnero de guerra",
       "name_en": "Black War Ram",
       "spell_ids": [
         22720
@@ -290,7 +290,7 @@
     },
     {
       "key": "blackwarraptor",
-      "name_es": "Black War Raptor",
+      "name_es": "Negro Raptor de guerra",
       "name_en": "Black War Raptor",
       "spell_ids": [
         22721
@@ -299,7 +299,7 @@
     },
     {
       "key": "blackwarsteed",
-      "name_es": "Black War Steed",
+      "name_es": "Negro Corcel de guerra",
       "name_en": "Black War Steed",
       "spell_ids": [
         22717
@@ -308,7 +308,7 @@
     },
     {
       "key": "blackwartiger",
-      "name_es": "Black War Tiger",
+      "name_es": "Negro War Tiger",
       "name_en": "Black War Tiger",
       "spell_ids": [
         22723
@@ -317,7 +317,7 @@
     },
     {
       "key": "blackwarwolf",
-      "name_es": "Black War Wolf",
+      "name_es": "Negro Lobo de guerra",
       "name_en": "Black War Wolf",
       "spell_ids": [
         22724
@@ -326,7 +326,7 @@
     },
     {
       "key": "blackwolf",
-      "name_es": "Black Wolf",
+      "name_es": "Negro Lobo",
       "name_en": "Black Wolf",
       "spell_ids": [
         64658
@@ -335,7 +335,7 @@
     },
     {
       "key": "blazinghippogryph",
-      "name_es": "Blazing Hippogryph",
+      "name_es": "Blazing Hipogrifo",
       "name_en": "Blazing Hippogryph",
       "spell_ids": [
         74856
@@ -344,7 +344,7 @@
     },
     {
       "key": "bloodbathedfrostbroodvanquisher",
-      "name_es": "Bloodbathed Frostbrood Vanquisher",
+      "name_es": "Vencedor Razaescarcha bañado en sangre",
       "name_en": "Bloodbathed Frostbrood Vanquisher",
       "spell_ids": [
         72808
@@ -353,7 +353,7 @@
     },
     {
       "key": "bluedragonhawk",
-      "name_es": "Blue Dragonhawk",
+      "name_es": "Dracohalcón azul",
       "name_en": "Blue Dragonhawk",
       "spell_ids": [
         61996
@@ -362,7 +362,7 @@
     },
     {
       "key": "bluedrake",
-      "name_es": "Blue Drake",
+      "name_es": "Riendas del draco azul",
       "name_en": "Blue Drake",
       "spell_ids": [
         59568
@@ -371,7 +371,7 @@
     },
     {
       "key": "bluehawkstrider",
-      "name_es": "Blue Hawkstrider",
+      "name_es": "Azul Halcón zancudo",
       "name_en": "Blue Hawkstrider",
       "spell_ids": [
         35020
@@ -380,7 +380,7 @@
     },
     {
       "key": "bluemechanostrider",
-      "name_es": "Blue Mechanostrider",
+      "name_es": "Azul Mecazancudo",
       "name_en": "Blue Mechanostrider",
       "spell_ids": [
         10969
@@ -389,7 +389,7 @@
     },
     {
       "key": "blueproto_drake",
-      "name_es": "Blue Proto-Drake",
+      "name_es": "Riendas del protodraco azul",
       "name_en": "Blue Proto-Drake",
       "spell_ids": [
         59996
@@ -398,7 +398,7 @@
     },
     {
       "key": "blueqirajibattletank",
-      "name_es": "Blue Qiraji Battle Tank",
+      "name_es": "Tanque de batalla qiraji azul",
       "name_en": "Blue Qiraji Battle Tank",
       "spell_ids": [
         25953
@@ -407,7 +407,7 @@
     },
     {
       "key": "blueridingnetherray",
-      "name_es": "Blue Riding Nether Ray",
+      "name_es": "Azul Raya abisal de montar",
       "name_en": "Blue Riding Nether Ray",
       "spell_ids": [
         39803
@@ -416,7 +416,7 @@
     },
     {
       "key": "blueskeletalhorse",
-      "name_es": "Blue Skeletal Horse",
+      "name_es": "Azul Caballo esquelético",
       "name_en": "Blue Skeletal Horse",
       "spell_ids": [
         17463
@@ -425,7 +425,7 @@
     },
     {
       "key": "blueskeletalwarhorse",
-      "name_es": "Blue Skeletal Warhorse",
+      "name_es": "Azul Caballo de guerra esquelético",
       "name_en": "Blue Skeletal Warhorse",
       "spell_ids": [
         64656
@@ -434,7 +434,7 @@
     },
     {
       "key": "bluewindrider",
-      "name_es": "Blue Wind Rider",
+      "name_es": "Azul Jinete del viento",
       "name_en": "Blue Wind Rider",
       "spell_ids": [
         32244
@@ -452,7 +452,7 @@
     },
     {
       "key": "brewfestram",
-      "name_es": "Brewfest Ram",
+      "name_es": "Brewfest Carnero",
       "name_en": "Brewfest Ram",
       "spell_ids": [
         43899
@@ -461,7 +461,7 @@
     },
     {
       "key": "bronzedrake",
-      "name_es": "Bronze Drake",
+      "name_es": "Riendas del draco bronce",
       "name_en": "Bronze Drake",
       "spell_ids": [
         59569
@@ -470,7 +470,7 @@
     },
     {
       "key": "brownelekk",
-      "name_es": "Brown Elekk",
+      "name_es": "Marrón Elekk",
       "name_en": "Brown Elekk",
       "spell_ids": [
         34406
@@ -479,7 +479,7 @@
     },
     {
       "key": "brownhorse",
-      "name_es": "Brown Horse",
+      "name_es": "Marrón Caballo",
       "name_en": "Brown Horse",
       "spell_ids": [
         458
@@ -488,7 +488,7 @@
     },
     {
       "key": "brownkodo",
-      "name_es": "Brown Kodo",
+      "name_es": "Marrón Kodo",
       "name_en": "Brown Kodo",
       "spell_ids": [
         18990
@@ -497,7 +497,7 @@
     },
     {
       "key": "brownram",
-      "name_es": "Brown Ram",
+      "name_es": "Marrón Carnero",
       "name_en": "Brown Ram",
       "spell_ids": [
         6899
@@ -506,7 +506,7 @@
     },
     {
       "key": "brownskeletalhorse",
-      "name_es": "Brown Skeletal Horse",
+      "name_es": "Marrón Caballo esquelético",
       "name_en": "Brown Skeletal Horse",
       "spell_ids": [
         17464
@@ -515,7 +515,7 @@
     },
     {
       "key": "brownwolf",
-      "name_es": "Brown Wolf",
+      "name_es": "Marrón Lobo",
       "name_en": "Brown Wolf",
       "spell_ids": [
         6654
@@ -524,7 +524,7 @@
     },
     {
       "key": "brutalnetherdrake",
-      "name_es": "Brutal Nether Drake",
+      "name_es": "Brutal Draco abisal",
       "name_en": "Brutal Nether Drake",
       "spell_ids": [
         58615
@@ -533,7 +533,7 @@
     },
     {
       "key": "celestialsteed",
-      "name_es": "Celestial Steed",
+      "name_es": "Corcel celestial",
       "name_en": "Celestial Steed",
       "spell_ids": [
         75614
@@ -542,7 +542,7 @@
     },
     {
       "key": "cenarionwarhippogryph",
-      "name_es": "Cenarion War Hippogryph",
+      "name_es": "Cenarion War Hipogrifo",
       "name_en": "Cenarion War Hippogryph",
       "spell_ids": [
         43927
@@ -551,7 +551,7 @@
     },
     {
       "key": "chestnutmare",
-      "name_es": "Chestnut Mare",
+      "name_es": "Chestnut Yegua",
       "name_en": "Chestnut Mare",
       "spell_ids": [
         6648
@@ -560,7 +560,7 @@
     },
     {
       "key": "chromatic_drake",
-      "name_es": "Chromatic Drake",
+      "name_es": "Chromatic Draco",
       "name_en": "Chromatic Drake",
       "spell_ids": [
         24576
@@ -569,7 +569,7 @@
     },
     {
       "key": "cobaltnetherwingdrake",
-      "name_es": "Cobalt Netherwing Drake",
+      "name_es": "Cobalt Draco Ala Abisal",
       "name_en": "Cobalt Netherwing Drake",
       "spell_ids": [
         41515
@@ -578,7 +578,7 @@
     },
     {
       "key": "cobaltridingtalbuk",
-      "name_es": "Cobalt Riding Talbuk",
+      "name_es": "Cobalt de montar Talbuk",
       "name_en": "Cobalt Riding Talbuk",
       "spell_ids": [
         39315
@@ -596,7 +596,7 @@
     },
     {
       "key": "crimsondeathcharger",
-      "name_es": "Crimson Deathcharger",
+      "name_es": "Riendas del destrero de la muerte carmesí",
       "name_en": "Crimson Deathcharger",
       "spell_ids": [
         73313
@@ -605,7 +605,7 @@
     },
     {
       "key": "crusader_sblackwarhorse",
-      "name_es": "Crusader's Black Warhorse",
+      "name_es": "Caballo de guerra negro de cruzado",
       "name_en": "Crusader's Black Warhorse",
       "spell_ids": [
         68188
@@ -614,7 +614,7 @@
     },
     {
       "key": "crusader_swhitewarhorse",
-      "name_es": "Crusader's White Warhorse",
+      "name_es": "Caballo de guerra blanco de cruzado",
       "name_en": "Crusader's White Warhorse",
       "spell_ids": [
         68187
@@ -623,7 +623,7 @@
     },
     {
       "key": "darkridingtalbuk",
-      "name_es": "Dark Riding Talbuk",
+      "name_es": "Oscuro de montar Talbuk",
       "name_en": "Dark Riding Talbuk",
       "spell_ids": [
         39316
@@ -632,7 +632,7 @@
     },
     {
       "key": "darkwartalbuk",
-      "name_es": "Dark War Talbuk",
+      "name_es": "Oscuro War Talbuk",
       "name_en": "Dark War Talbuk",
       "spell_ids": [
         34790
@@ -641,7 +641,7 @@
     },
     {
       "key": "darkspearraptor",
-      "name_es": "Darkspear Raptor",
+      "name_es": "Raptor Lanza Negra",
       "name_en": "Darkspear Raptor",
       "spell_ids": [
         63635
@@ -650,7 +650,7 @@
     },
     {
       "key": "darnassiannightsaber",
-      "name_es": "Darnassian Nightsaber",
+      "name_es": "Sable de la noche darnassiano",
       "name_en": "Darnassian Nightsaber",
       "spell_ids": [
         63637
@@ -659,7 +659,7 @@
     },
     {
       "key": "deadlygladiator_sfrostwyrm",
-      "name_es": "Deadly Gladiator's Frost Wyrm",
+      "name_es": "Vermis de escarcha de Gladiador mortal",
       "name_en": "Deadly Gladiator's Frost Wyrm",
       "spell_ids": [
         64927
@@ -668,7 +668,7 @@
     },
     {
       "key": "direwolf",
-      "name_es": "Dire Wolf",
+      "name_es": "Dire Lobo",
       "name_en": "Dire Wolf",
       "spell_ids": [
         6653
@@ -677,7 +677,7 @@
     },
     {
       "key": "ebongryphon",
-      "name_es": "Ebon Gryphon",
+      "name_es": "Ebon Grifo",
       "name_en": "Ebon Gryphon",
       "spell_ids": [
         32239
@@ -686,7 +686,7 @@
     },
     {
       "key": "exodarelekk",
-      "name_es": "Exodar Elekk",
+      "name_es": "Elekk de El Exodar",
       "name_en": "Exodar Elekk",
       "spell_ids": [
         63639
@@ -695,7 +695,7 @@
     },
     {
       "key": "fierywarhorse",
-      "name_es": "Fiery Warhorse",
+      "name_es": "Fiery Caballo de guerra",
       "name_en": "Fiery Warhorse",
       "spell_ids": [
         36702
@@ -704,7 +704,7 @@
     },
     {
       "key": "flyingcarpet",
-      "name_es": "Flying Carpet",
+      "name_es": "Alfombra voladora",
       "name_en": "Flying Carpet",
       "spell_ids": [
         61451
@@ -713,7 +713,7 @@
     },
     {
       "key": "flyingmachine",
-      "name_es": "Flying Machine",
+      "name_es": "Máquina voladora",
       "name_en": "Flying Machine",
       "spell_ids": [
         44153
@@ -722,7 +722,7 @@
     },
     {
       "key": "forsakenwarhorse",
-      "name_es": "Forsaken Warhorse",
+      "name_es": "Caballo de guerra renegado",
       "name_en": "Forsaken Warhorse",
       "spell_ids": [
         63643
@@ -731,7 +731,7 @@
     },
     {
       "key": "frostram",
-      "name_es": "Frost Ram",
+      "name_es": "Escarcha Carnero",
       "name_en": "Frost Ram",
       "spell_ids": [
         17460
@@ -740,7 +740,7 @@
     },
     {
       "key": "frostwolfhowler",
-      "name_es": "Frostwolf Howler",
+      "name_es": "EscarchaLobo Howler",
       "name_en": "Frostwolf Howler",
       "spell_ids": [
         23509
@@ -749,7 +749,7 @@
     },
     {
       "key": "frostyflyingcarpet",
-      "name_es": "Frosty Flying Carpet",
+      "name_es": "Alfombra voladora helada",
       "name_en": "Frosty Flying Carpet",
       "spell_ids": [
         75596
@@ -758,7 +758,7 @@
     },
     {
       "key": "furiousgladiator_sfrostwyrm",
-      "name_es": "Furious Gladiator's Frost Wyrm",
+      "name_es": "Vermis de escarcha de Gladiador furioso",
       "name_en": "Furious Gladiator's Frost Wyrm",
       "spell_ids": [
         65439
@@ -767,7 +767,7 @@
     },
     {
       "key": "gnomereganmechanostrider",
-      "name_es": "Gnomeregan Mechanostrider",
+      "name_es": "Mecazancudo de Gnomeregan",
       "name_en": "Gnomeregan Mechanostrider",
       "spell_ids": [
         63638
@@ -776,7 +776,7 @@
     },
     {
       "key": "goldengryphon",
-      "name_es": "Golden Gryphon",
+      "name_es": "Doradoen Grifo",
       "name_en": "Golden Gryphon",
       "spell_ids": [
         32235
@@ -785,7 +785,7 @@
     },
     {
       "key": "grandblackwarmammoth",
-      "name_es": "Grand Black War Mammoth",
+      "name_es": "Riendas del gran mamut de guerra negro",
       "name_en": "Grand Black War Mammoth",
       "spell_ids": [
         61465,
@@ -795,7 +795,7 @@
     },
     {
       "key": "grandicemammoth",
-      "name_es": "Grand Ice Mammoth",
+      "name_es": "Riendas del gran mamut de hielo",
       "name_en": "Grand Ice Mammoth",
       "spell_ids": [
         61469,
@@ -805,7 +805,7 @@
     },
     {
       "key": "grayelekk",
-      "name_es": "Gray Elekk",
+      "name_es": "Gris Elekk",
       "name_en": "Gray Elekk",
       "spell_ids": [
         35710
@@ -814,7 +814,7 @@
     },
     {
       "key": "graykodo",
-      "name_es": "Gray Kodo",
+      "name_es": "Gris Kodo",
       "name_en": "Gray Kodo",
       "spell_ids": [
         18989
@@ -823,7 +823,7 @@
     },
     {
       "key": "grayram",
-      "name_es": "Gray Ram",
+      "name_es": "Gris Carnero",
       "name_en": "Gray Ram",
       "spell_ids": [
         6777
@@ -832,7 +832,7 @@
     },
     {
       "key": "greatblueelekk",
-      "name_es": "Great Blue Elekk",
+      "name_es": "Gran Azul Elekk",
       "name_en": "Great Blue Elekk",
       "spell_ids": [
         35713
@@ -841,7 +841,7 @@
     },
     {
       "key": "greatbrewfestkodo",
-      "name_es": "Great Brewfest Kodo",
+      "name_es": "Gran Brewfest Kodo",
       "name_en": "Great Brewfest Kodo",
       "spell_ids": [
         49379
@@ -850,7 +850,7 @@
     },
     {
       "key": "greatbrownkodo",
-      "name_es": "Great Brown Kodo",
+      "name_es": "Gran Marrón Kodo",
       "name_en": "Great Brown Kodo",
       "spell_ids": [
         23249
@@ -859,7 +859,7 @@
     },
     {
       "key": "greatgoldenkodo",
-      "name_es": "Great Golden Kodo",
+      "name_es": "Gran kodo dorado",
       "name_en": "Great Golden Kodo",
       "spell_ids": [
         65641
@@ -868,7 +868,7 @@
     },
     {
       "key": "greatgraykodo",
-      "name_es": "Great Gray Kodo",
+      "name_es": "Gran Gris Kodo",
       "name_en": "Great Gray Kodo",
       "spell_ids": [
         23248
@@ -877,7 +877,7 @@
     },
     {
       "key": "greatgreenelekk",
-      "name_es": "Great Green Elekk",
+      "name_es": "Gran Verde Elekk",
       "name_en": "Great Green Elekk",
       "spell_ids": [
         35712
@@ -886,7 +886,7 @@
     },
     {
       "key": "greatpurpleelekk",
-      "name_es": "Great Purple Elekk",
+      "name_es": "Gran Morado Elekk",
       "name_en": "Great Purple Elekk",
       "spell_ids": [
         35714
@@ -895,7 +895,7 @@
     },
     {
       "key": "greatredelekk",
-      "name_es": "Great Red Elekk",
+      "name_es": "Gran elekk rojo",
       "name_en": "Great Red Elekk",
       "spell_ids": [
         65637
@@ -904,7 +904,7 @@
     },
     {
       "key": "greatwhitekodo",
-      "name_es": "Great White Kodo",
+      "name_es": "Gran Blanco Kodo",
       "name_en": "Great White Kodo",
       "spell_ids": [
         23247
@@ -913,7 +913,7 @@
     },
     {
       "key": "greenkodo",
-      "name_es": "Green Kodo",
+      "name_es": "Verde Kodo",
       "name_en": "Green Kodo",
       "spell_ids": [
         18991
@@ -922,7 +922,7 @@
     },
     {
       "key": "greenmechanostrider",
-      "name_es": "Green Mechanostrider",
+      "name_es": "Verde Mecazancudo",
       "name_en": "Green Mechanostrider",
       "spell_ids": [
         17453
@@ -931,7 +931,7 @@
     },
     {
       "key": "greenproto_drake",
-      "name_es": "Green Proto-Drake",
+      "name_es": "Riendas del protodraco verde",
       "name_en": "Green Proto-Drake",
       "spell_ids": [
         61294
@@ -940,7 +940,7 @@
     },
     {
       "key": "greenqirajibattletank",
-      "name_es": "Green Qiraji Battle Tank",
+      "name_es": "Tanque de batalla qiraji verde",
       "name_en": "Green Qiraji Battle Tank",
       "spell_ids": [
         26056
@@ -949,7 +949,7 @@
     },
     {
       "key": "greenridingnetherray",
-      "name_es": "Green Riding Nether Ray",
+      "name_es": "Verde Raya abisal de montar",
       "name_en": "Green Riding Nether Ray",
       "spell_ids": [
         39798
@@ -958,7 +958,7 @@
     },
     {
       "key": "greenskeletalwarhorse",
-      "name_es": "Green Skeletal Warhorse",
+      "name_es": "Verde Caballo de guerra esquelético",
       "name_en": "Green Skeletal Warhorse",
       "spell_ids": [
         17465
@@ -967,7 +967,7 @@
     },
     {
       "key": "greenwindrider",
-      "name_es": "Green Wind Rider",
+      "name_es": "Verde Jinete del viento",
       "name_en": "Green Wind Rider",
       "spell_ids": [
         32245
@@ -976,7 +976,7 @@
     },
     {
       "key": "headlesshorseman_smount",
-      "name_es": "Headless Horseman's Mount",
+      "name_es": "Montura del Jinete decapitado",
       "name_en": "Headless Horseman's Mount",
       "spell_ids": [
         48025
@@ -985,7 +985,7 @@
     },
     {
       "key": "icemammoth",
-      "name_es": "Ice Mammoth",
+      "name_es": "Riendas del mamut de hielo",
       "name_en": "Ice Mammoth",
       "spell_ids": [
         59797,
@@ -995,7 +995,7 @@
     },
     {
       "key": "iceboundfrostbroodvanquisher",
-      "name_es": "Icebound Frostbrood Vanquisher",
+      "name_es": "Vencedor Razaescarcha vinculado al hielo",
       "name_en": "Icebound Frostbrood Vanquisher",
       "spell_ids": [
         72807
@@ -1004,7 +1004,7 @@
     },
     {
       "key": "icybluemechanostridermoda",
-      "name_es": "Icy Blue Mechanostrider Mod A",
+      "name_es": "Icy Azul Mecazancudo Mod A",
       "name_en": "Icy Blue Mechanostrider Mod A",
       "spell_ids": [
         17459
@@ -1013,7 +1013,7 @@
     },
     {
       "key": "invincible_sreins",
-      "name_es": "Invincible's Reins",
+      "name_es": "Riendas de Invencible",
       "name_en": "Invincible's Reins",
       "spell_ids": [
         72286
@@ -1022,7 +1022,7 @@
     },
     {
       "key": "ironboundproto_drake",
-      "name_es": "Ironbound Proto-Drake",
+      "name_es": "Riendas de protodraco vinculahierro",
       "name_en": "Ironbound Proto-Drake",
       "spell_ids": [
         63956
@@ -1031,7 +1031,7 @@
     },
     {
       "key": "ironforgeram",
-      "name_es": "Ironforge Ram",
+      "name_es": "Carnero de Forjaz",
       "name_en": "Ironforge Ram",
       "spell_ids": [
         63636
@@ -1040,7 +1040,7 @@
     },
     {
       "key": "ivoryraptor",
-      "name_es": "Ivory Raptor",
+      "name_es": "Marfil Raptor",
       "name_en": "Ivory Raptor",
       "spell_ids": [
         17450
@@ -1049,7 +1049,7 @@
     },
     {
       "key": "magicrooster",
-      "name_es": "Magic Rooster",
+      "name_es": "Gallo mágico",
       "name_en": "Magic Rooster",
       "spell_ids": [
         65917
@@ -1058,7 +1058,7 @@
     },
     {
       "key": "magnificentflyingcarpet",
-      "name_es": "Magnificent Flying Carpet",
+      "name_es": "Alfombra voladora magnífica",
       "name_en": "Magnificent Flying Carpet",
       "spell_ids": [
         61309
@@ -1067,7 +1067,7 @@
     },
     {
       "key": "mechano_hog",
-      "name_es": "Mechano-Hog",
+      "name_es": "Meca-jarly",
       "name_en": "Mechano-Hog",
       "spell_ids": [
         55531
@@ -1076,7 +1076,7 @@
     },
     {
       "key": "mekgineer_schopper",
-      "name_es": "Mekgineer's Chopper",
+      "name_es": "Chopper de mekigeniero",
       "name_en": "Mekgineer's Chopper",
       "spell_ids": [
         60424
@@ -1085,7 +1085,7 @@
     },
     {
       "key": "mercilessnetherdrake",
-      "name_es": "Merciless Nether Drake",
+      "name_es": "Merciless Draco abisal",
       "name_en": "Merciless Nether Drake",
       "spell_ids": [
         44744
@@ -1094,7 +1094,7 @@
     },
     {
       "key": "mimiron_shead",
-      "name_es": "Mimiron's Head",
+      "name_es": "Cabeza de Mimiron",
       "name_en": "Mimiron's Head",
       "spell_ids": [
         63796
@@ -1103,7 +1103,7 @@
     },
     {
       "key": "mottledredraptor",
-      "name_es": "Mottled Red Raptor",
+      "name_es": "Moteado Rojo Raptor",
       "name_en": "Mottled Red Raptor",
       "spell_ids": [
         16084
@@ -1112,7 +1112,7 @@
     },
     {
       "key": "ochreskeletalwarhorse",
-      "name_es": "Ochre Skeletal Warhorse",
+      "name_es": "Ochre Caballo de guerra esquelético",
       "name_en": "Ochre Skeletal Warhorse",
       "spell_ids": [
         66846
@@ -1121,7 +1121,7 @@
     },
     {
       "key": "onyxnetherwingdrake",
-      "name_es": "Onyx Netherwing Drake",
+      "name_es": "Onyx Draco Ala Abisal",
       "name_en": "Onyx Netherwing Drake",
       "spell_ids": [
         41513
@@ -1130,7 +1130,7 @@
     },
     {
       "key": "onyxiandrake",
-      "name_es": "Onyxian Drake",
+      "name_es": "Onyxian Draco",
       "name_en": "Onyxian Drake",
       "spell_ids": [
         69395
@@ -1139,7 +1139,7 @@
     },
     {
       "key": "orgrimmarwolf",
-      "name_es": "Orgrimmar Wolf",
+      "name_es": "Lobo de Orgrimmar",
       "name_en": "Orgrimmar Wolf",
       "spell_ids": [
         63640
@@ -1157,7 +1157,7 @@
     },
     {
       "key": "peepthephoenixmount",
-      "name_es": "Peep the Phoenix Mount",
+      "name_es": "Peep el Phoenix Mount",
       "name_en": "Peep the Phoenix Mount",
       "spell_ids": [
         32345
@@ -1175,7 +1175,7 @@
     },
     {
       "key": "plaguedproto_drake",
-      "name_es": "Plagued Proto-Drake",
+      "name_es": "Riendas del protodraco apestado",
       "name_en": "Plagued Proto-Drake",
       "spell_ids": [
         60021
@@ -1184,7 +1184,7 @@
     },
     {
       "key": "purpleelekk",
-      "name_es": "Purple Elekk",
+      "name_es": "Morado Elekk",
       "name_en": "Purple Elekk",
       "spell_ids": [
         35711
@@ -1193,7 +1193,7 @@
     },
     {
       "key": "purplehawkstrider",
-      "name_es": "Purple Hawkstrider",
+      "name_es": "Morado Halcón zancudo",
       "name_en": "Purple Hawkstrider",
       "spell_ids": [
         35018
@@ -1202,7 +1202,7 @@
     },
     {
       "key": "purplenetherwingdrake",
-      "name_es": "Purple Netherwing Drake",
+      "name_es": "Morado Draco Ala Abisal",
       "name_en": "Purple Netherwing Drake",
       "spell_ids": [
         41516
@@ -1211,7 +1211,7 @@
     },
     {
       "key": "purpleridingnetherray",
-      "name_es": "Purple Riding Nether Ray",
+      "name_es": "Morado Raya abisal de montar",
       "name_en": "Purple Riding Nether Ray",
       "spell_ids": [
         39801
@@ -1220,7 +1220,7 @@
     },
     {
       "key": "purpleskeletalwarhorse",
-      "name_es": "Purple Skeletal Warhorse",
+      "name_es": "Morado Caballo de guerra esquelético",
       "name_en": "Purple Skeletal Warhorse",
       "spell_ids": [
         23246
@@ -1229,7 +1229,7 @@
     },
     {
       "key": "quel_doreisteed",
-      "name_es": "Quel'dorei Steed",
+      "name_es": "Corcel quel'dorei",
       "name_en": "Quel'dorei Steed",
       "spell_ids": [
         66090
@@ -1238,7 +1238,7 @@
     },
     {
       "key": "ravenlord",
-      "name_es": "Raven Lord",
+      "name_es": "Lord Cuervo",
       "name_en": "Raven Lord",
       "spell_ids": [
         41252
@@ -1247,7 +1247,7 @@
     },
     {
       "key": "reddragonhawk",
-      "name_es": "Red Dragonhawk",
+      "name_es": "Dracohalcón rojo",
       "name_en": "Red Dragonhawk",
       "spell_ids": [
         61997
@@ -1256,7 +1256,7 @@
     },
     {
       "key": "reddrake",
-      "name_es": "Red Drake",
+      "name_es": "Riendas del draco rojo",
       "name_en": "Red Drake",
       "spell_ids": [
         59570
@@ -1265,7 +1265,7 @@
     },
     {
       "key": "redhawkstrider",
-      "name_es": "Red Hawkstrider",
+      "name_es": "Rojo Halcón zancudo",
       "name_en": "Red Hawkstrider",
       "spell_ids": [
         34795
@@ -1274,7 +1274,7 @@
     },
     {
       "key": "redmechanostrider",
-      "name_es": "Red Mechanostrider",
+      "name_es": "Rojo Mecazancudo",
       "name_en": "Red Mechanostrider",
       "spell_ids": [
         10873
@@ -1283,7 +1283,7 @@
     },
     {
       "key": "redproto_drake",
-      "name_es": "Red Proto-Drake",
+      "name_es": "Riendas del protodraco rojo",
       "name_en": "Red Proto-Drake",
       "spell_ids": [
         59961
@@ -1292,7 +1292,7 @@
     },
     {
       "key": "redqirajibattletank",
-      "name_es": "Red Qiraji Battle Tank",
+      "name_es": "Rojo Qiraji Battle Tank",
       "name_en": "Red Qiraji Battle Tank",
       "spell_ids": [
         26054
@@ -1301,7 +1301,7 @@
     },
     {
       "key": "redridingnetherray",
-      "name_es": "Red Riding Nether Ray",
+      "name_es": "Rojo Raya abisal de montar",
       "name_en": "Red Riding Nether Ray",
       "spell_ids": [
         39800
@@ -1310,7 +1310,7 @@
     },
     {
       "key": "redskeletalhorse",
-      "name_es": "Red Skeletal Horse",
+      "name_es": "Rojo Caballo esquelético",
       "name_en": "Red Skeletal Horse",
       "spell_ids": [
         17462
@@ -1319,7 +1319,7 @@
     },
     {
       "key": "redskeletalwarhorse",
-      "name_es": "Red Skeletal Warhorse",
+      "name_es": "Rojo Caballo de guerra esquelético",
       "name_en": "Red Skeletal Warhorse",
       "spell_ids": [
         22722
@@ -1328,7 +1328,7 @@
     },
     {
       "key": "redwolf",
-      "name_es": "Red Wolf",
+      "name_es": "Rojo Lobo",
       "name_en": "Red Wolf",
       "spell_ids": [
         16080
@@ -1346,7 +1346,7 @@
     },
     {
       "key": "relentlessgladiator_sfrostwyrm",
-      "name_es": "Relentless Gladiator's Frost Wyrm",
+      "name_es": "Vermis de escarcha de Gladiador incansable",
       "name_en": "Relentless Gladiator's Frost Wyrm",
       "spell_ids": [
         67336
@@ -1355,7 +1355,7 @@
     },
     {
       "key": "ridingturtle",
-      "name_es": "Riding Turtle",
+      "name_es": "Tortuga de montar",
       "name_en": "Riding Turtle",
       "spell_ids": [
         30174
@@ -1364,7 +1364,7 @@
     },
     {
       "key": "rivendare_sdeathcharger",
-      "name_es": "Rivendare's Deathcharger",
+      "name_es": "Rivendare Destrero de la muerte",
       "name_en": "Rivendare's Deathcharger",
       "spell_ids": [
         17481
@@ -1373,7 +1373,7 @@
     },
     {
       "key": "rustedproto_drake",
-      "name_es": "Rusted Proto-Drake",
+      "name_es": "Riendas de protodraco herrumbroso",
       "name_en": "Rusted Proto-Drake",
       "spell_ids": [
         63963
@@ -1382,7 +1382,7 @@
     },
     {
       "key": "seaturtle",
-      "name_es": "Sea Turtle",
+      "name_es": "Tortuga marina",
       "name_en": "Sea Turtle",
       "spell_ids": [
         64731
@@ -1391,7 +1391,7 @@
     },
     {
       "key": "silvercovenanthippogryph",
-      "name_es": "Silver Covenant Hippogryph",
+      "name_es": "Hipogrifo de El Pacto de Plata",
       "name_en": "Silver Covenant Hippogryph",
       "spell_ids": [
         66087
@@ -1400,7 +1400,7 @@
     },
     {
       "key": "silverridingnetherray",
-      "name_es": "Silver Riding Nether Ray",
+      "name_es": "Plateado Raya abisal de montar",
       "name_en": "Silver Riding Nether Ray",
       "spell_ids": [
         39802
@@ -1409,7 +1409,7 @@
     },
     {
       "key": "silverridingtalbuk",
-      "name_es": "Silver Riding Talbuk",
+      "name_es": "Plateado de montar Talbuk",
       "name_en": "Silver Riding Talbuk",
       "spell_ids": [
         39317
@@ -1418,7 +1418,7 @@
     },
     {
       "key": "silverwartalbuk",
-      "name_es": "Silver War Talbuk",
+      "name_es": "Plateado War Talbuk",
       "name_en": "Silver War Talbuk",
       "spell_ids": [
         34898
@@ -1427,7 +1427,7 @@
     },
     {
       "key": "silvermoonhawkstrider",
-      "name_es": "Silvermoon Hawkstrider",
+      "name_es": "Halcón zancudo de Lunargenta",
       "name_en": "Silvermoon Hawkstrider",
       "spell_ids": [
         63642
@@ -1436,7 +1436,7 @@
     },
     {
       "key": "snowygryphon",
-      "name_es": "Snowy Gryphon",
+      "name_es": "Nevado Grifo",
       "name_en": "Snowy Gryphon",
       "spell_ids": [
         32240
@@ -1445,7 +1445,7 @@
     },
     {
       "key": "spectraltiger",
-      "name_es": "Spectral Tiger",
+      "name_es": "Tigre espectral",
       "name_en": "Spectral Tiger",
       "spell_ids": [
         42776
@@ -1454,7 +1454,7 @@
     },
     {
       "key": "spottedfrostsaber",
-      "name_es": "Spotted Frostsaber",
+      "name_es": "Moteado Sable de hielo",
       "name_en": "Spotted Frostsaber",
       "spell_ids": [
         10789
@@ -1472,7 +1472,7 @@
     },
     {
       "key": "stormwindsteed",
-      "name_es": "Stormwind Steed",
+      "name_es": "Corcel de Ventormenta",
       "name_en": "Stormwind Steed",
       "spell_ids": [
         63232
@@ -1481,7 +1481,7 @@
     },
     {
       "key": "stripeddawnsaber",
-      "name_es": "Striped Dawnsaber",
+      "name_es": "Rayado Dawnsaber",
       "name_en": "Striped Dawnsaber",
       "spell_ids": [
         66847
@@ -1490,7 +1490,7 @@
     },
     {
       "key": "stripednightsaber",
-      "name_es": "Striped Nightsaber",
+      "name_es": "Rayado Sable de la noche",
       "name_en": "Striped Nightsaber",
       "spell_ids": [
         10793
@@ -1499,7 +1499,7 @@
     },
     {
       "key": "sunreaverdragonhawk",
-      "name_es": "Sunreaver Dragonhawk",
+      "name_es": "Dracohalcón Atracasol",
       "name_en": "Sunreaver Dragonhawk",
       "spell_ids": [
         66088
@@ -1508,7 +1508,7 @@
     },
     {
       "key": "sunreaverhawkstrider",
-      "name_es": "Sunreaver Hawkstrider",
+      "name_es": "Halcón zancudo Atracasol",
       "name_en": "Sunreaver Hawkstrider",
       "spell_ids": [
         66091
@@ -1517,7 +1517,7 @@
     },
     {
       "key": "swiftalliancesteed",
-      "name_es": "Swift Alliance Steed",
+      "name_es": "Corcel de la Alianza presto",
       "name_en": "Swift Alliance Steed",
       "spell_ids": [
         68057
@@ -1526,7 +1526,7 @@
     },
     {
       "key": "swiftbluegryphon",
-      "name_es": "Swift Blue Gryphon",
+      "name_es": "Presto Azul Grifo",
       "name_en": "Swift Blue Gryphon",
       "spell_ids": [
         32242
@@ -1535,7 +1535,7 @@
     },
     {
       "key": "swiftblueraptor",
-      "name_es": "Swift Blue Raptor",
+      "name_es": "Presto Azul Raptor",
       "name_en": "Swift Blue Raptor",
       "spell_ids": [
         23241
@@ -1544,7 +1544,7 @@
     },
     {
       "key": "swiftbrewfestram",
-      "name_es": "Swift Brewfest Ram",
+      "name_es": "Presto Brewfest Carnero",
       "name_en": "Swift Brewfest Ram",
       "spell_ids": [
         43900
@@ -1553,7 +1553,7 @@
     },
     {
       "key": "swiftbrownram",
-      "name_es": "Swift Brown Ram",
+      "name_es": "Presto Marrón Carnero",
       "name_en": "Swift Brown Ram",
       "spell_ids": [
         23238
@@ -1562,7 +1562,7 @@
     },
     {
       "key": "swiftbrownsteed",
-      "name_es": "Swift Brown Steed",
+      "name_es": "Presto Marrón Corcel",
       "name_en": "Swift Brown Steed",
       "spell_ids": [
         23229
@@ -1571,7 +1571,7 @@
     },
     {
       "key": "swiftbrownwolf",
-      "name_es": "Swift Brown Wolf",
+      "name_es": "Presto Marrón Lobo",
       "name_en": "Swift Brown Wolf",
       "spell_ids": [
         23250
@@ -1580,7 +1580,7 @@
     },
     {
       "key": "swiftburgundywolf",
-      "name_es": "Swift Burgundy Wolf",
+      "name_es": "Lobo burdeos presto",
       "name_en": "Swift Burgundy Wolf",
       "spell_ids": [
         65646
@@ -1589,7 +1589,7 @@
     },
     {
       "key": "swiftfrostsaber",
-      "name_es": "Swift Frostsaber",
+      "name_es": "Presto Sable de hielo",
       "name_en": "Swift Frostsaber",
       "spell_ids": [
         23221
@@ -1598,7 +1598,7 @@
     },
     {
       "key": "swiftgrayram",
-      "name_es": "Swift Gray Ram",
+      "name_es": "Presto Gris Carnero",
       "name_en": "Swift Gray Ram",
       "spell_ids": [
         23239
@@ -1607,7 +1607,7 @@
     },
     {
       "key": "swiftgraysteed",
-      "name_es": "Swift Gray Steed",
+      "name_es": "Corcel gris presto",
       "name_en": "Swift Gray Steed",
       "spell_ids": [
         65640
@@ -1616,7 +1616,7 @@
     },
     {
       "key": "swiftgraywolf",
-      "name_es": "Swift Gray Wolf",
+      "name_es": "Presto Gris Lobo",
       "name_en": "Swift Gray Wolf",
       "spell_ids": [
         23252
@@ -1625,7 +1625,7 @@
     },
     {
       "key": "swiftgreengryphon",
-      "name_es": "Swift Green Gryphon",
+      "name_es": "Presto Verde Grifo",
       "name_en": "Swift Green Gryphon",
       "spell_ids": [
         32290
@@ -1634,7 +1634,7 @@
     },
     {
       "key": "swiftgreenhawkstrider",
-      "name_es": "Swift Green Hawkstrider",
+      "name_es": "Presto Verde Halcón zancudo",
       "name_en": "Swift Green Hawkstrider",
       "spell_ids": [
         35025
@@ -1643,7 +1643,7 @@
     },
     {
       "key": "swiftgreenmechanostrider",
-      "name_es": "Swift Green Mechanostrider",
+      "name_es": "Presto Verde Mecazancudo",
       "name_en": "Swift Green Mechanostrider",
       "spell_ids": [
         23225
@@ -1652,7 +1652,7 @@
     },
     {
       "key": "swiftgreenwindrider",
-      "name_es": "Swift Green Wind Rider",
+      "name_es": "Presto Verde Jinete del viento",
       "name_en": "Swift Green Wind Rider",
       "spell_ids": [
         32295
@@ -1661,7 +1661,7 @@
     },
     {
       "key": "swifthordewolf",
-      "name_es": "Swift Horde Wolf",
+      "name_es": "Lobo de la Horda presto",
       "name_en": "Swift Horde Wolf",
       "spell_ids": [
         68056
@@ -1670,7 +1670,7 @@
     },
     {
       "key": "swiftmistsaber",
-      "name_es": "Swift Mistsaber",
+      "name_es": "Presto Mistsaber",
       "name_en": "Swift Mistsaber",
       "spell_ids": [
         23219
@@ -1679,7 +1679,7 @@
     },
     {
       "key": "swiftmoonsaber",
-      "name_es": "Swift Moonsaber",
+      "name_es": "Sable de la luna presto",
       "name_en": "Swift Moonsaber",
       "spell_ids": [
         65638
@@ -1688,7 +1688,7 @@
     },
     {
       "key": "swiftnetherdrake",
-      "name_es": "Swift Nether Drake",
+      "name_es": "Presto Draco abisal",
       "name_en": "Swift Nether Drake",
       "spell_ids": [
         37015
@@ -1697,7 +1697,7 @@
     },
     {
       "key": "swiftoliveraptor",
-      "name_es": "Swift Olive Raptor",
+      "name_es": "Presto Olive Raptor",
       "name_en": "Swift Olive Raptor",
       "spell_ids": [
         23242
@@ -1706,7 +1706,7 @@
     },
     {
       "key": "swiftorangeraptor",
-      "name_es": "Swift Orange Raptor",
+      "name_es": "Presto Orange Raptor",
       "name_en": "Swift Orange Raptor",
       "spell_ids": [
         23243
@@ -1715,7 +1715,7 @@
     },
     {
       "key": "swiftpalomino",
-      "name_es": "Swift Palomino",
+      "name_es": "Presto Palomino",
       "name_en": "Swift Palomino",
       "spell_ids": [
         23227
@@ -1724,7 +1724,7 @@
     },
     {
       "key": "swiftpinkhawkstrider",
-      "name_es": "Swift Pink Hawkstrider",
+      "name_es": "Presto Pink Halcón zancudo",
       "name_en": "Swift Pink Hawkstrider",
       "spell_ids": [
         33660
@@ -1733,7 +1733,7 @@
     },
     {
       "key": "swiftpurplegryphon",
-      "name_es": "Swift Purple Gryphon",
+      "name_es": "Presto Morado Grifo",
       "name_en": "Swift Purple Gryphon",
       "spell_ids": [
         32292
@@ -1742,7 +1742,7 @@
     },
     {
       "key": "swiftpurplehawkstrider",
-      "name_es": "Swift Purple Hawkstrider",
+      "name_es": "Presto Morado Halcón zancudo",
       "name_en": "Swift Purple Hawkstrider",
       "spell_ids": [
         35027
@@ -1751,7 +1751,7 @@
     },
     {
       "key": "swiftpurpleraptor",
-      "name_es": "Swift Purple Raptor",
+      "name_es": "Raptor morado presto",
       "name_en": "Swift Purple Raptor",
       "spell_ids": [
         65644
@@ -1760,7 +1760,7 @@
     },
     {
       "key": "swiftpurplewindrider",
-      "name_es": "Swift Purple Wind Rider",
+      "name_es": "Presto Morado Jinete del viento",
       "name_en": "Swift Purple Wind Rider",
       "spell_ids": [
         32297
@@ -1769,7 +1769,7 @@
     },
     {
       "key": "swiftrazzashiraptor",
-      "name_es": "Swift Razzashi Raptor",
+      "name_es": "Raptor Razzashi presto",
       "name_en": "Swift Razzashi Raptor",
       "spell_ids": [
         24242
@@ -1778,7 +1778,7 @@
     },
     {
       "key": "swiftredgryphon",
-      "name_es": "Swift Red Gryphon",
+      "name_es": "Presto Rojo Grifo",
       "name_en": "Swift Red Gryphon",
       "spell_ids": [
         32289
@@ -1787,7 +1787,7 @@
     },
     {
       "key": "swiftredhawkstrider",
-      "name_es": "Swift Red Hawkstrider",
+      "name_es": "Halcón zancudo rojo presto",
       "name_en": "Swift Red Hawkstrider",
       "spell_ids": [
         65639
@@ -1796,7 +1796,7 @@
     },
     {
       "key": "swiftredwindrider",
-      "name_es": "Swift Red Wind Rider",
+      "name_es": "Presto Rojo Jinete del viento",
       "name_en": "Swift Red Wind Rider",
       "spell_ids": [
         32246
@@ -1805,7 +1805,7 @@
     },
     {
       "key": "swiftspectralgryphon",
-      "name_es": "Swift Spectral Gryphon",
+      "name_es": "Presto Spectral Grifo",
       "name_en": "Swift Spectral Gryphon",
       "spell_ids": [
         55164
@@ -1814,7 +1814,7 @@
     },
     {
       "key": "swiftspectraltiger",
-      "name_es": "Swift Spectral Tiger",
+      "name_es": "Presto Tigre espectral",
       "name_en": "Swift Spectral Tiger",
       "spell_ids": [
         42777
@@ -1823,7 +1823,7 @@
     },
     {
       "key": "swiftstormsaber",
-      "name_es": "Swift Stormsaber",
+      "name_es": "Presto Stormsaber",
       "name_en": "Swift Stormsaber",
       "spell_ids": [
         23338
@@ -1832,7 +1832,7 @@
     },
     {
       "key": "swifttimberwolf",
-      "name_es": "Swift Timber Wolf",
+      "name_es": "Presto Timber Lobo",
       "name_en": "Swift Timber Wolf",
       "spell_ids": [
         23251
@@ -1841,7 +1841,7 @@
     },
     {
       "key": "swiftvioletram",
-      "name_es": "Swift Violet Ram",
+      "name_es": "Carnero violeta presto",
       "name_en": "Swift Violet Ram",
       "spell_ids": [
         65643
@@ -1850,7 +1850,7 @@
     },
     {
       "key": "swiftwarstrider",
-      "name_es": "Swift Warstrider",
+      "name_es": "Presto Warstrider",
       "name_en": "Swift Warstrider",
       "spell_ids": [
         35028
@@ -1859,7 +1859,7 @@
     },
     {
       "key": "swiftwhitehawkstrider",
-      "name_es": "Swift White Hawkstrider",
+      "name_es": "Presto Blanco Halcón zancudo",
       "name_en": "Swift White Hawkstrider",
       "spell_ids": [
         46628
@@ -1868,7 +1868,7 @@
     },
     {
       "key": "swiftwhitemechanostrider",
-      "name_es": "Swift White Mechanostrider",
+      "name_es": "Presto Blanco Mecazancudo",
       "name_en": "Swift White Mechanostrider",
       "spell_ids": [
         23223
@@ -1877,7 +1877,7 @@
     },
     {
       "key": "swiftwhiteram",
-      "name_es": "Swift White Ram",
+      "name_es": "Presto Blanco Carnero",
       "name_en": "Swift White Ram",
       "spell_ids": [
         23240
@@ -1886,7 +1886,7 @@
     },
     {
       "key": "swiftwhitesteed",
-      "name_es": "Swift White Steed",
+      "name_es": "Presto Blanco Corcel",
       "name_en": "Swift White Steed",
       "spell_ids": [
         23228
@@ -1895,7 +1895,7 @@
     },
     {
       "key": "swiftyellowmechanostrider",
-      "name_es": "Swift Yellow Mechanostrider",
+      "name_es": "Presto Yellow Mecazancudo",
       "name_en": "Swift Yellow Mechanostrider",
       "spell_ids": [
         23222
@@ -1904,7 +1904,7 @@
     },
     {
       "key": "swiftyellowwindrider",
-      "name_es": "Swift Yellow Wind Rider",
+      "name_es": "Presto Yellow Jinete del viento",
       "name_en": "Swift Yellow Wind Rider",
       "spell_ids": [
         32296
@@ -1913,7 +1913,7 @@
     },
     {
       "key": "swiftzhevra",
-      "name_es": "Swift Zhevra",
+      "name_es": "Presto Zhevra",
       "name_en": "Swift Zhevra",
       "spell_ids": [
         49322
@@ -1922,7 +1922,7 @@
     },
     {
       "key": "swiftzuliantiger",
-      "name_es": "Swift Zulian Tiger",
+      "name_es": "Tigre Zulian presto",
       "name_en": "Swift Zulian Tiger",
       "spell_ids": [
         24252
@@ -1931,7 +1931,7 @@
     },
     {
       "key": "tanridingtalbuk",
-      "name_es": "Tan Riding Talbuk",
+      "name_es": "Tan de montar Talbuk",
       "name_en": "Tan Riding Talbuk",
       "spell_ids": [
         39318
@@ -1949,7 +1949,7 @@
     },
     {
       "key": "tawnywindrider",
-      "name_es": "Tawny Wind Rider",
+      "name_es": "Tawny Jinete del viento",
       "name_en": "Tawny Wind Rider",
       "spell_ids": [
         32243
@@ -1967,7 +1967,7 @@
     },
     {
       "key": "thunderbluffkodo",
-      "name_es": "Thunder Bluff Kodo",
+      "name_es": "Kodo de Cima del Trueno",
       "name_en": "Thunder Bluff Kodo",
       "spell_ids": [
         63641
@@ -1976,7 +1976,7 @@
     },
     {
       "key": "timberwolf",
-      "name_es": "Timber Wolf",
+      "name_es": "Timber Lobo",
       "name_en": "Timber Wolf",
       "spell_ids": [
         580
@@ -1985,7 +1985,7 @@
     },
     {
       "key": "time_lostproto_drake",
-      "name_es": "Time-Lost Proto-Drake",
+      "name_es": "Riendas del protodraco Tiempo Perdido",
       "name_en": "Time-Lost Proto-Drake",
       "spell_ids": [
         60002
@@ -1994,7 +1994,7 @@
     },
     {
       "key": "traveler_stundramammoth",
-      "name_es": "Traveler's Tundra Mammoth",
+      "name_es": "Riendas del mamut de tundra de viajero",
       "name_en": "Traveler's Tundra Mammoth",
       "spell_ids": [
         61425,
@@ -2004,7 +2004,7 @@
     },
     {
       "key": "turbo_chargedflyingmachine",
-      "name_es": "Turbo-Charged Flying Machine",
+      "name_es": "Turbo-Charged Máquina voladora",
       "name_en": "Turbo-Charged Flying Machine",
       "spell_ids": [
         44151
@@ -2013,7 +2013,7 @@
     },
     {
       "key": "turbostrider",
-      "name_es": "Turbostrider",
+      "name_es": "Turbozancudo",
       "name_en": "Turbostrider",
       "spell_ids": [
         65642
@@ -2031,7 +2031,7 @@
     },
     {
       "key": "twilightdrake",
-      "name_es": "Twilight Drake",
+      "name_es": "Riendas del draco Crepuscular",
       "name_en": "Twilight Drake",
       "spell_ids": [
         59571
@@ -2040,7 +2040,7 @@
     },
     {
       "key": "unpaintedmechanostrider",
-      "name_es": "Unpainted Mechanostrider",
+      "name_es": "Unpainted Mecazancudo",
       "name_en": "Unpainted Mechanostrider",
       "spell_ids": [
         17454
@@ -2049,7 +2049,7 @@
     },
     {
       "key": "vengefulnetherdrake",
-      "name_es": "Vengeful Nether Drake",
+      "name_es": "Vengeful Draco abisal",
       "name_en": "Vengeful Nether Drake",
       "spell_ids": [
         49193
@@ -2058,7 +2058,7 @@
     },
     {
       "key": "venomhideravasaur",
-      "name_es": "Venomhide Ravasaur",
+      "name_es": "Silbato del ravasaurio Pellejo Venenoso",
       "name_en": "Venomhide Ravasaur",
       "spell_ids": [
         64659
@@ -2067,7 +2067,7 @@
     },
     {
       "key": "veridiannetherwingdrake",
-      "name_es": "Veridian Netherwing Drake",
+      "name_es": "Veridian Draco Ala Abisal",
       "name_en": "Veridian Netherwing Drake",
       "spell_ids": [
         41517
@@ -2076,7 +2076,7 @@
     },
     {
       "key": "violetnetherwingdrake",
-      "name_es": "Violet Netherwing Drake",
+      "name_es": "Violet Draco Ala Abisal",
       "name_en": "Violet Netherwing Drake",
       "spell_ids": [
         41518
@@ -2085,7 +2085,7 @@
     },
     {
       "key": "violetproto_drake",
-      "name_es": "Violet Proto-Drake",
+      "name_es": "Riendas del protodraco violeta",
       "name_en": "Violet Proto-Drake",
       "spell_ids": [
         60024
@@ -2103,7 +2103,7 @@
     },
     {
       "key": "whitekodo",
-      "name_es": "White Kodo",
+      "name_es": "Blanco Kodo",
       "name_en": "White Kodo",
       "spell_ids": [
         64657
@@ -2112,7 +2112,7 @@
     },
     {
       "key": "whitemechanostridermodb",
-      "name_es": "White Mechanostrider Mod B",
+      "name_es": "Blanco Mecazancudo Mod B",
       "name_en": "White Mechanostrider Mod B",
       "spell_ids": [
         15779
@@ -2121,7 +2121,7 @@
     },
     {
       "key": "whitepolarbear",
-      "name_es": "White Polar Bear",
+      "name_es": "Riendas del oso polar blanco",
       "name_en": "White Polar Bear",
       "spell_ids": [
         54753
@@ -2130,7 +2130,7 @@
     },
     {
       "key": "whiteram",
-      "name_es": "White Ram",
+      "name_es": "Blanco Carnero",
       "name_en": "White Ram",
       "spell_ids": [
         6898
@@ -2139,7 +2139,7 @@
     },
     {
       "key": "whiteridingtalbuk",
-      "name_es": "White Riding Talbuk",
+      "name_es": "Blanco de montar Talbuk",
       "name_en": "White Riding Talbuk",
       "spell_ids": [
         39319
@@ -2148,7 +2148,7 @@
     },
     {
       "key": "whiteskeletalwarhorse",
-      "name_es": "White Skeletal Warhorse",
+      "name_es": "Caballo de guerra esquelético blanco",
       "name_en": "White Skeletal Warhorse",
       "spell_ids": [
         65645
@@ -2157,7 +2157,7 @@
     },
     {
       "key": "whitestallion",
-      "name_es": "White Stallion",
+      "name_es": "Blanco Semental",
       "name_en": "White Stallion",
       "spell_ids": [
         16083
@@ -2166,7 +2166,7 @@
     },
     {
       "key": "whitewartalbuk",
-      "name_es": "White War Talbuk",
+      "name_es": "Blanco War Talbuk",
       "name_en": "White War Talbuk",
       "spell_ids": [
         34897
@@ -2175,7 +2175,7 @@
     },
     {
       "key": "wingedsteedoftheebonblade",
-      "name_es": "Winged Steed of the Ebon Blade",
+      "name_es": "Corcel alado de la Espada de Ébano",
       "name_en": "Winged Steed of the Ebon Blade",
       "spell_ids": [
         54729
@@ -2184,7 +2184,7 @@
     },
     {
       "key": "winterspringfrostsaber",
-      "name_es": "Winterspring Frostsaber",
+      "name_es": "Winterspring Sable de hielo",
       "name_en": "Winterspring Frostsaber",
       "spell_ids": [
         17229
@@ -2193,7 +2193,7 @@
     },
     {
       "key": "woolymammoth",
-      "name_es": "Wooly Mammoth",
+      "name_es": "Riendas del mamut lanudo",
       "name_en": "Wooly Mammoth",
       "spell_ids": [
         59791,
@@ -2203,7 +2203,7 @@
     },
     {
       "key": "woolywhiterhino",
-      "name_es": "Wooly White Rhino",
+      "name_es": "Wooly Blanco Rhino",
       "name_en": "Wooly White Rhino",
       "spell_ids": [
         74918
@@ -2212,7 +2212,7 @@
     },
     {
       "key": "wrathfulgladiator_sfrostwyrm",
-      "name_es": "Wrathful Gladiator's Frost Wyrm",
+      "name_es": "Wrathful Gladiator Escarcha Wyrm",
       "name_en": "Wrathful Gladiator's Frost Wyrm",
       "spell_ids": [
         71810
@@ -2248,7 +2248,7 @@
     },
     {
       "key": "yellowqirajibattletank",
-      "name_es": "Yellow Qiraji Battle Tank",
+      "name_es": "Tanque de batalla qiraji amarillo",
       "name_en": "Yellow Qiraji Battle Tank",
       "spell_ids": [
         26055
