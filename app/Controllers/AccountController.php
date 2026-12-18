@@ -5,8 +5,8 @@ namespace Yaniel\Controllers;
 
 use Throwable;
 use Yaniel\Core\{Auth, Flash, Guard, Http, Translator, View};
-use Yaniel\Models\{CharacterRepository, RaffleRepository, ShopRepository};
-use Yaniel\Services\{AccountService, GiftCodeService, RaffleService};
+use Yaniel\Models\{AccountProfileRepository, CharacterRepository, RaffleRepository, ShopRepository};
+use Yaniel\Services\{AccountService, GiftCodeService, ProfileImageService, RaffleService};
 
 /**
  * Account page controller.
@@ -77,6 +77,33 @@ final class AccountController
         Http::redirect('/cuenta?tab=' . rawurlencode($tab));
     }
 
+    public function avatarAction(): void
+    {
+        Guard::login();
+        Guard::post();
+        $accountId = (int) Auth::id();
+        $profiles = new AccountProfileRepository();
+        $images = new ProfileImageService();
+        try {
+            $action = (string) ($_POST['avatar_action'] ?? 'upload');
+            if ($action === 'delete') {
+                $old = $profiles->removeAvatar($accountId);
+                $images->delete($old);
+                Flash::set('success', 'Foto de perfil eliminada.');
+            } elseif ($action === 'upload') {
+                $new = $images->save($_FILES['avatar'] ?? []);
+                $old = $profiles->avatarFor($accountId);
+                $profiles->saveAvatar($accountId, $new);
+                if ($old !== $new) $images->delete($old);
+                Flash::set('success', 'Foto de perfil actualizada.');
+            } else { throw new \\RuntimeException('Acción de foto no válida.'); }
+        } catch (Throwable $error) {
+            error_log('[account:avatar] ' . $error->getMessage());
+            Flash::set('error', $error instanceof \\RuntimeException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
+        }
+        Http::redirect('/cuenta');
+    }
+
     public function index(): void
     {
         Guard::login();
@@ -86,6 +113,8 @@ final class AccountController
         $purchases = [];
         $raffle = null;
         $participants = [];
+        $avatar = null;
+        try { $avatar = (new AccountProfileRepository())->avatarFor($accountId); } catch (Throwable $error) { error_log('[account:profile] ' . $error->getMessage()); }
 
         try {
             $characters = (new CharacterRepository())->forAccount($accountId);
@@ -128,6 +157,7 @@ final class AccountController
             'pageStylesheets' => ['/assets/css/account.css'],
             'pageScripts' => ['/assets/js/account.js'],
             'characters' => $characters,
+            'avatarUrl' => $avatar ? '/uploads/perfiles/' . rawurlencode($avatar) : null,
             'purchases' => $purchases,
             'raffle' => $raffle,
             'raffleName' => $raffleName,
