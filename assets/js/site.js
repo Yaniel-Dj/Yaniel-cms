@@ -58,6 +58,41 @@ document.addEventListener('change', function (event) {
 });
 
 
+// Server uptime: counts up from the exact seconds supplied by PHP.
+(() => {
+  const statusNodes = document.querySelectorAll('.status[data-server-uptime]');
+  if (!statusNodes.length) return;
+
+  const english = document.documentElement.lang === 'en';
+  statusNodes.forEach((status) => {
+    const small = status.querySelector('small');
+    const baseSeconds = Number.parseInt(status.dataset.serverUptime || '0', 10);
+    if (!small || !Number.isSafeInteger(baseSeconds) || baseSeconds < 0) return;
+
+    const startedAt = Date.now();
+    const render = () => {
+      const total = baseSeconds + Math.floor((Date.now() - startedAt) / 1000);
+      const days = Math.floor(total / 86400);
+      const hours = Math.floor((total % 86400) / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const seconds = total % 60;
+
+      const elapsed = english
+        ? `${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`
+        : `${days} días, ${hours} horas, ${minutes} minutos, ${seconds} segundos`;
+      small.textContent = ` · ${english ? 'Uptime:' : 'Tiempo activo:'} ${elapsed}`;
+    };
+
+    render();
+    window.setInterval(render, 1000);
+    window.addEventListener('pageshow', render);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) render();
+    });
+  });
+})();
+
+
 // Wintergrasp countdown: live client-side clock based on AzerothCore's saved timer.
 (() => {
   'use strict';

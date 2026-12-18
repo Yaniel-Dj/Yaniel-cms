@@ -14,7 +14,7 @@
         <div><span aria-hidden="true">✦</span><strong>Una comunidad de jugadores</strong></div>
         <div><span aria-hidden="true">♛</span><strong>Tu leyenda comienza aquí</strong></div>
       </div>
-      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>">
+      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>">
         <i></i>
         <?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?>
         <small> · <?= $lang === 'en' ? 'Uptime:' : 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= $lang === 'en' ? 'days' : 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= $lang === 'en' ? 'hours' : 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= $lang === 'en' ? 'minutes' : 'minutos' ?></small>
@@ -69,7 +69,7 @@
       <div class="eyebrow">AZEROTHCORE · WRATH OF THE LICH KING</div>
       <h1>Tu reino.<br><span>Tu leyenda.</span></h1>
       <p>Portal de comunidad y gestión del reino.</p>
-      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= $lang === 'en' ? 'Uptime:' : 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= $lang === 'en' ? 'days' : 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= $lang === 'en' ? 'hours' : 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= $lang === 'en' ? 'minutes' : 'minutos' ?></small></div>
+      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= $lang === 'en' ? 'Uptime:' : 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= $lang === 'en' ? 'days' : 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= $lang === 'en' ? 'hours' : 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= $lang === 'en' ? 'minutes' : 'minutos' ?></small></div>
     </div>
     <div class="panel welcome-card"><div class="eyebrow">CUENTA CONECTADA</div><h2>Bienvenido, <?= Http::escape(Auth::username()) ?></h2><p>Gestiona tus personajes, compras, recompensas y actividad del reino.</p><a class="button button-gold" href="/cuenta">Abrir mi cuenta</a></div>
   <?php endif; ?>
@@ -114,7 +114,6 @@ $isEnglish = ($lang ?? 'es') === 'en';
       <div class="wintergrasp-countdown" data-wintergrasp-countdown data-remaining-seconds="<?= $wintergraspSeconds ?>" role="timer" aria-label="<?= $isEnglish ? 'Wintergrasp countdown' : 'Cuenta atrás de Conquista del Invierno' ?>">
         <span data-wg-hours><?= str_pad((string) $wintergraspHours, 2, '0', STR_PAD_LEFT) ?></span><i>:</i><span data-wg-minutes><?= str_pad((string) $wintergraspMinutes, 2, '0', STR_PAD_LEFT) ?></span><i>:</i><span data-wg-seconds><?= str_pad((string) $wintergraspRemainder, 2, '0', STR_PAD_LEFT) ?></span>
       </div>
-      <span class="wintergrasp-clock-legend"><?= $isEnglish ? 'HOURS : MINUTES : SECONDS' : 'HORAS : MINUTOS : SEGUNDOS' ?></span>
     <?php else: ?>
       <div class="wintergrasp-unavailable-value">--:--:--</div>
       <span class="wintergrasp-clock-legend"><?= $isEnglish ? 'Realm connection required' : 'Se necesita conexión con el reino' ?></span>
