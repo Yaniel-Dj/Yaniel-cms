@@ -1,7 +1,7 @@
 <?php use Yaniel\Core\{Csrf,Http}; ?>
 <section class="page-heading"><div class="eyebrow">GESTIÓN DEL REINO</div><h1>Panel GM</h1><p>Administra los artículos, el contenido web, las cuentas, los personajes, los códigos de regalo y las rifas.</p><p class="muted">Después de cambiar tu nivel GM o actualizar permisos, cierra sesión y vuelve a entrar para renovar los permisos del panel.</p></section>
 <div class="admin-tabs">
-<?php foreach(['items'=>'Tienda','noticias'=>'Noticias','reglas'=>'Reglas','usuarios'=>'Cuentas','personajes'=>'Personajes','codigos'=>'Códigos','rifas'=>'Rifas','monturas'=>'Monturas'] as $key=>$label): ?><a class="chip <?= $tab===$key?'active':'' ?>" href="/admin?tab=<?= $key ?>"><?= $label ?></a><?php endforeach; ?>
+<?php foreach(['items'=>'Tienda','noticias'=>'Noticias','reglas'=>'Reglas','usuarios'=>'Cuentas','personajes'=>'Personajes','codigos'=>'Códigos','rifas'=>'Rifas','monturas'=>'Monturas','teletransporte'=>'Teletransporte'] as $key=>$label): ?><a class="chip <?= $tab===$key?'active':'' ?>" href="/admin?tab=<?= $key ?>"><?= $label ?></a><?php endforeach; ?>
 </div>
 <?php if(!empty($loadError)): ?><div class="alert error"><?= Http::escape($loadError) ?></div><?php endif; ?>
 
@@ -49,6 +49,58 @@
 <style>.mount-admin-editor{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}.mount-admin-preview{min-height:210px;background:#0c1420;border:1px solid rgba(212,175,55,.22);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}.mount-admin-preview img{display:block;width:100%;max-height:300px;object-fit:contain}.mount-admin-placeholder,.mount-admin-new-preview span{color:#9aa8b8;padding:24px;text-align:center}.mount-admin-fields{min-width:0}.mount-admin-new-preview{min-height:110px;max-width:260px}.mount-admin-new-preview img{max-height:180px}@media(max-width:650px){.mount-admin-editor{grid-template-columns:1fr}.mount-admin-preview{min-height:170px}}</style>
 <script>(()=>{const search=document.getElementById('mount-admin-search'),select=document.getElementById('mount-admin-select');if(search&&select)search.addEventListener('input',()=>{const q=search.value.toLocaleLowerCase();for(const o of select.options)o.hidden=!o.text.toLocaleLowerCase().includes(q);});const input=document.getElementById('mount-admin-image'),img=document.getElementById('mount-admin-new-preview'),placeholder=document.getElementById('mount-admin-new-placeholder');if(input&&img)input.addEventListener('change',()=>{const file=input.files&&input.files[0];if(!file){img.hidden=true;if(placeholder)placeholder.hidden=false;return;}img.src=URL.createObjectURL(file);img.hidden=false;if(placeholder)placeholder.hidden=true;});})();</script>
 
+<?php elseif($tab==='teletransporte'): ?>
+<section class="panel admin-panel">
+  <h2>Crear destino de teletransporte</h2>
+  <p class="muted">Las coordenadas se aplican al personaje cuando está desconectado. Precio expresado en oro; el servidor almacena el equivalente en cobre.</p>
+  <form method="post" action="/admin/accion" class="form admin-form">
+    <?= Csrf::field() ?><input type="hidden" name="tab" value="teletransporte"><input type="hidden" name="action" value="teleport_save">
+    <label>Nombre en español<input name="name_es" maxlength="80" required></label>
+    <label>Nombre en inglés<input name="name_en" maxlength="80"></label>
+    <label>Identificador (slug)<input name="slug" pattern="[a-z0-9-]{2,80}" placeholder="ciudad-nueva" required></label>
+    <label>Mapa ID<input type="number" name="map_id" min="0" max="65535" required></label>
+    <label>Coordenada X<input type="number" name="position_x" step="any" required></label>
+    <label>Coordenada Y<input type="number" name="position_y" step="any" required></label>
+    <label>Coordenada Z<input type="number" name="position_z" step="any" required></label>
+    <label>Orientación<input type="number" name="orientation" step="any" value="0" required></label>
+    <label>Precio en oro<input type="number" name="price_gold" min="1" max="429496" required></label>
+    <label>Facción<select name="faction"><option value="0">Todas</option><option value="1">Alianza</option><option value="2">Horda</option></select></label>
+    <label>Orden<input type="number" name="sort_order" value="100"></label>
+    <label class="admin-check"><input type="checkbox" name="active" value="1" checked> Destino activo</label>
+    <button class="button button-gold">Crear destino</button>
+  </form>
+</section>
+<section class="panel admin-panel">
+  <div class="section-heading"><div><h2>Destinos configurados</h2><p class="muted">Edita coordenadas y precios. Desactivar un destino lo oculta sin borrar el historial.</p></div><span class="tag"><?= count($teleportDestinations??[]) ?> destinos</span></div>
+  <?php foreach(($teleportDestinations??[]) as $destination): ?>
+  <article class="panel content-card">
+    <div class="section-heading"><div><h3><?= Http::escape($destination['name_es']) ?></h3><p class="muted"><?= Http::escape($destination['slug']) ?> · Mapa <?= (int)$destination['map_id'] ?> · <?= number_format((int)$destination['price_copper']/10000,0,',','.') ?> oro</p></div><span class="tag"><?= (int)$destination['active']?'Activo':'Inactivo' ?></span></div>
+    <details class="admin-item-edit"><summary>Editar destino y coordenadas</summary>
+      <form method="post" action="/admin/accion" class="form admin-form">
+        <?= Csrf::field() ?><input type="hidden" name="tab" value="teletransporte"><input type="hidden" name="action" value="teleport_save"><input type="hidden" name="id" value="<?= (int)$destination['id'] ?>">
+        <label>Nombre ES<input name="name_es" maxlength="80" value="<?= Http::escape($destination['name_es']) ?>" required></label>
+        <label>Nombre EN<input name="name_en" maxlength="80" value="<?= Http::escape($destination['name_en']??'') ?>"></label>
+        <label>Slug<input name="slug" pattern="[a-z0-9-]{2,80}" value="<?= Http::escape($destination['slug']) ?>" required></label>
+        <label>Mapa ID<input type="number" name="map_id" min="0" max="65535" value="<?= (int)$destination['map_id'] ?>" required></label>
+        <label>X<input type="number" step="any" name="position_x" value="<?= Http::escape((string)$destination['position_x']) ?>" required></label>
+        <label>Y<input type="number" step="any" name="position_y" value="<?= Http::escape((string)$destination['position_y']) ?>" required></label>
+        <label>Z<input type="number" step="any" name="position_z" value="<?= Http::escape((string)$destination['position_z']) ?>" required></label>
+        <label>Orientación<input type="number" step="any" name="orientation" value="<?= Http::escape((string)$destination['orientation']) ?>" required></label>
+        <label>Precio en oro<input type="number" min="1" max="429496" name="price_gold" value="<?= (int)floor((int)$destination['price_copper']/10000) ?>" required></label>
+        <label>Facción<select name="faction"><option value="0" <?= (int)$destination['faction']===0?'selected':'' ?>>Todas</option><option value="1" <?= (int)$destination['faction']===1?'selected':'' ?>>Alianza</option><option value="2" <?= (int)$destination['faction']===2?'selected':'' ?>>Horda</option></select></label>
+        <label>Orden<input type="number" name="sort_order" value="<?= (int)$destination['sort_order'] ?>"></label>
+        <label class="admin-check"><input type="checkbox" name="active" value="1" <?= (int)$destination['active']===1?'checked':'' ?>> Activo</label>
+        <button class="button button-gold">Guardar cambios</button>
+      </form>
+    </details>
+    <div class="admin-item-actions">
+      <form method="post" action="/admin/accion" class="inline-form"><?= Csrf::field() ?><input type="hidden" name="tab" value="teletransporte"><input type="hidden" name="id" value="<?= (int)$destination['id'] ?>"><button class="button button-small" name="action" value="teleport_toggle"><?= (int)$destination['active']===1?'Desactivar':'Activar' ?></button></form>
+      <form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Eliminar este destino?')"><?= Csrf::field() ?><input type="hidden" name="tab" value="teletransporte"><input type="hidden" name="id" value="<?= (int)$destination['id'] ?>"><button class="button button-small button-danger" name="action" value="teleport_delete">Eliminar</button></form>
+    </div>
+  </article>
+  <?php endforeach; ?>
+  <?php if(empty($teleportDestinations)): ?><div class="empty">No hay destinos configurados.</div><?php endif; ?>
+</section>
 <?php elseif($tab==='codigos'): ?>
 <section class="panel admin-panel"><h2>Crear código de canje</h2><p class="muted">Tipo Oro: entrega oro al personaje elegido. Tipo Objeto: envía el ID del objeto por SOAP al correo del personaje.</p><form method="post" action="/admin/accion" class="form admin-form"><?= Csrf::field() ?><input type="hidden" name="tab" value="codigos"><input type="hidden" name="action" value="gift_create"><label>Código<input name="code" pattern="[A-Za-z0-9-]{4,50}" maxlength="50" placeholder="YANIEL-2026" required></label><label>Recompensa<select name="reward_type"><option value="oro">Oro</option><option value="item">Objeto (ID de item_template)</option></select></label><label>Valor (oro o ID de objeto)<input type="number" name="value" min="1" max="2147483647" required></label><small class="muted">Para recompensas en oro, límite: 429 496 de oro (campo money de AzerothCore).</small><label>Usos máximos<input type="number" name="max_uses" min="1" max="100000" value="1" required></label><label>Fecha de expiración (opcional)<input type="datetime-local" name="expires_at"></label><button class="button button-gold">Crear código</button></form></section>
 <div class="table-wrap"><table><thead><tr><th>Código</th><th>Recompensa</th><th>Valor</th><th>Usos</th><th>Vence</th><th>Estado</th><th>Acciones</th></tr></thead><tbody><?php foreach(($codes??[]) as $code): ?><tr><td><?= Http::escape($code['codigo']) ?></td><td><?= Http::escape($code['tipo']) ?></td><td><?= number_format((int)$code['valor']) ?></td><td><?= (int)$code['usos_actuales'] ?>/<?= (int)$code['usos_maximos'] ?></td><td><?= Http::escape($code['fecha_expiracion']??'Sin vencimiento') ?></td><td><?= (int)$code['activo']?'Activo':'Inactivo' ?></td><td><form method="post" action="/admin/accion" class="inline-form"><?= Csrf::field() ?><input type="hidden" name="tab" value="codigos"><input type="hidden" name="id" value="<?= (int)$code['id'] ?>"><button class="button button-small" name="action" value="gift_toggle">Activar / desactivar</button><button class="button button-small button-danger" name="action" value="gift_delete" data-confirm="¿Eliminar código?">Eliminar</button></form></td></tr><?php endforeach; ?><?php if(empty($codes)): ?><tr><td colspan="7">Todavía no hay códigos creados.</td></tr><?php endif; ?></tbody></table></div>
