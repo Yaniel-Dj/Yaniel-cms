@@ -21,7 +21,7 @@ final class ArmoryController
 
         $guid = max(0, (int) ($_GET['guid'] ?? 0));
         $tab = (string) ($_GET['tab'] ?? 'equipo');
-        if (!in_array($tab, ['equipo', 'stats', 'reputacion'], true)) {
+        if (!in_array($tab, ['equipo', 'stats', 'reputacion', 'monturas'], true)) {
             $tab = 'equipo';
         }
 
@@ -29,6 +29,8 @@ final class ArmoryController
         $results = [];
         $character = null;
         $error = '';
+        $mountCollection = ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
+        $mountError = '';
 
         try {
             // Keep the search/list query independent from the selected character query.
@@ -37,6 +39,13 @@ final class ArmoryController
                 $character = $repository->findPublicByGuid($guid);
                 if ($character === null) {
                     $error = 'No se encontró el personaje solicitado.';
+                } elseif ($tab === 'monturas') {
+                    try {
+                        $mountCollection = $repository->findMountCollection($guid);
+                    } catch (Throwable $mountException) {
+                        error_log('[armory:mounts] ' . $mountException->getMessage());
+                        $mountError = 'No se pudo consultar la colección de monturas. Comprueba character_spell en la base de personajes.';
+                    }
                 }
             }
         } catch (Throwable $exception) {
@@ -45,7 +54,9 @@ final class ArmoryController
         }
 
         $pageScripts = [];
-        if ($character !== null && $tab === 'equipo') {
+        if ($character !== null && $tab === 'monturas') {
+            $pageScripts = ['/assets/js/armory-mounts.js'];
+        } elseif ($character !== null && $tab === 'equipo') {
             $pageScripts = [
                 '/js/three.min.js',
                 '/js/GLTFLoader.js',
@@ -54,9 +65,14 @@ final class ArmoryController
             ];
         }
 
+        $pageStylesheets = ['/assets/css/armory.css'];
+        if ($tab === 'monturas') {
+            $pageStylesheets[] = '/assets/css/armory-mounts.css';
+        }
+
         View::render('armory/index', [
             'pageTitle' => 'Armería',
-            'pageStylesheets' => ['/assets/css/armory.css'],
+            'pageStylesheets' => $pageStylesheets,
             'pageScripts' => $pageScripts,
             'character' => $character,
             'results' => $results,
@@ -64,6 +80,8 @@ final class ArmoryController
             'characterGuid' => $guid,
             'tab' => $tab,
             'error' => $error,
+            'mountCollection' => $mountCollection,
+            'mountError' => $mountError,
         ]);
     }
 }

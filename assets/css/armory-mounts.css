@@ -1,0 +1,43 @@
+/* Local WotLK mount collection - matching the Yaniel armory palette. */
+.mvc-armory .mount-collection{padding:3px 0 8px}
+.mount-collection-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 13px}
+.mount-eyebrow{color:#c6a84a;font-size:10px;font-weight:800;letter-spacing:1.3px}
+.mount-collection-header h2{margin:5px 0;color:#f0d27b;font-size:24px}
+.mount-collection-header p{margin:0;color:#95a4b9;font-size:12px}
+.mount-progress-percent{color:#e8c96e;font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+.mount-progress-track{height:9px;margin:0 0 15px;overflow:hidden;background:#202b3d;border:1px solid rgba(255,255,255,.04);border-radius:20px}
+.mount-progress-track span{display:block;height:100%;background:linear-gradient(90deg,#8d692c,#f0d27b);border-radius:20px;box-shadow:0 0 12px rgba(231,189,84,.2);transition:width .3s}
+.mount-collection-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:17px}
+.mount-collection-stats article{display:grid;gap:4px;padding:12px 14px;background:linear-gradient(135deg,rgba(21,31,48,.96),rgba(9,15,25,.96));border:1px solid rgba(212,175,55,.17);border-radius:8px}
+.mount-collection-stats article span{color:#9eacc0;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.mount-collection-stats article strong{color:#f0d27b;font-size:23px;font-variant-numeric:tabular-nums}
+.mount-collection-toolbar{display:flex;align-items:end;gap:11px;flex-wrap:wrap;margin:0 0 16px;padding:12px;background:rgba(9,15,24,.72);border:1px solid rgba(212,175,55,.16);border-radius:8px}
+.mount-collection-toolbar label{display:grid;flex:1 1 155px;gap:5px;color:#9eacc0;font-size:10px;font-weight:800}
+.mount-collection-toolbar input,.mount-collection-toolbar select{width:100%;min-height:38px;padding:8px 10px;color:#e9edf4;background:#151a24;border:1px solid #30394a;border-radius:6px;font:inherit}
+.mount-collection-toolbar input:focus,.mount-collection-toolbar select:focus{outline:none;border-color:#d4af37}
+.mount-visible-count{padding:10px 0;color:#d7bd70;font-size:10px;font-weight:800;white-space:nowrap}
+.mount-collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px}
+.mount-collection-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:92px;padding:10px;background:linear-gradient(130deg,rgba(18,29,46,.96),rgba(8,14,24,.96));border:1px solid rgba(160,180,210,.18);border-radius:8px;transition:opacity .18s,border-color .18s,transform .18s}
+.mount-collection-card.is-owned{border-color:rgba(89,173,111,.32)}
+.mount-collection-card.is-missing{opacity:.62;filter:saturate(.55)}
+.mount-collection-card:hover{opacity:1;filter:none;border-color:rgba(212,175,55,.7);transform:translateY(-2px)}
+.mount-collection-art{position:relative;display:grid;place-items:center;flex:0 0 65px;width:65px;height:65px;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(197,164,81,.2),rgba(10,16,27,.98) 75%);border:1px solid rgba(212,175,55,.26);border-radius:7px}
+.mount-collection-art img{display:block;width:54px;height:54px;object-fit:contain}
+.mount-collection-art.flying{background:radial-gradient(circle at 50% 35%,rgba(90,142,187,.23),rgba(10,16,27,.98) 75%)}
+.mount-collection-art.aquatic{background:radial-gradient(circle at 50% 35%,rgba(63,154,164,.23),rgba(10,16,27,.98) 75%)}
+.mount-owned-check,.mount-missing-lock{position:absolute;right:3px;bottom:3px;display:grid;place-items:center;width:17px;height:17px;font-size:11px;font-weight:900;background:#111b25;border:1px solid rgba(255,255,255,.15);border-radius:50%}
+.mount-owned-check{color:#86d69b;border-color:rgba(93,192,117,.4)}
+.mount-missing-lock{color:#a2adbd}
+.mount-collection-info{display:grid;gap:5px;min-width:0;flex:1}
+.mount-collection-info h3{margin:0;color:#e6edf8;font-size:11px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.mount-collection-card.is-owned .mount-collection-info h3{color:#f0d27b}
+.mount-collection-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mount-collection-meta span{color:#a0afc2;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.mount-collection-meta span+span:before{content:"·";margin-right:5px;color:#65748a}
+.mount-collection-card.is-owned .mount-collection-meta span:last-child{color:#79c98c}
+.mount-collection-info small{color:#718198;font-size:8px}
+.mount-no-filter-results{margin-top:15px}
+@media(max-width:760px){.mount-collection-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+@media(max-width:520px){.mount-collection-header{align-items:flex-start}.mount-collection-header h2{font-size:20px}.mount-progress-percent{font-size:25px}.mount-collection-stats{gap:7px}.mount-collection-stats article{padding:10px}.mount-collection-stats article strong{font-size:20px}.mount-collection-toolbar{align-items:stretch;flex-direction:column}.mount-collection-toolbar label{flex-basis:auto}.mount-visible-count{padding:0}.mount-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mount-collection-card{align-items:flex-start;flex-direction:column;gap:7px;min-height:140px;padding:9px}.mount-collection-art{align-self:center;flex-basis:68px;width:100%;height:68px}.mount-collection-info{width:100%}.mount-collection-info h3{font-size:10px}}
+
+.mount-collection-card[hidden]{display:none!important}

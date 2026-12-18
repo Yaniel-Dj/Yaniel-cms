@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+
+require dirname(__DIR__) . '/app/bootstrap.php';
+
+use Yaniel\Models\MountCatalog;
+
+$root = dirname(__DIR__);
+$mounts = MountCatalog::all();
+$spellIds = MountCatalog::spellIds();
+$controller = (string) file_get_contents($root . '/app/Controllers/ArmoryController.php');
+$repository = (string) file_get_contents($root . '/app/Models/ArmoryRepository.php');
+$partial = (string) file_get_contents($root . '/app/Views/armory/partials/character.php');
+$mountView = (string) file_get_contents($root . '/app/Views/armory/partials/mounts.php');
+$css = (string) file_get_contents($root . '/assets/css/armory-mounts.css');
+$js = (string) file_get_contents($root . '/assets/js/armory-mounts.js');
+
+$keys = array_column($mounts, 'key');
+$flatSpellIds = [];
+foreach ($mounts as $mount) {
+    foreach ($mount['spell_ids'] as $spellId) $flatSpellIds[] = $spellId;
+}
+
+$checks = [
+    'local_catalog_loads_at_least_240_wotlk_mounts' => count($mounts) >= 240,
+    'catalog_contains_acherus_deathcharger' => in_array(48778, $spellIds, true),
+    'catalog_excludes_riding_skill_as_mount' => !in_array(828, $spellIds, true),
+    'catalog_groups_spell_variants_into_one_mount' => count(array_filter($mounts, static fn(array $m): bool => $m['key'] === 'argentwarhorse' && count($m['spell_ids']) === 2)) === 1,
+    'catalog_has_unique_mount_keys' => count($keys) === count(array_unique($keys)),
+    'catalog_has_unique_spell_ids' => count($flatSpellIds) === count(array_unique($flatSpellIds)),
+    'catalog_uses_only_supported_mount_types' => count(array_filter($mounts, static fn(array $m): bool => !in_array($m['type'], ['ground', 'flying', 'aquatic'], true))) === 0,
+    'catalog_contains_sea_turtle_as_aquatic' => count(array_filter($mounts, static fn(array $m): bool => $m['key'] === 'seaturtle' && $m['type'] === 'aquatic')) === 1,
+    'armory_accepts_mount_tab' => str_contains($controller, "'reputacion', 'monturas'"),
+    'mount_tab_loads_its_own_styles_and_script' => str_contains($controller, '/assets/css/armory-mounts.css') && str_contains($controller, '/assets/js/armory-mounts.js'),
+    'mounts_are_read_from_character_spell' => str_contains($repository, 'FROM character_spell') && str_contains($repository, 'specMask > 0'),
+    'mount_list_is_scoped_to_character_guid' => str_contains($repository, 'WHERE guid = ? AND specMask > 0'),
+    'mounts_tab_is_linked_inside_armory' => str_contains($partial, 'tab=monturas') && str_contains($partial, "require __DIR__ . '/mounts.php'"),
+    'view_displays_collected_and_missing_states' => str_contains($mountView, "data-mount-status") && str_contains($mountView, 'is-owned') && str_contains($mountView, 'is-missing'),
+    'view_shows_local_mount_category_art' => str_contains($mountView, '/assets/images/mounts/'),
+    'filters_support_search_status_and_type' => str_contains($mountView, 'id="mount-search"') && str_contains($mountView, 'id="mount-status"') && str_contains($mountView, 'id="mount-type"'),
+    'javascript_applies_all_three_filters' => str_contains($js, 'matchesName') && str_contains($js, 'matchesStatus') && str_contains($js, 'matchesType'),
+    'css_includes_responsive_cards_and_hidden_filter_state' => str_contains($css, '@media(max-width:520px)') && str_contains($css, '.mount-collection-card[hidden]'),
+    'local_artwork_files_exist' => is_file($root . '/assets/images/mounts/ground.svg') && is_file($root . '/assets/images/mounts/flying.svg') && is_file($root . '/assets/images/mounts/aquatic.svg'),
+];
+
+$failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
+foreach ($checks as $name => $passed) echo ($passed ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
+if ($failed !== []) {
+    echo 'Failed checks: ' . implode(', ', $failed) . PHP_EOL;
+    exit(1);
+}
+echo 'OK: local WotLK mount collection checks passed.' . PHP_EOL;

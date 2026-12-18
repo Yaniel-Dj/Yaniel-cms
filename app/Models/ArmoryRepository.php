@@ -71,6 +71,62 @@ final class ArmoryRepository
         return $character;
     }
 
+
+    /**
+     * Build a character-bound WotLK mount collection from learned character spells.
+     * A mount with alternative spell IDs is counted once when any variant is known.
+     */
+    public function findMountCollection(int $guid): array
+    {
+        if ($guid <= 0) {
+            return ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
+        }
+
+        $mounts = MountCatalog::all();
+        $spellIds = MountCatalog::spellIds();
+        if (!$mounts || !$spellIds) {
+            return ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($spellIds), '?'));
+        $stmt = Database::connection('characters')->prepare(
+            "SELECT spell
+             FROM character_spell
+             WHERE guid = ? AND specMask > 0
+               AND spell IN ({$placeholders})"
+        );
+        $stmt->execute(array_merge([$guid], $spellIds));
+        $knownSpells = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $knownSpells[(int) $row['spell']] = true;
+        }
+
+        $ownedCount = 0;
+        foreach ($mounts as &$mount) {
+            $ownedSpellIds = [];
+            foreach ($mount['spell_ids'] as $spellId) {
+                if (isset($knownSpells[$spellId])) $ownedSpellIds[] = $spellId;
+            }
+            $mount['owned'] = $ownedSpellIds !== [];
+            $mount['owned_spell_ids'] = $ownedSpellIds;
+            if ($mount['owned']) $ownedCount++;
+        }
+        unset($mount);
+
+        $total = count($mounts);
+        $missing = max(0, $total - $ownedCount);
+
+        return [
+            'items' => $mounts,
+            'counts' => [
+                'total' => $total,
+                'owned' => $ownedCount,
+                'missing' => $missing,
+                'percent' => $total > 0 ? (int) round(($ownedCount / $total) * 100) : 0,
+            ],
+        ];
+    }
+
     private function findGuild(\PDO $characters, int $guid): ?array
     {
         try {

@@ -1,0 +1,2259 @@
+{
+  "version": "3.3.5a",
+  "description": "Catálogo local base de monturas WotLK. Los hechizos aprendidos se verifican contra characters.character_spell.",
+  "attribution": "Lista base de IDs/nombres contrastada con azerothcore/mod-npc-all-mounts; la web no ejecuta ni instala ese módulo.",
+  "mounts": [
+    {
+      "key": "acherusdeathcharger",
+      "name_es": "Acherus Deathcharger",
+      "name_en": "Acherus Deathcharger",
+      "spell_ids": [
+        48778
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "albinodrake",
+      "name_es": "Albino Drake",
+      "name_en": "Albino Drake",
+      "spell_ids": [
+        60025
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "amaniwarbear",
+      "name_es": "Amani War Bear",
+      "name_en": "Amani War Bear",
+      "spell_ids": [
+        43688
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "ancientfrostsaber",
+      "name_es": "Ancient Frostsaber",
+      "name_en": "Ancient Frostsaber",
+      "spell_ids": [
+        16056
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "arcticwolf",
+      "name_es": "Arctic Wolf",
+      "name_en": "Arctic Wolf",
+      "spell_ids": [
+        16081
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "argentcharger",
+      "name_es": "Argent Charger",
+      "name_en": "Argent Charger",
+      "spell_ids": [
+        66906
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "argenthippogryph",
+      "name_es": "Argent Hippogryph",
+      "name_en": "Argent Hippogryph",
+      "spell_ids": [
+        63844
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "argentwarhorse",
+      "name_es": "Argent Warhorse",
+      "name_en": "Argent Warhorse",
+      "spell_ids": [
+        66907,
+        67466
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "armoredbluewindrider",
+      "name_es": "Armored Blue Wind Rider",
+      "name_en": "Armored Blue Wind Rider",
+      "spell_ids": [
+        61230
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "armoredbrownbear",
+      "name_es": "Armored Brown Bear",
+      "name_en": "Armored Brown Bear",
+      "spell_ids": [
+        60114,
+        60116
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "armoredsnowygryphon",
+      "name_es": "Armored Snowy Gryphon",
+      "name_en": "Armored Snowy Gryphon",
+      "spell_ids": [
+        61229
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "ashesofal_ar",
+      "name_es": "Ashes of Al'ar",
+      "name_en": "Ashes of Al'ar",
+      "spell_ids": [
+        40192
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "azuredrake",
+      "name_es": "Azure Drake",
+      "name_en": "Azure Drake",
+      "spell_ids": [
+        59567
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "azurenetherwingdrake",
+      "name_es": "Azure Netherwing Drake",
+      "name_en": "Azure Netherwing Drake",
+      "spell_ids": [
+        41514
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "bigbattlebear",
+      "name_es": "Big Battle Bear",
+      "name_en": "Big Battle Bear",
+      "spell_ids": [
+        51412
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "bigblizzardbear",
+      "name_es": "Big Blizzard Bear",
+      "name_en": "Big Blizzard Bear",
+      "spell_ids": [
+        58983
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "bigloverocket",
+      "name_es": "Big Love Rocket",
+      "name_en": "Big Love Rocket",
+      "spell_ids": [
+        71342
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "blackbattlestrider",
+      "name_es": "Black Battlestrider",
+      "name_en": "Black Battlestrider",
+      "spell_ids": [
+        22719
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackdrake",
+      "name_es": "Black Drake",
+      "name_en": "Black Drake",
+      "spell_ids": [
+        59650
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "blackhawkstrider",
+      "name_es": "Black Hawkstrider",
+      "name_en": "Black Hawkstrider",
+      "spell_ids": [
+        35022
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blacknightsaber",
+      "name_es": "Black Nightsaber",
+      "name_en": "Black Nightsaber",
+      "spell_ids": [
+        16055
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackproto_drake",
+      "name_es": "Black Proto-Drake",
+      "name_en": "Black Proto-Drake",
+      "spell_ids": [
+        59976
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "blackqirajibattletank",
+      "name_es": "Black Qiraji Battle Tank",
+      "name_en": "Black Qiraji Battle Tank",
+      "spell_ids": [
+        25863,
+        26655,
+        26656
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackram",
+      "name_es": "Black Ram",
+      "name_en": "Black Ram",
+      "spell_ids": [
+        17461
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackskeletalhorse",
+      "name_es": "Black Skeletal Horse",
+      "name_en": "Black Skeletal Horse",
+      "spell_ids": [
+        64977
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackstallion",
+      "name_es": "Black Stallion",
+      "name_en": "Black Stallion",
+      "spell_ids": [
+        470
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarbear",
+      "name_es": "Black War Bear",
+      "name_en": "Black War Bear",
+      "spell_ids": [
+        60118,
+        60119
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarelekk",
+      "name_es": "Black War Elekk",
+      "name_en": "Black War Elekk",
+      "spell_ids": [
+        48027
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarkodo",
+      "name_es": "Black War Kodo",
+      "name_en": "Black War Kodo",
+      "spell_ids": [
+        22718
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarmammoth",
+      "name_es": "Black War Mammoth",
+      "name_en": "Black War Mammoth",
+      "spell_ids": [
+        59785,
+        59788
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarram",
+      "name_es": "Black War Ram",
+      "name_en": "Black War Ram",
+      "spell_ids": [
+        22720
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarraptor",
+      "name_es": "Black War Raptor",
+      "name_en": "Black War Raptor",
+      "spell_ids": [
+        22721
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarsteed",
+      "name_es": "Black War Steed",
+      "name_en": "Black War Steed",
+      "spell_ids": [
+        22717
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwartiger",
+      "name_es": "Black War Tiger",
+      "name_en": "Black War Tiger",
+      "spell_ids": [
+        22723
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwarwolf",
+      "name_es": "Black War Wolf",
+      "name_en": "Black War Wolf",
+      "spell_ids": [
+        22724
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blackwolf",
+      "name_es": "Black Wolf",
+      "name_en": "Black Wolf",
+      "spell_ids": [
+        64658
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blazinghippogryph",
+      "name_es": "Blazing Hippogryph",
+      "name_en": "Blazing Hippogryph",
+      "spell_ids": [
+        74856
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "bloodbathedfrostbroodvanquisher",
+      "name_es": "Bloodbathed Frostbrood Vanquisher",
+      "name_en": "Bloodbathed Frostbrood Vanquisher",
+      "spell_ids": [
+        72808
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "bluedragonhawk",
+      "name_es": "Blue Dragonhawk",
+      "name_en": "Blue Dragonhawk",
+      "spell_ids": [
+        61996
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "bluedrake",
+      "name_es": "Blue Drake",
+      "name_en": "Blue Drake",
+      "spell_ids": [
+        59568
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "bluehawkstrider",
+      "name_es": "Blue Hawkstrider",
+      "name_en": "Blue Hawkstrider",
+      "spell_ids": [
+        35020
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "bluemechanostrider",
+      "name_es": "Blue Mechanostrider",
+      "name_en": "Blue Mechanostrider",
+      "spell_ids": [
+        10969
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blueproto_drake",
+      "name_es": "Blue Proto-Drake",
+      "name_en": "Blue Proto-Drake",
+      "spell_ids": [
+        59996
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "blueqirajibattletank",
+      "name_es": "Blue Qiraji Battle Tank",
+      "name_en": "Blue Qiraji Battle Tank",
+      "spell_ids": [
+        25953
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blueridingnetherray",
+      "name_es": "Blue Riding Nether Ray",
+      "name_en": "Blue Riding Nether Ray",
+      "spell_ids": [
+        39803
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "blueskeletalhorse",
+      "name_es": "Blue Skeletal Horse",
+      "name_en": "Blue Skeletal Horse",
+      "spell_ids": [
+        17463
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "blueskeletalwarhorse",
+      "name_es": "Blue Skeletal Warhorse",
+      "name_en": "Blue Skeletal Warhorse",
+      "spell_ids": [
+        64656
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "bluewindrider",
+      "name_es": "Blue Wind Rider",
+      "name_en": "Blue Wind Rider",
+      "spell_ids": [
+        32244
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "brewfestkodo",
+      "name_es": "Brewfest Kodo",
+      "name_en": "Brewfest Kodo",
+      "spell_ids": [
+        50869
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "brewfestram",
+      "name_es": "Brewfest Ram",
+      "name_en": "Brewfest Ram",
+      "spell_ids": [
+        43899
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "bronzedrake",
+      "name_es": "Bronze Drake",
+      "name_en": "Bronze Drake",
+      "spell_ids": [
+        59569
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "brownelekk",
+      "name_es": "Brown Elekk",
+      "name_en": "Brown Elekk",
+      "spell_ids": [
+        34406
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "brownhorse",
+      "name_es": "Brown Horse",
+      "name_en": "Brown Horse",
+      "spell_ids": [
+        458
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "brownkodo",
+      "name_es": "Brown Kodo",
+      "name_en": "Brown Kodo",
+      "spell_ids": [
+        18990
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "brownram",
+      "name_es": "Brown Ram",
+      "name_en": "Brown Ram",
+      "spell_ids": [
+        6899
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "brownskeletalhorse",
+      "name_es": "Brown Skeletal Horse",
+      "name_en": "Brown Skeletal Horse",
+      "spell_ids": [
+        17464
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "brownwolf",
+      "name_es": "Brown Wolf",
+      "name_en": "Brown Wolf",
+      "spell_ids": [
+        6654
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "brutalnetherdrake",
+      "name_es": "Brutal Nether Drake",
+      "name_en": "Brutal Nether Drake",
+      "spell_ids": [
+        58615
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "celestialsteed",
+      "name_es": "Celestial Steed",
+      "name_en": "Celestial Steed",
+      "spell_ids": [
+        75614
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "cenarionwarhippogryph",
+      "name_es": "Cenarion War Hippogryph",
+      "name_en": "Cenarion War Hippogryph",
+      "spell_ids": [
+        43927
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "chestnutmare",
+      "name_es": "Chestnut Mare",
+      "name_en": "Chestnut Mare",
+      "spell_ids": [
+        6648
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "chromatic_drake",
+      "name_es": "Chromatic Drake",
+      "name_en": "Chromatic Drake",
+      "spell_ids": [
+        24576
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "cobaltnetherwingdrake",
+      "name_es": "Cobalt Netherwing Drake",
+      "name_en": "Cobalt Netherwing Drake",
+      "spell_ids": [
+        41515
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "cobaltridingtalbuk",
+      "name_es": "Cobalt Riding Talbuk",
+      "name_en": "Cobalt Riding Talbuk",
+      "spell_ids": [
+        39315
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "cobaltwartalbuk",
+      "name_es": "Cobalt War Talbuk",
+      "name_en": "Cobalt War Talbuk",
+      "spell_ids": [
+        34896
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "crimsondeathcharger",
+      "name_es": "Crimson Deathcharger",
+      "name_en": "Crimson Deathcharger",
+      "spell_ids": [
+        73313
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "crusader_sblackwarhorse",
+      "name_es": "Crusader's Black Warhorse",
+      "name_en": "Crusader's Black Warhorse",
+      "spell_ids": [
+        68188
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "crusader_swhitewarhorse",
+      "name_es": "Crusader's White Warhorse",
+      "name_en": "Crusader's White Warhorse",
+      "spell_ids": [
+        68187
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "darkridingtalbuk",
+      "name_es": "Dark Riding Talbuk",
+      "name_en": "Dark Riding Talbuk",
+      "spell_ids": [
+        39316
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "darkwartalbuk",
+      "name_es": "Dark War Talbuk",
+      "name_en": "Dark War Talbuk",
+      "spell_ids": [
+        34790
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "darkspearraptor",
+      "name_es": "Darkspear Raptor",
+      "name_en": "Darkspear Raptor",
+      "spell_ids": [
+        63635
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "darnassiannightsaber",
+      "name_es": "Darnassian Nightsaber",
+      "name_en": "Darnassian Nightsaber",
+      "spell_ids": [
+        63637
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "deadlygladiator_sfrostwyrm",
+      "name_es": "Deadly Gladiator's Frost Wyrm",
+      "name_en": "Deadly Gladiator's Frost Wyrm",
+      "spell_ids": [
+        64927
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "direwolf",
+      "name_es": "Dire Wolf",
+      "name_en": "Dire Wolf",
+      "spell_ids": [
+        6653
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "ebongryphon",
+      "name_es": "Ebon Gryphon",
+      "name_en": "Ebon Gryphon",
+      "spell_ids": [
+        32239
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "exodarelekk",
+      "name_es": "Exodar Elekk",
+      "name_en": "Exodar Elekk",
+      "spell_ids": [
+        63639
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "fierywarhorse",
+      "name_es": "Fiery Warhorse",
+      "name_en": "Fiery Warhorse",
+      "spell_ids": [
+        36702
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "flyingcarpet",
+      "name_es": "Flying Carpet",
+      "name_en": "Flying Carpet",
+      "spell_ids": [
+        61451
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "flyingmachine",
+      "name_es": "Flying Machine",
+      "name_en": "Flying Machine",
+      "spell_ids": [
+        44153
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "forsakenwarhorse",
+      "name_es": "Forsaken Warhorse",
+      "name_en": "Forsaken Warhorse",
+      "spell_ids": [
+        63643
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "frostram",
+      "name_es": "Frost Ram",
+      "name_en": "Frost Ram",
+      "spell_ids": [
+        17460
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "frostwolfhowler",
+      "name_es": "Frostwolf Howler",
+      "name_en": "Frostwolf Howler",
+      "spell_ids": [
+        23509
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "frostyflyingcarpet",
+      "name_es": "Frosty Flying Carpet",
+      "name_en": "Frosty Flying Carpet",
+      "spell_ids": [
+        75596
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "furiousgladiator_sfrostwyrm",
+      "name_es": "Furious Gladiator's Frost Wyrm",
+      "name_en": "Furious Gladiator's Frost Wyrm",
+      "spell_ids": [
+        65439
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "gnomereganmechanostrider",
+      "name_es": "Gnomeregan Mechanostrider",
+      "name_en": "Gnomeregan Mechanostrider",
+      "spell_ids": [
+        63638
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "goldengryphon",
+      "name_es": "Golden Gryphon",
+      "name_en": "Golden Gryphon",
+      "spell_ids": [
+        32235
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "grandblackwarmammoth",
+      "name_es": "Grand Black War Mammoth",
+      "name_en": "Grand Black War Mammoth",
+      "spell_ids": [
+        61465,
+        61467
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "grandicemammoth",
+      "name_es": "Grand Ice Mammoth",
+      "name_en": "Grand Ice Mammoth",
+      "spell_ids": [
+        61469,
+        61470
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "grayelekk",
+      "name_es": "Gray Elekk",
+      "name_en": "Gray Elekk",
+      "spell_ids": [
+        35710
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "graykodo",
+      "name_es": "Gray Kodo",
+      "name_en": "Gray Kodo",
+      "spell_ids": [
+        18989
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "grayram",
+      "name_es": "Gray Ram",
+      "name_en": "Gray Ram",
+      "spell_ids": [
+        6777
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatblueelekk",
+      "name_es": "Great Blue Elekk",
+      "name_en": "Great Blue Elekk",
+      "spell_ids": [
+        35713
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatbrewfestkodo",
+      "name_es": "Great Brewfest Kodo",
+      "name_en": "Great Brewfest Kodo",
+      "spell_ids": [
+        49379
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatbrownkodo",
+      "name_es": "Great Brown Kodo",
+      "name_en": "Great Brown Kodo",
+      "spell_ids": [
+        23249
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatgoldenkodo",
+      "name_es": "Great Golden Kodo",
+      "name_en": "Great Golden Kodo",
+      "spell_ids": [
+        65641
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatgraykodo",
+      "name_es": "Great Gray Kodo",
+      "name_en": "Great Gray Kodo",
+      "spell_ids": [
+        23248
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatgreenelekk",
+      "name_es": "Great Green Elekk",
+      "name_en": "Great Green Elekk",
+      "spell_ids": [
+        35712
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatpurpleelekk",
+      "name_es": "Great Purple Elekk",
+      "name_en": "Great Purple Elekk",
+      "spell_ids": [
+        35714
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatredelekk",
+      "name_es": "Great Red Elekk",
+      "name_en": "Great Red Elekk",
+      "spell_ids": [
+        65637
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greatwhitekodo",
+      "name_es": "Great White Kodo",
+      "name_en": "Great White Kodo",
+      "spell_ids": [
+        23247
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greenkodo",
+      "name_es": "Green Kodo",
+      "name_en": "Green Kodo",
+      "spell_ids": [
+        18991
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greenmechanostrider",
+      "name_es": "Green Mechanostrider",
+      "name_en": "Green Mechanostrider",
+      "spell_ids": [
+        17453
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greenproto_drake",
+      "name_es": "Green Proto-Drake",
+      "name_en": "Green Proto-Drake",
+      "spell_ids": [
+        61294
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "greenqirajibattletank",
+      "name_es": "Green Qiraji Battle Tank",
+      "name_en": "Green Qiraji Battle Tank",
+      "spell_ids": [
+        26056
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greenridingnetherray",
+      "name_es": "Green Riding Nether Ray",
+      "name_en": "Green Riding Nether Ray",
+      "spell_ids": [
+        39798
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "greenskeletalwarhorse",
+      "name_es": "Green Skeletal Warhorse",
+      "name_en": "Green Skeletal Warhorse",
+      "spell_ids": [
+        17465
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "greenwindrider",
+      "name_es": "Green Wind Rider",
+      "name_en": "Green Wind Rider",
+      "spell_ids": [
+        32245
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "headlesshorseman_smount",
+      "name_es": "Headless Horseman's Mount",
+      "name_en": "Headless Horseman's Mount",
+      "spell_ids": [
+        48025
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "icemammoth",
+      "name_es": "Ice Mammoth",
+      "name_en": "Ice Mammoth",
+      "spell_ids": [
+        59797,
+        59799
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "iceboundfrostbroodvanquisher",
+      "name_es": "Icebound Frostbrood Vanquisher",
+      "name_en": "Icebound Frostbrood Vanquisher",
+      "spell_ids": [
+        72807
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "icybluemechanostridermoda",
+      "name_es": "Icy Blue Mechanostrider Mod A",
+      "name_en": "Icy Blue Mechanostrider Mod A",
+      "spell_ids": [
+        17459
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "invincible_sreins",
+      "name_es": "Invincible's Reins",
+      "name_en": "Invincible's Reins",
+      "spell_ids": [
+        72286
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "ironboundproto_drake",
+      "name_es": "Ironbound Proto-Drake",
+      "name_en": "Ironbound Proto-Drake",
+      "spell_ids": [
+        63956
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "ironforgeram",
+      "name_es": "Ironforge Ram",
+      "name_en": "Ironforge Ram",
+      "spell_ids": [
+        63636
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "ivoryraptor",
+      "name_es": "Ivory Raptor",
+      "name_en": "Ivory Raptor",
+      "spell_ids": [
+        17450
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "magicrooster",
+      "name_es": "Magic Rooster",
+      "name_en": "Magic Rooster",
+      "spell_ids": [
+        65917
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "magnificentflyingcarpet",
+      "name_es": "Magnificent Flying Carpet",
+      "name_en": "Magnificent Flying Carpet",
+      "spell_ids": [
+        61309
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "mechano_hog",
+      "name_es": "Mechano-Hog",
+      "name_en": "Mechano-Hog",
+      "spell_ids": [
+        55531
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "mekgineer_schopper",
+      "name_es": "Mekgineer's Chopper",
+      "name_en": "Mekgineer's Chopper",
+      "spell_ids": [
+        60424
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "mercilessnetherdrake",
+      "name_es": "Merciless Nether Drake",
+      "name_en": "Merciless Nether Drake",
+      "spell_ids": [
+        44744
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "mimiron_shead",
+      "name_es": "Mimiron's Head",
+      "name_en": "Mimiron's Head",
+      "spell_ids": [
+        63796
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "mottledredraptor",
+      "name_es": "Mottled Red Raptor",
+      "name_en": "Mottled Red Raptor",
+      "spell_ids": [
+        16084
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "ochreskeletalwarhorse",
+      "name_es": "Ochre Skeletal Warhorse",
+      "name_en": "Ochre Skeletal Warhorse",
+      "spell_ids": [
+        66846
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "onyxnetherwingdrake",
+      "name_es": "Onyx Netherwing Drake",
+      "name_en": "Onyx Netherwing Drake",
+      "spell_ids": [
+        41513
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "onyxiandrake",
+      "name_es": "Onyxian Drake",
+      "name_en": "Onyxian Drake",
+      "spell_ids": [
+        69395
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "orgrimmarwolf",
+      "name_es": "Orgrimmar Wolf",
+      "name_en": "Orgrimmar Wolf",
+      "spell_ids": [
+        63640
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "palomino",
+      "name_es": "Palomino",
+      "name_en": "Palomino",
+      "spell_ids": [
+        16082
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "peepthephoenixmount",
+      "name_es": "Peep the Phoenix Mount",
+      "name_en": "Peep the Phoenix Mount",
+      "spell_ids": [
+        32345
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "pinto",
+      "name_es": "Pinto",
+      "name_en": "Pinto",
+      "spell_ids": [
+        472
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "plaguedproto_drake",
+      "name_es": "Plagued Proto-Drake",
+      "name_en": "Plagued Proto-Drake",
+      "spell_ids": [
+        60021
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "purpleelekk",
+      "name_es": "Purple Elekk",
+      "name_en": "Purple Elekk",
+      "spell_ids": [
+        35711
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "purplehawkstrider",
+      "name_es": "Purple Hawkstrider",
+      "name_en": "Purple Hawkstrider",
+      "spell_ids": [
+        35018
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "purplenetherwingdrake",
+      "name_es": "Purple Netherwing Drake",
+      "name_en": "Purple Netherwing Drake",
+      "spell_ids": [
+        41516
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "purpleridingnetherray",
+      "name_es": "Purple Riding Nether Ray",
+      "name_en": "Purple Riding Nether Ray",
+      "spell_ids": [
+        39801
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "purpleskeletalwarhorse",
+      "name_es": "Purple Skeletal Warhorse",
+      "name_en": "Purple Skeletal Warhorse",
+      "spell_ids": [
+        23246
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "quel_doreisteed",
+      "name_es": "Quel'dorei Steed",
+      "name_en": "Quel'dorei Steed",
+      "spell_ids": [
+        66090
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "ravenlord",
+      "name_es": "Raven Lord",
+      "name_en": "Raven Lord",
+      "spell_ids": [
+        41252
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "reddragonhawk",
+      "name_es": "Red Dragonhawk",
+      "name_en": "Red Dragonhawk",
+      "spell_ids": [
+        61997
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "reddrake",
+      "name_es": "Red Drake",
+      "name_en": "Red Drake",
+      "spell_ids": [
+        59570
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "redhawkstrider",
+      "name_es": "Red Hawkstrider",
+      "name_en": "Red Hawkstrider",
+      "spell_ids": [
+        34795
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "redmechanostrider",
+      "name_es": "Red Mechanostrider",
+      "name_en": "Red Mechanostrider",
+      "spell_ids": [
+        10873
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "redproto_drake",
+      "name_es": "Red Proto-Drake",
+      "name_en": "Red Proto-Drake",
+      "spell_ids": [
+        59961
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "redqirajibattletank",
+      "name_es": "Red Qiraji Battle Tank",
+      "name_en": "Red Qiraji Battle Tank",
+      "spell_ids": [
+        26054
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "redridingnetherray",
+      "name_es": "Red Riding Nether Ray",
+      "name_en": "Red Riding Nether Ray",
+      "spell_ids": [
+        39800
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "redskeletalhorse",
+      "name_es": "Red Skeletal Horse",
+      "name_en": "Red Skeletal Horse",
+      "spell_ids": [
+        17462
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "redskeletalwarhorse",
+      "name_es": "Red Skeletal Warhorse",
+      "name_en": "Red Skeletal Warhorse",
+      "spell_ids": [
+        22722
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "redwolf",
+      "name_es": "Red Wolf",
+      "name_en": "Red Wolf",
+      "spell_ids": [
+        16080
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "reinsofthebengaltiger",
+      "name_es": "Reinsofthe Bengal Tiger",
+      "name_en": "Reinsofthe Bengal Tiger",
+      "spell_ids": [
+        10790
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "relentlessgladiator_sfrostwyrm",
+      "name_es": "Relentless Gladiator's Frost Wyrm",
+      "name_en": "Relentless Gladiator's Frost Wyrm",
+      "spell_ids": [
+        67336
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "ridingturtle",
+      "name_es": "Riding Turtle",
+      "name_en": "Riding Turtle",
+      "spell_ids": [
+        30174
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "rivendare_sdeathcharger",
+      "name_es": "Rivendare's Deathcharger",
+      "name_en": "Rivendare's Deathcharger",
+      "spell_ids": [
+        17481
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "rustedproto_drake",
+      "name_es": "Rusted Proto-Drake",
+      "name_en": "Rusted Proto-Drake",
+      "spell_ids": [
+        63963
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "seaturtle",
+      "name_es": "Sea Turtle",
+      "name_en": "Sea Turtle",
+      "spell_ids": [
+        64731
+      ],
+      "type": "aquatic"
+    },
+    {
+      "key": "silvercovenanthippogryph",
+      "name_es": "Silver Covenant Hippogryph",
+      "name_en": "Silver Covenant Hippogryph",
+      "spell_ids": [
+        66087
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "silverridingnetherray",
+      "name_es": "Silver Riding Nether Ray",
+      "name_en": "Silver Riding Nether Ray",
+      "spell_ids": [
+        39802
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "silverridingtalbuk",
+      "name_es": "Silver Riding Talbuk",
+      "name_en": "Silver Riding Talbuk",
+      "spell_ids": [
+        39317
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "silverwartalbuk",
+      "name_es": "Silver War Talbuk",
+      "name_en": "Silver War Talbuk",
+      "spell_ids": [
+        34898
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "silvermoonhawkstrider",
+      "name_es": "Silvermoon Hawkstrider",
+      "name_en": "Silvermoon Hawkstrider",
+      "spell_ids": [
+        63642
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "snowygryphon",
+      "name_es": "Snowy Gryphon",
+      "name_en": "Snowy Gryphon",
+      "spell_ids": [
+        32240
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "spectraltiger",
+      "name_es": "Spectral Tiger",
+      "name_en": "Spectral Tiger",
+      "spell_ids": [
+        42776
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "spottedfrostsaber",
+      "name_es": "Spotted Frostsaber",
+      "name_en": "Spotted Frostsaber",
+      "spell_ids": [
+        10789
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "stormpikebattlecharger",
+      "name_es": "Stormpike Battle Charger",
+      "name_en": "Stormpike Battle Charger",
+      "spell_ids": [
+        23510
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "stormwindsteed",
+      "name_es": "Stormwind Steed",
+      "name_en": "Stormwind Steed",
+      "spell_ids": [
+        63232
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "stripeddawnsaber",
+      "name_es": "Striped Dawnsaber",
+      "name_en": "Striped Dawnsaber",
+      "spell_ids": [
+        66847
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "stripednightsaber",
+      "name_es": "Striped Nightsaber",
+      "name_en": "Striped Nightsaber",
+      "spell_ids": [
+        10793
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "sunreaverdragonhawk",
+      "name_es": "Sunreaver Dragonhawk",
+      "name_en": "Sunreaver Dragonhawk",
+      "spell_ids": [
+        66088
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "sunreaverhawkstrider",
+      "name_es": "Sunreaver Hawkstrider",
+      "name_en": "Sunreaver Hawkstrider",
+      "spell_ids": [
+        66091
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftalliancesteed",
+      "name_es": "Swift Alliance Steed",
+      "name_en": "Swift Alliance Steed",
+      "spell_ids": [
+        68057
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftbluegryphon",
+      "name_es": "Swift Blue Gryphon",
+      "name_en": "Swift Blue Gryphon",
+      "spell_ids": [
+        32242
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftblueraptor",
+      "name_es": "Swift Blue Raptor",
+      "name_en": "Swift Blue Raptor",
+      "spell_ids": [
+        23241
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftbrewfestram",
+      "name_es": "Swift Brewfest Ram",
+      "name_en": "Swift Brewfest Ram",
+      "spell_ids": [
+        43900
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftbrownram",
+      "name_es": "Swift Brown Ram",
+      "name_en": "Swift Brown Ram",
+      "spell_ids": [
+        23238
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftbrownsteed",
+      "name_es": "Swift Brown Steed",
+      "name_en": "Swift Brown Steed",
+      "spell_ids": [
+        23229
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftbrownwolf",
+      "name_es": "Swift Brown Wolf",
+      "name_en": "Swift Brown Wolf",
+      "spell_ids": [
+        23250
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftburgundywolf",
+      "name_es": "Swift Burgundy Wolf",
+      "name_en": "Swift Burgundy Wolf",
+      "spell_ids": [
+        65646
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftfrostsaber",
+      "name_es": "Swift Frostsaber",
+      "name_en": "Swift Frostsaber",
+      "spell_ids": [
+        23221
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftgrayram",
+      "name_es": "Swift Gray Ram",
+      "name_en": "Swift Gray Ram",
+      "spell_ids": [
+        23239
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftgraysteed",
+      "name_es": "Swift Gray Steed",
+      "name_en": "Swift Gray Steed",
+      "spell_ids": [
+        65640
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftgraywolf",
+      "name_es": "Swift Gray Wolf",
+      "name_en": "Swift Gray Wolf",
+      "spell_ids": [
+        23252
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftgreengryphon",
+      "name_es": "Swift Green Gryphon",
+      "name_en": "Swift Green Gryphon",
+      "spell_ids": [
+        32290
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftgreenhawkstrider",
+      "name_es": "Swift Green Hawkstrider",
+      "name_en": "Swift Green Hawkstrider",
+      "spell_ids": [
+        35025
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftgreenmechanostrider",
+      "name_es": "Swift Green Mechanostrider",
+      "name_en": "Swift Green Mechanostrider",
+      "spell_ids": [
+        23225
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftgreenwindrider",
+      "name_es": "Swift Green Wind Rider",
+      "name_en": "Swift Green Wind Rider",
+      "spell_ids": [
+        32295
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swifthordewolf",
+      "name_es": "Swift Horde Wolf",
+      "name_en": "Swift Horde Wolf",
+      "spell_ids": [
+        68056
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftmistsaber",
+      "name_es": "Swift Mistsaber",
+      "name_en": "Swift Mistsaber",
+      "spell_ids": [
+        23219
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftmoonsaber",
+      "name_es": "Swift Moonsaber",
+      "name_en": "Swift Moonsaber",
+      "spell_ids": [
+        65638
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftnetherdrake",
+      "name_es": "Swift Nether Drake",
+      "name_en": "Swift Nether Drake",
+      "spell_ids": [
+        37015
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftoliveraptor",
+      "name_es": "Swift Olive Raptor",
+      "name_en": "Swift Olive Raptor",
+      "spell_ids": [
+        23242
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftorangeraptor",
+      "name_es": "Swift Orange Raptor",
+      "name_en": "Swift Orange Raptor",
+      "spell_ids": [
+        23243
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftpalomino",
+      "name_es": "Swift Palomino",
+      "name_en": "Swift Palomino",
+      "spell_ids": [
+        23227
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftpinkhawkstrider",
+      "name_es": "Swift Pink Hawkstrider",
+      "name_en": "Swift Pink Hawkstrider",
+      "spell_ids": [
+        33660
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftpurplegryphon",
+      "name_es": "Swift Purple Gryphon",
+      "name_en": "Swift Purple Gryphon",
+      "spell_ids": [
+        32292
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftpurplehawkstrider",
+      "name_es": "Swift Purple Hawkstrider",
+      "name_en": "Swift Purple Hawkstrider",
+      "spell_ids": [
+        35027
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftpurpleraptor",
+      "name_es": "Swift Purple Raptor",
+      "name_en": "Swift Purple Raptor",
+      "spell_ids": [
+        65644
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftpurplewindrider",
+      "name_es": "Swift Purple Wind Rider",
+      "name_en": "Swift Purple Wind Rider",
+      "spell_ids": [
+        32297
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftrazzashiraptor",
+      "name_es": "Swift Razzashi Raptor",
+      "name_en": "Swift Razzashi Raptor",
+      "spell_ids": [
+        24242
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftredgryphon",
+      "name_es": "Swift Red Gryphon",
+      "name_en": "Swift Red Gryphon",
+      "spell_ids": [
+        32289
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftredhawkstrider",
+      "name_es": "Swift Red Hawkstrider",
+      "name_en": "Swift Red Hawkstrider",
+      "spell_ids": [
+        65639
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftredwindrider",
+      "name_es": "Swift Red Wind Rider",
+      "name_en": "Swift Red Wind Rider",
+      "spell_ids": [
+        32246
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftspectralgryphon",
+      "name_es": "Swift Spectral Gryphon",
+      "name_en": "Swift Spectral Gryphon",
+      "spell_ids": [
+        55164
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftspectraltiger",
+      "name_es": "Swift Spectral Tiger",
+      "name_en": "Swift Spectral Tiger",
+      "spell_ids": [
+        42777
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftstormsaber",
+      "name_es": "Swift Stormsaber",
+      "name_en": "Swift Stormsaber",
+      "spell_ids": [
+        23338
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swifttimberwolf",
+      "name_es": "Swift Timber Wolf",
+      "name_en": "Swift Timber Wolf",
+      "spell_ids": [
+        23251
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftvioletram",
+      "name_es": "Swift Violet Ram",
+      "name_en": "Swift Violet Ram",
+      "spell_ids": [
+        65643
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftwarstrider",
+      "name_es": "Swift Warstrider",
+      "name_en": "Swift Warstrider",
+      "spell_ids": [
+        35028
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftwhitehawkstrider",
+      "name_es": "Swift White Hawkstrider",
+      "name_en": "Swift White Hawkstrider",
+      "spell_ids": [
+        46628
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftwhitemechanostrider",
+      "name_es": "Swift White Mechanostrider",
+      "name_en": "Swift White Mechanostrider",
+      "spell_ids": [
+        23223
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftwhiteram",
+      "name_es": "Swift White Ram",
+      "name_en": "Swift White Ram",
+      "spell_ids": [
+        23240
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftwhitesteed",
+      "name_es": "Swift White Steed",
+      "name_en": "Swift White Steed",
+      "spell_ids": [
+        23228
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftyellowmechanostrider",
+      "name_es": "Swift Yellow Mechanostrider",
+      "name_en": "Swift Yellow Mechanostrider",
+      "spell_ids": [
+        23222
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftyellowwindrider",
+      "name_es": "Swift Yellow Wind Rider",
+      "name_en": "Swift Yellow Wind Rider",
+      "spell_ids": [
+        32296
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "swiftzhevra",
+      "name_es": "Swift Zhevra",
+      "name_en": "Swift Zhevra",
+      "spell_ids": [
+        49322
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "swiftzuliantiger",
+      "name_es": "Swift Zulian Tiger",
+      "name_en": "Swift Zulian Tiger",
+      "spell_ids": [
+        24252
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "tanridingtalbuk",
+      "name_es": "Tan Riding Talbuk",
+      "name_en": "Tan Riding Talbuk",
+      "spell_ids": [
+        39318
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "tanwartalbuk",
+      "name_es": "Tan War Talbuk",
+      "name_en": "Tan War Talbuk",
+      "spell_ids": [
+        34899
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "tawnywindrider",
+      "name_es": "Tawny Wind Rider",
+      "name_en": "Tawny Wind Rider",
+      "spell_ids": [
+        32243
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "tealkodo",
+      "name_es": "Teal Kodo",
+      "name_en": "Teal Kodo",
+      "spell_ids": [
+        18992
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "thunderbluffkodo",
+      "name_es": "Thunder Bluff Kodo",
+      "name_en": "Thunder Bluff Kodo",
+      "spell_ids": [
+        63641
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "timberwolf",
+      "name_es": "Timber Wolf",
+      "name_en": "Timber Wolf",
+      "spell_ids": [
+        580
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "time_lostproto_drake",
+      "name_es": "Time-Lost Proto-Drake",
+      "name_en": "Time-Lost Proto-Drake",
+      "spell_ids": [
+        60002
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "traveler_stundramammoth",
+      "name_es": "Traveler's Tundra Mammoth",
+      "name_en": "Traveler's Tundra Mammoth",
+      "spell_ids": [
+        61425,
+        61447
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "turbo_chargedflyingmachine",
+      "name_es": "Turbo-Charged Flying Machine",
+      "name_en": "Turbo-Charged Flying Machine",
+      "spell_ids": [
+        44151
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "turbostrider",
+      "name_es": "Turbostrider",
+      "name_en": "Turbostrider",
+      "spell_ids": [
+        65642
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "turquoiseraptor",
+      "name_es": "Turquoise Raptor",
+      "name_en": "Turquoise Raptor",
+      "spell_ids": [
+        10796
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "twilightdrake",
+      "name_es": "Twilight Drake",
+      "name_en": "Twilight Drake",
+      "spell_ids": [
+        59571
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "unpaintedmechanostrider",
+      "name_es": "Unpainted Mechanostrider",
+      "name_en": "Unpainted Mechanostrider",
+      "spell_ids": [
+        17454
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "vengefulnetherdrake",
+      "name_es": "Vengeful Nether Drake",
+      "name_en": "Vengeful Nether Drake",
+      "spell_ids": [
+        49193
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "venomhideravasaur",
+      "name_es": "Venomhide Ravasaur",
+      "name_en": "Venomhide Ravasaur",
+      "spell_ids": [
+        64659
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "veridiannetherwingdrake",
+      "name_es": "Veridian Netherwing Drake",
+      "name_en": "Veridian Netherwing Drake",
+      "spell_ids": [
+        41517
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "violetnetherwingdrake",
+      "name_es": "Violet Netherwing Drake",
+      "name_en": "Violet Netherwing Drake",
+      "spell_ids": [
+        41518
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "violetproto_drake",
+      "name_es": "Violet Proto-Drake",
+      "name_en": "Violet Proto-Drake",
+      "spell_ids": [
+        60024
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "violetraptor",
+      "name_es": "Violet Raptor",
+      "name_en": "Violet Raptor",
+      "spell_ids": [
+        10799
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whitekodo",
+      "name_es": "White Kodo",
+      "name_en": "White Kodo",
+      "spell_ids": [
+        64657
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whitemechanostridermodb",
+      "name_es": "White Mechanostrider Mod B",
+      "name_en": "White Mechanostrider Mod B",
+      "spell_ids": [
+        15779
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whitepolarbear",
+      "name_es": "White Polar Bear",
+      "name_en": "White Polar Bear",
+      "spell_ids": [
+        54753
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whiteram",
+      "name_es": "White Ram",
+      "name_en": "White Ram",
+      "spell_ids": [
+        6898
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whiteridingtalbuk",
+      "name_es": "White Riding Talbuk",
+      "name_en": "White Riding Talbuk",
+      "spell_ids": [
+        39319
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whiteskeletalwarhorse",
+      "name_es": "White Skeletal Warhorse",
+      "name_en": "White Skeletal Warhorse",
+      "spell_ids": [
+        65645
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whitestallion",
+      "name_es": "White Stallion",
+      "name_en": "White Stallion",
+      "spell_ids": [
+        16083
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "whitewartalbuk",
+      "name_es": "White War Talbuk",
+      "name_en": "White War Talbuk",
+      "spell_ids": [
+        34897
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "wingedsteedoftheebonblade",
+      "name_es": "Winged Steed of the Ebon Blade",
+      "name_en": "Winged Steed of the Ebon Blade",
+      "spell_ids": [
+        54729
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "winterspringfrostsaber",
+      "name_es": "Winterspring Frostsaber",
+      "name_en": "Winterspring Frostsaber",
+      "spell_ids": [
+        17229
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "woolymammoth",
+      "name_es": "Wooly Mammoth",
+      "name_en": "Wooly Mammoth",
+      "spell_ids": [
+        59791,
+        59793
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "woolywhiterhino",
+      "name_es": "Wooly White Rhino",
+      "name_en": "Wooly White Rhino",
+      "spell_ids": [
+        74918
+      ],
+      "type": "ground"
+    },
+    {
+      "key": "wrathfulgladiator_sfrostwyrm",
+      "name_es": "Wrathful Gladiator's Frost Wyrm",
+      "name_en": "Wrathful Gladiator's Frost Wyrm",
+      "spell_ids": [
+        71810
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "x_51nether_rocket",
+      "name_es": "X-51 Nether-Rocket",
+      "name_en": "X-51 Nether-Rocket",
+      "spell_ids": [
+        46197
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "x_51nether_rocketx_treme",
+      "name_es": "X-51 Nether-Rocket X-TREME",
+      "name_en": "X-51 Nether-Rocket X-TREME",
+      "spell_ids": [
+        46199
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "x_53touringrocket",
+      "name_es": "X-53 Touring Rocket",
+      "name_en": "X-53 Touring Rocket",
+      "spell_ids": [
+        75973
+      ],
+      "type": "flying"
+    },
+    {
+      "key": "yellowqirajibattletank",
+      "name_es": "Yellow Qiraji Battle Tank",
+      "name_en": "Yellow Qiraji Battle Tank",
+      "spell_ids": [
+        26055
+      ],
+      "type": "ground"
+    }
+  ]
+}
