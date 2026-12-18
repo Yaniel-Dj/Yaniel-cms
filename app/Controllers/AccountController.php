@@ -15,7 +15,7 @@ use Yaniel\Services\{AccountService, GiftCodeService, ProfileImageService, Raffl
  */
 final class AccountController
 {
-    private const VALID_TABS = ['personajes', 'password', 'historial', 'canjear', 'rifa'];
+    private const VALID_TABS = ['perfil', 'personajes', 'password', 'historial', 'canjear', 'rifa'];
 
     public function action(): void
     {
