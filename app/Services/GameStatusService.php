@@ -26,7 +26,7 @@ final class GameStatusService
 
     /**
      * Conserva una fecha límite compartida para que recargar la web no reinicie
-     * el contador. En AzerothCore, el worldstate 3801 vale 0 durante la batalla.
+     * el contador. En los esquemas WotLK compatibles, el worldstate 3801 vale 0 durante la batalla.
      */
     public function wintergraspStatus(): ?array
     {
