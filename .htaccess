@@ -5,19 +5,24 @@ ServerSignature Off
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Never expose application source, private content, database migrations or tests.
     RewriteRule ^(?:app|storage|database|tests|public)(?:/|$) - [F,L,NC]
+
+    # Block dotfiles and local environment configuration.
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
+    # Block SQL dumps, backups and logs.
     <FilesMatch "\.(sql|log|bak|old|orig|ini|env|dist|example)$">
         Require all denied
     </FilesMatch>
 
+    # Do not execute scripts uploaded as images.
     RewriteRule ^uploads/.*\.(?:php[0-9]?|phtml|phar|cgi|pl|py|sh)$ - [F,L,NC]
 
+    # Let existing assets and files pass; route application URLs through index.php.
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
-
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
