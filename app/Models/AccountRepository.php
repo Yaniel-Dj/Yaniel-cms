@@ -30,7 +30,7 @@ final class AccountRepository
         $sets = ['salt = ?', 'verifier = ?'];
         foreach (['session_key', 'session_key_auth', 'session_key_bnet'] as $sessionColumn) {
             if (isset($accountColumns[$sessionColumn])) {
-                $sets[] = '`' . $accountColumns[$sessionColumn] . '` = NULL';
+                $sets[] = '`' . $accountColumns[$sessionColumn] . "` = ''";
             }
         }
         $stmt = $pdo->prepare('UPDATE account SET ' . implode(', ', $sets) . ' WHERE `' . $accountColumns['id'] . '` = ?');
