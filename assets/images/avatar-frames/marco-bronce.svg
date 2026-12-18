@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bronze" x1="22" y1="24" x2="232" y2="232" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF0C2"/><stop offset=".18" stop-color="#B97835"/><stop offset=".42" stop-color="#F2C27B"/><stop offset=".68" stop-color="#75401F"/><stop offset=".88" stop-color="#D99A52"/><stop offset="1" stop-color="#4B2918"/></linearGradient>
+    <linearGradient id="inner" x1="48" y1="30" x2="208" y2="226" gradientUnits="userSpaceOnUse"><stop stop-color="#F8D99A"/><stop offset=".5" stop-color="#8A4C24"/><stop offset="1" stop-color="#E8B66D"/></linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="119" stroke="#28170F" stroke-width="13"/>
+  <circle cx="128" cy="128" r="116" stroke="url(#bronze)" stroke-width="8"/>
+  <circle cx="128" cy="128" r="105" stroke="#F3C27B" stroke-width="2" opacity=".9"/>
+  <circle cx="128" cy="128" r="98" stroke="url(#inner)" stroke-width="5" stroke-dasharray="3 5"/>
+  <g fill="url(#bronze)" stroke="#4B2918" stroke-width="2">
+    <path d="M128 5 139 24 128 34 117 24Z"/><path d="m128 251 11-19-11-10-11 10Z"/>
+    <path d="m5 128 19-11 10 11-10 11Z"/><path d="m251 128-19-11-10 11 10 11Z"/>
+    <path d="m42 42 21 5 5 21-21-5Z"/><path d="m214 42-21 5-5 21 21-5Z"/>
+    <path d="m42 214 21-5 5-21-21 5Z"/><path d="m214 214-21-5-5-21 21 5Z"/>
+  </g>
+  <g fill="#FFE0A5"><circle cx="128" cy="17" r="3"/><circle cx="239" cy="128" r="3"/><circle cx="128" cy="239" r="3"/><circle cx="17" cy="128" r="3"/></g>
+</svg>
