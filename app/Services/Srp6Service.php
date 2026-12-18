@@ -9,7 +9,7 @@ final class Srp6Service
 
     public function available(): bool { return extension_loaded('gmp'); }
 
-    /** AzerothCore SRP6 verifier format: 32-byte little-endian salt/verifier values. */
+    /** WotLK SRP6 verifier format shared by AzerothCore and TrinityCore LK: 32-byte little-endian values. */
     public function createVerifier(string $username, string $password): array
     {
         $this->assertGmp();
