@@ -43,7 +43,7 @@ final class GameCoreSchema
     public static function hasTable(PDO $pdo, string $table): bool
     {
         if (!preg_match('/^[a-z][a-z0-9_]*$/i', $table)) return false;
-        $stmt = $pdo->prepare('SHOW TABLES LIKE ?');
+        $stmt = $pdo->prepare('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ? LIMIT 1');
         $stmt->execute([$table]);
         return (bool) $stmt->fetchColumn();
     }
