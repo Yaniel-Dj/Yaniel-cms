@@ -1,0 +1,48 @@
+name: Estadísticas semanales del repositorio
+
+on:
+  schedule:
+    - cron: '0 15 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recopilar estadísticas
+        id: stats
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          SINCE=$(date -u -d '7 days ago' '+%Y-%m-%dT%H:%M:%SZ')
+          COMMITS=$(gh api --paginate --slurp "repos/$REPO/commits?since=$SINCE&per_page=100" | jq '[.[][]?] | length')
+          MERGED=$(gh api --paginate --slurp "repos/$REPO/pulls?state=closed&per_page=100" | jq --arg since "$SINCE" '[.[][]? | select(.merged_at != null and .merged_at >= $since)] | length')
+          OPEN_ISSUES=$(gh api "repos/$REPO/issues?state=open&per_page=100" | jq '[.[] | select(has("pull_request")|not)] | length')
+          RELEASES=$(gh api "repos/$REPO/releases?per_page=100" | jq --arg since "$SINCE" '[.[] | select(.published_at != null and .published_at >= $since)] | length')
+          {
+            echo "commits=$COMMITS"
+            echo "merged=$MERGED"
+            echo "issues=$OPEN_ISSUES"
+            echo "releases=$RELEASES"
+            echo "since=$SINCE"
+          } >> "$GITHUB_OUTPUT"
+      - name: Publicar estadísticas en Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          REPO: ${{ github.repository }}
+          COMMITS: ${{ steps.stats.outputs.commits }}
+          MERGED: ${{ steps.stats.outputs.merged }}
+          ISSUES: ${{ steps.stats.outputs.issues }}
+          RELEASES: ${{ steps.stats.outputs.releases }}
+          SINCE: ${{ steps.stats.outputs.since }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "Webhook no configurado"; exit 0; fi
+          PAYLOAD=$(jq -n --arg repo "$REPO" --arg commits "$COMMITS" --arg merged "$MERGED" --arg issues "$ISSUES" --arg releases "$RELEASES" --arg since "$SINCE" '{username:"Yaniel CMS",embeds:[{title:"📈 Estadísticas del proyecto",description:("**Repositorio:** "+$repo+"\n**Periodo:** últimos 7 días desde "+$since),color:10181046,fields:[{name:"Commits",value:$commits,inline:true},{name:"Pull Requests integrados",value:$merged,inline:true},{name:"Issues abiertos",value:$issues,inline:true},{name:"Releases publicadas",value:$releases,inline:true}],url:("https://github.com/"+$repo+"/pulse"),footer:{text:"Yaniel CMS • Informe semanal"}}]}')
+          curl --fail --silent --show-error -H "Content-Type: application/json" -d "$PAYLOAD" "$WEBHOOK"
