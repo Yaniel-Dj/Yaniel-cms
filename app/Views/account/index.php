@@ -21,6 +21,33 @@ $passwordMaxLength = 16;
         <p><?= Http::escape(Translator::t('my_account_subtitle')) ?></p>
     </header>
 
+    <section class="account-profile panel" aria-label="Foto de perfil">
+        <div class="account-profile-preview">
+            <?php if (!empty($avatarUrl)): ?>
+                <img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil">
+            <?php else: ?>
+                <span aria-hidden="true"><?= Http::escape(mb_substr((string) \\Yaniel\\Core\\Auth::username(), 0, 1)) ?></span>
+            <?php endif; ?>
+        </div>
+        <div class="account-profile-copy">
+            <h2>Foto de perfil</h2>
+            <p class="muted">Sube una imagen JPG, PNG o WEBP de hasta 5 MB. Se guardará en el servidor y se mostrará junto a tu usuario.</p>
+            <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="avatar_action" value="upload">
+                <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required>
+                <button class="button button-gold" type="submit">Guardar foto</button>
+            </form>
+            <?php if (!empty($avatarUrl)): ?>
+                <form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');">
+                    <?= Csrf::field() ?>
+                    <input type="hidden" name="avatar_action" value="delete">
+                    <button class="button button-danger" type="submit">Eliminar foto</button>
+                </form>
+            <?php endif; ?>
+        </div>
+    </section>
+
     <nav class="cuenta-tabs" aria-label="Secciones de mi cuenta">
         <?php foreach ($tabs as $tabKey => $tabLabel): ?>
             <a href="/cuenta?tab=<?= Http::escape($tabKey) ?>"
