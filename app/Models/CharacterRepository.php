@@ -129,8 +129,8 @@ final class CharacterRepository
         $pdo = Database::connection('characters');
         $limit = max(1, min(10, $limit));
 
-        // AzerothCore provides character_arena_stats. TrinityCore LK stores
-        // personal ratings in arena_team_member and team metadata in arena_team.
+        // Prefer the shared WotLK character_arena_stats table. Some custom
+        // core builds omit it, so fall back to the canonical arena team tables.
         if ($pdo->query("SHOW TABLES LIKE 'character_arena_stats'")->fetchColumn()) {
             return $pdo->query(
                 'SELECT c.name,c.race,c.class,c.gender,a.matchmakerRating
