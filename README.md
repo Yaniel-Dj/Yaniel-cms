@@ -47,3 +47,13 @@ La ruta `/cuenta` conserva cinco pestañas: personajes, cambio de contraseña, h
 ### Temporizador de Conquista del Invierno
 
 El inicio muestra la cuenta atrás que guarda AzerothCore en `acore_characters.worldstates`: `entry=3781` contiene el tiempo restante en milisegundos y `entry=3801` indica si la batalla está activa. El reino debe tener `Wintergrasp.Enable = 1` y el usuario MySQL del CMS debe poder leer `worldstates`. No se añade ni modifica ninguna tabla.
+
+## Emuladores compatibles (WotLK 3.3.5a)
+
+El instalador permite seleccionar **AzerothCore** o **TrinityCore LK 3.3.5a**. En ambos casos se configuran por separado las bases `auth`, `characters`, `world` y la base propia del CMS `acore_shop`. El instalador solo comprueba las bases del emulador; no importa ni modifica sus esquemas.
+
+La capa de compatibilidad detecta las columnas de `account_access` para admitir tanto `id/gmlevel` (AzerothCore) como `AccountID/SecurityLevel` (TrinityCore). También adapta las consultas de monturas (`character_spell.specMask` frente al esquema TrinityCore con `disabled`) y el orden de personajes recientes (AzerothCore `creation_date`; TrinityCore por GUID). El resto de las consultas WotLK compartidas se mantiene común.
+
+Para TrinityCore LK, usa el URI SOAP `urn:TC`; para AzerothCore, `urn:AC`. El instalador ajusta el valor predeterminado al cambiar el emulador. La cuenta SOAP debe tener permisos suficientes para los comandos que utilizará el CMS.
+
+**Alcance:** esta compatibilidad está dirigida exclusivamente a TrinityCore LK 3.3.5a y AzerothCore WotLK. No incluye TrinityCore Master ni otras expansiones. Las operaciones reales de login, GM, tienda, correo SOAP, teletransporte, armería y monturas deben validarse contra una instancia de cada emulador antes de fusionar a `main`.
