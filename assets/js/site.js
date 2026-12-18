@@ -140,3 +140,25 @@ document.addEventListener('change', function (event) {
     if (!document.hidden) update();
   });
 })();
+
+// Online players page: add a navigation shortcut and refresh the roster every 30 seconds.
+(() => {
+  const nav = document.querySelector('.main-nav');
+  if (nav && !nav.querySelector('[data-online-players-nav]')) {
+    const link = document.createElement('a');
+    link.href = '/jugadores.php';
+    link.dataset.onlinePlayersNav = '1';
+    link.textContent = document.documentElement.lang === 'en' ? 'Players online' : 'Jugadores';
+    const before = nav.querySelector('a[href="/facciones"]');
+    if (before) nav.insertBefore(link, before);
+    else nav.appendChild(link);
+  }
+
+  const page = document.querySelector('[data-online-players]');
+  if (!page) return;
+  const seconds = Math.max(15, Number.parseInt(page.dataset.refreshSeconds || '30', 10) || 30);
+  window.setInterval(() => {
+    if (!document.hidden) window.location.reload();
+  }, seconds * 1000);
+})();
+
