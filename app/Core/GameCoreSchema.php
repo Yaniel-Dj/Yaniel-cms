@@ -21,15 +21,37 @@ final class GameCoreSchema
         return $core;
     }
 
-    /** @return array{account:string,level:string,realm:?string} */
-    public static function accountAccessColumns(PDO $pdo): array
+    /**
+     * Return actual column names indexed by lowercase name. Table names are
+     * internal constants supplied by the application, never request data.
+     *
+     * @return array<string,string>
+     */
+    public static function tableColumns(PDO $pdo, string $table): array
     {
-        $columns = $pdo->query('SHOW COLUMNS FROM account_access')->fetchAll(PDO::FETCH_COLUMN);
+        if (!preg_match('/^[a-z][a-z0-9_]*$/i', $table)) {
+            throw new RuntimeException('Nombre de tabla no válido.');
+        }
+        $columns = $pdo->query('SHOW COLUMNS FROM `' . $table . '`')->fetchAll(PDO::FETCH_COLUMN);
         $map = [];
         foreach ($columns as $column) {
             $map[strtolower((string) $column)] = (string) $column;
         }
+        return $map;
+    }
 
+    public static function hasTable(PDO $pdo, string $table): bool
+    {
+        if (!preg_match('/^[a-z][a-z0-9_]*$/i', $table)) return false;
+        $stmt = $pdo->prepare('SHOW TABLES LIKE ?');
+        $stmt->execute([$table]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    /** @return array{account:string,level:string,realm:?string} */
+    public static function accountAccessColumns(PDO $pdo): array
+    {
+        $map = self::tableColumns($pdo, 'account_access');
         $account = $map['id'] ?? $map['accountid'] ?? null;
         $level = $map['gmlevel'] ?? $map['securitylevel'] ?? null;
         $realm = $map['realmid'] ?? null;
