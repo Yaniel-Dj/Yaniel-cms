@@ -160,6 +160,12 @@ final class CharacterRepository
 
     public function newest(int $limit = 5): array
     {
-        return Database::connection('characters')->query('SELECT guid,name,race,class,gender,level FROM characters ORDER BY creation_date DESC LIMIT ' . max(1,min(20,$limit)))->fetchAll();
+        $pdo = Database::connection('characters');
+        $limit = max(1, min(20, $limit));
+        $hasCreationDate = (bool) $pdo->query("SHOW COLUMNS FROM characters LIKE 'creation_date'")->fetchColumn();
+        // AzerothCore exposes creation_date. TrinityCore LK uses monotonically
+        // assigned character GUIDs and does not include that column in its base schema.
+        $orderBy = $hasCreationDate ? 'creation_date DESC, guid DESC' : 'guid DESC';
+        return $pdo->query('SELECT guid,name,race,class,gender,level FROM characters ORDER BY ' . $orderBy . ' LIMIT ' . $limit)->fetchAll();
     }
 }
