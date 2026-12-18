@@ -18,7 +18,22 @@ final class AccountRepository
     }
     public function updateVerifier(int $id, string $salt, string $verifier): void
     {
-        $stmt = Database::connection('auth')->prepare('UPDATE account SET salt = ?, verifier = ? WHERE id = ?');
+        $pdo = Database::connection('auth');
+        $accountColumns = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account');
+        if (!isset($accountColumns['salt'], $accountColumns['verifier'], $accountColumns['id'])) {
+            throw new \RuntimeException('La tabla account no contiene los campos SRP6 esperados.');
+        }
+
+        // Force the game server to establish fresh authentication sessions after
+        // the password changes. AzerothCore and TrinityCore LK use different
+        // session-key columns, and custom builds may expose more than one.
+        $sets = ['salt = ?', 'verifier = ?'];
+        foreach (['session_key', 'session_key_auth', 'session_key_bnet'] as $sessionColumn) {
+            if (isset($accountColumns[$sessionColumn])) {
+                $sets[] = '`' . $accountColumns[$sessionColumn] . '` = NULL';
+            }
+        }
+        $stmt = $pdo->prepare('UPDATE account SET ' . implode(', ', $sets) . ' WHERE `' . $accountColumns['id'] . '` = ?');
         $stmt->execute([$salt, $verifier, $id]);
         if ($stmt->rowCount() !== 1) throw new \RuntimeException('No se pudo actualizar la contraseña.');
     }
@@ -46,14 +61,43 @@ final class AccountRepository
         $q = chr(96);
         $accountColumn = $q . $access['account'] . $q;
         $levelColumn = $q . $access['level'] . $q;
-        $hasBanTable = (bool) $pdo->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();
-        $banJoin = $hasBanTable ? "LEFT JOIN (SELECT id,MAX(bandate) AS bandate FROM account_banned WHERE active=1 AND (unbandate=0 OR unbandate=bandate OR unbandate>UNIX_TIMESTAMP()) GROUP BY id) ab ON ab.id=a.id" : '';
-        $banColumn = $hasBanTable ? 'IF(ab.id IS NULL,0,1)' : '0';
-        $where = $search !== '' ? 'WHERE a.username LIKE ? OR CAST(a.id AS CHAR) LIKE ?' : '';
-        $sql = "SELECT a.id,a.username,a.locked,a.last_login,COALESCE(MAX(ac.{$levelColumn}),0) AS gmlevel,{$banColumn} AS banned FROM account a LEFT JOIN account_access ac ON ac.{$accountColumn}=a.id {$banJoin} {$where} GROUP BY a.id ORDER BY a.id DESC LIMIT " . max(1,min(100,$limit)) . ' OFFSET ' . max(0,$offset);
+        $accessRealmWhere = $access['realm'] !== null
+            ? ' WHERE ' . $q . $access['realm'] . $q . ' IN (-1,1)'
+            : '';
+
+        // Aggregate access separately so ONLY_FULL_GROUP_BY installations work
+        // and the ban join cannot multiply account rows.
+        $accessJoin = 'LEFT JOIN (SELECT ' . $accountColumn . ' AS account_id, MAX(' . $levelColumn . ') AS gmlevel'
+            . ' FROM account_access' . $accessRealmWhere . ' GROUP BY ' . $accountColumn
+            . ') ac ON ac.account_id = a.id';
+
+        $banJoin = '';
+        if (\Yaniel\Core\GameCoreSchema::hasTable($pdo, 'account_banned')) {
+            $ban = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account_banned');
+            $banAccount = $ban['id'] ?? $ban['accountid'] ?? null;
+            if ($banAccount !== null) {
+                $banWhere = [];
+                if (isset($ban['active'])) $banWhere[] = $q . $ban['active'] . $q . ' = 1';
+                if (isset($ban['unbandate'], $ban['bandate'])) {
+                    $banWhere[] = '(' . $q . $ban['unbandate'] . $q . ' = 0 OR '
+                        . $q . $ban['unbandate'] . $q . ' = ' . $q . $ban['bandate'] . $q
+                        . ' OR ' . $q . $ban['unbandate'] . $q . ' > UNIX_TIMESTAMP())';
+                }
+                $banCondition = $banWhere ? ' WHERE ' . implode(' AND ', $banWhere) : '';
+                $banJoin = ' LEFT JOIN (SELECT ' . $q . $banAccount . $q . ' AS ban_account, 1 AS banned'
+                    . ' FROM account_banned' . $banCondition . ' GROUP BY ' . $q . $banAccount . $q
+                    . ') ab ON ab.ban_account = a.id';
+            }
+        }
+
+        $where = $search !== '' ? 'WHERE (a.username LIKE ? OR CAST(a.id AS CHAR) LIKE ?)' : '';
+        $sql = 'SELECT a.id,a.username,a.locked,a.last_login,COALESCE(ac.gmlevel,0) AS gmlevel,'
+            . 'COALESCE(ab.banned,0) AS banned FROM account a '
+            . $accessJoin . $banJoin . ' ' . $where
+            . ' ORDER BY a.id DESC LIMIT ' . max(1, min(100, $limit))
+            . ' OFFSET ' . max(0, $offset);
         $stmt = $pdo->prepare($sql);
         $needle = '%' . $search . '%';
-        $stmt->execute($search !== '' ? [$needle,$needle] : []);
+        $stmt->execute($search !== '' ? [$needle, $needle] : []);
         return $stmt->fetchAll();
-    }
-}
+    }}
