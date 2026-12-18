@@ -65,3 +65,13 @@ La carpeta `Img/` se conserva fuera del paquete para no duplicar los recursos qu
 - Mantén `APP_DEBUG=false` en producción y HTTPS activo.
 - No publiques `.env`; `.htaccess` bloquea los directorios privados y archivos de configuración.
 - `uploads/tienda/` permite imágenes, pero bloquea la ejecución de scripts.
+
+
+## Instalación automática de `acore_shop`
+
+- El instalador comprueba `acore_auth`, `acore_characters` y `acore_world`, pero no las crea ni modifica.
+- `acore_shop` es la única base de datos que Yaniel CMS crea e instala.
+- En una base nueva o vacía importa `database/install/acore_shop.sql`, una copia saneada del SQL original sin `DROP TABLE`, `CREATE DATABASE`, `USE` ni cambios de sesión.
+- Si ya existen tablas, no reimporta los datos originales. Ejecuta migraciones idempotentes pendientes y verifica las tablas funcionales y las tablas internas de control.
+- Las migraciones registradas se vuelven a comprobar contra las tablas reales para reparar tablas faltantes.
+- No importes manualmente el volcado SQLyog original sobre una base con datos.

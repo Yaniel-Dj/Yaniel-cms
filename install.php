@@ -53,26 +53,217 @@ function readEnvFile(string $file): array
     return $values;
 }
 
-function runShopMigrations(array $cfg, string $root): void
+function splitSqlStatements(string $sql): array
 {
-    foreach (['DB_HOST','DB_USERNAME','DB_AUTH_DATABASE','DB_CHARACTERS_DATABASE','DB_WORLD_DATABASE','DB_SHOP_DATABASE'] as $key) {
-        if (empty($cfg[$key])) throw new RuntimeException('La configuración .env no contiene ' . $key . '.');
+    $statements = [];
+    $buffer = '';
+    $quote = null;
+    $lineComment = false;
+    $blockComment = false;
+    $length = strlen($sql);
+
+    for ($i = 0; $i < $length; $i++) {
+        $char = $sql[$i];
+        $next = $i + 1 < $length ? $sql[$i + 1] : '';
+
+        if ($lineComment) {
+            if ($char === "\n") {
+                $lineComment = false;
+                $buffer .= "\n";
+            }
+            continue;
+        }
+        if ($blockComment) {
+            if ($char === '*' && $next === '/') {
+                $blockComment = false;
+                $i++;
+            }
+            continue;
+        }
+        if ($quote !== null) {
+            $buffer .= $char;
+            if ($char === '\\' && $quote !== '`' && $i + 1 < $length) {
+                $buffer .= $sql[++$i];
+                continue;
+            }
+            if ($char === $quote) {
+                if ($next === $quote) {
+                    $buffer .= $sql[++$i];
+                } else {
+                    $quote = null;
+                }
+            }
+            continue;
+        }
+
+        if ($char === '-' && $next === '-' && ($i + 2 >= $length || ctype_space($sql[$i + 2]))) {
+            $lineComment = true;
+            $i++;
+            continue;
+        }
+        if ($char === '#') {
+            $lineComment = true;
+            continue;
+        }
+        if ($char === '/' && $next === '*') {
+            $blockComment = true;
+            $i++;
+            continue;
+        }
+        if ($char === "'" || $char === '"' || $char === '`') {
+            $quote = $char;
+            $buffer .= $char;
+            continue;
+        }
+        if ($char === ';') {
+            $statement = trim($buffer);
+            if ($statement !== '') $statements[] = $statement;
+            $buffer = '';
+            continue;
+        }
+        $buffer .= $char;
     }
-    if (!validIdentifier((string)$cfg['DB_SHOP_DATABASE'])) throw new RuntimeException('El nombre de la base de datos de tienda no es válido.');
-    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $cfg['DB_HOST'], (int)($cfg['DB_PORT'] ?? 3306), $cfg['DB_SHOP_DATABASE']);
-    $pdo = new PDO($dsn, $cfg['DB_USERNAME'], $cfg['DB_PASSWORD'] ?? '', [
+
+    $statement = trim($buffer);
+    if ($statement !== '') $statements[] = $statement;
+    return $statements;
+}
+
+function executeSqlFile(PDO $pdo, string $path, bool $ignoreInsertDuplicates = false): void
+{
+    $sql = file_get_contents($path);
+    if ($sql === false) throw new RuntimeException('No se pudo leer el archivo SQL: ' . basename($path));
+
+    foreach (splitSqlStatements($sql) as $statement) {
+        $normalized = ltrim($statement);
+        if (preg_match('/^(DROP\\s+(?:TABLE|DATABASE)|TRUNCATE\\s+TABLE|CREATE\\s+DATABASE|USE\\s+|SET\\s+|LOCK\\s+TABLES|UNLOCK\\s+TABLES|DELIMITER\\s+)/i', $normalized)) {
+            continue;
+        }
+        if ($ignoreInsertDuplicates) {
+            $statement = preg_replace('/^\\s*INSERT\\s+INTO\\s+/i', 'INSERT IGNORE INTO ', $statement, 1) ?? $statement;
+        }
+        $pdo->exec($statement);
+    }
+}
+
+/**
+ * Instala exclusivamente acore_shop. Nunca crea ni modifica las bases del reino.
+ * El dump histórico solo se importa en una base recién creada o completamente vacía.
+ * En bases existentes se ejecutan migraciones aditivas e idempotentes.
+ */
+function runShopMigrations(array $cfg, string $root): array
+{
+    foreach (['DB_HOST','DB_USERNAME','DB_SHOP_DATABASE'] as $key) {
+        if (!isset($cfg[$key]) || trim((string)$cfg[$key]) === '') {
+            throw new RuntimeException('La configuración no contiene ' . $key . '.');
+        }
+    }
+    $database = (string) $cfg['DB_SHOP_DATABASE'];
+    if (!validIdentifier($database)) throw new RuntimeException('El nombre de la base de datos de tienda no es válido.');
+    $host = (string) $cfg['DB_HOST'];
+    $port = (int) ($cfg['DB_PORT'] ?? 3306);
+    if ($port < 1 || $port > 65535) throw new RuntimeException('El puerto MySQL no es válido.');
+    $username = (string) $cfg['DB_USERNAME'];
+    $password = (string) ($cfg['DB_PASSWORD'] ?? '');
+    $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_TIMEOUT => 8,
         PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
-    foreach (['001_operation_ledger.sql', '002_shop_runtime.sql'] as $migration) {
-        $path = $root . '/database/migrations/' . $migration;
-        $sql = file_get_contents($path);
-        if ($sql === false) throw new RuntimeException('No se pudo leer la actualización ' . $migration . '.');
-        foreach (array_filter(array_map('trim', explode(';', $sql)), static fn(string $statement): bool => $statement !== '') as $statement) {
-            $pdo->exec($statement);
-        }
+    ];
+
+    // Conexión al servidor sin seleccionar una base que quizá todavía no exista.
+    $server = new PDO(sprintf('mysql:host=%s;port=%d;charset=utf8mb4', $host, $port), $username, $password, $options);
+    $check = $server->prepare('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?');
+    $check->execute([$database]);
+    $databaseExists = (int) $check->fetchColumn() > 0;
+    $createdDatabase = false;
+    if (!$databaseExists) {
+        $server->exec('CREATE DATABASE `' . $database . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+        $createdDatabase = true;
     }
+
+    $pdo = new PDO(sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $database), $username, $password, $options);
+    $tableCheck = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'");
+    $tableCheck->execute([$database]);
+    $tablesBeforeInstall = (int) $tableCheck->fetchColumn();
+    $stateExistsQuery = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'web_install_state'");
+    $stateExistsQuery->execute([$database]);
+    $hasInstallState = (int) $stateExistsQuery->fetchColumn() > 0;
+    $resumeOriginalImport = false;
+    if ($hasInstallState) {
+        $stateQuery = $pdo->query("SELECT state FROM web_install_state WHERE install_key = 'acore_shop_original' LIMIT 1");
+        $resumeOriginalImport = $stateQuery && $stateQuery->fetchColumn() === 'importing';
+    }
+    $importedOriginal = false;
+    $pdo->exec("CREATE TABLE IF NOT EXISTS web_install_state (
+        install_key VARCHAR(60) NOT NULL,
+        state VARCHAR(20) NOT NULL,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (install_key)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    // Se marca la importación antes de empezar para poder reanudarla si PHP/MySQL se interrumpe.
+    // Una base preexistente con tablas y sin esta marca jamás recibe el dump histórico.
+    if ($tablesBeforeInstall === 0 || $resumeOriginalImport) {
+        $stateUpsert = $pdo->prepare("INSERT INTO web_install_state (install_key, state) VALUES ('acore_shop_original', 'importing') ON DUPLICATE KEY UPDATE state = 'importing'");
+        $stateUpsert->execute();
+        $dump = $root . '/database/install/acore_shop.sql';
+        if (!is_file($dump)) throw new RuntimeException('Falta database/install/acore_shop.sql. No se puede instalar la tienda nueva.');
+        executeSqlFile($pdo, $dump, true);
+        $done = $pdo->prepare("UPDATE web_install_state SET state = 'imported' WHERE install_key = 'acore_shop_original'");
+        $done->execute();
+        $importedOriginal = true;
+    }
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS web_schema_migrations (
+        version VARCHAR(40) NOT NULL,
+        migration_name VARCHAR(190) NOT NULL,
+        applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (version)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $migrations = [
+        ['001', '001_operation_ledger.sql', ['web_operation_requests']],
+        ['002', '002_shop_runtime.sql', ['web_shop_categories', 'web_shop_items', 'web_shop_purchases', 'web_gift_codes', 'web_gift_redemptions', 'web_rifas', 'web_rifas_boletos']],
+        ['003', '003_shop_account_points.sql', ['web_account_points']],
+    ];
+    $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
+    $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
+    foreach ($migrations as [$version, $migration, $migrationTables]) {
+        $migrationCheck->execute([$version]);
+        $wasApplied = (bool) $migrationCheck->fetchColumn();
+        $tableMarks = implode(',', array_fill(0, count($migrationTables), '?'));
+        $existingTablesQuery = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ($tableMarks)");
+        $existingTablesQuery->execute(array_merge([$database], $migrationTables));
+        $allMigrationTablesExist = (int) $existingTablesQuery->fetchColumn() === count($migrationTables);
+        if ($wasApplied && $allMigrationTablesExist) continue;
+        $path = $root . '/database/migrations/' . $migration;
+        if (!is_file($path)) throw new RuntimeException('Falta la migración ' . $migration . '.');
+        executeSqlFile($pdo, $path);
+        $migrationInsert->execute([$version, $migration]);
+    }
+
+    $requiredTables = [
+        'web_account_points', 'web_gift_codes', 'web_gift_redemptions',
+        'web_rifas', 'web_rifas_boletos', 'web_shop_categories',
+        'web_shop_items', 'web_shop_purchases', 'web_operation_requests',
+        'web_schema_migrations', 'web_install_state',
+    ];
+    $placeholders = implode(',', array_fill(0, count($requiredTables), '?'));
+    $verify = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ($placeholders)");
+    $verify->execute(array_merge([$database], $requiredTables));
+    $foundTables = $verify->fetchAll(PDO::FETCH_COLUMN);
+    $missing = array_values(array_diff($requiredTables, $foundTables));
+    if ($missing !== []) {
+        throw new RuntimeException('La instalación de acore_shop quedó incompleta. Faltan: ' . implode(', ', $missing));
+    }
+
+    return [
+        'database_created' => $createdDatabase,
+        'original_imported' => $importedOriginal,
+        'existing_database' => !$createdDatabase,
+        'tables_verified' => count($foundTables),
+    ];
 }
 
 function iniBytes(string $value): int
@@ -127,15 +318,15 @@ function phpChecks(): array
     return $checks;
 }
 
-function testDatabaseConnections(array $cfg): array
+function testDatabaseConnections(array $cfg, bool $includeShop = true): array
 {
     $results = [];
     $names = [
         'Autenticación' => $cfg['DB_AUTH_DATABASE'],
         'Personajes' => $cfg['DB_CHARACTERS_DATABASE'],
         'Mundo' => $cfg['DB_WORLD_DATABASE'],
-        'Tienda' => $cfg['DB_SHOP_DATABASE'],
     ];
+    if ($includeShop) $names['Tienda'] = $cfg['DB_SHOP_DATABASE'];
 
     foreach ($names as $label => $database) {
         if (!validIdentifier($database)) {
@@ -170,6 +361,7 @@ $errors = [];
 $dbResults = [];
 $installed = false;
 $schemaMigrated = false;
+$shopInstallResult = null;
 $updateMessage = '';
 $updateOk = false;
 $soapTestMessage = '';
@@ -237,9 +429,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $alreadyInstalled && iss
     } else {
         try {
             $existingConfig = readEnvFile($envFile);
-            runShopMigrations($existingConfig, $root);
+            $shopResult = runShopMigrations($existingConfig, $root);
             $updateOk = true;
-            $updateMessage = 'Las tablas de tienda y el registro de operaciones se actualizaron sin borrar datos existentes.';
+            if (!empty($shopResult['original_imported'])) {
+                $updateMessage = 'acore_shop se instaló con el SQL original y se verificaron ' . (int)$shopResult['tables_verified'] . ' tablas.';
+            } else {
+                $updateMessage = 'acore_shop ya existía. No se volvió a importar el SQL original; se verificaron ' . (int)$shopResult['tables_verified'] . ' tablas y se aplicaron solo las migraciones pendientes.';
+            }
         } catch (Throwable $e) {
             error_log('[Yaniel installer][schema update] ' . $e->getMessage());
             $updateMessage = 'No se pudo actualizar la base de datos. Comprueba los permisos MySQL de CREATE/ALTER y revisa el registro del servidor.';
@@ -282,11 +478,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
                 throw new RuntimeException('Selecciona una zona horaria válida.');
             }
             if (empty($_POST['skip_db_test'])) {
-                $dbResults = testDatabaseConnections($values);
+                $dbResults = testDatabaseConnections($values, false);
                 if (in_array(false, $dbResults, true)) {
-                    throw new RuntimeException('No se pudo conectar con una o más bases. Revisa los nombres, permisos y credenciales. Puedes guardar la configuración sin probar y corregirla después.');
+                    throw new RuntimeException('No se pudo conectar con una de las bases de AzerothCore (auth, characters o world). Revisa los nombres, permisos y credenciales.');
                 }
-                runShopMigrations($values, $root);
+                // acore_shop es propia del CMS: se crea si falta y se instala sin tocar las otras tres.
+                $shopInstallResult = runShopMigrations($values, $root);
                 $schemaMigrated = true;
             }
             foreach ([$root . '/storage', $root . '/storage/logs', $root . '/storage/cache', $root . '/storage/content', $root . '/uploads/tienda'] as $writableDirectory) {
@@ -335,13 +532,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
 </style>
 </head><body><main class="wrap">
 <h1>Yaniel CMS · Instalación MVC</h1>
-<p class="muted">Configura las conexiones de AzerothCore. El instalador no importa ni elimina tablas y guarda las credenciales en <code>.env</code>, protegido por .htaccess.</p>
+<p class="muted">Configura las conexiones de AzerothCore. El instalador crea e instala únicamente <code>acore_shop</code>; las bases auth, characters y world solo se comprueban.</p>
 <?php if ($installed): ?>
-<div class="box"><h2>Instalación configurada</h2><p class="ok">Se guardó la configuración y el instalador quedó protegido contra una segunda instalación.</p><?php if($schemaMigrated): ?><p class="ok">✓ Se instalaron las tablas necesarias para compras, historial, códigos y rifas sin eliminar datos anteriores.</p><?php else: ?><p class="warn">La prueba de base de datos fue omitida. Ejecuta ahora la actualización segura del esquema para habilitar compras y el historial.</p><?php endif; ?><p>Abre la página principal desde <a href="/">el sitio web</a>.</p></div>
+<div class="box"><h2>Instalación configurada</h2><p class="ok">Se guardó la configuración y el instalador quedó protegido contra una segunda instalación.</p><?php if($schemaMigrated): ?><p class="ok">✓ Se verificó acore_shop y se aplicaron las migraciones necesarias sin borrar datos anteriores.</p><?php if(!empty($shopInstallResult['original_imported'])): ?><p class="ok">Se importó el SQL original porque la base estaba nueva o vacía.</p><?php else: ?><p class="ok">Se detectó una base existente: no se volvió a importar el SQL original.</p><?php endif; ?><?php else: ?><p class="warn">La prueba de base de datos fue omitida. Ejecuta ahora la instalación segura de <code>acore_shop</code>.</p><?php endif; ?><p>Abre la página principal desde <a href="/">el sitio web</a>.</p></div>
 <?php if(!$schemaMigrated): ?><div class="box"><h2>Actualizar tablas del CMS</h2><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="upgrade_schema" value="1">Aplicar actualización segura</button></form></div><?php endif; ?>
 <div class="box"><h2>Diagnóstico de conexiones</h2><p class="muted">Comprueba MySQL y SOAP sin modificar cuentas, personajes ni monedas.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><?php foreach($dbTestResults as $label=>$ok): ?><div class="<?= $ok?'ok':'bad' ?>"><?= $ok?'✓':'✗' ?> <?= h($label) ?></div><?php endforeach; ?><?php if($soapTestMessage!==''): ?><p class="<?= $soapTestOk?'ok':'bad' ?>"><?= h($soapTestMessage) ?></p><?php endif; ?><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_connections" value="1">Probar bases MySQL</button></form><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_soap" value="1">Probar SOAP</button></form></div><p class="muted">Para SOAP, AzerothCore debe tener SOAP habilitado, permitir la IP del hosting y usar una cuenta GM con permisos de administrador y RealmID -1.</p></div>
 <?php elseif ($alreadyInstalled): ?>
-<div class="box"><h2>Yaniel CMS ya está instalado</h2><p class="warn">La configuración .env existente se conserva. Esta herramienta no permite sobrescribir contraseñas ni datos del servidor.</p><p>Aplica la actualización segura para crear únicamente las tablas que falten y habilitar compras, códigos e historial. No elimina ni reinicia objetos, cuentas o personajes.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="upgrade_schema" value="1">Actualizar tablas del CMS</button></form><p><a href="/">Ir a Yaniel CMS</a></p></div>
+<div class="box"><h2>Yaniel CMS ya está instalado</h2><p class="warn">La configuración .env existente se conserva. Esta herramienta no permite sobrescribir contraseñas ni datos del servidor.</p><p>El instalador detecta si <code>acore_shop</code> ya tiene tablas. Si está instalada, no vuelve a importar el SQL original: solo aplica migraciones aditivas pendientes. No elimina ni reinicia compras, códigos, puntos o artículos.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="upgrade_schema" value="1">Actualizar tablas del CMS</button></form><p><a href="/">Ir a Yaniel CMS</a></p></div>
 <div class="box"><h2>Diagnóstico de conexiones</h2><p class="muted">Comprueba MySQL y SOAP sin modificar datos del reino.</p><?php if($updateMessage!==''): ?><p class="<?= $updateOk?'ok':'bad' ?>"><?= h($updateMessage) ?></p><?php endif; ?><?php foreach($dbTestResults as $label=>$ok): ?><div class="<?= $ok?'ok':'bad' ?>"><?= $ok?'✓':'✗' ?> <?= h($label) ?></div><?php endforeach; ?><?php if($soapTestMessage!==''): ?><p class="<?= $soapTestOk?'ok':'bad' ?>"><?= h($soapTestMessage) ?></p><?php endif; ?><div class="actions"><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_connections" value="1">Probar bases MySQL</button></form><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>"><button type="submit" name="test_soap" value="1">Probar SOAP</button></form></div><p class="muted">Para compras y envíos, SOAP debe estar habilitado, permitir la IP del hosting y usar una cuenta GM con permisos de administrador y RealmID -1.</p></div>
 <?php else: ?>
 <div class="box"><strong>Comprobaciones del servidor</strong>
@@ -366,7 +563,7 @@ foreach($fields as [$key,$label,$placeholder,$type]): ?><div class="field"><labe
 <?php foreach([['SOAP_HOST','Host SOAP','127.0.0.1','text'],['SOAP_PORT','Puerto SOAP','7878','number'],['SOAP_URI','URI SOAP','urn:AC','text'],['SOAP_USERNAME','Usuario GM SOAP','','text'],['SOAP_PASSWORD','Contraseña GM SOAP','','password']] as [$key,$label,$placeholder,$type]): ?><div class="field"><label for="<?= h($key) ?>"><?= h($label) ?></label><input id="<?= h($key) ?>" name="<?= h($key) ?>" type="<?= h($type) ?>" value="<?= h($values[$key]) ?>" placeholder="<?= h($placeholder) ?>" <?= in_array($key,['SOAP_HOST','SOAP_PORT','SOAP_URI','SOAP_USERNAME','SOAP_PASSWORD'],true)?'required':'' ?>></div><?php endforeach; ?>
 <div class="field"><label for="APP_TIMEZONE">Zona horaria</label><input id="APP_TIMEZONE" name="APP_TIMEZONE" value="<?= h($values['APP_TIMEZONE']) ?>" required></div>
 </div>
-<div class="box"><label class="check"><input type="checkbox" name="skip_db_test" value="1"> Guardar sin probar conexiones MySQL (solo para hosting donde las bases aún no están accesibles).</label><p class="muted">La instalación no crea bases de AzerothCore, no importa el SQL histórico y no reinicia información de personajes o cuentas.</p></div>
+<div class="box"><label class="check"><input type="checkbox" name="skip_db_test" value="1"> Guardar sin probar conexiones MySQL (solo para hosting donde las bases aún no están accesibles).</label><p class="muted">Solo se crea o actualiza <code>acore_shop</code>. Las bases auth, characters y world no se crean ni modifican. Si omites la prueba, podrás ejecutar la instalación segura después.</p></div>
 <div class="actions"><button type="submit" <?= in_array(false,$requirements,true)?'disabled':'' ?>>Guardar configuración e instalar</button><span class="tag">PHP <?= h(PHP_VERSION) ?></span></div>
 </form>
 <?php endif; ?>

@@ -6,10 +6,14 @@ Este paquete se extrae directamente en `public_html`: `index.php` y `install.php
 
 1. Haz copia de seguridad del sitio y de las bases de datos antes de reemplazar archivos.
 2. Extrae el ZIP en la raíz del dominio.
-3. Para una instalación nueva, abre `/install.php` y configura las bases `acore_auth`, `acore_characters`, `acore_world`, `acore_shop`, el servidor y SOAP.
-4. Para actualizar una instalación MVC anterior, conserva `.env`, `storage/content/` y `uploads/tienda/`; reemplaza el código y abre `/install.php` → **Actualizar tablas del CMS**.
-5. En el instalador prueba **bases MySQL** y **SOAP**. Después cierra sesión y vuelve a entrar con la cuenta GM.
-6. No importes el volcado histórico `acore_shop.sql` sobre una base que ya contenga datos: ese archivo incluye `DROP TABLE`.
+3. Para una instalación nueva, abre `/install.php` y configura las cuatro conexiones: `acore_auth`, `acore_characters`, `acore_world` y `acore_shop`, además del servidor y SOAP.
+4. El instalador solo crea/modifica `acore_shop`. Las bases `acore_auth`, `acore_characters` y `acore_world` se comprueban, pero nunca se crean ni se modifican.
+5. Si `acore_shop` no existe o está vacía, el instalador la crea e importa la copia saneada del SQL original incluida en `database/install/acore_shop.sql`. Se quitaron los `DROP TABLE` y las instrucciones de selección de base de datos.
+6. Si `acore_shop` ya contiene tablas, el instalador detecta la instalación y no vuelve a importar el SQL original. Solo ejecuta migraciones aditivas pendientes y verifica las tablas requeridas; no borra compras, canjes, puntos ni artículos.
+7. Para actualizar una instalación MVC anterior, conserva `.env`, `storage/content/` y `uploads/tienda/`; reemplaza el código y abre `/install.php` → **Actualizar tablas del CMS**.
+8. En el instalador prueba **bases MySQL** y **SOAP**. Después cierra sesión y vuelve a entrar con la cuenta GM.
+9. El usuario MySQL necesita permiso `CREATE DATABASE` si `acore_shop` todavía no existe, además de permisos para crear tablas e insertar/consultar en esa base.
+10. No ejecutes manualmente el SQL original de SQLyog sobre una base con datos: el volcado original contiene `DROP TABLE`. Usa el instalador, que solo lo importa en una base nueva/vacía.
 
 ## Módulos
 
