@@ -11,8 +11,8 @@ if(Auth::check()){
   try{
     $profileRepository=new AccountProfileRepository();
     $avatar=$profileRepository->avatarFor((int)Auth::id());
-    $avatarFrame=$profileRepository->frameFor((int)Auth::id());
     if($avatar)$avatarUrl='/uploads/perfiles/'.rawurlencode($avatar);
+    $avatarFrame=$profileRepository->frameFor((int)Auth::id());
     if(in_array($avatarFrame,['marco-bronce','marco-arcano','marco-legendario','marco-esmeralda','marco-escarcha','marco-sombra'],true)){
       $avatarFrameUrl='/assets/images/avatar-frames/'.$avatarFrame.'.svg';
     }
