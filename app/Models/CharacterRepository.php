@@ -126,7 +126,31 @@ final class CharacterRepository
 
     public function topArena(int $limit = 2): array
     {
-        return Database::connection('characters')->query('SELECT c.name,c.race,c.class,c.gender,a.matchmakerRating FROM character_arena_stats a JOIN characters c ON c.guid=a.guid WHERE a.slot=0 ORDER BY a.matchmakerRating DESC LIMIT ' . max(1,min(10,$limit)))->fetchAll();
+        $pdo = Database::connection('characters');
+        $limit = max(1, min(10, $limit));
+
+        // AzerothCore provides character_arena_stats. TrinityCore LK stores
+        // personal ratings in arena_team_member and team metadata in arena_team.
+        if ($pdo->query("SHOW TABLES LIKE 'character_arena_stats'")->fetchColumn()) {
+            return $pdo->query(
+                'SELECT c.name,c.race,c.class,c.gender,a.matchmakerRating
+                 FROM character_arena_stats a
+                 JOIN characters c ON c.guid=a.guid
+                 WHERE a.slot=0
+                 ORDER BY a.matchmakerRating DESC
+                 LIMIT ' . $limit
+            )->fetchAll();
+        }
+
+        return $pdo->query(
+            'SELECT c.name,c.race,c.class,c.gender,atm.personalRating AS matchmakerRating
+             FROM arena_team_member atm
+             JOIN arena_team at ON at.arenaTeamId=atm.arenaTeamId
+             JOIN characters c ON c.guid=atm.guid
+             WHERE atm.personalRating > 0
+             ORDER BY atm.personalRating DESC, at.rating DESC, c.name ASC
+             LIMIT ' . $limit
+        )->fetchAll();
     }
 
     public function classStats(): array
