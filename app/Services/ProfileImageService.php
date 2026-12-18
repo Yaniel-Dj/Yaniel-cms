@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Services;
+namespace Yaniel\Services;
 
 use RuntimeException;
 
@@ -28,7 +28,7 @@ final class ProfileImageService
             throw new RuntimeException('El servidor necesita las extensiones Fileinfo y GD para procesar fotos.');
         }
 
-        $mime = (new \\finfo(FILEINFO_MIME_TYPE))->file($temporary);
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($temporary);
         $types = ['image/jpeg' => IMAGETYPE_JPEG, 'image/png' => IMAGETYPE_PNG, 'image/gif' => IMAGETYPE_GIF, 'image/webp' => IMAGETYPE_WEBP];
         if (!isset($types[$mime])) {
             throw new RuntimeException('Formato no permitido. Usa JPG, PNG o WEBP.');
@@ -83,7 +83,7 @@ final class ProfileImageService
 
     public function delete(?string $filename): void
     {
-        if (!$filename || basename($filename) !== $filename || !preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $filename)) {
+        if (!$filename || basename($filename) !== $filename || !preg_match('/^avatar_[a-f0-9]{32}\.jpg$/', $filename)) {
             return;
         }
         $path = $this->directory() . DIRECTORY_SEPARATOR . $filename;
