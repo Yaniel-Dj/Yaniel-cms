@@ -26,7 +26,13 @@ final class TeleportService
             return [false,'El sistema de teletransporte no está preparado. Comprueba que hayas actualizado el esquema de acore_shop.'];
         }
 
-        $db=Database::connection('characters');
+        try {
+            $db=Database::connection('characters');
+        } catch(Throwable $error) {
+            try{$this->ledger->finish($accountId,$requestKey,'failed','No se pudo conectar con la base de personajes.');}catch(Throwable $ignored){}
+            error_log('[teleport:characters-db] '.$error->getMessage());
+            return [false,'No se pudo conectar con la base de personajes. No se descontó oro.'];
+        }
         $committed=false;
         $price=(int)$destination['price_copper'];
         try {
