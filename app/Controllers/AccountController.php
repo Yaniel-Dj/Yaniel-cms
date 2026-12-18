@@ -96,10 +96,10 @@ final class AccountController
                 $profiles->saveAvatar($accountId, $new);
                 if ($old !== $new) $images->delete($old);
                 Flash::set('success', 'Foto de perfil actualizada.');
-            } else { throw new \\RuntimeException('Acción de foto no válida.'); }
+            } else { throw new \RuntimeException('Acción de foto no válida.'); }
         } catch (Throwable $error) {
             error_log('[account:avatar] ' . $error->getMessage());
-            Flash::set('error', $error instanceof \\RuntimeException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
+            Flash::set('error', $error instanceof \RuntimeException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
         }
         Http::redirect('/cuenta');
     }
