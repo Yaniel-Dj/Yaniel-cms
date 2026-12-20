@@ -40,33 +40,30 @@ final class PublicPageController
         // Migración completa de la página ranking.php original a MVC.
         // La definición de pestañas conserva los cuatro rankings, sus iconos,
         // columnas de orden y formatos; la consulta SQL vive en el repositorio.
-        $lang = Translator::lang();
-        $isEnglish = $lang === 'en';
-
         $rankings = [
             'nivel' => [
-                'title' => $isEnglish ? 'Level' : 'Nivel',
+                'title' => 'Nivel',
                 'icon' => '★',
                 'metric' => 'level',
                 'valueField' => 'level',
                 'format' => fn($value): string => (string) (int) $value,
             ],
             'oro' => [
-                'title' => $isEnglish ? 'Gold' : 'Oro',
+                'title' => 'Oro',
                 'icon' => '◈',
                 'metric' => 'gold',
                 'valueField' => 'money',
-                'format' => fn($value): string => number_format(intdiv(max(0, (int) $value), 10000)) . ' ' . ($isEnglish ? 'gold' : 'oro'),
+                'format' => fn($value): string => number_format(intdiv(max(0, (int) $value), 10000)) . ' oro',
             ],
             'tiempo' => [
-                'title' => $isEnglish ? 'Played time' : 'Tiempo jugado',
+                'title' => 'Tiempo jugado',
                 'icon' => '◷',
                 'metric' => 'time',
                 'valueField' => 'totaltime',
                 'format' => fn($value): string => (string) intdiv(max(0, (int) $value), 3600) . ' h',
             ],
             'pvp' => [
-                'title' => $isEnglish ? 'PvP kills' : 'Bajas JcJ',
+                'title' => 'Bajas JcJ',
                 'icon' => '⚔',
                 'metric' => 'pvp',
                 'valueField' => 'totalKills',
@@ -74,38 +71,24 @@ final class PublicPageController
             ],
         ];
 
-        // El parámetro tipo solo puede seleccionar una de las cuatro definiciones.
         $metric = (string) ($_GET['tipo'] ?? 'nivel');
         if (!isset($rankings[$metric])) {
             $metric = 'nivel';
         }
         $rankingConfig = $rankings[$metric];
 
-        $labels = $isEnglish
-            ? [
-                'eyebrow' => 'HEROES OF AZEROTH',
-                'title' => 'Ranking',
-                'subtitle' => 'The top 50 characters in the realm.',
-                'position' => '#', 'character' => 'Character', 'level' => 'Level',
-                'race' => 'Race', 'class' => 'Class',
-                'empty' => 'There are no characters in this ranking yet.',
-                'db_error' => 'The ranking could not be loaded. Please try again later.',
-                'online' => 'Online', 'offline' => 'Offline',
-                'race_names' => [1=>'Human',2=>'Orc',3=>'Dwarf',4=>'Night Elf',5=>'Undead',6=>'Tauren',7=>'Gnome',8=>'Troll',10=>'Blood Elf',11=>'Draenei'],
-                'class_names' => [1=>'Warrior',2=>'Paladin',3=>'Hunter',4=>'Rogue',5=>'Priest',6=>'Death Knight',7=>'Shaman',8=>'Mage',9=>'Warlock',11=>'Druid'],
-            ]
-            : [
-                'eyebrow' => 'HÉROES DE AZEROTH',
-                'title' => 'Ranking',
-                'subtitle' => 'Los 50 mejores personajes del reino.',
-                'position' => '#', 'character' => 'Personaje', 'level' => 'Nivel',
-                'race' => 'Raza', 'class' => 'Clase',
-                'empty' => 'No hay personajes en este ranking todavía.',
-                'db_error' => 'No se pudo cargar el ranking. Inténtalo de nuevo más tarde.',
-                'online' => 'En línea', 'offline' => 'Desconectado',
-                'race_names' => [1=>'Humano',2=>'Orco',3=>'Enano',4=>'Elfo de la Noche',5=>'No-Muerto',6=>'Tauren',7=>'Gnomo',8=>'Trol',10=>'Elfo de Sangre',11=>'Draenei'],
-                'class_names' => [1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida'],
-            ];
+        $labels = [
+            'eyebrow' => 'HÉROES DE AZEROTH',
+            'title' => 'Ranking',
+            'subtitle' => 'Los 50 mejores personajes del reino.',
+            'position' => '#', 'character' => 'Personaje', 'level' => 'Nivel',
+            'race' => 'Raza', 'class' => 'Clase',
+            'empty' => 'No hay personajes en este ranking todavía.',
+            'db_error' => 'No se pudo cargar el ranking. Inténtalo de nuevo más tarde.',
+            'online' => 'En línea', 'offline' => 'Desconectado',
+            'race_names' => [1=>'Humano',2=>'Orco',3=>'Enano',4=>'Elfo de la Noche',5=>'No-Muerto',6=>'Tauren',7=>'Gnomo',8=>'Trol',10=>'Elfo de Sangre',11=>'Draenei'],
+            'class_names' => [1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida'],
+        ];
 
         $rows = [];
         $databaseError = false;
