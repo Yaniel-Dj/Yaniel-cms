@@ -26,9 +26,9 @@ Este paquete es una versión MVC propia en PHP + MySQL, sin Composer ni framewor
 - Inicio, registro e inicio de sesión SRP6 compatible con AzerothCore.
 - Mi cuenta conserva cinco pestañas: personajes, cambio de contraseña SRP6, historial de compras, canje de códigos y compra de boletos de la rifa actual. La recuperación de personajes se retiró de la interfaz y de las acciones del apartado.
 - Tienda de objetos con pago en oro de personaje desconectado, envío por SOAP, registro de compra y reembolso cuando una entrega falla antes de confirmarse.
-- Panel GM con administración de artículos y fotografía; noticias y reglas ES/EN con alta, edición y eliminación; cuentas, rangos GM y sanciones; sanciones individuales de personajes; códigos de canje; rifas.
+- Panel GM con administración de artículos y fotografía; noticias y reglas en español con alta, edición y eliminación; cuentas, rangos GM y sanciones; sanciones individuales de personajes; códigos de canje; rifas.
 - Canje de códigos de recompensa en oro u objetos.
-- Noticias y reglas bilingües. El instalador copia el contenido de inicio cuando faltan los archivos o cuando encuentra los antiguos archivos vacíos `[]`; conserva las noticias, reglas y guías que ya haya editado un GM. Esta compatibilidad se ejecuta una sola vez.
+- Noticias y reglas disponibles únicamente en español. El instalador copia el contenido de inicio cuando faltan los archivos o cuando encuentra los antiguos archivos vacíos `[]`; conserva las noticias, reglas y guías que ya haya editado un GM. Esta compatibilidad se ejecuta una sola vez.
 - 14 guías de profesiones WotLK 1–450: Minería, Herboristería, Peletería, Sastrería, Herrería, Joyería, Alquimia, Encantamiento, Ingeniería, Inscripción, Desuello, Cocina, Pesca y Primeros Auxilios.
 - Facciones, ranking, sanciones públicas paginadas, perfil público por `?guid=` y armería con equipo, estadísticas y reputaciones.
 - Mi cuenta: las tres acciones POST (cambio de contraseña, canje y compra de boletos) pasan por CSRF; descuentos y cobros reutilizan los servicios con control de repetición y comprobación de propiedad del personaje.
