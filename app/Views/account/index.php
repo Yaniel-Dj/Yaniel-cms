@@ -2,9 +2,11 @@
 use Yaniel\Core\{Csrf, Http, Translator};
 
 $tabs = [
-    'perfil' => 'Perfil', 'personajes' => 'Personajes', 'password' => 'Contraseña',
-    'historial' => 'Historial', 'canjear' => 'Canjear código', 'rifa' => 'Rifa',
+    'inicio' => 'Panel', 'perfil' => 'Perfil', 'seguridad' => 'Seguridad',
+    'personajes' => 'Personajes', 'historial' => 'Historial',
+    'canjear' => 'Canjear código', 'rifa' => 'Rifa',
 ];
+$accountJoinedTime = $accountJoined !== '' ? strtotime($accountJoined) : false;
 $goldPerCopper = 10000;
 $races = [1 => 'Humano', 2 => 'Orco', 3 => 'Enano', 4 => 'Elfo de la Noche', 5 => 'No-Muerto', 6 => 'Tauren', 7 => 'Gnomo', 8 => 'Trol', 10 => 'Elfo de Sangre', 11 => 'Draenei'];
 $classes = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 => 'Sacerdote', 6 => 'Caballero de la Muerte', 7 => 'Chamán', 8 => 'Mago', 9 => 'Brujo', 11 => 'Druida'];
@@ -19,9 +21,10 @@ $passwordMaxLength = 16;
             <div class="account-sidebar-label">MI ESPACIO</div>
             <nav class="account-side-nav" aria-label="Secciones de mi cuenta">
                 <?php foreach ($tabs as $tabKey => $tabLabel): ?>
-                    <a href="/cuenta?tab=<?= Http::escape($tabKey) ?>" class="account-side-link<?= $activeTab === $tabKey ? ' active' : '' ?>" <?= $activeTab === $tabKey ? 'aria-current="page"' : '' ?>>
-                        <span class="account-side-icon" aria-hidden="true"><?= ['perfil'=>'◈','personajes'=>'⚔','password'=>'♜','historial'=>'▤','canjear'=>'✧','rifa'=>'🎟'][$tabKey] ?></span><span><?= Http::escape($tabLabel) ?></span>
-                        <?php if ($activeTab === $tabKey): ?><span class="account-side-current"></span><?php endif; ?>
+                    <?php $isActiveTab = $activeTab === $tabKey || ($tabKey === 'seguridad' && $activeTab === 'password'); ?>
+                    <a href="/cuenta?tab=<?= Http::escape($tabKey) ?>" class="account-side-link<?= $isActiveTab ? ' active' : '' ?>" <?= $isActiveTab ? 'aria-current="page"' : '' ?>>
+                        <span class="account-side-icon" aria-hidden="true"><?= ['inicio'=>'▦','perfil'=>'◈','seguridad'=>'♜','personajes'=>'⚔','historial'=>'▤','canjear'=>'✧','rifa'=>'🎟'][$tabKey] ?></span><span><?= Http::escape($tabLabel) ?></span>
+                        <?php if ($isActiveTab): ?><span class="account-side-current"></span><?php endif; ?>
                     </a>
                 <?php endforeach; ?>
             </nav>
@@ -62,10 +65,36 @@ $passwordMaxLength = 16;
                     </div><button class="button button-gold" type="submit">Aplicar marco seleccionado</button>
                 </form>
             </section>
+            <section class="account-profile-details panel">
+                <div class="account-section-heading">
+                    <div><span class="account-eyebrow">DATOS DE JUGADOR</span><h2>Información del perfil</h2><p>El nombre público es el que se mostrará en la web. Tu usuario de juego no cambia.</p></div>
+                </div>
+                <form method="post" action="/cuenta/datos" class="form account-details-form">
+                    <?= Csrf::field() ?>
+                    <label for="display_name">Nombre público</label>
+                    <input type="text" id="display_name" name="display_name" value="<?= Http::escape($displayName) ?>" minlength="3" maxlength="24" autocomplete="nickname" required>
+                    <div class="account-readonly-grid">
+                        <div><small>Usuario de juego</small><strong><?= Http::escape(\\Yaniel\\Core\\Auth::username()) ?></strong></div>
+                        <div><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></div>
+                    </div>
+                    <button class="button button-gold" type="submit">Guardar datos del perfil</button>
+                </form>
+            </section>
             <?php endif; ?>
-            <section class="seccion-cuenta<?= $activeTab === 'perfil' ? ' activa' : '' ?>" id="perfil">
-                <div class="account-welcome-panel"><div><span class="account-eyebrow">TU CUENTA, TU AVENTURA</span><h2>Bienvenido a tu centro de jugador</h2><p>Desde aquí puedes gestionar tus personajes, proteger tu cuenta y consultar tus movimientos en el reino.</p></div><div class="account-welcome-mark">✦</div></div>
-                <div class="account-shortcuts"><a href="/cuenta?tab=personajes"><strong><?= count($characters) ?></strong><span>Personajes</span></a><a href="/profesiones"><strong>⚒</strong><span>Profesiones</span></a><a href="/armeria"><strong>♜</strong><span>Armería</span></a><a href="/cuenta?tab=historial"><strong><?= count($purchases) ?></strong><span>Compras recientes</span></a></div>
+            <section class="seccion-cuenta<?= $activeTab === 'inicio' ? ' activa' : '' ?>" id="inicio">
+                <div class="account-welcome-panel"><div><span class="account-eyebrow">PANEL DE JUGADOR</span><h2>Bienvenido, <?= Http::escape($displayName) ?></h2><p>Este es el resumen de tu cuenta de Yaniel. Desde el menú puedes administrar el perfil, la seguridad y tus personajes.</p></div><div class="account-welcome-mark">✦</div></div>
+                <div class="account-overview-grid">
+                    <article><small>Usuario de juego</small><strong><?= Http::escape(\\Yaniel\\Core\\Auth::username()) ?></strong></article>
+                    <article><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></article>
+                    <article><small>Correo registrado</small><strong><?= $accountEmail !== '' ? Http::escape($accountEmail) : 'Sin configurar' ?></strong></article>
+                    <article><small>Fecha de registro</small><strong><?= $accountJoinedTime !== false ? date('d/m/Y', $accountJoinedTime) : 'No disponible' ?></strong></article>
+                </div>
+                <div class="account-shortcuts">
+                    <a href="/cuenta?tab=personajes"><strong><?= count($characters) ?></strong><span>Personajes</span></a>
+                    <a href="/cuenta?tab=seguridad"><strong>♜</strong><span>Seguridad</span></a>
+                    <a href="/profesiones"><strong>⚒</strong><span>Profesiones</span></a>
+                    <a href="/cuenta?tab=historial"><strong><?= count($purchases) ?></strong><span>Compras recientes</span></a>
+                </div>
             </section>
     <!-- 1. MIS PERSONAJES -->
     <section class="seccion-cuenta<?= $activeTab === 'personajes' ? ' activa' : '' ?>" id="personajes">
@@ -90,11 +119,36 @@ $passwordMaxLength = 16;
         <?php endif; ?>
     </section>
 
+    <!-- Seguridad: dirección de correo y acceso a la gestión de contraseña. -->
+    <section class="seccion-cuenta<?= $activeTab === 'seguridad' ? ' activa' : '' ?>" id="seguridad">
+        <div class="account-section-heading">
+            <div><span class="account-eyebrow">PROTECCIÓN DE LA CUENTA</span><h2>Seguridad</h2><p>Gestiona los datos de acceso asociados a tu cuenta del reino.</p></div>
+        </div>
+        <article class="account-security-card">
+            <div class="account-security-icon">✉</div>
+            <div class="account-security-copy"><strong>Correo electrónico</strong><span>Correo actual: <?= $accountEmail !== '' ? Http::escape($accountEmail) : 'No configurado' ?></span></div>
+        </article>
+        <form method="post" action="/cuenta/correo" class="form account-form account-email-form">
+            <?= Csrf::field() ?>
+            <label for="new_email">Nuevo correo electrónico</label>
+            <input type="email" id="new_email" name="new_email" value="<?= Http::escape($accountEmail) ?>" maxlength="254" autocomplete="email" required>
+            <label for="current_password_email">Confirma tu contraseña actual</label>
+            <input type="password" id="current_password_email" name="current_password" autocomplete="current-password" required>
+            <button class="button button-gold" type="submit">Actualizar correo</button>
+        </form>
+        <article class="account-security-card account-security-password">
+            <div class="account-security-icon">♜</div>
+            <div class="account-security-copy"><strong>Contraseña de juego</strong><span>El cambio de contraseña de Yaniel mantiene el coste de 500 de oro.</span></div>
+            <a class="button button-gold" href="/cuenta?tab=password">Cambiar contraseña</a>
+        </article>
+        <p class="account-security-note">El cambio de correo se guarda en la base de autenticación del reino y requiere verificar la contraseña actual.</p>
+    </section>
+
     <!-- 2. CAMBIAR CONTRASEÑA -->
     <section class="seccion-cuenta<?= $activeTab === 'password' ? ' activa' : '' ?>" id="password">
-        <p class="account-note">
-            El coste para cambiar la contraseña es de <strong>500 de oro</strong> (se descuenta del personaje que elijas).
-        </p>
+        <div class="account-section-heading"><div><span class="account-eyebrow">SEGURIDAD DEL REINO</span><h2>Cambiar contraseña</h2><p>El coste se descuenta del personaje que elijas.</p></div></div>
+        <p class="account-note">El coste para cambiar la contraseña es de <strong>500 de oro</strong> (se descuenta del personaje que elijas).</p>
+        <p class="account-back-link"><a href="/cuenta?tab=seguridad">← Volver a Seguridad</a></p>
         <?php if (empty($characters)): ?>
             <div class="empty">No tienes personajes.</div>
         <?php else: ?>
