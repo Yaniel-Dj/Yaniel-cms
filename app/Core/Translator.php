@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Core;
+namespace Yaniel\Core;
 
 final class Translator
 {
