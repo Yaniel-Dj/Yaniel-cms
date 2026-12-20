@@ -95,3 +95,36 @@
   color:#e6c36b;font-size:13px;font-weight:900;
 }
 @media(max-width:620px){.header-avatar-round{width:34px;height:34px;flex-basis:34px}}
+
+/* Tamaño fijo del avatar de cabecera, igual que el patrón compacto de BlizzCMS. */
+.header-avatar-round{
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  min-height:32px!important;
+  max-width:32px!important;
+  max-height:32px!important;
+  flex:0 0 32px!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  box-sizing:border-box!important;
+}
+#yaniel-header-avatar-img{
+  display:block!important;
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  max-width:28px!important;
+  max-height:28px!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:620px){
+  .header-avatar-round{
+    width:32px!important;height:32px!important;flex-basis:32px!important;
+  }
+}
