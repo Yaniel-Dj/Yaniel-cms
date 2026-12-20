@@ -18,7 +18,6 @@ if(Auth::check()){
       }
     }
     $displayName=$profileRepository->displayNameFor((int)Auth::id()) ?? $displayName;
-    }
   }catch(\Throwable $error){error_log('[layout:avatar] '.$error->getMessage());}
 }
 $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg#'.Http::escape($name).'"></use></svg>';
