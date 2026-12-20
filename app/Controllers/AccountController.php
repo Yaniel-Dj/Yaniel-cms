@@ -73,6 +73,14 @@ final class AccountController
             $message = 'No se pudo completar la operación. Revisa los datos e inténtalo de nuevo.';
         }
 
+        if ($ok && $type === 'change_password') {
+            try {
+                (new AccountSecurityLogRepository())->record($accountId, 'password_change', 'success', 'Contraseña de juego actualizada.');
+            } catch (Throwable $logError) {
+                error_log('[account:security-log] ' . $logError->getMessage());
+            }
+        }
+
         Flash::set($ok ? 'success' : 'error', (string) $message);
         Http::redirect('/cuenta?tab=' . rawurlencode($tab));
     }
@@ -199,6 +207,13 @@ final class AccountController
             $message = 'No se pudo actualizar el correo. Comprueba la configuración de la base de datos.';
         }
 
+        if ($ok) {
+            try {
+                (new AccountSecurityLogRepository())->record((int) Auth::id(), 'email_change', 'success', 'Correo electrónico actualizado.');
+            } catch (Throwable $logError) {
+                error_log('[account:security-log] ' . $logError->getMessage());
+            }
+        }
         Flash::set($ok ? 'success' : 'error', (string) $message);
         Http::redirect('/cuenta?tab=seguridad');
     }
@@ -218,6 +233,7 @@ final class AccountController
         $displayName = (string) Auth::username();
         $profileLanguage = 'es';
         $accountDetails = [];
+        $securityLogs = [];
         try {
             $profileRepository = new AccountProfileRepository();
             $avatar = $profileRepository->avatarFor($accountId);
@@ -248,6 +264,12 @@ final class AccountController
             $characters = (new CharacterRepository())->forAccount($accountId);
         } catch (Throwable $error) {
             error_log('[account:characters] ' . $error->getMessage());
+        }
+
+        try {
+            $securityLogs = (new AccountSecurityLogRepository())->recentFor($accountId, 20);
+        } catch (Throwable $error) {
+            error_log('[account:security-logs] ' . $error->getMessage());
         }
 
         try {
@@ -289,6 +311,7 @@ final class AccountController
             'displayName' => $displayName,
             'profileLanguage' => $profileLanguage,
             'accountDetails' => $accountDetails,
+            'securityLogs' => $securityLogs,
             'accountId' => $accountId,
             'accountEmail' => (string) ($accountDetails['email'] ?? ''),
             'accountJoined' => (string) ($accountDetails['joindate'] ?? ''),
