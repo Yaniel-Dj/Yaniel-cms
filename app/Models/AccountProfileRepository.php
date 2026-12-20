@@ -49,4 +49,21 @@ final class AccountProfileRepository
         $delete->execute([$accountId]);
         return is_string($filename) && $filename !== '' ? $filename : null;
     }
+
+    public function displayNameFor(int $accountId): ?string
+    {
+        $stmt = Database::connection('shop')->prepare('SELECT display_name FROM web_account_profiles WHERE account_id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
+        $value = $stmt->fetchColumn();
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    public function saveDisplayName(int $accountId, string $displayName): void
+    {
+        $stmt = Database::connection('shop')->prepare(
+            'INSERT INTO web_account_profiles (account_id, display_name) VALUES (?, ?) ON DUPLICATE KEY UPDATE display_name = VALUES(display_name)'
+        );
+        $stmt->execute([$accountId, $displayName]);
+    }
+
 }
