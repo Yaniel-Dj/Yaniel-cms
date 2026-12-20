@@ -37,7 +37,7 @@ $totalOnline = (int) ($onlineStats['total'] ?? 0);
       <?php else: ?>
         <div class="table-wrap online-table-wrap">
           <table class="online-table">
-            <thead><tr><th><?= 'Personaje' ?></th><th><?= 'Nivel' ?></th><th><?= 'Raza / Clase' ?></th><th><?= 'Hermandad' ?></th><th><?= 'Estado' ?></th></tr></thead>
+            <thead><tr><th><?= 'Personaje' ?></th><th><?= 'Nivel' ?></th><th><?= 'Raza / Clase' ?></th><th><?= 'Hermandad' ?></th><th><?= 'Ubicación' ?></th><th><?= 'Estado' ?></th></tr></thead>
             <tbody>
               <?php foreach ($onlineCharacters as $character): ?>
                 <tr>
@@ -50,6 +50,15 @@ $totalOnline = (int) ($onlineStats['total'] ?? 0);
                   <td><span class="online-level"><?= (int) $character['level'] ?></span></td>
                   <td><?= CharacterIcons::identity((int) $character['race'], (int) $character['gender'], (int) $character['class']) ?></td>
                   <td><?= trim((string) ($character['guild_name'] ?? '')) !== '' ? Http::escape($character['guild_name']) : '<span class="online-muted">' . ('Sin hermandad') . '</span>' ?></td>
+                  <td>
+                    <span class="online-location" title="<?= Http::escape($character['location_name'] ?? 'Ubicación no disponible') ?>">
+                      <span class="online-location-icon" aria-hidden="true">⌖</span>
+                      <span class="online-location-copy">
+                        <strong><?= Http::escape($character['location_name'] ?? 'Ubicación no disponible') ?></strong>
+                        <?php if (!empty($character['location_map_name'])): ?><small><?= Http::escape($character['location_map_name']) ?></small><?php endif; ?>
+                      </span>
+                    </span>
+                  </td>
                   <td><span class="online-status"><i></i><?= 'En línea' ?></span></td>
                 </tr>
               <?php endforeach; ?>
