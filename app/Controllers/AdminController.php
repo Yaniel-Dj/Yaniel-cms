@@ -17,7 +17,7 @@ final class AdminController
         try{
             $shop = in_array($tab, ['items','codigos','rifas'], true) ? Database::connection('shop') : null;
             if($tab==='items'){$data['items']=$shop->query('SELECT * FROM web_shop_items ORDER BY id DESC LIMIT 200')->fetchAll();$data['categories']=$shop->query('SELECT * FROM web_shop_categories ORDER BY id')->fetchAll();}
-            if($tab==='noticias'||$tab==='reglas'){$data['rowsEs']=(new \Yaniel\Models\ContentRepository())->all($tab,$this->contentName($tab,'es'));$data['rowsEn']=(new \Yaniel\Models\ContentRepository())->all($tab,$this->contentName($tab,'en'));}
+            if($tab==='noticias'||$tab==='reglas'){$data['rowsEs']=(new \\Yaniel\\Models\\ContentRepository())->all($tab,'es');}
             if($tab==='usuarios'){$data['users']=(new AccountRepository())->listUsers((string)($_GET['buscar']??''),50,0);$data['accountBanTableAvailable']=(bool)Database::connection('auth')->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();}
             if($tab==='personajes'){$data['characters']=(new \Yaniel\Models\CharacterRepository())->searchForModeration((string)($_GET['buscar']??''),100);$data['characterBanTableAvailable']=(bool)Database::connection('characters')->query("SHOW TABLES LIKE 'character_banned'")->fetchColumn();}
             if($tab==='codigos')$data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
@@ -68,7 +68,7 @@ final class AdminController
         $suffix=$tab==='monturas'&&isset($_POST['mount_key'])?'&mount='.rawurlencode((string)$_POST['mount_key']):''; Http::redirect('/admin?tab='.$tab.$suffix);
     }
 
-    private function contentName(string $tab,string $lang): string { return $tab; }
+
     private function saveContent(string $name,?int $id): void
     {
         $repo=new \Yaniel\Models\ContentRepository();
