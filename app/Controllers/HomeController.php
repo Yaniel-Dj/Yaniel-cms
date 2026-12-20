@@ -9,7 +9,7 @@ final class HomeController
 {
     public function index(): void
     {
-        $lang=Translator::lang(); $characters=[]; $factions=['alliance_total'=>0,'horde_total'=>0,'alliance_online'=>0,'horde_online'=>0]; $newest=[]; $news=[]; $rankings=[]; $guilds=[]; $arena=[]; $classStats=[]; $uptime=0; $wintergrasp=null;
+        $lang='es'; $characters=[]; $factions=['alliance_total'=>0,'horde_total'=>0,'alliance_online'=>0,'horde_online'=>0]; $newest=[]; $news=[]; $rankings=[]; $guilds=[]; $arena=[]; $classStats=[]; $uptime=0; $wintergrasp=null;
         try {
             $charactersRepo=new CharacterRepository();
             $factions=$charactersRepo->factionCounts(); $newest=$charactersRepo->newest(5); $rankings=$charactersRepo->rankings('level',5); $guilds=$charactersRepo->guildTop(2); $arena=$charactersRepo->topArena(2); $classStats=$charactersRepo->classStats();
