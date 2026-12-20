@@ -38,9 +38,9 @@ $passwordMaxLength = 16;
             <?php if ($activeTab === 'perfil'): ?>
             <section class="account-profile-hero panel" aria-label="Perfil de jugador">
                 <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo">
-                    <?php if (!empty($avatarUrl)): ?><img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) \Yaniel\Core\Auth::username(), 0, 1)) ?></span><?php endif; ?>
+                    <?php if (!empty($avatarUrl)): ?><img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) $displayName, 0, 1)) ?></span><?php endif; ?>
                 </div><img class="account-avatar-frame-art" src="<?= Http::escape($avatarFrameUrl) ?>" alt=""></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
-                <div class="account-profile-copy"><span class="account-eyebrow">PERFIL DEL JUGADOR</span><h2><?= Http::escape(\Yaniel\Core\Auth::username()) ?></h2>
+                <div class="account-profile-copy"><span class="account-eyebrow">PERFIL DEL JUGADOR</span><h2><?= Http::escape($displayName) ?></h2>
                     <p>Esta es tu identidad en Yaniel. Personaliza tu retrato y el marco que verán los demás jugadores.</p>
                     <div class="account-profile-actions">
                         <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
@@ -73,9 +73,15 @@ $passwordMaxLength = 16;
                     <?= Csrf::field() ?>
                     <label for="display_name">Nombre público</label>
                     <input type="text" id="display_name" name="display_name" value="<?= Http::escape($displayName) ?>" minlength="3" maxlength="24" autocomplete="nickname" required>
+                    <label for="profile_language">Idioma</label>
+                    <select id="profile_language" name="language" required>
+                        <option value="es" <?= $profileLanguage === 'es' ? 'selected' : '' ?>>Español</option>
+                        <option value="en" <?= $profileLanguage === 'en' ? 'selected' : '' ?>>English</option>
+                    </select>
                     <div class="account-readonly-grid">
                         <div><small>Usuario de juego</small><strong><?= Http::escape(\Yaniel\Core\Auth::username()) ?></strong></div>
                         <div><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></div>
+                        <div><small>Correo electrónico</small><strong><?= $accountEmail !== '' ? Http::escape($accountEmail) : 'Sin configurar' ?> · <a href="/cuenta?tab=seguridad">Editar</a></strong></div>
                     </div>
                     <button class="button button-gold" type="submit">Guardar datos del perfil</button>
                 </form>
