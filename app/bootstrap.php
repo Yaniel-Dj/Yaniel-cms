@@ -53,4 +53,3 @@ set_exception_handler(static function (Throwable $exception) use ($debug): void 
 });
 
 Session::start();
-\Yaniel\Core\Translator::setLanguageFromRequest();
