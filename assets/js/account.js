@@ -36,6 +36,35 @@
         }
     };
 
+    const initAvatarImageFallback = () => {
+        const profileImage = document.querySelector('.account-avatar-photo img');
+        if (profileImage) {
+            const showFallback = () => {
+                const username = document.querySelector('.account-profile-copy h2')?.textContent?.trim() || '?';
+                const letter = document.createElement('span');
+                letter.setAttribute('aria-label', 'Avatar no disponible');
+                letter.textContent = Array.from(username)[0] || '?';
+                profileImage.replaceWith(letter);
+            };
+            profileImage.addEventListener('error', showFallback, { once: true });
+            if (profileImage.complete && profileImage.naturalWidth === 0) showFallback();
+        }
+
+        const headerImage = document.querySelector('.header-avatar-inner img');
+        if (headerImage) {
+            const showHeaderFallback = () => {
+                const username = document.querySelector('.signed-user')?.textContent?.trim() || '?';
+                const letter = document.createElement('span');
+                letter.className = 'header-avatar-fallback';
+                letter.setAttribute('aria-label', 'Avatar no disponible');
+                letter.textContent = Array.from(username)[0] || '?';
+                headerImage.replaceWith(letter);
+            };
+            headerImage.addEventListener('error', showHeaderFallback, { once: true });
+            if (headerImage.complete && headerImage.naturalWidth === 0) showHeaderFallback();
+        }
+    };
+
     const initAvatarPreview = () => {
         const input = document.querySelector('.account-avatar-form input[type="file"][name="avatar"]');
         const preview = document.querySelector('.account-avatar-photo');
@@ -131,6 +160,7 @@
 
     const init = () => {
         initCountdown();
+        initAvatarImageFallback();
         initAvatarPreview();
         initFrameSelector();
     };
