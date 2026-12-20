@@ -147,21 +147,15 @@ final class AccountController
         Guard::post();
 
         $displayName = trim((string) ($_POST['display_name'] ?? ''));
-        $language = (string) ($_POST['language'] ?? 'es');
         if (mb_strlen($displayName) < 3 || mb_strlen($displayName) > 24
             || !preg_match('/^[\\p{L}\\p{N} _.-]+$/u', $displayName)) {
             Flash::set('error', 'El nombre público debe tener entre 3 y 24 caracteres y solo puede contener letras, números, espacios, punto, guion o guion bajo.');
             Http::redirect('/cuenta?tab=perfil');
         }
-        if (!in_array($language, ['es', 'en'], true)) {
-            Flash::set('error', 'El idioma seleccionado no es válido.');
-            Http::redirect('/cuenta?tab=perfil');
-        }
-
         try {
-            (new AccountProfileRepository())->saveProfile((int) Auth::id(), $displayName, $language);
-            $_SESSION['lang'] = $language;
-            $this->logSecurity((int) Auth::id(), 'profile_update', 'success', 'Nombre público o idioma del perfil actualizado.');
+            (new AccountProfileRepository())->saveProfile((int) Auth::id(), $displayName, 'es');
+            $_SESSION['lang'] = 'es';
+            $this->logSecurity((int) Auth::id(), 'profile_update', 'success', 'Nombre público del perfil actualizado.');
             Flash::set('success', 'Tu perfil se ha actualizado correctamente.');
         } catch (Throwable $error) {
             error_log('[account:profile-save] ' . $error->getMessage());
@@ -182,14 +176,12 @@ final class AccountController
         $avatar = null;
         $avatarUrl = null;
         $displayName = (string) Auth::username();
-        $profileLanguage = 'es';
         $accountDetails = [];
         $securityLogs = [];
         try {
             $profileRepository = new AccountProfileRepository();
             $avatar = $profileRepository->avatarFor($accountId);
             $displayName = $profileRepository->displayNameFor($accountId) ?? $displayName;
-            $profileLanguage = $profileRepository->languageFor($accountId);
         } catch (Throwable $error) {
             error_log('[account:profile] ' . $error->getMessage());
         }
@@ -242,11 +234,7 @@ final class AccountController
             $tab = 'inicio';
         }
 
-        $language = Translator::lang();
         $raffleName = (string) ($raffle['item_nombre'] ?? '');
-        if ($raffle !== null && $language === 'en' && !empty($raffle['item_nombre_en'])) {
-            $raffleName = (string) $raffle['item_nombre_en'];
-        }
 
         $deadline = $raffle !== null ? strtotime((string) ($raffle['fecha_fin'] ?? '')) : false;
         $accountCssPath = YANIEL_ROOT . '/assets/css/account.css';
@@ -261,7 +249,6 @@ final class AccountController
             'characters' => $characters,
             'avatarUrl' => $avatarUrl,
             'displayName' => $displayName,
-            'profileLanguage' => $profileLanguage,
             'accountDetails' => $accountDetails,
             'securityLogs' => $securityLogs,
             'accountId' => $accountId,
