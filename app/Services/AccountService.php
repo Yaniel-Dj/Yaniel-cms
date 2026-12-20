@@ -32,4 +32,37 @@ final class AccountService
     }
 
 
+
+    public function changeEmail(int $accountId, string $email, string $currentPassword): array
+    {
+        $email = trim($email);
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return [false, 'Introduce una dirección de correo electrónico válida.'];
+        }
+
+        $account = $this->accounts->findById($accountId);
+        if (!$account) {
+            return [false, 'No se pudo encontrar tu cuenta de juego.'];
+        }
+        if (!$this->srp->verify(
+            (string) $account['username'],
+            $currentPassword,
+            (string) $account['salt'],
+            (string) $account['verifier']
+        )) {
+            return [false, 'La contraseña actual es incorrecta.'];
+        }
+
+        $currentEmail = trim((string) ($account['email'] ?? ''));
+        if (strcasecmp($currentEmail, $email) === 0) {
+            return [false, 'Ese correo ya está asociado a tu cuenta.'];
+        }
+        if ($this->accounts->emailExists($email, $accountId)) {
+            return [false, 'Ese correo ya está utilizado por otra cuenta.'];
+        }
+
+        $this->accounts->updateEmail($accountId, $email);
+        return [true, 'La dirección de correo se ha actualizado correctamente.'];
+    }
+
 }
