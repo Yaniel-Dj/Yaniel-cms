@@ -114,25 +114,28 @@ final class CharacterLocation
         }
 
         $idColumn = $availableColumns['id'] ?? null;
-        $nameColumn = null;
+        $nameExpressions = [];
         foreach ($nameColumns as $candidate) {
-            $nameColumn = $availableColumns[strtolower($candidate)] ?? null;
-            if ($nameColumn !== null) {
-                break;
+            $column = $availableColumns[strtolower($candidate)] ?? null;
+            if ($column !== null && preg_match('/^[A-Za-z0-9_]+$/', $column)) {
+                $nameExpressions[] = "NULLIF(TRIM({$column}), '')";
             }
         }
 
-        if ($idColumn === null || $nameColumn === null) {
+        if ($idColumn === null || $nameExpressions === []) {
             return [];
         }
 
         // Column names originate from database metadata but are still validated as SQL identifiers.
-        if (!preg_match('/^[A-Za-z0-9_]+$/', $idColumn) || !preg_match('/^[A-Za-z0-9_]+$/', $nameColumn)) {
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $idColumn)) {
             return [];
         }
 
+        $nameExpression = count($nameExpressions) === 1
+            ? $nameExpressions[0]
+            : 'COALESCE(' . implode(', ', $nameExpressions) . ')';
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
-        $sql = "SELECT {$idColumn} AS entry_id, {$nameColumn} AS entry_name
+        $sql = "SELECT {$idColumn} AS entry_id, {$nameExpression} AS entry_name
                 FROM {$table}
                 WHERE {$idColumn} IN ({$placeholders})";
         $stmt = $world->prepare($sql);
@@ -142,7 +145,7 @@ final class CharacterLocation
         foreach ($stmt->fetchAll() as $row) {
             $id = (int) ($row['entry_id'] ?? 0);
             $name = trim((string) ($row['entry_name'] ?? ''));
-            if ($id > 0 && $name !== '') {
+            if ($id >= 0 && $name !== '') {
                 $names[$id] = $name;
             }
         }
