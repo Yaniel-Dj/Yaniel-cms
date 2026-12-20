@@ -11,7 +11,12 @@ if(Auth::check()){
   try{
     $profileRepository=new AccountProfileRepository();
     $avatar=$profileRepository->avatarFor((int)Auth::id());
-    if($avatar)$avatarUrl='/uploads/perfiles/'.rawurlencode($avatar);
+    if(is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $avatar)){
+      $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
+      if(is_file($avatarPath) && is_readable($avatarPath)){
+        $avatarUrl='/uploads/perfiles/'.rawurlencode($avatar).'?v='.(string)filemtime($avatarPath);
+      }
+    }
     $avatarFrame=$profileRepository->frameFor((int)Auth::id());
     if(in_array($avatarFrame,['marco-bronce','marco-arcano','marco-legendario','marco-esmeralda','marco-escarcha','marco-sombra'],true)){
       $avatarFrameUrl='/assets/images/avatar-frames/'.$avatarFrame.'.svg';
