@@ -4,6 +4,7 @@ namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth,Csrf,Flash,Guard,Http,Translator};
 use Yaniel\Models\AccountRepository;
+use Yaniel\Models\AccountSecurityLogRepository;
 use Yaniel\Services\Srp6Service;
 final class AuthController
 {
