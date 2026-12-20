@@ -5,7 +5,7 @@ namespace Yaniel\Controllers;
 
 use Throwable;
 use Yaniel\Core\{Auth, Flash, Guard, Http, Translator, View};
-use Yaniel\Models\{AccountProfileRepository, CharacterRepository, RaffleRepository, ShopRepository};
+use Yaniel\Models\{AccountProfileRepository, AccountRepository, CharacterRepository, RaffleRepository, ShopRepository};
 use Yaniel\Services\{AccountService, GiftCodeService, ProfileImageService, RaffleService};
 
 /**
@@ -15,7 +15,7 @@ use Yaniel\Services\{AccountService, GiftCodeService, ProfileImageService, Raffl
  */
 final class AccountController
 {
-    private const VALID_TABS = ['perfil', 'personajes', 'password', 'historial', 'canjear', 'rifa'];
+    private const VALID_TABS = ['inicio', 'perfil', 'seguridad', 'personajes', 'password', 'historial', 'canjear', 'rifa'];
 
     public function action(): void
     {
@@ -25,7 +25,7 @@ final class AccountController
         $accountId = (int) Auth::id();
         $operationKey = (string) ($_POST['_operation'] ?? '');
         $type = (string) ($_POST['action'] ?? '');
-        $tab = 'personajes';
+        $tab = 'inicio';
 
         try {
             switch ($type) {
@@ -64,7 +64,7 @@ final class AccountController
                     $ok = false;
                     $message = 'Acción no válida.';
                     $postedTab = (string) ($_POST['return_tab'] ?? 'personajes');
-                    $tab = in_array($postedTab, self::VALID_TABS, true) ? $postedTab : 'personajes';
+                    $tab = in_array($postedTab, self::VALID_TABS, true) ? $postedTab : 'inicio';
                     break;
             }
         } catch (Throwable $error) {
@@ -101,7 +101,7 @@ final class AccountController
             error_log('[account:avatar] ' . $error->getMessage());
             Flash::set('error', $error instanceof \RuntimeException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
         }
-        Http::redirect('/cuenta');
+        Http::redirect('/cuenta?tab=perfil');
     }
 
     public function frameAction(): void
@@ -126,6 +126,77 @@ final class AccountController
         Http::redirect('/cuenta?tab=perfil');
     }
 
+
+    public function avatarImageAction(): void
+    {
+        Guard::login();
+        $accountId = (int) Auth::id();
+        $filename = (new AccountProfileRepository())->avatarFor($accountId);
+
+        if (!is_string($filename) || !preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $filename)) {
+            http_response_code(404);
+            exit;
+        }
+
+        $path = YANIEL_ROOT . '/uploads/perfiles/' . $filename;
+        clearstatcache(true, $path);
+        if (!is_file($path) || !is_readable($path)) {
+            http_response_code(404);
+            exit;
+        }
+
+        header('Content-Type: image/jpeg');
+        header('Content-Disposition: inline; filename="avatar.jpg"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=300');
+        header('Content-Length: ' . (string) filesize($path));
+        readfile($path);
+        exit;
+    }
+
+    public function profileAction(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        $displayName = trim((string) ($_POST['display_name'] ?? ''));
+        if (mb_strlen($displayName) < 3 || mb_strlen($displayName) > 24
+            || !preg_match('/^[\\p{L}\\p{N} _.-]+$/u', $displayName)) {
+            Flash::set('error', 'El nombre público debe tener entre 3 y 24 caracteres y solo puede contener letras, números, espacios, punto, guion o guion bajo.');
+            Http::redirect('/cuenta?tab=perfil');
+        }
+
+        try {
+            (new AccountProfileRepository())->saveDisplayName((int) Auth::id(), $displayName);
+            Flash::set('success', 'Tu perfil se ha actualizado correctamente.');
+        } catch (Throwable $error) {
+            error_log('[account:profile-save] ' . $error->getMessage());
+            Flash::set('error', 'No se pudo guardar el nombre público. Comprueba que ejecutaste la migración 007.');
+        }
+        Http::redirect('/cuenta?tab=perfil');
+    }
+
+    public function emailAction(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        try {
+            [$ok, $message] = (new AccountService())->changeEmail(
+                (int) Auth::id(),
+                (string) ($_POST['new_email'] ?? ''),
+                (string) ($_POST['current_password'] ?? '')
+            );
+        } catch (Throwable $error) {
+            error_log('[account:email] ' . $error->getMessage());
+            $ok = false;
+            $message = 'No se pudo actualizar el correo. Comprueba la configuración de la base de datos.';
+        }
+
+        Flash::set($ok ? 'success' : 'error', (string) $message);
+        Http::redirect('/cuenta?tab=seguridad');
+    }
+
     public function index(): void
     {
         Guard::login();
@@ -138,10 +209,13 @@ final class AccountController
         $avatar = null;
         $avatarFrame = 'marco-legendario';
         $avatarUrl = null;
+        $displayName = (string) Auth::username();
+        $accountDetails = [];
         try {
             $profileRepository = new AccountProfileRepository();
             $avatar = $profileRepository->avatarFor($accountId);
             $avatarFrame = $profileRepository->frameFor($accountId);
+            $displayName = $profileRepository->displayNameFor($accountId) ?? $displayName;
         } catch (Throwable $error) {
             error_log('[account:profile] ' . $error->getMessage());
         }
@@ -152,8 +226,14 @@ final class AccountController
         if (is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $avatar)) {
             $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $avatar;
             if (is_file($avatarPath) && is_readable($avatarPath)) {
-                $avatarUrl = '/uploads/perfiles/' . rawurlencode($avatar) . '?v=' . (string) filemtime($avatarPath);
+                $avatarUrl = '/cuenta/avatar?v=' . (string) filemtime($avatarPath);
             }
+        }
+
+        try {
+            $accountDetails = (new AccountRepository())->findById($accountId) ?? [];
+        } catch (Throwable $error) {
+            error_log('[account:details] ' . $error->getMessage());
         }
 
         try {
@@ -179,9 +259,9 @@ final class AccountController
             error_log('[account:raffles] ' . $error->getMessage());
         }
 
-        $tab = (string) ($_GET['tab'] ?? 'perfil');
+        $tab = (string) ($_GET['tab'] ?? 'inicio');
         if (!in_array($tab, self::VALID_TABS, true)) {
-            $tab = 'personajes';
+            $tab = 'inicio';
         }
 
         $language = Translator::lang();
@@ -198,6 +278,11 @@ final class AccountController
             'pageScripts' => ['/assets/js/account.js'],
             'characters' => $characters,
             'avatarUrl' => $avatarUrl,
+            'displayName' => $displayName,
+            'accountDetails' => $accountDetails,
+            'accountId' => $accountId,
+            'accountEmail' => (string) ($accountDetails['email'] ?? ''),
+            'accountJoined' => (string) ($accountDetails['joindate'] ?? ''),
             'avatarFrame' => $avatarFrame,
             'avatarFrameUrl' => '/assets/images/avatar-frames/' . $avatarFrame . '.svg',
             'availableAvatarFrames' => [
