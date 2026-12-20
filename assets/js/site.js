@@ -158,3 +158,29 @@ document.addEventListener('change', function (event) {
   }, seconds * 1000);
 })();
 
+
+
+// User menu: close it when the user clicks outside or presses Escape.
+(() => {
+  const closeOpenMenus = (except = null) => {
+    document.querySelectorAll('details.user-menu[open]').forEach((menu) => {
+      if (menu !== except) menu.removeAttribute('open');
+    });
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const insideMenu = target.closest('details.user-menu');
+    closeOpenMenus(insideMenu);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const openMenu = document.querySelector('details.user-menu[open]');
+    if (!openMenu) return;
+    openMenu.removeAttribute('open');
+    const trigger = openMenu.querySelector('summary');
+    if (trigger instanceof HTMLElement) trigger.focus();
+  });
+})();
