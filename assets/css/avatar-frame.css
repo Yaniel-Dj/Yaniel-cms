@@ -70,3 +70,10 @@
 .header-avatar-inner img{display:block;width:100%;height:100%;object-fit:cover}
 .header-avatar-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .header-avatar-fallback{color:#e6c36b;font-size:12px;font-weight:900}
+
+
+/* Capas explícitas para evitar que la imagen se pinte detrás de un fondo opaco. */
+.header-avatar-frame{position:relative;isolation:isolate}
+.header-avatar-inner{position:relative;z-index:1}
+.header-avatar-inner img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:cover}
+.header-avatar-art{position:absolute;z-index:2;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
