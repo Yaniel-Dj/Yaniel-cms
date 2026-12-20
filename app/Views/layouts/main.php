@@ -42,12 +42,36 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <nav class="main-nav" aria-label="Navegación principal">
     <a href="/noticias"><?= $navIcon('newspaper') ?><span>Noticias</span></a><a href="/reglas"><?= $navIcon('scroll') ?><span>Reglas</span></a><a href="/guias"><?= $navIcon('book-open') ?><span>Guías</span></a><a href="/facciones"><?= $navIcon('users') ?><span>Facciones</span></a><a href="/ranking"><?= $navIcon('trophy') ?><span>Ranking</span></a><a href="/sanciones"><?= $navIcon('ban') ?><span>Sanciones</span></a><a href="/armeria"><?= $navIcon('shield') ?><span>Armería</span></a><a href="/profesiones"><?= $navIcon('briefcase') ?><span>Profesiones</span></a>
     <?php if(Auth::check()): ?>
-      <a href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a><a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a>
-      <?php if(Auth::isAdmin()): ?><a class="gm-link" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a><?php endif; ?>
+      <a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a>
     <?php endif; ?>
   </nav>
   <div class="header-actions">
-    <?php if(Auth::check()): ?><span class="header-avatar-round"><?php if($avatarUrl): ?><img id="yaniel-header-avatar-img" width="32" height="32" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil"><?php else: ?><span class="header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span><?php endif; ?></span><span class="signed-user"><?= Http::escape($displayName) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit"><?= $navIcon('log-out') ?><span>Salir</span></button></form><?php endif; ?>
+    <?php if(Auth::check()): ?>
+      <details class="user-menu" data-user-menu>
+        <summary class="user-menu-trigger" aria-label="Abrir menú de usuario">
+          <span class="header-avatar-round">
+            <?php if($avatarUrl): ?>
+              <img id="yaniel-header-avatar-img" width="32" height="32" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil">
+            <?php else: ?>
+              <span class="header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span>
+            <?php endif; ?>
+          </span>
+          <span class="signed-user"><?= Http::escape($displayName) ?></span>
+          <span class="user-menu-caret" aria-hidden="true"></span>
+        </summary>
+        <div class="user-menu-dropdown">
+          <a class="user-menu-item" href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a>
+          <?php if(Auth::isAdmin()): ?>
+            <a class="user-menu-item user-menu-gm" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a>
+          <?php endif; ?>
+          <div class="user-menu-divider" aria-hidden="true"></div>
+          <form method="post" action="/logout" class="user-menu-logout">
+            <?= Csrf::field() ?>
+            <button class="user-menu-item user-menu-logout-button" type="submit"><?= $navIcon('log-out') ?><span>Cerrar sesión</span></button>
+          </form>
+        </div>
+      </details>
+    <?php endif; ?>
   </div>
 </header>
 <main class="container">
