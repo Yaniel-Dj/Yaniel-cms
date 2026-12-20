@@ -229,6 +229,9 @@ function runShopMigrations(array $cfg, string $root): array
         ['004', '004_teleport_service.sql', ['web_teleport_destinations', 'web_teleport_orders']],
         ['005', '005_account_profiles.sql', ['web_account_profiles']],
         ['006', '006_account_avatar_frames.sql', ['web_account_profiles']],
+        ['007', '007_account_display_name.sql', ['web_account_profiles']],
+        ['008', '008_account_profile_language.sql', ['web_account_profiles']],
+        ['009', '009_account_security_logs.sql', ['web_account_security_logs']],
     ];
     $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
     $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
@@ -250,7 +253,7 @@ function runShopMigrations(array $cfg, string $root): array
         'web_account_points', 'web_gift_codes', 'web_gift_redemptions',
         'web_rifas', 'web_rifas_boletos', 'web_shop_categories',
         'web_shop_items', 'web_shop_purchases', 'web_operation_requests',
-        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles',
+        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles', 'web_account_security_logs',
     ];
     $placeholders = implode(',', array_fill(0, count($requiredTables), '?'));
     $verify = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ($placeholders)");
