@@ -45,7 +45,7 @@ $passwordMaxLength = 16;
                     <div class="account-profile-actions">
                         <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
                             <?= Csrf::field() ?><input type="hidden" name="avatar_action" value="upload">
-                            <label class="account-file-button">Cambiar foto<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+                            <label class="account-file-button"><?= !empty($avatarUrl) ? "Cambiar foto" : "Añadir foto" ?><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
                             <button class="button button-gold" type="submit">Guardar foto</button>
                         </form>
                         <?php if (!empty($avatarUrl)): ?><form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');"><?= Csrf::field() ?><input type="hidden" name="avatar_action" value="delete"><button class="button button-danger" type="submit">Eliminar</button></form><?php endif; ?>
