@@ -17,7 +17,7 @@
       <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>">
         <i></i>
         <?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?>
-        <small> · <?= $lang === 'en' ? 'Uptime:' : 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= $lang === 'en' ? 'days' : 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= $lang === 'en' ? 'hours' : 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= $lang === 'en' ? 'minutes' : 'minutos' ?></small>
+        <small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small>
       </div>
     </div>
 
@@ -69,7 +69,7 @@
       <div class="eyebrow">AZEROTHCORE · WRATH OF THE LICH KING</div>
       <h1>Tu reino.<br><span>Tu leyenda.</span></h1>
       <p>Portal de comunidad y gestión del reino.</p>
-      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= $lang === 'en' ? 'Uptime:' : 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= $lang === 'en' ? 'days' : 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= $lang === 'en' ? 'hours' : 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= $lang === 'en' ? 'minutes' : 'minutos' ?></small></div>
+      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small></div>
     </div>
     <div class="panel welcome-card"><div class="eyebrow">CUENTA CONECTADA</div><h2>Bienvenido, <?= Http::escape(Auth::username()) ?></h2><p>Gestiona tus personajes, compras, recompensas y actividad del reino.</p><a class="button button-gold" href="/cuenta">Abrir mi cuenta</a></div>
   <?php endif; ?>
@@ -81,21 +81,20 @@ $wintergraspSeconds = $wintergraspAvailable ? max(0, (int) ($wintergrasp['remain
 $wintergraspHours = intdiv($wintergraspSeconds, 3600);
 $wintergraspMinutes = intdiv($wintergraspSeconds % 3600, 60);
 $wintergraspRemainder = $wintergraspSeconds % 60;
-$isEnglish = ($lang ?? 'es') === 'en';
 ?>
 <section class="wintergrasp-widget panel<?= $wintergraspAvailable ? '' : ' is-unavailable' ?>" aria-labelledby="wintergrasp-title">
   <div class="wintergrasp-intro">
     <div class="wintergrasp-emblem" aria-hidden="true">❄</div>
     <div>
-      <div class="eyebrow"><?= $isEnglish ? 'WORLD EVENT · NORTHREND' : 'EVENTO DEL REINO · RASGANORTE' ?></div>
-      <h2 id="wintergrasp-title"><?= $isEnglish ? 'Wintergrasp' : 'Conquista del Invierno' ?></h2>
+      <div class="eyebrow"><?= 'EVENTO DEL REINO · RASGANORTE' ?></div>
+      <h2 id="wintergrasp-title"><?= 'Conquista del Invierno' ?></h2>
       <p class="wintergrasp-phase" data-wintergrasp-phase>
         <?php if (!$wintergraspAvailable): ?>
-          <?= $isEnglish ? 'Timer not synchronized' : 'Temporizador sin sincronizar' ?>
+          <?= 'Temporizador sin sincronizar' ?>
         <?php elseif ($wintergraspInBattle): ?>
-          <?= $isEnglish ? 'Battle in progress' : 'Batalla en curso' ?>
+          <?= 'Batalla en curso' ?>
         <?php else: ?>
-          <?= $isEnglish ? 'Next battle' : 'Próxima batalla' ?>
+          <?= 'Próxima batalla' ?>
         <?php endif; ?>
       </p>
     </div>
@@ -103,25 +102,25 @@ $isEnglish = ($lang ?? 'es') === 'en';
   <div class="wintergrasp-clock">
     <span class="wintergrasp-clock-caption" data-wintergrasp-caption>
       <?php if (!$wintergraspAvailable): ?>
-        <?= $isEnglish ? 'Waiting for realm data' : 'Esperando datos del reino' ?>
+        <?= 'Esperando datos del reino' ?>
       <?php elseif ($wintergraspInBattle): ?>
-        <?= $isEnglish ? 'Battle ends in' : 'La batalla termina en' ?>
+        <?= 'La batalla termina en' ?>
       <?php else: ?>
-        <?= $isEnglish ? 'Battle starts in' : 'La batalla comienza en' ?>
+        <?= 'La batalla comienza en' ?>
       <?php endif; ?>
     </span>
     <?php if ($wintergraspAvailable): ?>
-      <div class="wintergrasp-countdown" data-wintergrasp-countdown data-remaining-seconds="<?= $wintergraspSeconds ?>" role="timer" aria-label="<?= $isEnglish ? 'Wintergrasp countdown' : 'Cuenta atrás de Conquista del Invierno' ?>">
+      <div class="wintergrasp-countdown" data-wintergrasp-countdown data-remaining-seconds="<?= $wintergraspSeconds ?>" role="timer" aria-label="<?= 'Cuenta atrás de Conquista del Invierno' ?>">
         <span data-wg-hours><?= str_pad((string) $wintergraspHours, 2, '0', STR_PAD_LEFT) ?></span><i>:</i><span data-wg-minutes><?= str_pad((string) $wintergraspMinutes, 2, '0', STR_PAD_LEFT) ?></span><i>:</i><span data-wg-seconds><?= str_pad((string) $wintergraspRemainder, 2, '0', STR_PAD_LEFT) ?></span>
       </div>
     <?php else: ?>
       <div class="wintergrasp-unavailable-value">--:--:--</div>
-      <span class="wintergrasp-clock-legend"><?= $isEnglish ? 'Realm connection required' : 'Se necesita conexión con el reino' ?></span>
+      <span class="wintergrasp-clock-legend"><?= 'Se necesita conexión con el reino' ?></span>
     <?php endif; ?>
   </div>
   <div class="wintergrasp-note">
     <span aria-hidden="true">⚔</span>
-    <p><?php if (!$wintergraspAvailable): ?><?= $isEnglish ? 'The realm has not provided Wintergrasp timer data yet.' : 'El reino todavía no ha proporcionado los datos del temporizador.' ?><?php elseif ($wintergraspInBattle): ?><?= $isEnglish ? 'The battlefield is active in Northrend.' : 'El campo de batalla está activo en Rasganorte.' ?><?php else: ?><?= $isEnglish ? 'Get your character ready for the next fight.' : 'Prepara a tu personaje para el próximo combate.' ?><?php endif; ?></p>
+    <p><?php if (!$wintergraspAvailable): ?><?= 'El reino todavía no ha proporcionado los datos del temporizador.' ?><?php elseif ($wintergraspInBattle): ?><?= 'El campo de batalla está activo en Rasganorte.' ?><?php else: ?><?= 'Prepara a tu personaje para el próximo combate.' ?><?php endif; ?></p>
   </div>
 </section>
 <section class="stats-grid">
