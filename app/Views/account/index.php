@@ -37,8 +37,8 @@ $passwordMaxLength = 16;
         <div class="account-main">
             <?php if ($activeTab === 'perfil'): ?>
             <section class="account-profile-hero panel" aria-label="Perfil de jugador">
-                <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo">
-                    <?php if (!empty($avatarUrl)): ?><img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) $displayName, 0, 1)) ?></span><?php endif; ?>
+                <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo" id="yaniel-profile-avatar-wrap">
+                    <?php if (!empty($avatarUrl)): ?><img id="yaniel-profile-avatar-img" width="128" height="128" src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) $displayName, 0, 1)) ?></span><?php endif; ?>
                 </div></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
                 <div class="account-profile-copy"><span class="account-eyebrow">PERFIL DEL JUGADOR</span><h2><?= Http::escape($displayName) ?></h2>
                     <p>Esta es tu foto de perfil. Puedes subir una imagen nueva cuando quieras.</p>
