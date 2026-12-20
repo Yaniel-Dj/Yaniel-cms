@@ -36,6 +36,7 @@
 .online-status i{width:7px;height:7px}
 .online-muted,.online-limit-note{color:var(--muted);font-size:11px}
 .online-limit-note{margin:12px 0 0}
+.online-location-note{margin:10px 0 0;color:var(--muted);font-size:10px}
 .online-empty{display:grid;justify-items:center;text-align:center;padding:38px 12px}
 .online-empty>span{display:grid;width:56px;height:56px;place-items:center;border:1px solid rgba(231,189,84,.24);border-radius:16px;background:rgba(231,189,84,.08);color:var(--gold);font-size:25px}
 .online-empty h3{margin:14px 0 4px;color:#e6edf7}
