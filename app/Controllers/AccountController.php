@@ -114,30 +114,6 @@ final class AccountController
         Http::redirect('/cuenta?tab=perfil');
     }
 
-    public function frameAction(): void
-    {
-        Guard::login();
-        Guard::post();
-
-        $allowedFrames = ['marco-bronce', 'marco-arcano', 'marco-legendario', 'marco-esmeralda', 'marco-escarcha', 'marco-sombra'];
-        $frame = (string) ($_POST['avatar_frame'] ?? '');
-        if (!in_array($frame, $allowedFrames, true)) {
-            Flash::set('error', 'El marco seleccionado no es válido.');
-            Http::redirect('/cuenta?tab=perfil');
-        }
-
-        try {
-            (new AccountProfileRepository())->saveFrame((int) Auth::id(), $frame === 'ninguno' ? '' : $frame);
-            Flash::set('success', 'Marco de perfil actualizado.');
-            $this->logSecurity((int) Auth::id(), 'profile_update', 'success', 'Marco de perfil actualizado.');
-        } catch (Throwable $error) {
-            error_log('[account:frame] ' . $error->getMessage());
-            Flash::set('error', 'No se pudo guardar el marco de perfil.');
-        }
-        Http::redirect('/cuenta?tab=perfil');
-    }
-
-
     public function avatarImageAction(): void
     {
         Guard::login();
@@ -194,34 +170,6 @@ final class AccountController
         Http::redirect('/cuenta?tab=perfil');
     }
 
-    public function emailAction(): void
-    {
-        Guard::login();
-        Guard::post();
-
-        try {
-            [$ok, $message] = (new AccountService())->changeEmail(
-                (int) Auth::id(),
-                (string) ($_POST['new_email'] ?? ''),
-                (string) ($_POST['current_password'] ?? '')
-            );
-        } catch (Throwable $error) {
-            error_log('[account:email] ' . $error->getMessage());
-            $ok = false;
-            $message = 'No se pudo actualizar el correo. Comprueba la configuración de la base de datos.';
-        }
-
-        if ($ok) {
-            try {
-                (new AccountSecurityLogRepository())->record((int) Auth::id(), 'email_change', 'success', 'Correo electrónico actualizado.');
-            } catch (Throwable $logError) {
-                error_log('[account:security-log] ' . $logError->getMessage());
-            }
-        }
-        Flash::set($ok ? 'success' : 'error', (string) $message);
-        Http::redirect('/cuenta?tab=seguridad');
-    }
-
     public function index(): void
     {
         Guard::login();
@@ -232,7 +180,6 @@ final class AccountController
         $raffle = null;
         $participants = [];
         $avatar = null;
-        $avatarFrame = 'marco-legendario';
         $avatarUrl = null;
         $displayName = (string) Auth::username();
         $profileLanguage = 'es';
@@ -241,14 +188,11 @@ final class AccountController
         try {
             $profileRepository = new AccountProfileRepository();
             $avatar = $profileRepository->avatarFor($accountId);
-            $avatarFrame = $profileRepository->frameFor($accountId);
             $displayName = $profileRepository->displayNameFor($accountId) ?? $displayName;
             $profileLanguage = $profileRepository->languageFor($accountId);
         } catch (Throwable $error) {
             error_log('[account:profile] ' . $error->getMessage());
         }
-        $allowedFrames = ['marco-bronce', 'marco-arcano', 'marco-legendario', 'marco-esmeralda', 'marco-escarcha', 'marco-sombra'];
-        if (!in_array($avatarFrame, $allowedFrames, true)) $avatarFrame = 'marco-legendario';
 
         // No mostrar URLs rotas: validar nombre y existencia física del archivo antes de exponerlo.
         if (is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $avatar)) {
@@ -317,18 +261,7 @@ final class AccountController
             'accountDetails' => $accountDetails,
             'securityLogs' => $securityLogs,
             'accountId' => $accountId,
-            'accountEmail' => (string) ($accountDetails['email'] ?? ''),
             'accountJoined' => (string) ($accountDetails['joindate'] ?? ''),
-            'avatarFrame' => $avatarFrame,
-            'avatarFrameUrl' => '/assets/images/avatar-frames/' . $avatarFrame . '.svg',
-            'availableAvatarFrames' => [
-                'marco-bronce' => 'Bronce',
-                'marco-arcano' => 'Arcano',
-                'marco-legendario' => 'Legendario',
-                'marco-esmeralda' => 'Esmeralda',
-                'marco-escarcha' => 'Escarcha',
-                'marco-sombra' => 'Sombra',
-            ],
             'purchases' => $purchases,
             'raffle' => $raffle,
             'raffleName' => $raffleName,
