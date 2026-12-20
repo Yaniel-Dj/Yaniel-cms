@@ -249,10 +249,12 @@ final class AccountController
         }
 
         $deadline = $raffle !== null ? strtotime((string) ($raffle['fecha_fin'] ?? '')) : false;
+        $accountCssPath = YANIEL_ROOT . '/assets/css/account.css';
+        $accountCssVersion = is_file($accountCssPath) ? (string) filemtime($accountCssPath) : '1';
 
         View::render('account/index', [
             'pageTitle' => Translator::t('my_account'),
-            'pageStylesheets' => ['/assets/css/account.css'],
+            'pageStylesheets' => ['/assets/css/account.css?v=' . $accountCssVersion],
             'pageScripts' => ['/assets/js/account.js'],
             'characters' => $characters,
             'avatarUrl' => $avatarUrl,
