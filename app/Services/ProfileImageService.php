@@ -38,7 +38,10 @@ final class ProfileImageService
             throw new RuntimeException('El archivo no contiene una imagen válida.');
         }
         [$width, $height] = $info;
-        if ($width < 1 || $height < 1 || $width > 8192 || $height > 8192 || $width * $height > 24000000) {
+        if ($width < 128 || $height < 128) {
+            throw new RuntimeException('La imagen debe tener al menos 128 x 128 píxeles, como el formato de perfil de BlizzCMS.');
+        }
+        if ($width > 8192 || $height > 8192 || $width * $height > 24000000) {
             throw new RuntimeException('La imagen tiene dimensiones demasiado grandes.');
         }
 
@@ -53,13 +56,13 @@ final class ProfileImageService
             throw new RuntimeException('No se pudo procesar la imagen. Comprueba que GD admita el formato.');
         }
 
-        $canvas = imagecreatetruecolor(256, 256);
+        $canvas = imagecreatetruecolor(128, 128);
         $background = imagecolorallocate($canvas, 12, 20, 32);
         imagefill($canvas, 0, 0, $background);
         $crop = min($width, $height);
         $sourceX = (int) (($width - $crop) / 2);
         $sourceY = (int) (($height - $crop) / 2);
-        imagecopyresampled($canvas, $source, 0, 0, $sourceX, $sourceY, 256, 256, $crop, $crop);
+        imagecopyresampled($canvas, $source, 0, 0, $sourceX, $sourceY, 128, 128, $crop, $crop);
         imagedestroy($source);
 
         $directory = $this->directory();
