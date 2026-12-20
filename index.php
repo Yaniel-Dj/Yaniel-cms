@@ -30,8 +30,6 @@ $router->get('/cuenta/avatar', [$account, 'avatarImageAction']);
 $router->post('/cuenta/accion', [$account, 'action']);
 $router->post('/cuenta/perfil', [$account, 'avatarAction']);
 $router->post('/cuenta/datos', [$account, 'profileAction']);
-$router->post('/cuenta/correo', [$account, 'emailAction']);
-$router->post('/cuenta/marco', [$account, 'frameAction']);
 $router->get('/tienda', [$shop, 'index']);
 $router->post('/tienda/comprar', [$shop, 'purchase']);
 $router->get('/rifa', [$raffle, 'index']);
