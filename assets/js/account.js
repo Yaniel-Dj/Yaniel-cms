@@ -105,8 +105,15 @@
             let image = preview.querySelector('img');
             if (!image) {
                 image = document.createElement('img');
+                image.id = 'yaniel-profile-avatar-img';
+                image.width = 128;
+                image.height = 128;
                 image.alt = 'Vista previa de la foto de perfil';
                 preview.replaceChildren(image);
+            } else {
+                image.id = 'yaniel-profile-avatar-img';
+                image.width = 128;
+                image.height = 128;
             }
 
             image.src = previewUrl;
