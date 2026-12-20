@@ -42,7 +42,7 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <nav class="main-nav" aria-label="<?= Http::escape($lang === 'en' ? 'Main navigation' : 'Navegación principal') ?>">
     <a href="/noticias"><?= $navIcon('newspaper') ?><span>Noticias</span></a><a href="/reglas"><?= $navIcon('scroll') ?><span>Reglas</span></a><a href="/guias"><?= $navIcon('book-open') ?><span>Guías</span></a><a href="/facciones"><?= $navIcon('users') ?><span>Facciones</span></a><a href="/ranking"><?= $navIcon('trophy') ?><span>Ranking</span></a><a href="/sanciones"><?= $navIcon('ban') ?><span>Sanciones</span></a><a href="/armeria"><?= $navIcon('shield') ?><span>Armería</span></a><a href="/profesiones"><?= $navIcon('briefcase') ?><span>Profesiones</span></a>
     <?php if(Auth::check()): ?>
-      <a href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a><a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a><a href="/rifa"><?= $navIcon('ticket') ?><span>Rifa</span></a><a href="/canjear"><?= $navIcon('ticket') ?><span>Canjear</span></a>
+      <a href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a><a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a>
       <?php if(Auth::isAdmin()): ?><a class="gm-link" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a><?php endif; ?>
     <?php endif; ?>
   </nav>
