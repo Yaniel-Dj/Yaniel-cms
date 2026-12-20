@@ -160,18 +160,24 @@ final class AccountController
         Guard::post();
 
         $displayName = trim((string) ($_POST['display_name'] ?? ''));
+        $language = (string) ($_POST['language'] ?? 'es');
         if (mb_strlen($displayName) < 3 || mb_strlen($displayName) > 24
             || !preg_match('/^[\\p{L}\\p{N} _.-]+$/u', $displayName)) {
             Flash::set('error', 'El nombre público debe tener entre 3 y 24 caracteres y solo puede contener letras, números, espacios, punto, guion o guion bajo.');
             Http::redirect('/cuenta?tab=perfil');
         }
+        if (!in_array($language, ['es', 'en'], true)) {
+            Flash::set('error', 'El idioma seleccionado no es válido.');
+            Http::redirect('/cuenta?tab=perfil');
+        }
 
         try {
-            (new AccountProfileRepository())->saveDisplayName((int) Auth::id(), $displayName);
+            (new AccountProfileRepository())->saveProfile((int) Auth::id(), $displayName, $language);
+            $_SESSION['lang'] = $language;
             Flash::set('success', 'Tu perfil se ha actualizado correctamente.');
         } catch (Throwable $error) {
             error_log('[account:profile-save] ' . $error->getMessage());
-            Flash::set('error', 'No se pudo guardar el nombre público. Comprueba que ejecutaste la migración 007.');
+            Flash::set('error', 'No se pudo guardar el perfil. Comprueba que ejecutaste las migraciones 007 y 008.');
         }
         Http::redirect('/cuenta?tab=perfil');
     }
@@ -210,12 +216,14 @@ final class AccountController
         $avatarFrame = 'marco-legendario';
         $avatarUrl = null;
         $displayName = (string) Auth::username();
+        $profileLanguage = 'es';
         $accountDetails = [];
         try {
             $profileRepository = new AccountProfileRepository();
             $avatar = $profileRepository->avatarFor($accountId);
             $avatarFrame = $profileRepository->frameFor($accountId);
             $displayName = $profileRepository->displayNameFor($accountId) ?? $displayName;
+            $profileLanguage = $profileRepository->languageFor($accountId);
         } catch (Throwable $error) {
             error_log('[account:profile] ' . $error->getMessage());
         }
@@ -279,6 +287,7 @@ final class AccountController
             'characters' => $characters,
             'avatarUrl' => $avatarUrl,
             'displayName' => $displayName,
+            'profileLanguage' => $profileLanguage,
             'accountDetails' => $accountDetails,
             'accountId' => $accountId,
             'accountEmail' => (string) ($accountDetails['email'] ?? ''),
