@@ -16,14 +16,14 @@ Portal web para reinos **World of Warcraft: Wrath of the Lich King 3.3.5a**, des
 ### Personajes, juego y comunidad
 - Listado de personajes, facciones, rankings, sanciones públicas, perfiles y armería 2D.
 - Armería con equipo, nivel de objeto, estadísticas y reputaciones.
-- Guías de profesiones WotLK 1–450 en español e inglés.
+- Guías de profesiones WotLK 1–450 en español.
 - Temporizador de Conquista del Invierno basado en los estados de batalla guardados por AzerothCore.
 - Tienda con pago en oro del personaje desconectado, entrega por correo mediante SOAP y gestión de reembolso cuando se confirma un fallo de entrega.
 - Canje de códigos por oro u objetos y sistema de rifas.
 
 ### Panel GM
 - Gestión de artículos e imágenes de la tienda.
-- Noticias y reglas en español e inglés.
+- Noticias, reglas y guías en español. La interfaz y el contenido del sitio se ofrecen únicamente en español.
 - Búsqueda y moderación de cuentas y personajes.
 - Gestión de rangos GM, baneos, códigos de canje y rifas.
 - Catálogo y administración de monturas.
