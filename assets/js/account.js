@@ -50,7 +50,7 @@
             if (profileImage.complete && profileImage.naturalWidth === 0) showFallback();
         }
 
-        const headerImage = document.querySelector('.header-avatar-inner img');
+        const headerImage = document.querySelector('.header-avatar-round img');
         if (headerImage) {
             const showHeaderFallback = () => {
                 const username = document.querySelector('.signed-user')?.textContent?.trim() || '?';
@@ -132,37 +132,10 @@
         window.addEventListener('pagehide', revokePreview, { once: true });
     };
 
-    const initFrameSelector = () => {
-        const options = document.querySelectorAll('.account-frame-option');
-        if (!options.length) return;
-
-        const updateSelected = () => {
-            options.forEach((option) => {
-                const radio = option.querySelector('input[type="radio"]');
-                option.classList.toggle('selected', Boolean(radio && radio.checked));
-            });
-        };
-
-        options.forEach((option) => {
-            const radio = option.querySelector('input[type="radio"]');
-            if (radio) radio.addEventListener('change', updateSelected);
-            option.addEventListener('click', (event) => {
-                if (event.target.closest('input[type="radio"]')) return;
-                if (radio && !radio.disabled) {
-                    radio.checked = true;
-                    radio.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            });
-        });
-
-        updateSelected();
-    };
-
     const init = () => {
         initCountdown();
         initAvatarImageFallback();
         initAvatarPreview();
-        initFrameSelector();
     };
 
     if (document.readyState === 'loading') {
