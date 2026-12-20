@@ -74,7 +74,7 @@ $passwordMaxLength = 16;
                     <label for="display_name">Nombre público</label>
                     <input type="text" id="display_name" name="display_name" value="<?= Http::escape($displayName) ?>" minlength="3" maxlength="24" autocomplete="nickname" required>
                     <div class="account-readonly-grid">
-                        <div><small>Usuario de juego</small><strong><?= Http::escape(\\Yaniel\\Core\\Auth::username()) ?></strong></div>
+                        <div><small>Usuario de juego</small><strong><?= Http::escape(\Yaniel\Core\Auth::username()) ?></strong></div>
                         <div><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></div>
                     </div>
                     <button class="button button-gold" type="submit">Guardar datos del perfil</button>
@@ -84,7 +84,7 @@ $passwordMaxLength = 16;
             <section class="seccion-cuenta<?= $activeTab === 'inicio' ? ' activa' : '' ?>" id="inicio">
                 <div class="account-welcome-panel"><div><span class="account-eyebrow">PANEL DE JUGADOR</span><h2>Bienvenido, <?= Http::escape($displayName) ?></h2><p>Este es el resumen de tu cuenta de Yaniel. Desde el menú puedes administrar el perfil, la seguridad y tus personajes.</p></div><div class="account-welcome-mark">✦</div></div>
                 <div class="account-overview-grid">
-                    <article><small>Usuario de juego</small><strong><?= Http::escape(\\Yaniel\\Core\\Auth::username()) ?></strong></article>
+                    <article><small>Usuario de juego</small><strong><?= Http::escape(\Yaniel\Core\Auth::username()) ?></strong></article>
                     <article><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></article>
                     <article><small>Correo registrado</small><strong><?= $accountEmail !== '' ? Http::escape($accountEmail) : 'Sin configurar' ?></strong></article>
                     <article><small>Fecha de registro</small><strong><?= $accountJoinedTime !== false ? date('d/m/Y', $accountJoinedTime) : 'No disponible' ?></strong></article>
