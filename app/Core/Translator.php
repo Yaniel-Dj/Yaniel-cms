@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Yaniel\Core;
+
+use Yaniel\Models\AccountProfileRepository;
+use Throwable;
+
 final class Translator
 {
     private const STRINGS = [
@@ -17,8 +21,8 @@ final class Translator
 
         if (!isset($_SESSION['lang']) && Auth::check()) {
             try {
-                $_SESSION['lang'] = (new \\Yaniel\\Models\\AccountProfileRepository())->languageFor((int) Auth::id());
-            } catch (\\Throwable $error) {
+                $_SESSION['lang'] = (new AccountProfileRepository())->languageFor((int) Auth::id());
+            } catch (Throwable $error) {
                 error_log('[translator:profile-language] ' . $error->getMessage());
                 $_SESSION['lang'] = 'es';
             }
