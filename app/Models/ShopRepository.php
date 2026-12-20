@@ -4,7 +4,7 @@ namespace Yaniel\Models;
 use Yaniel\Core\Database;
 final class ShopRepository
 {
-    public function categories(): array { return Database::connection('shop')->query('SELECT id,nombre,nombre_en,slug FROM web_shop_categories ORDER BY id')->fetchAll(); }
+    public function categories(): array { return Database::connection('shop')->query('SELECT id,nombre,slug FROM web_shop_categories ORDER BY id')->fetchAll(); }
     public function items(?int $categoryId = null): array
     {
         if ($categoryId !== null) { $stmt=Database::connection('shop')->prepare('SELECT * FROM web_shop_items WHERE activo=1 AND categoria_id=? ORDER BY id DESC'); $stmt->execute([$categoryId]); return $stmt->fetchAll(); }
