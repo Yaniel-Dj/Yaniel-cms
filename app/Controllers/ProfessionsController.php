@@ -11,9 +11,7 @@ final class ProfessionsController
 {
     public function index(): void
     {
-        $lang = Translator::lang();
-        $isEnglish = $lang === 'en';
-        $catalog = ProfessionRepository::catalog($lang);
+        $catalog = ProfessionRepository::catalog('es');
         $repository = new ProfessionRepository();
 
         $professionId = isset($_GET['profesion']) && ctype_digit((string) $_GET['profesion'])
@@ -83,8 +81,8 @@ final class ProfessionsController
 
         View::render('professions/index', [
             'pageTitle' => $selectedCharacter !== null
-                ? (($isEnglish ? 'Professions - ' : 'Profesiones - ') . $selectedCharacter['name'])
-                : ($isEnglish ? 'Character professions' : 'Profesiones de personajes'),
+                ? ('Profesiones - ' . $selectedCharacter['name'])
+                : 'Profesiones de personajes',
             'pageStylesheets' => ['/assets/css/armory.css', '/assets/css/professions.css'],
             'professionCatalog' => $catalog,
             'professionCounts' => $counts,
@@ -102,7 +100,6 @@ final class ProfessionsController
             'professionBackUrl' => $backUrl,
             'professionDatabaseError' => $databaseError,
             'flash' => Flash::take(),
-            'lang' => $lang,
         ]);
     }
 }
