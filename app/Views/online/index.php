@@ -65,6 +65,7 @@ $totalOnline = (int) ($onlineStats['total'] ?? 0);
             </tbody>
           </table>
         </div>
+        <p class="online-location-note"><?= 'La ubicación se basa en la última zona guardada por el servidor del juego.' ?></p>
         <?php if ($totalOnline > count($onlineCharacters)): ?><p class="online-limit-note"><?= 'Mostrando los primeros 200 personajes conectados.' ?></p><?php endif; ?>
       <?php endif; ?>
     </section>
