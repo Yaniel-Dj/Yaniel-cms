@@ -12,9 +12,45 @@ final class AccountRepository
     }
     public function findById(int $id): ?array
     {
-        $stmt = Database::connection('auth')->prepare('SELECT id, username, salt, verifier FROM account WHERE id = ? LIMIT 1');
+        $pdo = Database::connection('auth');
+        $columns = \\Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account');
+        $fields = ['id', 'username', 'salt', 'verifier'];
+        foreach (['email', 'joindate', 'locked', 'last_login'] as $optional) {
+            if (isset($columns[$optional])) {
+                $fields[] = $optional;
+            }
+        }
+        $select = implode(', ', array_map(static fn(string $field): string => '`' . $field . '`', $fields));
+        $stmt = $pdo->prepare('SELECT ' . $select . ' FROM account WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
-        return $stmt->fetch() ?: null;
+        $account = $stmt->fetch();
+        return $account ?: null;
+    }
+
+    public function emailExists(string $email, int $exceptAccountId): bool
+    {
+        $pdo = Database::connection('auth');
+        $columns = \\Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account');
+        if (!isset($columns['email'])) {
+            throw new \\RuntimeException('La tabla account no dispone del campo email.');
+        }
+        $stmt = $pdo->prepare('SELECT 1 FROM account WHERE LOWER(email) = LOWER(?) AND id <> ? LIMIT 1');
+        $stmt->execute([$email, $exceptAccountId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function updateEmail(int $accountId, string $email): void
+    {
+        $pdo = Database::connection('auth');
+        $columns = \\Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account');
+        if (!isset($columns['email'], $columns['id'])) {
+            throw new \\RuntimeException('La tabla account no dispone de los campos necesarios para cambiar el correo.');
+        }
+        $stmt = $pdo->prepare('UPDATE account SET `' . $columns['email'] . '` = ? WHERE `' . $columns['id'] . '` = ?');
+        $stmt->execute([$email, $accountId]);
+        if ($stmt->rowCount() > 1) {
+            throw new \\RuntimeException('La actualización del correo no devolvió un resultado válido.');
+        }
     }
     public function updateVerifier(int $id, string $salt, string $verifier): void
     {
