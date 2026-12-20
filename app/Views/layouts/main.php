@@ -1,7 +1,6 @@
 <?php
 use Yaniel\Core\{Auth,Csrf,Http,Translator};
 use Yaniel\Models\AccountProfileRepository;
-$lang=Translator::lang();
 $flash=$flash??null;
 $siteJsFile=dirname(__DIR__,3).'/assets/js/site.js';
 $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
@@ -23,7 +22,7 @@ if(Auth::check()){
 $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg#'.Http::escape($name).'"></use></svg>';
 ?>
 <!doctype html>
-<html lang="<?= Http::escape($lang) ?>">
+<html lang="es">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
@@ -40,7 +39,7 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
 <body>
 <header class="site-header">
   <a class="brand" href="/">YANIEL <span>CMS</span></a>
-  <nav class="main-nav" aria-label="<?= Http::escape($lang === 'en' ? 'Main navigation' : 'Navegación principal') ?>">
+  <nav class="main-nav" aria-label="Navegación principal">
     <a href="/noticias"><?= $navIcon('newspaper') ?><span>Noticias</span></a><a href="/reglas"><?= $navIcon('scroll') ?><span>Reglas</span></a><a href="/guias"><?= $navIcon('book-open') ?><span>Guías</span></a><a href="/facciones"><?= $navIcon('users') ?><span>Facciones</span></a><a href="/ranking"><?= $navIcon('trophy') ?><span>Ranking</span></a><a href="/sanciones"><?= $navIcon('ban') ?><span>Sanciones</span></a><a href="/armeria"><?= $navIcon('shield') ?><span>Armería</span></a><a href="/profesiones"><?= $navIcon('briefcase') ?><span>Profesiones</span></a>
     <?php if(Auth::check()): ?>
       <a href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a><a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a>
@@ -48,7 +47,6 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
     <?php endif; ?>
   </nav>
   <div class="header-actions">
-    <a class="lang" href="?lang=es" aria-label="Español"><?= $navIcon('languages') ?><span>ES</span></a><a class="lang" href="?lang=en" aria-label="English"><span>EN</span></a>
     <?php if(Auth::check()): ?><span class="header-avatar-round"><?php if($avatarUrl): ?><img id="yaniel-header-avatar-img" width="32" height="32" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil"><?php else: ?><span class="header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span><?php endif; ?></span><span class="signed-user"><?= Http::escape($displayName) ?></span><form method="post" action="/logout" class="inline-form"><?= Csrf::field() ?><button class="button button-small button-danger" type="submit"><?= $navIcon('log-out') ?><span>Salir</span></button></form><?php endif; ?>
   </div>
 </header>
