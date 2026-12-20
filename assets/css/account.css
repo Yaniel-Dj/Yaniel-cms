@@ -188,3 +188,85 @@
     .account-frame-thumb { width:38px; height:38px; }
     .account-frame-thumb:before { width:26px; height:26px; }
 }
+
+
+/* Ajuste definitivo del selector de marcos y del editor de perfil (inspirado en BlizzCMS). */
+.account-frame-panel{padding:14px!important}
+.account-frame-options{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:7px!important;
+  align-items:start;
+}
+.account-frame-option{
+  width:100%!important;
+  min-width:0!important;
+  min-height:62px!important;
+  padding:6px 3px!important;
+  gap:3px!important;
+  overflow:hidden!important;
+}
+.account-frame-thumb{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+}
+.account-frame-thumb:before{
+  width:21px!important;
+  height:21px!important;
+}
+.account-frame-thumb img{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:30px!important;
+  height:30px!important;
+  max-width:30px!important;
+  max-height:30px!important;
+  object-fit:contain!important;
+}
+.account-frame-name{font-size:9px!important;line-height:1.15!important}
+.account-frame-check{right:2px!important;top:2px!important}
+.account-avatar-photo{position:relative;flex:0 0 76px}
+.account-avatar-photo img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+}
+.account-file-button{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:8px 13px;
+  border:1px solid rgba(212,175,55,.45);
+  border-radius:8px;
+  background:rgba(212,175,55,.1);
+  color:#f1d38a;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+.account-file-button input[type=file]{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+.account-avatar-preview-note{flex-basis:100%;margin-top:5px}
+@media(max-width:900px){
+  .account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:650px){
+  .account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .account-frame-option{min-height:58px!important}
+  .account-frame-thumb,.account-frame-thumb img{width:27px!important;height:27px!important;max-width:27px!important;max-height:27px!important}
+  .account-frame-thumb:before{width:19px!important;height:19px!important}
+}
