@@ -32,6 +32,7 @@ $passwordMaxLength = 16;
             <div class="account-sidebar-foot">Tu aventura continúa.</div>
         </aside>
         <div class="account-main">
+            <?php if ($activeTab === 'perfil'): ?>
             <section class="account-profile-hero panel" aria-label="Perfil de jugador">
                 <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo">
                     <?php if (!empty($avatarUrl)): ?><img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) \Yaniel\Core\Auth::username(), 0, 1)) ?></span><?php endif; ?>
@@ -61,6 +62,7 @@ $passwordMaxLength = 16;
                     </div><button class="button button-gold" type="submit">Aplicar marco seleccionado</button>
                 </form>
             </section>
+            <?php endif; ?>
             <section class="seccion-cuenta<?= $activeTab === 'perfil' ? ' activa' : '' ?>" id="perfil">
                 <div class="account-welcome-panel"><div><span class="account-eyebrow">TU CUENTA, TU AVENTURA</span><h2>Bienvenido a tu centro de jugador</h2><p>Desde aquí puedes gestionar tus personajes, proteger tu cuenta y consultar tus movimientos en el reino.</p></div><div class="account-welcome-mark">✦</div></div>
                 <div class="account-shortcuts"><a href="/cuenta?tab=personajes"><strong><?= count($characters) ?></strong><span>Personajes</span></a><a href="/profesiones"><strong>⚒</strong><span>Profesiones</span></a><a href="/armeria"><strong>♜</strong><span>Armería</span></a><a href="/cuenta?tab=historial"><strong><?= count($purchases) ?></strong><span>Compras recientes</span></a></div>
