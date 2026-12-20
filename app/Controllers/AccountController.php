@@ -98,12 +98,14 @@ final class AccountController
                 $old = $profiles->removeAvatar($accountId);
                 $images->delete($old);
                 Flash::set('success', 'Foto de perfil eliminada.');
+                (new AccountSecurityLogRepository())->record($accountId, 'profile_update', 'success', 'Foto de perfil eliminada.');
             } elseif ($action === 'upload') {
                 $new = $images->save($_FILES['avatar'] ?? []);
                 $old = $profiles->avatarFor($accountId);
                 $profiles->saveAvatar($accountId, $new);
                 if ($old !== $new) $images->delete($old);
                 Flash::set('success', 'Foto de perfil actualizada.');
+                (new AccountSecurityLogRepository())->record($accountId, 'profile_update', 'success', 'Foto de perfil actualizada.');
             } else { throw new \RuntimeException('Acción de foto no válida.'); }
         } catch (Throwable $error) {
             error_log('[account:avatar] ' . $error->getMessage());
@@ -127,6 +129,7 @@ final class AccountController
         try {
             (new AccountProfileRepository())->saveFrame((int) Auth::id(), $frame === 'ninguno' ? '' : $frame);
             Flash::set('success', 'Marco de perfil actualizado.');
+            (new AccountSecurityLogRepository())->record((int) Auth::id(), 'profile_update', 'success', 'Marco de perfil actualizado.');
         } catch (Throwable $error) {
             error_log('[account:frame] ' . $error->getMessage());
             Flash::set('error', 'No se pudo guardar el marco de perfil.');
@@ -182,6 +185,7 @@ final class AccountController
         try {
             (new AccountProfileRepository())->saveProfile((int) Auth::id(), $displayName, $language);
             $_SESSION['lang'] = $language;
+            (new AccountSecurityLogRepository())->record((int) Auth::id(), 'profile_update', 'success', 'Nombre público o idioma del perfil actualizado.');
             Flash::set('success', 'Tu perfil se ha actualizado correctamente.');
         } catch (Throwable $error) {
             error_log('[account:profile-save] ' . $error->getMessage());
