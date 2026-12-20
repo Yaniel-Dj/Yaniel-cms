@@ -533,3 +533,70 @@
 @media(max-width:380px){
   .account-overview-grid{grid-template-columns:1fr}
 }
+
+/* Avatar del perfil siguiendo el formato de BlizzCMS: 128x128 y circular. */
+.account-profile-art .account-avatar-stage{
+  display:block!important;
+  width:128px!important;
+  height:128px!important;
+  min-width:128px!important;
+  min-height:128px!important;
+  flex:0 0 128px!important;
+}
+#yaniel-profile-avatar-wrap{
+  position:relative!important;
+  display:block!important;
+  width:128px!important;
+  height:128px!important;
+  min-width:128px!important;
+  min-height:128px!important;
+  max-width:128px!important;
+  max-height:128px!important;
+  flex:0 0 128px!important;
+  overflow:hidden!important;
+  padding:0!important;
+  margin:0!important;
+  border:3px solid rgba(218,181,91,.78)!important;
+  border-radius:50%!important;
+  background:#071321!important;
+  box-shadow:0 0 0 3px rgba(218,181,91,.1),0 8px 22px rgba(0,0,0,.32)!important;
+  aspect-ratio:1/1!important;
+  box-sizing:border-box!important;
+}
+#yaniel-profile-avatar-wrap #yaniel-profile-avatar-img{
+  display:block!important;
+  position:static!important;
+  width:122px!important;
+  height:122px!important;
+  min-width:122px!important;
+  min-height:122px!important;
+  max-width:122px!important;
+  max-height:122px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  float:none!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#yaniel-profile-avatar-wrap>span{
+  display:grid!important;
+  place-items:center!important;
+  width:122px!important;
+  height:122px!important;
+  border-radius:50%!important;
+  font-size:42px!important;
+}
+@media(max-width:650px){
+  .account-profile-art .account-avatar-stage{
+    width:128px!important;height:128px!important;
+    min-width:128px!important;min-height:128px!important;
+  }
+  #yaniel-profile-avatar-wrap{
+    width:128px!important;height:128px!important;
+    min-width:128px!important;min-height:128px!important;
+  }
+}
