@@ -52,26 +52,6 @@ $passwordMaxLength = 16;
                     </div><small class="account-upload-hint">JPG, PNG, WEBP o GIF · Máximo 5 MB · Se guarda en tu servidor.</small>
                 </div>
             </section>
-            <section class="account-profile-details panel">
-                <div class="account-section-heading">
-                    <div><span class="account-eyebrow">DATOS DE JUGADOR</span><h2>Información del perfil</h2><p>El nombre público es el que se mostrará en la web. Tu usuario de juego no cambia.</p></div>
-                </div>
-                <form method="post" action="/cuenta/datos" class="form account-details-form">
-                    <?= Csrf::field() ?>
-                    <label for="display_name">Nombre público</label>
-                    <input type="text" id="display_name" name="display_name" value="<?= Http::escape($displayName) ?>" minlength="3" maxlength="24" autocomplete="nickname" required>
-                    <label for="profile_language">Idioma</label>
-                    <select id="profile_language" name="language" required>
-                        <option value="es" <?= $profileLanguage === 'es' ? 'selected' : '' ?>>Español</option>
-                        <option value="en" <?= $profileLanguage === 'en' ? 'selected' : '' ?>>English</option>
-                    </select>
-                    <div class="account-readonly-grid">
-                        <div><small>Usuario de juego</small><strong><?= Http::escape(\Yaniel\Core\Auth::username()) ?></strong></div>
-                        <div><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></div>
-                    </div>
-                    <button class="button button-gold" type="submit">Guardar datos del perfil</button>
-                </form>
-            </section>
             <?php endif; ?>
             <section class="seccion-cuenta<?= $activeTab === 'inicio' ? ' activa' : '' ?>" id="inicio">
                 <div class="account-welcome-panel"><div><span class="account-eyebrow">PANEL DE JUGADOR</span><h2>Bienvenido, <?= Http::escape($displayName) ?></h2><p>Este es el resumen de tu cuenta de Yaniel. Desde el menú puedes administrar el perfil, la seguridad y tus personajes.</p></div><div class="account-welcome-mark">✦</div></div>
