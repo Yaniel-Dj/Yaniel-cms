@@ -148,6 +148,39 @@ $passwordMaxLength = 16;
             <a class="button button-gold" href="/cuenta?tab=password">Cambiar contraseña</a>
         </article>
         <p class="account-security-note">El cambio de correo se guarda en la base de autenticación del reino y requiere verificar la contraseña actual.</p>
+        <section class="account-security-activity panel">
+            <div class="account-section-heading"><div><span class="account-eyebrow">SEGUIMIENTO</span><h2>Actividad de seguridad</h2><p>Últimos accesos y cambios realizados en tu cuenta.</p></div></div>
+            <?php if (empty($securityLogs)): ?>
+                <div class="empty">Todavía no hay actividad registrada.</div>
+            <?php else: ?>
+                <div class="account-security-table-wrap">
+                    <table class="account-security-table">
+                        <thead><tr><th>Fecha</th><th>Estado</th><th>Actividad</th><th>Dirección IP</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($securityLogs as $securityLog): ?>
+                            <?php
+                                $securityDate = !empty($securityLog['created_at']) ? strtotime((string) $securityLog['created_at']) : false;
+                                $securityEvents = [
+                                    'login' => 'Inicio de sesión',
+                                    'logout' => 'Cierre de sesión',
+                                    'email_change' => 'Cambio de correo',
+                                    'password_change' => 'Cambio de contraseña',
+                                    'profile_update' => 'Actualización del perfil',
+                                ];
+                                $securityStatusOk = ($securityLog['status'] ?? '') === 'success';
+                            ?>
+                            <tr>
+                                <td><?= $securityDate !== false ? date('d/m/Y H:i', $securityDate) : '—' ?></td>
+                                <td><span class="account-log-status<?= $securityStatusOk ? ' ok' : ' failed' ?>"><?= $securityStatusOk ? 'Correcto' : 'Fallido' ?></span></td>
+                                <td><strong><?= Http::escape($securityEvents[$securityLog['event'] ?? ''] ?? 'Actividad de cuenta') ?></strong><small><?= Http::escape($securityLog['message'] ?? '') ?></small></td>
+                                <td><?= Http::escape($securityLog['ip'] ?? '') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </section>
     </section>
 
     <!-- 2. CAMBIAR CONTRASEÑA -->
