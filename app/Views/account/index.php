@@ -39,9 +39,9 @@ $passwordMaxLength = 16;
             <section class="account-profile-hero panel" aria-label="Perfil de jugador">
                 <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo">
                     <?php if (!empty($avatarUrl)): ?><img src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) $displayName, 0, 1)) ?></span><?php endif; ?>
-                </div><img class="account-avatar-frame-art" src="<?= Http::escape($avatarFrameUrl) ?>" alt=""></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
+                </div></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
                 <div class="account-profile-copy"><span class="account-eyebrow">PERFIL DEL JUGADOR</span><h2><?= Http::escape($displayName) ?></h2>
-                    <p>Esta es tu identidad en Yaniel. Personaliza tu retrato y el marco que verán los demás jugadores.</p>
+                    <p>Esta es tu foto de perfil. Puedes subir una imagen nueva cuando quieras.</p>
                     <div class="account-profile-actions">
                         <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
                             <?= Csrf::field() ?><input type="hidden" name="avatar_action" value="upload">
@@ -51,19 +51,6 @@ $passwordMaxLength = 16;
                         <?php if (!empty($avatarUrl)): ?><form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');"><?= Csrf::field() ?><input type="hidden" name="avatar_action" value="delete"><button class="button button-danger" type="submit">Eliminar</button></form><?php endif; ?>
                     </div><small class="account-upload-hint">JPG, PNG, WEBP o GIF · Máximo 5 MB · Se guarda en tu servidor.</small>
                 </div>
-            </section>
-            <section class="account-frame-panel panel">
-                <div class="account-section-heading"><div><span class="account-eyebrow">PERSONALIZACIÓN</span><h2>Marcos de perfil</h2><p>Elige el marco que acompañará tu avatar en la cabecera y en tu cuenta.</p></div></div>
-                <form method="post" action="/cuenta/marco" class="account-frame-form"><?= Csrf::field() ?>
-                    <div class="account-frame-options">
-                        <?php foreach ($availableAvatarFrames as $frameKey => $frameLabel): ?>
-                            <label class="account-frame-option<?= $avatarFrame === $frameKey ? ' selected' : '' ?>">
-                                <input type="radio" name="avatar_frame" value="<?= Http::escape($frameKey) ?>" <?= $avatarFrame === $frameKey ? 'checked' : '' ?>>
-                                <span class="account-frame-thumb"><img src="/assets/images/avatar-frames/<?= Http::escape($frameKey) ?>.svg" alt=""></span><span class="account-frame-name"><?= Http::escape($frameLabel) ?></span><span class="account-frame-check">✓</span>
-                            </label>
-                        <?php endforeach; ?>
-                    </div><button class="button button-gold" type="submit">Aplicar marco seleccionado</button>
-                </form>
             </section>
             <section class="account-profile-details panel">
                 <div class="account-section-heading">
@@ -81,7 +68,6 @@ $passwordMaxLength = 16;
                     <div class="account-readonly-grid">
                         <div><small>Usuario de juego</small><strong><?= Http::escape(\Yaniel\Core\Auth::username()) ?></strong></div>
                         <div><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></div>
-                        <div><small>Correo electrónico</small><strong><?= $accountEmail !== '' ? Http::escape($accountEmail) : 'Sin configurar' ?> · <a href="/cuenta?tab=seguridad">Editar</a></strong></div>
                     </div>
                     <button class="button button-gold" type="submit">Guardar datos del perfil</button>
                 </form>
@@ -92,7 +78,6 @@ $passwordMaxLength = 16;
                 <div class="account-overview-grid">
                     <article><small>Usuario de juego</small><strong><?= Http::escape(\Yaniel\Core\Auth::username()) ?></strong></article>
                     <article><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></article>
-                    <article><small>Correo registrado</small><strong><?= $accountEmail !== '' ? Http::escape($accountEmail) : 'Sin configurar' ?></strong></article>
                     <article><small>Fecha de registro</small><strong><?= $accountJoinedTime !== false ? date('d/m/Y', $accountJoinedTime) : 'No disponible' ?></strong></article>
                 </div>
                 <div class="account-shortcuts">
@@ -125,29 +110,16 @@ $passwordMaxLength = 16;
         <?php endif; ?>
     </section>
 
-    <!-- Seguridad: dirección de correo y acceso a la gestión de contraseña. -->
+    <!-- Seguridad y actividad de la cuenta. -->
     <section class="seccion-cuenta<?= $activeTab === 'seguridad' ? ' activa' : '' ?>" id="seguridad">
         <div class="account-section-heading">
-            <div><span class="account-eyebrow">PROTECCIÓN DE LA CUENTA</span><h2>Seguridad</h2><p>Gestiona los datos de acceso asociados a tu cuenta del reino.</p></div>
+            <div><span class="account-eyebrow">PROTECCIÓN DE LA CUENTA</span><h2>Seguridad</h2><p>Consulta la actividad reciente y administra la contraseña de tu cuenta.</p></div>
         </div>
-        <article class="account-security-card">
-            <div class="account-security-icon">✉</div>
-            <div class="account-security-copy"><strong>Correo electrónico</strong><span>Correo actual: <?= $accountEmail !== '' ? Http::escape($accountEmail) : 'No configurado' ?></span></div>
-        </article>
-        <form method="post" action="/cuenta/correo" class="form account-form account-email-form">
-            <?= Csrf::field() ?>
-            <label for="new_email">Nuevo correo electrónico</label>
-            <input type="email" id="new_email" name="new_email" value="<?= Http::escape($accountEmail) ?>" maxlength="254" autocomplete="email" required>
-            <label for="current_password_email">Confirma tu contraseña actual</label>
-            <input type="password" id="current_password_email" name="current_password" autocomplete="current-password" required>
-            <button class="button button-gold" type="submit">Actualizar correo</button>
-        </form>
         <article class="account-security-card account-security-password">
             <div class="account-security-icon">♜</div>
             <div class="account-security-copy"><strong>Contraseña de juego</strong><span>El cambio de contraseña de Yaniel mantiene el coste de 500 de oro.</span></div>
             <a class="button button-gold" href="/cuenta?tab=password">Cambiar contraseña</a>
         </article>
-        <p class="account-security-note">El cambio de correo se guarda en la base de autenticación del reino y requiere verificar la contraseña actual.</p>
         <section class="account-security-activity panel">
             <div class="account-section-heading"><div><span class="account-eyebrow">SEGUIMIENTO</span><h2>Actividad de seguridad</h2><p>Últimos accesos y cambios realizados en tu cuenta.</p></div></div>
             <?php if (empty($securityLogs)): ?>
@@ -163,7 +135,7 @@ $passwordMaxLength = 16;
                                 $securityEvents = [
                                     'login' => 'Inicio de sesión',
                                     'logout' => 'Cierre de sesión',
-                                    'email_change' => 'Cambio de correo',
+                                    'email_change' => 'Otro cambio de cuenta',
                                     'password_change' => 'Cambio de contraseña',
                                     'profile_update' => 'Actualización del perfil',
                                 ];
