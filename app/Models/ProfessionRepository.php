@@ -30,12 +30,11 @@ final class ProfessionRepository
 
     public static function catalog(string $language = 'es'): array
     {
-        $language = $language === 'en' ? 'en' : 'es';
-        $catalog = [];
+                $catalog = [];
         foreach (self::CATALOG as $id => $profession) {
             $catalog[$id] = [
                 'id' => $id,
-                'name' => $profession[$language],
+                'name' => $profession['es'],
                 'type' => $profession['type'],
             ];
         }
