@@ -426,3 +426,18 @@
   .account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
   .account-security-card .button{width:100%}
 }
+
+/* Actividad de seguridad del panel de cuenta. */
+.account-security-activity{margin-top:16px;padding:17px;border-color:rgba(212,175,55,.2)}
+.account-security-table-wrap{width:100%;overflow-x:auto;border:1px solid rgba(212,175,55,.13);border-radius:9px}
+.account-security-table{width:100%;min-width:580px;border-collapse:collapse}
+.account-security-table th{padding:10px 12px;color:#e5c36e;background:rgba(212,175,55,.08);font-size:9px;text-align:left;white-space:nowrap}
+.account-security-table td{padding:10px 12px;border-top:1px solid rgba(255,255,255,.055);color:#bfcbda;font-size:11px;vertical-align:middle}
+.account-security-table td strong,.account-security-table td small{display:block}
+.account-security-table td small{margin-top:2px;color:#7f91a9;font-size:9px}
+.account-log-status{display:inline-block;padding:3px 7px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.account-log-status.ok{color:#8ce0b1;background:rgba(84,195,139,.12)}
+.account-log-status.failed{color:#ffc1c5;background:rgba(212,91,96,.15)}
+.account-details-form>select{width:100%;min-width:0;padding:11px 12px;border:1px solid rgba(160,180,210,.2);border-radius:9px;background:#081321;color:#e9edf4;font:inherit}
+.account-readonly-grid a{color:#e7bd54}
+@media(max-width:650px){.account-security-activity{padding:12px}.account-security-table{min-width:540px}}
