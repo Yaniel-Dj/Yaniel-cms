@@ -49,7 +49,7 @@ $passwordMaxLength = 16;
                             <button class="button button-gold" type="submit">Guardar foto</button>
                         </form>
                         <?php if (!empty($avatarUrl)): ?><form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');"><?= Csrf::field() ?><input type="hidden" name="avatar_action" value="delete"><button class="button button-danger" type="submit">Eliminar</button></form><?php endif; ?>
-                    </div><small class="account-upload-hint">JPG, PNG o WEBP · Máximo 5 MB · Se guarda en tu servidor.</small>
+                    </div><small class="account-upload-hint">JPG, PNG, WEBP o GIF · Máximo 5 MB · Se guarda en tu servidor.</small>
                 </div>
             </section>
             <section class="account-frame-panel panel">
