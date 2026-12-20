@@ -6,7 +6,7 @@
         <span class="auth-sigil" aria-hidden="true">Y</span>
         <span class="auth-wordmark-copy"><strong>YANIEL</strong><small>WORLD OF WARCRAFT · 3.3.5a</small></span>
       </div>
-      <div class="eyebrow">AZEROTHCORE · WRATH OF THE LICH KING</div>
+      <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
       <h1>Tu aventura<br>comienza en <span>Azeroth.</span></h1>
       <p>Entra en tu reino, reúne a tus aliados y escribe tu propia historia. Tu próxima aventura te está esperando.</p>
       <div class="auth-highlights" aria-label="Características del reino">
@@ -66,7 +66,7 @@
     </section>
   <?php else: ?>
     <div class="auth-story">
-      <div class="eyebrow">AZEROTHCORE · WRATH OF THE LICH KING</div>
+      <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
       <h1>Tu reino.<br><span>Tu leyenda.</span></h1>
       <p>Portal de comunidad y gestión del reino.</p>
       <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small></div>
