@@ -66,4 +66,23 @@ final class AccountProfileRepository
         $stmt->execute([$accountId, $displayName]);
     }
 
+
+    public function languageFor(int $accountId): string
+    {
+        $stmt = Database::connection('shop')->prepare('SELECT preferred_language FROM web_account_profiles WHERE account_id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
+        $value = $stmt->fetchColumn();
+        return is_string($value) && in_array($value, ['es', 'en'], true) ? $value : 'es';
+    }
+
+    public function saveProfile(int $accountId, string $displayName, string $language): void
+    {
+        $language = in_array($language, ['es', 'en'], true) ? $language : 'es';
+        $stmt = Database::connection('shop')->prepare(
+            'INSERT INTO web_account_profiles (account_id, display_name, preferred_language) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), preferred_language = VALUES(preferred_language)'
+        );
+        $stmt->execute([$accountId, $displayName, $language]);
+    }
+
 }
