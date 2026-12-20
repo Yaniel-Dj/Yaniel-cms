@@ -10,8 +10,7 @@ Portal web para reinos **World of Warcraft: Wrath of the Lich King 3.3.5a**, des
 - Registro e inicio de sesión mediante autenticación SRP6 WotLK.
 - Panel **Mi cuenta** con seis secciones: perfil, personajes, cambio de contraseña, historial, canje de código y rifa.
 - Foto de perfil configurable: admite JPG, PNG, GIF y WEBP como entrada, valida el archivo y guarda una versión JPG cuadrada de 256 × 256 píxeles. Límite de subida: 5 MB.
-- Seis marcos de avatar seleccionables: bronce, arcano, legendario, esmeralda, escarcha y sombra.
-- El avatar y el marco seleccionado se guardan por cuenta en la base de datos propia del CMS y pueden mostrarse en el perfil y la cabecera.
+- El avatar se guarda por cuenta en la base de datos propia del CMS y se muestra como imagen circular en el perfil y la cabecera.
 - Cambio de contraseña SRP6 con coste de 500 de oro, cobrado a un personaje desconectado. Al actualizarla, limpia las columnas de clave de sesión que existan en el esquema del emulador.
 
 ### Personajes, juego y comunidad
@@ -72,7 +71,7 @@ El paquete se extrae en la raíz del sitio web, por ejemplo `public_html`. Los a
 Las migraciones se aplican en la base propia del CMS, no en las bases del reino. Entre las migraciones incluidas están:
 
 - `005_account_profiles.sql`: crea `web_account_profiles` para guardar el avatar de cada cuenta.
-- `006_account_avatar_frames.sql`: añade la selección persistente del marco de avatar.
+- `006_account_avatar_frames.sql`: migración histórica que conserva los datos de marcos de instalaciones anteriores; el selector ya no se muestra en Mi cuenta.
 
 El instalador mantiene el registro de migraciones aplicadas para no repetirlas.
 
