@@ -31,7 +31,7 @@ final class ProfileImageService
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($temporary);
         $types = ['image/jpeg' => IMAGETYPE_JPEG, 'image/png' => IMAGETYPE_PNG, 'image/gif' => IMAGETYPE_GIF, 'image/webp' => IMAGETYPE_WEBP];
         if (!isset($types[$mime])) {
-            throw new RuntimeException('Formato no permitido. Usa JPG, PNG o WEBP.');
+            throw new RuntimeException('Formato no permitido. Usa JPG, PNG, WEBP o GIF.');
         }
         $info = @getimagesize($temporary);
         if (!$info || (int) $info[2] !== $types[$mime]) {
