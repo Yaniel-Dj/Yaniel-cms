@@ -5,7 +5,7 @@ namespace Yaniel\Controllers;
 
 use Throwable;
 use Yaniel\Core\{Auth, Flash, Guard, Http, Translator, View};
-use Yaniel\Models\{AccountProfileRepository, AccountRepository, CharacterRepository, RaffleRepository, ShopRepository};
+use Yaniel\Models\{AccountProfileRepository, AccountRepository, AccountSecurityLogRepository, CharacterRepository, RaffleRepository, ShopRepository};
 use Yaniel\Services\{AccountService, GiftCodeService, ProfileImageService, RaffleService};
 
 /**
