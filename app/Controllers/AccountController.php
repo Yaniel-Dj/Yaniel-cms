@@ -137,6 +137,7 @@ final class AccountController
         $participants = [];
         $avatar = null;
         $avatarFrame = 'marco-legendario';
+        $avatarUrl = null;
         try {
             $profileRepository = new AccountProfileRepository();
             $avatar = $profileRepository->avatarFor($accountId);
@@ -146,6 +147,14 @@ final class AccountController
         }
         $allowedFrames = ['marco-bronce', 'marco-arcano', 'marco-legendario', 'marco-esmeralda', 'marco-escarcha', 'marco-sombra'];
         if (!in_array($avatarFrame, $allowedFrames, true)) $avatarFrame = 'marco-legendario';
+
+        // No mostrar URLs rotas: validar nombre y existencia física del archivo antes de exponerlo.
+        if (is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $avatar)) {
+            $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $avatar;
+            if (is_file($avatarPath) && is_readable($avatarPath)) {
+                $avatarUrl = '/uploads/perfiles/' . rawurlencode($avatar) . '?v=' . (string) filemtime($avatarPath);
+            }
+        }
 
         try {
             $characters = (new CharacterRepository())->forAccount($accountId);
@@ -188,7 +197,7 @@ final class AccountController
             'pageStylesheets' => ['/assets/css/account.css'],
             'pageScripts' => ['/assets/js/account.js'],
             'characters' => $characters,
-            'avatarUrl' => $avatar ? '/uploads/perfiles/' . rawurlencode($avatar) : null,
+            'avatarUrl' => $avatarUrl,
             'avatarFrame' => $avatarFrame,
             'avatarFrameUrl' => '/assets/images/avatar-frames/' . $avatarFrame . '.svg',
             'availableAvatarFrames' => [
