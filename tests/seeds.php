@@ -11,7 +11,6 @@ mkdir($contentDir, 0770, true);
 
 try {
     file_put_contents($seedDir . '/guias_es.json', '[{"slug":"mineria"}]');
-    file_put_contents($seedDir . '/guias_en.json', '[{"slug":"mining"}]');
     file_put_contents($seedDir . '/noticias_es.json', '[{"id":1,"titulo":"Seed"}]');
     file_put_contents($contentDir . '/guias_es.json', '[]');
     file_put_contents($contentDir . '/noticias_es.json', '[{"id":9,"titulo":"Contenido GM"}]');
@@ -19,8 +18,7 @@ try {
     \Yaniel\Services\ContentSeedService::ensure($root);
     $guides = json_decode((string) file_get_contents($contentDir . '/guias_es.json'), true, 512, JSON_THROW_ON_ERROR);
     $news = json_decode((string) file_get_contents($contentDir . '/noticias_es.json'), true, 512, JSON_THROW_ON_ERROR);
-    $guidesEn = json_decode((string) file_get_contents($contentDir . '/guias_en.json'), true, 512, JSON_THROW_ON_ERROR);
-    if (($guides[0]['slug'] ?? '') !== 'mineria' || ($guidesEn[0]['slug'] ?? '') !== 'mining') throw new RuntimeException('No repuso los archivos vacíos o ausentes.');
+    if (($guides[0]['slug'] ?? '') !== 'mineria' || is_file($contentDir . '/guias_en.json')) throw new RuntimeException('No repuso el archivo español o creó un contenido inglés.');
     if (($news[0]['titulo'] ?? '') !== 'Contenido GM') throw new RuntimeException('Sobrescribió el contenido personalizado.');
 
     file_put_contents($contentDir . '/guias_es.json', '[{"slug":"guia-personalizada"}]');
