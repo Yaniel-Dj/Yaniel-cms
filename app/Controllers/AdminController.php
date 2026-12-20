@@ -74,46 +74,41 @@ final class AdminController
         $repo=new \Yaniel\Models\ContentRepository();
         $date=trim((string)($_POST['date']??date('Y-m-d')));
         if($date==='' || !preg_match('/^\d{4}-\d{2}-\d{2}$/',$date)) $date=date('Y-m-d');
-        $payload=[];
-        foreach(['es','en'] as $lang){
-            $title=trim((string)($_POST['title_'.$lang]??''));
-            $body=trim((string)($_POST['body_'.$lang]??''));
-            if($title==='' || $body==='') throw new \RuntimeException('Completa el título y el contenido en español e inglés.');
-            if(mb_strlen($title)>180 || mb_strlen($body)>30000) throw new \RuntimeException('El título o el contenido supera el tamaño permitido.');
-            $payload[$lang]=['titulo'=>$title,'contenido'=>$body,'fecha'=>$date,'autor'=>Auth::username()??'GM'];
+        $title=trim((string)($_POST['title_es']??''));
+        $body=trim((string)($_POST['body_es']??''));
+        if($title==='' || $body==='') throw new \RuntimeException('Completa el título y el contenido.');
+        if(mb_strlen($title)>180 || mb_strlen($body)>30000) throw new \RuntimeException('El título o el contenido supera el tamaño permitido.');
+
+        $rows=$repo->all($name,'es');
+        if($id!==null && ($id<0 || !array_key_exists($id,$rows))) {
+            throw new \RuntimeException('No se encontró la entrada. Actualiza la página e inténtalo de nuevo.');
         }
-        $all=[];
-        $existing=['es'=>$repo->all($name,'es'),'en'=>$repo->all($name,'en')];
-        if($id!==null && ($id<0 || !array_key_exists($id,$existing['es']) || !array_key_exists($id,$existing['en']))) {
-            throw new \RuntimeException('No se encontró la entrada en los dos idiomas. Actualiza la página e inténtalo de nuevo.');
+
+        $entry=['titulo'=>$title,'contenido'=>$body,'fecha'=>$date,'autor'=>Auth::username()??'GM'];
+        if($id===null) {
+            $nextId=1;
+            foreach($rows as $row) $nextId=max($nextId,(int)($row['id']??0)+1);
+            $entry['id']=$nextId;
+            $rows[]=$entry;
+        } else {
+            $old=$rows[$id];
+            $entry['id']=(int)($old['id']??($id+1));
+            $entry['autor']=$old['autor']??(Auth::username()??'GM');
+            $rows[$id]=$entry;
         }
-        $nextId=1;
-        foreach($existing as $languageRows){
-            foreach($languageRows as $row) $nextId=max($nextId,(int)($row['id']??0)+1);
-        }
-        foreach(['es','en'] as $lang){
-            $rows=$existing[$lang];
-            if($id===null){
-                $payload[$lang]['id']=$nextId;
-                $rows[]=$payload[$lang];
-            } else {
-                $old=$rows[$id];
-                $payload[$lang]['id']=(int)($old['id']??($id+1));
-                $payload[$lang]['autor']=$old['autor']??(Auth::username()??'GM');
-                $rows[$id]=$payload[$lang];
-            }
-            $all[$lang]=$rows;
-        }
-        // Validate both language versions before replacing either JSON file.
-        $repo->save($name,'es',$all['es']);
-        $repo->save($name,'en',$all['en']);
+        $repo->save($name,'es',array_values($rows));
     }
+
     private function deleteContent(string $name,int $id): void
     {
-        if($id<0)throw new \RuntimeException('Identificador de contenido no válido.');
+        if($id<0) throw new \RuntimeException('Identificador de contenido no válido.');
         $repo=new \Yaniel\Models\ContentRepository();
-        foreach(['es','en'] as $lang){$rows=$repo->all($name,$lang);if(!array_key_exists($id,$rows))continue;unset($rows[$id]);$repo->save($name,$lang,array_values($rows));}
+        $rows=$repo->all($name,'es');
+        if(!array_key_exists($id,$rows)) return;
+        unset($rows[$id]);
+        $repo->save($name,'es',array_values($rows));
     }
+
     private function createGiftCode(): void
     {
         $code=strtoupper(trim((string)($_POST['code']??'')));$type=(string)($_POST['reward_type']??'oro');$value=(int)($_POST['value']??0);$max=max(1,min(100000,(int)($_POST['max_uses']??1)));
@@ -132,10 +127,9 @@ final class AdminController
     {
         $entry = (int)($_POST['item_entry'] ?? 0);
         $name = trim((string)($_POST['name_es'] ?? ''));
-        $nameEn = trim((string)($_POST['name_en'] ?? ''));
         $gold = (int)($_POST['price_gold'] ?? 0);
         $category = (int)($_POST['category_id'] ?? 0);
-        if ($entry <= 0 || $name === '' || mb_strlen($name) > 100 || mb_strlen($nameEn) > 120 || $gold <= 0 || $gold > 200000) {
+        if ($entry <= 0 || $name === '' || mb_strlen($name) > 100 || $gold <= 0 || $gold > 200000) {
             throw new \RuntimeException('Completa los datos. El precio debe estar entre 1 y 200 000 de oro.');
         }
         $world = Database::connection('world')->prepare('SELECT entry FROM item_template WHERE entry=? LIMIT 1');
@@ -148,8 +142,8 @@ final class AdminController
         $uploads = new \Yaniel\Services\ImageUploadService();
         $image = $uploads->save($_FILES['item_image'] ?? []);
         try {
-            $stmt = Database::connection('shop')->prepare('INSERT INTO web_shop_items (item_entry,nombre,nombre_en,precio,activo,categoria_id,imagen) VALUES (?,?,?,?,1,?,?)');
-            $stmt->execute([$entry, $name, $nameEn !== '' ? $nameEn : null, $gold * 10000, $category, $image]);
+            $stmt = Database::connection('shop')->prepare('INSERT INTO web_shop_items (item_entry,nombre,nombre_en,precio,activo,categoria_id,imagen) VALUES (?,?,NULL,?,1,?,?)');
+            $stmt->execute([$entry, $name, $gold * 10000, $category, $image]);
         } catch (Throwable $error) {
             $uploads->delete($image);
             throw $error;
@@ -160,10 +154,9 @@ final class AdminController
     {
         $id = (int)($_POST['id'] ?? 0);
         $name = trim((string)($_POST['name_es'] ?? ''));
-        $nameEn = trim((string)($_POST['name_en'] ?? ''));
         $gold = (int)($_POST['price_gold'] ?? 0);
         $category = (int)($_POST['category_id'] ?? 0);
-        if ($id <= 0 || $name === '' || mb_strlen($name) > 100 || mb_strlen($nameEn) > 120 || $gold <= 0 || $gold > 200000) {
+        if ($id <= 0 || $name === '' || mb_strlen($name) > 100 || $gold <= 0 || $gold > 200000) {
             throw new \RuntimeException('Los datos del artículo no son válidos.');
         }
         $shop = Database::connection('shop');
@@ -180,8 +173,8 @@ final class AdminController
         $removeImage = !empty($_POST['remove_image']);
         $finalImage = $newImage ?: ($removeImage ? null : ($current['imagen'] ?: null));
         try {
-            $stmt = $shop->prepare('UPDATE web_shop_items SET nombre=?,nombre_en=?,precio=?,activo=?,categoria_id=?,imagen=? WHERE id=?');
-            $stmt->execute([$name, $nameEn !== '' ? $nameEn : null, $gold * 10000, !empty($_POST['activo']) ? 1 : 0, $category, $finalImage, $id]);
+            $stmt = $shop->prepare('UPDATE web_shop_items SET nombre=?,nombre_en=NULL,precio=?,activo=?,categoria_id=?,imagen=? WHERE id=?');
+            $stmt->execute([$name, $gold * 10000, !empty($_POST['activo']) ? 1 : 0, $category, $finalImage, $id]);
         } catch (Throwable $error) {
             $uploads->delete($newImage);
             throw $error;
@@ -318,10 +311,10 @@ final class AdminController
     }
     private function raffleCreate(): void
     {
-        $entry=(int)($_POST['item_entry']??0);$name=trim((string)($_POST['item_name']??''));$nameEn=trim((string)($_POST['item_name_en']??''));$price=(int)($_POST['ticket_price']??0);$seconds=max(0,(int)($_POST['duration_seconds']??0));
+        $entry=(int)($_POST['item_entry']??0);$name=trim((string)($_POST['item_name']??''));$price=(int)($_POST['ticket_price']??0);$seconds=max(0,(int)($_POST['duration_seconds']??0));
         if($entry<=0||$name===''||$price<=0||$seconds<=0||$seconds>31536000)throw new \RuntimeException('Datos de rifa no válidos.');
         $w=Database::connection('world')->prepare('SELECT entry FROM item_template WHERE entry=?');$w->execute([$entry]);if(!$w->fetchColumn())throw new \RuntimeException('El objeto no existe en el mundo.');
-        $end=date('Y-m-d H:i:s',time()+$seconds);$s=Database::connection('shop')->prepare("INSERT INTO web_rifas (item_entry,item_nombre,item_nombre_en,precio_boleto,fecha_fin,estado) VALUES (?,?,?,?,?,'activa')");$s->execute([$entry,$name,$nameEn,$price,$end]);
+        $end=date('Y-m-d H:i:s',time()+$seconds);$s=Database::connection('shop')->prepare("INSERT INTO web_rifas (item_entry,item_nombre,item_nombre_en,precio_boleto,fecha_fin,estado) VALUES (?,?,NULL,?,?,'activa')");$s->execute([$entry,$name,$price,$end]);
     }
     private function raffleToggle(int $id): void { if($id<=0)throw new \RuntimeException('ID no válido.');$s=Database::connection('shop')->prepare("UPDATE web_rifas SET estado=IF(estado='activa','pausada','activa') WHERE id=? AND estado IN ('activa','pausada')");$s->execute([$id]); }
     private function raffleDelete(int $id): void { if($id<=0)throw new \RuntimeException('ID no válido.');$pdo=Database::connection('shop');$pdo->beginTransaction();try{$s=$pdo->prepare('DELETE FROM web_rifas_boletos WHERE rifa_id=?');$s->execute([$id]);$s=$pdo->prepare('DELETE FROM web_rifas WHERE id=?');$s->execute([$id]);$pdo->commit();}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;} }
