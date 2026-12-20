@@ -5,10 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\Database;
-use Yaniel\Core\Translator;
 use Yaniel\Core\View;
 
-$lang = Translator::lang();
 $characters = [];
 $stats = ['total' => 0, 'alliance' => 0, 'horde' => 0];
 $databaseError = false;
@@ -46,11 +44,10 @@ try {
 }
 
 View::render('online/index', [
-    'pageTitle' => $lang === 'en' ? 'Players online' : 'Jugadores conectados',
+    'pageTitle' => 'Jugadores conectados',
     'pageStylesheets' => ['/assets/css/online-players.css'],
     'onlineCharacters' => $characters,
     'onlineStats' => $stats,
     'onlineDatabaseError' => $databaseError,
     'onlineUpdatedAt' => date('H:i:s'),
-    'lang' => $lang,
 ]);
