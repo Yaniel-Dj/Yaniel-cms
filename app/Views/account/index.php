@@ -130,12 +130,12 @@ $passwordMaxLength = 16;
                         <thead><tr><th>Fecha</th><th>Estado</th><th>Actividad</th><th>Dirección IP</th></tr></thead>
                         <tbody>
                         <?php foreach ($securityLogs as $securityLog): ?>
+                            <?php if (($securityLog['event'] ?? '') === 'email_change') continue; ?>
                             <?php
                                 $securityDate = !empty($securityLog['created_at']) ? strtotime((string) $securityLog['created_at']) : false;
                                 $securityEvents = [
                                     'login' => 'Inicio de sesión',
                                     'logout' => 'Cierre de sesión',
-                                    'email_change' => 'Otro cambio de cuenta',
                                     'password_change' => 'Cambio de contraseña',
                                     'profile_update' => 'Actualización del perfil',
                                 ];
