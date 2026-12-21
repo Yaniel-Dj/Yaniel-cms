@@ -164,7 +164,7 @@ final class CharacterRepository
             $maxColumn = $columns['maxmmr'] ?? null;
             if ($ratingColumn !== null && preg_match('/^[A-Za-z0-9_]+$/', $ratingColumn)) {
                 $ratingSql = 'a.' . $ratingColumn;
-                $maxSql = $maxColumn !== null && preg_match('/^[A-Za-z0-9_]+$/', $maxColumn) ? 'a.' . $maxColumn : $ratingSql;
+                $maxSql = $maxColumn !== null && preg_match('/^[A-Za-z0-9_]+$/', $maxColumn) ? 'a.' . $maxColumn : 'NULL';
                 $stmt = $pdo->prepare(
                     'SELECT c.guid,c.name,c.level,c.race,c.class,c.gender,c.online,' . $ratingSql . ' AS arenaRating,' . $maxSql . ' AS maxMMR
                      FROM character_arena_stats a
@@ -180,12 +180,20 @@ final class CharacterRepository
         }
 
         if (GameCoreSchema::hasTable($pdo, 'arena_team') && GameCoreSchema::hasTable($pdo, 'arena_team_member')) {
+            $teamColumns = GameCoreSchema::tableColumns($pdo, 'arena_team');
+            $memberColumns = GameCoreSchema::tableColumns($pdo, 'arena_team_member');
+            if (!isset($teamColumns['arenateamid'], $teamColumns['type'], $teamColumns['rating'], $teamColumns['name'])
+                || !isset($memberColumns['arenateamid'], $memberColumns['guid'], $memberColumns['personalrating'])) {
+                return [];
+            }
             $type = $slot === 0 ? 2 : ($slot === 1 ? 3 : 5);
+            $seasonGames = isset($memberColumns['seasongames']) ? 'atm.' . $memberColumns['seasongames'] : '0';
+            $seasonWins = isset($memberColumns['seasonwins']) ? 'atm.' . $memberColumns['seasonwins'] : '0';
             $stmt = $pdo->prepare(
                 'SELECT c.guid,c.name,c.level,c.race,c.class,c.gender,c.online,
-                        atm.personalRating AS arenaRating,atm.personalRating AS maxMMR,
+                        atm.personalRating AS arenaRating,
                         at.rating AS teamRating,at.name AS arenaTeamName,at.type AS arenaType,
-                        atm.seasonGames,atm.seasonWins
+                        ' . $seasonGames . ' AS seasonGames,' . $seasonWins . ' AS seasonWins
                  FROM arena_team_member atm
                  INNER JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId
                  INNER JOIN characters c ON c.guid = atm.guid
