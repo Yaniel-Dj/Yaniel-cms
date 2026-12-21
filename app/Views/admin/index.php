@@ -1,8 +1,12 @@
 <?php use Yaniel\Core\{Csrf,Http}; ?>
-<section class="page-heading"><div class="eyebrow">GESTIÓN DEL REINO</div><h1>Panel GM</h1><p>Administra los artículos, el contenido web, las cuentas, los personajes, los códigos de regalo y las rifas.</p><p class="muted">Después de cambiar tu nivel GM o actualizar permisos, cierra sesión y vuelve a entrar para renovar los permisos del panel.</p></section>
-<div class="admin-tabs">
-<?php foreach(['items'=>'Tienda','noticias'=>'Noticias','reglas'=>'Reglas','usuarios'=>'Cuentas','personajes'=>'Personajes','codigos'=>'Códigos','rifas'=>'Rifas','monturas'=>'Monturas','teletransporte'=>'Teletransporte'] as $key=>$label): ?><a class="chip <?= $tab===$key?'active':'' ?>" href="/admin?tab=<?= $key ?>"><?= $label ?></a><?php endforeach; ?>
-</div>
+<div class="admin-page">
+<section class="page-heading"><div class="eyebrow">GESTIÓN DEL REINO</div><h1>Panel GM</h1><p>Administra los artículos, el contenido web, las cuentas, los personajes, los códigos de regalo y las rifas.</p><p class="muted admin-permission-note">Después de cambiar tu nivel GM o actualizar permisos, cierra sesión y vuelve a entrar para renovar los permisos del panel.</p></section>
+<nav class="admin-tabs" aria-label="Secciones del Panel GM">
+<?php $adminTabIcons=['items'=>'▣','noticias'=>'✦','reglas'=>'⚑','usuarios'=>'♙','personajes'=>'⚔','codigos'=>'✧','rifas'=>'🎟','monturas'=>'♞','teletransporte'=>'⌖']; ?>
+<?php foreach(['items'=>'Tienda','noticias'=>'Noticias','reglas'=>'Reglas','usuarios'=>'Cuentas','personajes'=>'Personajes','codigos'=>'Códigos','rifas'=>'Rifas','monturas'=>'Monturas','teletransporte'=>'Teletransporte'] as $key=>$label): ?>
+<a class="chip <?= $tab===$key?'active':'' ?>" href="/admin?tab=<?= $key ?>" <?= $tab===$key?'aria-current="page"':'' ?>><span class="admin-tab-icon" aria-hidden="true"><?= $adminTabIcons[$key] ?></span><span><?= $label ?></span></a>
+<?php endforeach; ?>
+</nav>
 <?php if(!empty($loadError)): ?><div class="alert error"><?= Http::escape($loadError) ?></div><?php endif; ?>
 
 <?php if($tab==='items'): ?>
@@ -107,3 +111,4 @@
 <section class="panel admin-panel"><h2>Crear rifa</h2><form method="post" action="/admin/accion" class="form admin-form"><?= Csrf::field() ?><input type="hidden" name="tab" value="rifas"><input type="hidden" name="action" value="raffle_create"><label>ID objeto premio<input type="number" name="item_entry" min="1" required></label><label>Nombre del premio<input name="item_name" maxlength="100" required></label><label>Precio de boleto (oro)<input type="number" name="ticket_price" min="1" required></label><label>Duración en segundos<input type="number" name="duration_seconds" min="60" max="31536000" required></label><button class="button button-gold">Crear rifa</button></form></section>
 <div class="table-wrap"><table><thead><tr><th>ID</th><th>Premio</th><th>Precio</th><th>Finaliza</th><th>Estado</th><th>Ganador</th><th>Acciones</th></tr></thead><tbody><?php foreach(($raffles??[]) as $raffle): ?><tr><td><?= (int)$raffle['id'] ?></td><td><?= Http::escape($raffle['item_nombre']) ?></td><td><?= number_format((int)$raffle['precio_boleto']) ?> oro</td><td><?= Http::escape($raffle['fecha_fin']) ?></td><td><?= Http::escape($raffle['estado']) ?></td><td><?= Http::escape($raffle['ganador_nombre']??'—') ?></td><td><form method="post" action="/admin/accion" class="inline-form"><?= Csrf::field() ?><input type="hidden" name="tab" value="rifas"><input type="hidden" name="id" value="<?= (int)$raffle['id'] ?>"><button class="button button-small" name="action" value="raffle_toggle">Pausar / activar</button><button class="button button-small button-gold" name="action" value="raffle_finish" data-confirm="¿Finalizar y elegir ganador?">Finalizar</button><button class="button button-small button-danger" name="action" value="raffle_delete" data-confirm="¿Eliminar la rifa y sus boletos?">Eliminar</button></form></td></tr><?php endforeach; ?><?php if(empty($raffles)): ?><tr><td colspan="7">No hay rifas creadas.</td></tr><?php endif; ?></tbody></table></div>
 <?php endif; ?>
+</div>
