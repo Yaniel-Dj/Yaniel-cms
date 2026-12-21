@@ -7,9 +7,11 @@
   const search = root.querySelector('[data-macro-search]');
   const cards = Array.from(root.querySelectorAll('[data-macro-card]'));
   const filters = Array.from(root.querySelectorAll('[data-macro-filter]'));
+  const classFilters = Array.from(root.querySelectorAll('[data-macro-class-filter]'));
   const count = root.querySelector('[data-macro-count]');
   const empty = root.querySelector('[data-macro-empty]');
   let activeFilter = 'all';
+  let activeClass = 'all';
 
   const applyFilters = () => {
     const term = (search?.value || '').trim().toLocaleLowerCase('es');
@@ -18,7 +20,8 @@
     cards.forEach((card) => {
       const matchesText = !term || (card.dataset.search || '').includes(term);
       const matchesFilter = activeFilter === 'all' || card.dataset.category === activeFilter;
-      const show = matchesText && matchesFilter;
+      const matchesClass = activeClass === 'all' || card.dataset.class === activeClass;
+      const show = matchesText && matchesFilter && matchesClass;
       card.hidden = !show;
       if (show) visible += 1;
     });
@@ -32,6 +35,14 @@
     button.addEventListener('click', () => {
       activeFilter = button.dataset.macroFilter || 'all';
       filters.forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
+      applyFilters();
+    });
+  });
+
+  classFilters.forEach((button) => {
+    button.addEventListener('click', () => {
+      activeClass = button.dataset.macroClassFilter || 'all';
+      classFilters.forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
       applyFilters();
     });
   });
