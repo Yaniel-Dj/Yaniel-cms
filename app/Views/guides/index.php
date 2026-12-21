@@ -76,12 +76,19 @@ $macroCategoryLabels = [
       <span class="muted" style="font-size:11px;font-weight:700">Buscar macro</span>
       <input class="macro-search" type="search" data-macro-search placeholder="Nombre, comando o descripción..." autocomplete="off">
     </label>
-    <div class="macro-filters" aria-label="Filtrar macros">
+    <div class="macro-filters" aria-label="Filtrar por tipo">
       <button class="macro-filter" type="button" data-macro-filter="all" aria-pressed="true">Todas</button>
       <button class="macro-filter" type="button" data-macro-filter="general" aria-pressed="false">General</button>
       <button class="macro-filter" type="button" data-macro-filter="pve" aria-pressed="false">JcE</button>
       <button class="macro-filter" type="button" data-macro-filter="pvp" aria-pressed="false">JcJ</button>
     </div>
+  </div>
+  <div class="macro-filters macro-class-filters" aria-label="Filtrar por clase">
+    <button class="macro-filter" type="button" data-macro-class-filter="all" aria-pressed="true">Todas las clases</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="warrior" aria-pressed="false">Guerrero</button>
+  </div>
+  <div class="macro-toolbar" style="grid-template-columns:1fr">
+
   </div>
 
   <p class="macro-count" data-macro-count><?= count($macros ?? []) ?> macros disponibles</p>
@@ -100,11 +107,13 @@ $macroCategoryLabels = [
       ?>
       <article class="macro-card"
         data-macro-card
+        data-class="<?= Http::escape($macro['class'] ?? 'all') ?>"
         data-category="<?= Http::escape($category) ?>"
         data-search="<?= Http::escape(function_exists('mb_strtolower') ? mb_strtolower($searchText, 'UTF-8') : strtolower($searchText)) ?>">
         <div class="macro-card-head">
           <div><h3><?= Http::escape($macro['name'] ?? '') ?></h3><p><?= Http::escape($macro['summary'] ?? '') ?></p></div>
           <span class="macro-tag"><?= Http::escape($categoryLabel) ?></span>
+          <?php if (!empty($macro['className'])): ?><span class="macro-tag"><?= Http::escape($macro['className']) ?></span><?php endif; ?>
         </div>
         <?php if (!empty($macro['tags']) && is_array($macro['tags'])): ?>
           <div class="macro-tags">
