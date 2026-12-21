@@ -41,6 +41,8 @@ $router->get('/reglas', [$pages, 'rules']);
 $router->get('/guias', [$pages, 'guides']);
 $router->get('/facciones', [$pages, 'factions']);
 $router->get('/ranking', [$pages, 'ranking']);
+$router->get('/hermandades', [$pages, 'guilds']);
+$router->get('/hermandad', [$pages, 'guild']);
 $router->get('/sanciones', [$pages, 'sanctions']);
 $router->get('/perfil', [$pages, 'profile']);
 $router->get('/armeria', [$armory, 'index']);
