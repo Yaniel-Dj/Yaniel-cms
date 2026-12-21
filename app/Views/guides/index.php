@@ -18,7 +18,12 @@ $guideProfessionIcons = [
     'pesca' => 'IMG_3909.webp',
 ];
 ?>
-<section class="page-heading"><div class="eyebrow">PROGRESIÓN DE PROFESIONES · WOTLK 3.3.5a</div><h1>Guías de profesiones 1–450</h1><p>Rutas de farmeo, materiales recomendados y consejos para subir cada profesión en Rasganorte.</p></section>
+<section class="page-heading"><div class="eyebrow">CENTRO DE GUÍAS · WOTLK 3.3.5a</div><h1>Guías de Azeroth</h1><p>Accede rápidamente a macros, profesiones y campos de batalla. Todo el contenido organizado en un solo lugar.</p></section>
+<nav class="guides-quick-nav" aria-label="Categorías principales de guías">
+  <a class="guides-quick-link" href="#macros"><span aria-hidden="true">⌘</span><strong>Macros</strong><small>Comandos y configuraciones</small></a>
+  <a class="guides-quick-link" href="#profesiones"><span aria-hidden="true">⚒</span><strong>Profesiones</strong><small>Guías de nivel 1–450</small></a>
+  <a class="guides-quick-link" href="#campos-batalla"><span aria-hidden="true">⚔</span><strong>Campos de batalla</strong><small>Mapas y estrategias PvP</small></a>
+</nav>
 <nav class="guide-nav" aria-label="Profesiones">
 <?php foreach ($guides as $guide): ?>
   <?php $guideIconFile = $guideProfessionIcons[$guide['slug'] ?? ''] ?? null; ?>
@@ -33,7 +38,7 @@ $guideProfessionIcons = [
 <?php endforeach; ?>
 </nav>
 <nav class="guide-nav" aria-label="Secciones de guías"><a href="#macros">⌘ <span>Biblioteca de macros WotLK</span></a></nav>
-<div class="guide-sections">
+<div class="guide-sections" id="profesiones">
 <?php foreach ($guides as $guide): ?>
 <?php $guideIconFile = $guideProfessionIcons[$guide['slug'] ?? ''] ?? null; ?>
 <section class="panel guide-panel" id="<?= Http::escape($guide['slug']) ?>" style="--guide-accent:<?= Http::escape($guide['color'] ?? '#c9a64a') ?>">
