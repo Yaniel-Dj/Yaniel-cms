@@ -1,0 +1,2192 @@
+{
+  "version": "Yaniel custom mounts · WotLK 3.3.5a",
+  "description": "115 monturas personalizadas importadas de item_template. Se reconocen por el hechizo enseñado por cada objeto.",
+  "source": "SQL item_template entregado por el propietario del reino.",
+  "mounts": [
+    {
+      "key": "custom_445081",
+      "name_es": "Dragon Esmeralda",
+      "spell_ids": [
+        123456
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445081",
+      "source_detail": "Se aprende al usar el objeto #445081; spellid_2=123456 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445081
+      ]
+    },
+    {
+      "key": "custom_445082",
+      "name_es": "Phoenix Blizzard",
+      "spell_ids": [
+        150054
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445082",
+      "source_detail": "Se aprende al usar el objeto #445082; spellid_2=150054 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445082
+      ]
+    },
+    {
+      "key": "custom_445083",
+      "name_es": "Beeamount",
+      "spell_ids": [
+        150055
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445083",
+      "source_detail": "Se aprende al usar el objeto #445083; spellid_2=150055 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445083
+      ]
+    },
+    {
+      "key": "custom_445084",
+      "name_es": "Sancudo Morado",
+      "spell_ids": [
+        150056
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445084",
+      "source_detail": "Se aprende al usar el objeto #445084; spellid_2=150056 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445084
+      ]
+    },
+    {
+      "key": "custom_445085",
+      "name_es": "Mamut Lava",
+      "spell_ids": [
+        150057
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445085",
+      "source_detail": "Se aprende al usar el objeto #445085; spellid_2=150057 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445085
+      ]
+    },
+    {
+      "key": "custom_445086",
+      "name_es": "Zorro Volador",
+      "spell_ids": [
+        150058
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445086",
+      "source_detail": "Se aprende al usar el objeto #445086; spellid_2=150058 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445086
+      ]
+    },
+    {
+      "key": "custom_445087",
+      "name_es": "Alze Gigante",
+      "spell_ids": [
+        150059
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445087",
+      "source_detail": "Se aprende al usar el objeto #445087; spellid_2=150059 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445087
+      ]
+    },
+    {
+      "key": "custom_445088",
+      "name_es": "El Gato",
+      "spell_ids": [
+        150060
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445088",
+      "source_detail": "Se aprende al usar el objeto #445088; spellid_2=150060 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445088
+      ]
+    },
+    {
+      "key": "custom_445089",
+      "name_es": "Zorro",
+      "spell_ids": [
+        150061
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445089",
+      "source_detail": "Se aprende al usar el objeto #445089; spellid_2=150061 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445089
+      ]
+    },
+    {
+      "key": "custom_445090",
+      "name_es": "Barco Alianza",
+      "spell_ids": [
+        150062
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445090",
+      "source_detail": "Se aprende al usar el objeto #445090; spellid_2=150062 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445090
+      ]
+    },
+    {
+      "key": "custom_445091",
+      "name_es": "Barco Horda",
+      "spell_ids": [
+        150063
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445091",
+      "source_detail": "Se aprende al usar el objeto #445091; spellid_2=150063 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445091
+      ]
+    },
+    {
+      "key": "custom_445092",
+      "name_es": "Nutria",
+      "spell_ids": [
+        150064
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445092",
+      "source_detail": "Se aprende al usar el objeto #445092; spellid_2=150064 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445092
+      ]
+    },
+    {
+      "key": "custom_445093",
+      "name_es": "Salamandra",
+      "spell_ids": [
+        150065
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445093",
+      "source_detail": "Se aprende al usar el objeto #445093; spellid_2=150065 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445093
+      ]
+    },
+    {
+      "key": "custom_445094",
+      "name_es": "Baboza Azul",
+      "spell_ids": [
+        150066
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445094",
+      "source_detail": "Se aprende al usar el objeto #445094; spellid_2=150066 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445094
+      ]
+    },
+    {
+      "key": "custom_445095",
+      "name_es": "Pantera Voladora",
+      "spell_ids": [
+        150067
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445095",
+      "source_detail": "Se aprende al usar el objeto #445095; spellid_2=150067 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445095
+      ]
+    },
+    {
+      "key": "custom_445096",
+      "name_es": "Rata",
+      "spell_ids": [
+        150068
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445096",
+      "source_detail": "Se aprende al usar el objeto #445096; spellid_2=150068 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445096
+      ]
+    },
+    {
+      "key": "custom_445097",
+      "name_es": "Nuve Molesta",
+      "spell_ids": [
+        150069
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445097",
+      "source_detail": "Se aprende al usar el objeto #445097; spellid_2=150069 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445097
+      ]
+    },
+    {
+      "key": "custom_445098",
+      "name_es": "La Maquina",
+      "spell_ids": [
+        150070
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445098",
+      "source_detail": "Se aprende al usar el objeto #445098; spellid_2=150070 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445098
+      ]
+    },
+    {
+      "key": "custom_445099",
+      "name_es": "Mago Arcano",
+      "spell_ids": [
+        150071
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445099",
+      "source_detail": "Se aprende al usar el objeto #445099; spellid_2=150071 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445099
+      ]
+    },
+    {
+      "key": "custom_445100",
+      "name_es": "Zorro Blizzard",
+      "spell_ids": [
+        150072
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445100",
+      "source_detail": "Se aprende al usar el objeto #445100; spellid_2=150072 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445100
+      ]
+    },
+    {
+      "key": "custom_445101",
+      "name_es": "Caballo De Guerra",
+      "spell_ids": [
+        150073
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445101",
+      "source_detail": "Se aprende al usar el objeto #445101; spellid_2=150073 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445101
+      ]
+    },
+    {
+      "key": "custom_445102",
+      "name_es": "Lovo Alianza",
+      "spell_ids": [
+        150074
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445102",
+      "source_detail": "Se aprende al usar el objeto #445102; spellid_2=150074 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445102
+      ]
+    },
+    {
+      "key": "custom_445103",
+      "name_es": "Alze Rey",
+      "spell_ids": [
+        150076
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445103",
+      "source_detail": "Se aprende al usar el objeto #445103; spellid_2=150076 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445103
+      ]
+    },
+    {
+      "key": "custom_445104",
+      "name_es": "Dreamol firemount",
+      "spell_ids": [
+        150077
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445104",
+      "source_detail": "Se aprende al usar el objeto #445104; spellid_2=150077 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445104
+      ]
+    },
+    {
+      "key": "custom_445105",
+      "name_es": "MawHourseMount",
+      "spell_ids": [
+        150078
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445105",
+      "source_detail": "Se aprende al usar el objeto #445105; spellid_2=150078 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445105
+      ]
+    },
+    {
+      "key": "custom_445106",
+      "name_es": "CelestialCatMount",
+      "spell_ids": [
+        150079
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445106",
+      "source_detail": "Se aprende al usar el objeto #445106; spellid_2=150079 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445106
+      ]
+    },
+    {
+      "key": "custom_445107",
+      "name_es": "Horse2BastionMount",
+      "spell_ids": [
+        150080
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445107",
+      "source_detail": "Se aprende al usar el objeto #445107; spellid_2=150080 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445107
+      ]
+    },
+    {
+      "key": "custom_445108",
+      "name_es": "Darkmoonhoursemount",
+      "spell_ids": [
+        150081
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445108",
+      "source_detail": "Se aprende al usar el objeto #445108; spellid_2=150081 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445108
+      ]
+    },
+    {
+      "key": "custom_445109",
+      "name_es": "Brokenmount",
+      "spell_ids": [
+        150082
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445109",
+      "source_detail": "Se aprende al usar el objeto #445109; spellid_2=150082 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445109
+      ]
+    },
+    {
+      "key": "custom_445110",
+      "name_es": "Elemental De la muerte",
+      "spell_ids": [
+        150083
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445110",
+      "source_detail": "Se aprende al usar el objeto #445110; spellid_2=150083 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445110
+      ]
+    },
+    {
+      "key": "custom_445111",
+      "name_es": "Inarusmount",
+      "spell_ids": [
+        150084
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445111",
+      "source_detail": "Se aprende al usar el objeto #445111; spellid_2=150084 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445111
+      ]
+    },
+    {
+      "key": "custom_445112",
+      "name_es": "Mano Negra",
+      "spell_ids": [
+        150085
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445112",
+      "source_detail": "Se aprende al usar el objeto #445112; spellid_2=150085 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445112
+      ]
+    },
+    {
+      "key": "custom_445113",
+      "name_es": "Dragon Pirata",
+      "spell_ids": [
+        150086
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445113",
+      "source_detail": "Se aprende al usar el objeto #445113; spellid_2=150086 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445113
+      ]
+    },
+    {
+      "key": "custom_445114",
+      "name_es": "Moto Pro",
+      "spell_ids": [
+        150087
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445114",
+      "source_detail": "Se aprende al usar el objeto #445114; spellid_2=150087 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445114
+      ]
+    },
+    {
+      "key": "custom_445115",
+      "name_es": "Brontosaurio Especial",
+      "spell_ids": [
+        150088
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445115",
+      "source_detail": "Se aprende al usar el objeto #445115; spellid_2=150088 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445115
+      ]
+    },
+    {
+      "key": "custom_445116",
+      "name_es": "Draco halcon de luz",
+      "spell_ids": [
+        150089
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445116",
+      "source_detail": "Se aprende al usar el objeto #445116; spellid_2=150089 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445116
+      ]
+    },
+    {
+      "key": "custom_445117",
+      "name_es": "Draco halcon Del vacio",
+      "spell_ids": [
+        150090
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445117",
+      "source_detail": "Se aprende al usar el objeto #445117; spellid_2=150090 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445117
+      ]
+    },
+    {
+      "key": "custom_445118",
+      "name_es": "ClockWorhourse",
+      "spell_ids": [
+        150091
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445118",
+      "source_detail": "Se aprende al usar el objeto #445118; spellid_2=150091 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445118
+      ]
+    },
+    {
+      "key": "custom_445119",
+      "name_es": "Hippo Mount",
+      "spell_ids": [
+        150092
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445119",
+      "source_detail": "Se aprende al usar el objeto #445119; spellid_2=150092 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445119
+      ]
+    },
+    {
+      "key": "custom_445120",
+      "name_es": "Rabbit Mount",
+      "spell_ids": [
+        150093
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445120",
+      "source_detail": "Se aprende al usar el objeto #445120; spellid_2=150093 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445120
+      ]
+    },
+    {
+      "key": "custom_445121",
+      "name_es": "Gallygix Mount",
+      "spell_ids": [
+        150094
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445121",
+      "source_detail": "Se aprende al usar el objeto #445121; spellid_2=150094 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445121
+      ]
+    },
+    {
+      "key": "custom_445122",
+      "name_es": "Zorro Del Amor",
+      "spell_ids": [
+        150095
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445122",
+      "source_detail": "Se aprende al usar el objeto #445122; spellid_2=150095 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445122
+      ]
+    },
+    {
+      "key": "custom_445123",
+      "name_es": "raszaget",
+      "spell_ids": [
+        150096
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445123",
+      "source_detail": "Se aprende al usar el objeto #445123; spellid_2=150096 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445123
+      ]
+    },
+    {
+      "key": "custom_445124",
+      "name_es": "amalgamofrage",
+      "spell_ids": [
+        150097
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445124",
+      "source_detail": "Se aprende al usar el objeto #445124; spellid_2=150097 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445124
+      ]
+    },
+    {
+      "key": "custom_445125",
+      "name_es": "airshipmountvoid",
+      "spell_ids": [
+        150098
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445125",
+      "source_detail": "Se aprende al usar el objeto #445125; spellid_2=150098 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445125
+      ]
+    },
+    {
+      "key": "custom_445126",
+      "name_es": "ratmounthearthstone",
+      "spell_ids": [
+        150099
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445126",
+      "source_detail": "Se aprende al usar el objeto #445126; spellid_2=150099 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445126
+      ]
+    },
+    {
+      "key": "custom_445127",
+      "name_es": "viciouswarfoxalliance",
+      "spell_ids": [
+        150100
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445127",
+      "source_detail": "Se aprende al usar el objeto #445127; spellid_2=150100 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445127
+      ]
+    },
+    {
+      "key": "custom_445128",
+      "name_es": "viciouswarfoxhorde",
+      "spell_ids": [
+        150101
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445128",
+      "source_detail": "Se aprende al usar el objeto #445128; spellid_2=150101 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445128
+      ]
+    },
+    {
+      "key": "custom_445129",
+      "name_es": "Puerquito",
+      "spell_ids": [
+        150102
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445129",
+      "source_detail": "Se aprende al usar el objeto #445129; spellid_2=150102 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445129
+      ]
+    },
+    {
+      "key": "custom_445130",
+      "name_es": "Pescadito",
+      "spell_ids": [
+        150103
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445130",
+      "source_detail": "Se aprende al usar el objeto #445130; spellid_2=150103 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445130
+      ]
+    },
+    {
+      "key": "custom_445131",
+      "name_es": "RagnarosMount",
+      "spell_ids": [
+        150104
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445131",
+      "source_detail": "Se aprende al usar el objeto #445131; spellid_2=150104 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445131
+      ]
+    },
+    {
+      "key": "custom_445132",
+      "name_es": "airshipmountGold",
+      "spell_ids": [
+        150105
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445132",
+      "source_detail": "Se aprende al usar el objeto #445132; spellid_2=150105 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445132
+      ]
+    },
+    {
+      "key": "custom_445133",
+      "name_es": "ProgenitorBotMount",
+      "spell_ids": [
+        150106
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445133",
+      "source_detail": "Se aprende al usar el objeto #445133; spellid_2=150106 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445133
+      ]
+    },
+    {
+      "key": "custom_445134",
+      "name_es": "Barco Volador",
+      "spell_ids": [
+        150107
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445134",
+      "source_detail": "Se aprende al usar el objeto #445134; spellid_2=150107 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445134
+      ]
+    },
+    {
+      "key": "custom_445135",
+      "name_es": "Elemental Blizzard",
+      "spell_ids": [
+        150108
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445135",
+      "source_detail": "Se aprende al usar el objeto #445135; spellid_2=150108 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445135
+      ]
+    },
+    {
+      "key": "custom_445136",
+      "name_es": "Hipopotamo ALianza",
+      "spell_ids": [
+        150109
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445136",
+      "source_detail": "Se aprende al usar el objeto #445136; spellid_2=150109 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445136
+      ]
+    },
+    {
+      "key": "custom_445137",
+      "name_es": "Lovo Horda",
+      "spell_ids": [
+        150075
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445137",
+      "source_detail": "Se aprende al usar el objeto #445137; spellid_2=150075 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445137
+      ]
+    },
+    {
+      "key": "custom_445138",
+      "name_es": "LunarDragon",
+      "spell_ids": [
+        150110
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445138",
+      "source_detail": "Se aprende al usar el objeto #445138; spellid_2=150110 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445138
+      ]
+    },
+    {
+      "key": "custom_445139",
+      "name_es": "GoblinMachineMount",
+      "spell_ids": [
+        150111
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445139",
+      "source_detail": "Se aprende al usar el objeto #445139; spellid_2=150111 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445139
+      ]
+    },
+    {
+      "key": "custom_445140",
+      "name_es": "LoveBroom",
+      "spell_ids": [
+        150112
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445140",
+      "source_detail": "Se aprende al usar el objeto #445140; spellid_2=150112 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445140
+      ]
+    },
+    {
+      "key": "custom_445141",
+      "name_es": "Monk Mount",
+      "spell_ids": [
+        150113
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445141",
+      "source_detail": "Se aprende al usar el objeto #445141; spellid_2=150113 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445141
+      ]
+    },
+    {
+      "key": "custom_445142",
+      "name_es": "ravenlordmount",
+      "spell_ids": [
+        150114
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445142",
+      "source_detail": "Se aprende al usar el objeto #445142; spellid_2=150114 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445142
+      ]
+    },
+    {
+      "key": "custom_445143",
+      "name_es": "Fox White",
+      "spell_ids": [
+        150115
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445143",
+      "source_detail": "Se aprende al usar el objeto #445143; spellid_2=150115 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445143
+      ]
+    },
+    {
+      "key": "custom_445144",
+      "name_es": "Cotorra Azul",
+      "spell_ids": [
+        150116
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445144",
+      "source_detail": "Se aprende al usar el objeto #445144; spellid_2=150116 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445144
+      ]
+    },
+    {
+      "key": "custom_445145",
+      "name_es": "Hunter Mount",
+      "spell_ids": [
+        150117
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445145",
+      "source_detail": "Se aprende al usar el objeto #445145; spellid_2=150117 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445145
+      ]
+    },
+    {
+      "key": "custom_445146",
+      "name_es": "MekaMoto",
+      "spell_ids": [
+        150118
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445146",
+      "source_detail": "Se aprende al usar el objeto #445146; spellid_2=150118 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445146
+      ]
+    },
+    {
+      "key": "custom_445147",
+      "name_es": "Tanque De Luz",
+      "spell_ids": [
+        150119
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445147",
+      "source_detail": "Se aprende al usar el objeto #445147; spellid_2=150119 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445147
+      ]
+    },
+    {
+      "key": "custom_445148",
+      "name_es": "Mago Fuego",
+      "spell_ids": [
+        150120
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445148",
+      "source_detail": "Se aprende al usar el objeto #445148; spellid_2=150120 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445148
+      ]
+    },
+    {
+      "key": "custom_445149",
+      "name_es": "Mago Escarcha",
+      "spell_ids": [
+        150121
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445149",
+      "source_detail": "Se aprende al usar el objeto #445149; spellid_2=150121 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445149
+      ]
+    },
+    {
+      "key": "custom_445150",
+      "name_es": "deathwargmount2",
+      "spell_ids": [
+        150122
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445150",
+      "source_detail": "Se aprende al usar el objeto #445150; spellid_2=150122 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445150
+      ]
+    },
+    {
+      "key": "custom_445151",
+      "name_es": "Alze Rojo",
+      "spell_ids": [
+        150123
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445151",
+      "source_detail": "Se aprende al usar el objeto #445151; spellid_2=150123 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445151
+      ]
+    },
+    {
+      "key": "custom_445152",
+      "name_es": "Mammoth Azul",
+      "spell_ids": [
+        150124
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445152",
+      "source_detail": "Se aprende al usar el objeto #445152; spellid_2=150124 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445152
+      ]
+    },
+    {
+      "key": "custom_445153",
+      "name_es": "Libro Arcano",
+      "spell_ids": [
+        150125
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445153",
+      "source_detail": "Se aprende al usar el objeto #445153; spellid_2=150125 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445153
+      ]
+    },
+    {
+      "key": "custom_445154",
+      "name_es": "Mago Evil",
+      "spell_ids": [
+        150126
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445154",
+      "source_detail": "Se aprende al usar el objeto #445154; spellid_2=150126 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445154
+      ]
+    },
+    {
+      "key": "custom_445155",
+      "name_es": "elekkfelmount azul",
+      "spell_ids": [
+        150127
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445155",
+      "source_detail": "Se aprende al usar el objeto #445155; spellid_2=150127 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445155
+      ]
+    },
+    {
+      "key": "custom_445156",
+      "name_es": "elekkfelmount amarillo",
+      "spell_ids": [
+        150128
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445156",
+      "source_detail": "Se aprende al usar el objeto #445156; spellid_2=150128 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445156
+      ]
+    },
+    {
+      "key": "custom_445157",
+      "name_es": "elekkfelmount morado",
+      "spell_ids": [
+        150129
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445157",
+      "source_detail": "Se aprende al usar el objeto #445157; spellid_2=150129 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445157
+      ]
+    },
+    {
+      "key": "custom_445158",
+      "name_es": "elekkfelmount rojo",
+      "spell_ids": [
+        150130
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445158",
+      "source_detail": "Se aprende al usar el objeto #445158; spellid_2=150130 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445158
+      ]
+    },
+    {
+      "key": "custom_445159",
+      "name_es": "geargrindermount",
+      "spell_ids": [
+        150131
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445159",
+      "source_detail": "Se aprende al usar el objeto #445159; spellid_2=150131 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445159
+      ]
+    },
+    {
+      "key": "custom_445160",
+      "name_es": "Choper Alianza",
+      "spell_ids": [
+        150132
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445160",
+      "source_detail": "Se aprende al usar el objeto #445160; spellid_2=150132 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445160
+      ]
+    },
+    {
+      "key": "custom_445161",
+      "name_es": "MidnightGolem",
+      "spell_ids": [
+        150133
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445161",
+      "source_detail": "Se aprende al usar el objeto #445161; spellid_2=150133 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445161
+      ]
+    },
+    {
+      "key": "custom_445162",
+      "name_es": "Choper Horda",
+      "spell_ids": [
+        150134
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445162",
+      "source_detail": "Se aprende al usar el objeto #445162; spellid_2=150134 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445162
+      ]
+    },
+    {
+      "key": "custom_445163",
+      "name_es": "Buho Morado",
+      "spell_ids": [
+        150135
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445163",
+      "source_detail": "Se aprende al usar el objeto #445163; spellid_2=150135 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445163
+      ]
+    },
+    {
+      "key": "custom_445164",
+      "name_es": "Monk Mount fel",
+      "spell_ids": [
+        150136
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445164",
+      "source_detail": "Se aprende al usar el objeto #445164; spellid_2=150136 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445164
+      ]
+    },
+    {
+      "key": "custom_445165",
+      "name_es": "Chivo paladin",
+      "spell_ids": [
+        150137
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445165",
+      "source_detail": "Se aprende al usar el objeto #445165; spellid_2=150137 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445165
+      ]
+    },
+    {
+      "key": "custom_445166",
+      "name_es": "Pollito del vacio",
+      "spell_ids": [
+        150138
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445166",
+      "source_detail": "Se aprende al usar el objeto #445166; spellid_2=150138 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445166
+      ]
+    },
+    {
+      "key": "custom_445167",
+      "name_es": "Golem",
+      "spell_ids": [
+        150139
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445167",
+      "source_detail": "Se aprende al usar el objeto #445167; spellid_2=150139 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445167
+      ]
+    },
+    {
+      "key": "custom_445168",
+      "name_es": "Anduin Horse",
+      "spell_ids": [
+        150140
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445168",
+      "source_detail": "Se aprende al usar el objeto #445168; spellid_2=150140 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445168
+      ]
+    },
+    {
+      "key": "custom_445169",
+      "name_es": "Grifo del Mundo",
+      "spell_ids": [
+        150142
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445169",
+      "source_detail": "Se aprende al usar el objeto #445169; spellid_2=150142 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445169
+      ]
+    },
+    {
+      "key": "custom_445170",
+      "name_es": "Pangolin Amani",
+      "spell_ids": [
+        150141
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445170",
+      "source_detail": "Se aprende al usar el objeto #445170; spellid_2=150141 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445170
+      ]
+    },
+    {
+      "key": "custom_445171",
+      "name_es": "Conejo Del Vacio",
+      "spell_ids": [
+        150143
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445171",
+      "source_detail": "Se aprende al usar el objeto #445171; spellid_2=150143 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445171
+      ]
+    },
+    {
+      "key": "custom_445172",
+      "name_es": "saltarin",
+      "spell_ids": [
+        150144
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445172",
+      "source_detail": "Se aprende al usar el objeto #445172; spellid_2=150144 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445172
+      ]
+    },
+    {
+      "key": "custom_445173",
+      "name_es": "Mini ulatek Rosa",
+      "spell_ids": [
+        150145
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445173",
+      "source_detail": "Se aprende al usar el objeto #445173; spellid_2=150145 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445173
+      ]
+    },
+    {
+      "key": "custom_445174",
+      "name_es": "Mini ulatek De Hueso",
+      "spell_ids": [
+        150146
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445174",
+      "source_detail": "Se aprende al usar el objeto #445174; spellid_2=150146 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445174
+      ]
+    },
+    {
+      "key": "custom_445175",
+      "name_es": "Ulatek Volaror",
+      "spell_ids": [
+        150147
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445175",
+      "source_detail": "Se aprende al usar el objeto #445175; spellid_2=150147 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445175
+      ]
+    },
+    {
+      "key": "custom_445176",
+      "name_es": "Caballo De Guerra rojo",
+      "spell_ids": [
+        150148
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445176",
+      "source_detail": "Se aprende al usar el objeto #445176; spellid_2=150148 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445176
+      ]
+    },
+    {
+      "key": "custom_445177",
+      "name_es": "Caballo Decapitado rojo",
+      "spell_ids": [
+        150149
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445177",
+      "source_detail": "Se aprende al usar el objeto #445177; spellid_2=150149 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445177
+      ]
+    },
+    {
+      "key": "custom_445178",
+      "name_es": "Caballo Forsaken",
+      "spell_ids": [
+        150150
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445178",
+      "source_detail": "Se aprende al usar el objeto #445178; spellid_2=150150 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445178
+      ]
+    },
+    {
+      "key": "custom_445179",
+      "name_es": "Cielo nato",
+      "spell_ids": [
+        150151
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445179",
+      "source_detail": "Se aprende al usar el objeto #445179; spellid_2=150151 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445179
+      ]
+    },
+    {
+      "key": "custom_445180",
+      "name_es": "MongoSaurio",
+      "spell_ids": [
+        150152
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445180",
+      "source_detail": "Se aprende al usar el objeto #445180; spellid_2=150152 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445180
+      ]
+    },
+    {
+      "key": "custom_445181",
+      "name_es": "StarShip",
+      "spell_ids": [
+        150156
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445181",
+      "source_detail": "Se aprende al usar el objeto #445181; spellid_2=150156 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445181
+      ]
+    },
+    {
+      "key": "custom_445182",
+      "name_es": "Dark Phoenix",
+      "spell_ids": [
+        150155
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445182",
+      "source_detail": "Se aprende al usar el objeto #445182; spellid_2=150155 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445182
+      ]
+    },
+    {
+      "key": "custom_445183",
+      "name_es": "Croncus",
+      "spell_ids": [
+        150154
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445183",
+      "source_detail": "Se aprende al usar el objeto #445183; spellid_2=150154 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445183
+      ]
+    },
+    {
+      "key": "custom_445184",
+      "name_es": "Caballo De Fuego",
+      "spell_ids": [
+        150153
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445184",
+      "source_detail": "Se aprende al usar el objeto #445184; spellid_2=150153 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445184
+      ]
+    },
+    {
+      "key": "custom_445185",
+      "name_es": "Barril Volador",
+      "spell_ids": [
+        150157
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445185",
+      "source_detail": "Se aprende al usar el objeto #445185; spellid_2=150157 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445185
+      ]
+    },
+    {
+      "key": "custom_445186",
+      "name_es": "La Caldoza",
+      "spell_ids": [
+        150158
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445186",
+      "source_detail": "Se aprende al usar el objeto #445186; spellid_2=150158 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445186
+      ]
+    },
+    {
+      "key": "custom_445187",
+      "name_es": "Golen Verde",
+      "spell_ids": [
+        150159
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445187",
+      "source_detail": "Se aprende al usar el objeto #445187; spellid_2=150159 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445187
+      ]
+    },
+    {
+      "key": "custom_445188",
+      "name_es": "Golen Rojo",
+      "spell_ids": [
+        150160
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445188",
+      "source_detail": "Se aprende al usar el objeto #445188; spellid_2=150160 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445188
+      ]
+    },
+    {
+      "key": "custom_445189",
+      "name_es": "Undead Paladin Bace",
+      "spell_ids": [
+        150161
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445189",
+      "source_detail": "Se aprende al usar el objeto #445189; spellid_2=150161 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445189
+      ]
+    },
+    {
+      "key": "custom_445190",
+      "name_es": "Undead Paladin Avanzado",
+      "spell_ids": [
+        150162
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445190",
+      "source_detail": "Se aprende al usar el objeto #445190; spellid_2=150162 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445190
+      ]
+    },
+    {
+      "key": "custom_445191",
+      "name_es": "Cat Slime",
+      "spell_ids": [
+        150163
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445191",
+      "source_detail": "Se aprende al usar el objeto #445191; spellid_2=150163 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445191
+      ]
+    },
+    {
+      "key": "custom_445192",
+      "name_es": "Aguila malvada",
+      "spell_ids": [
+        150164
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445192",
+      "source_detail": "Se aprende al usar el objeto #445192; spellid_2=150164 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445192
+      ]
+    },
+    {
+      "key": "custom_445193",
+      "name_es": "Dragon Del Vacio",
+      "spell_ids": [
+        150165
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445193",
+      "source_detail": "Se aprende al usar el objeto #445193; spellid_2=150165 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445193
+      ]
+    },
+    {
+      "key": "custom_445194",
+      "name_es": "Phoenix Azul",
+      "spell_ids": [
+        150166
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445194",
+      "source_detail": "Se aprende al usar el objeto #445194; spellid_2=150166 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445194
+      ]
+    },
+    {
+      "key": "custom_445195",
+      "name_es": "Patineta Del Vacio",
+      "spell_ids": [
+        150167
+      ],
+      "type": "flying",
+      "custom": true,
+      "source_type": "custom",
+      "source_name": "Objeto #445195",
+      "source_detail": "Se aprende al usar el objeto #445195; spellid_2=150167 con spelltrigger_2=6.",
+      "description": "Montura personalizada de Yaniel. El objeto requiere nivel 70 y equitación 300. Su descripción limita la invocación a Terrallende o Rasganorte.",
+      "required_level": 70,
+      "riding_skill": 300,
+      "speed_percent": null,
+      "item_entries": [
+        445195
+      ]
+    }
+  ]
+}
