@@ -165,9 +165,21 @@
           noPosition.push(player);
           return;
         }
-        const key = mapId + ':' + Math.round(point.x / 3) + ':' + Math.round(point.y / 3);
-        if (!groups.has(key)) groups.set(key, {x:point.x,y:point.y,players:[]});
-        groups.get(key).players.push(player);
+        // Dustin's original groups markers by Euclidean distance (< 3 map pixels),
+        // not by fixed grid cells. This also catches players on opposite cell edges.
+        let group = null;
+        for (const candidate of groups.values()) {
+          if (candidate.mapId === mapId && Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3) {
+            group = candidate;
+            break;
+          }
+        }
+        if (!group) {
+          const key = mapId + ':' + groups.size;
+          group = {mapId, x:point.x, y:point.y, players:[]};
+          groups.set(key, group);
+        }
+        group.players.push(player);
       } else {
         noPosition.push(player);
       }
@@ -203,7 +215,7 @@
         () => showSelection(entries[0].zone, 'Jugadores dentro de esta instancia.', entries), 'is-instance');
     });
 
-    if (visibleCount) visibleCount.textContent = filteredPlayers.length + ' visibles';
+    if (visibleCount) visibleCount.textContent = current.length + ' en este mapa';
     if (!current.length) {
       showSelection('Sin jugadores en este mapa', 'Prueba con otro continente o cambia los filtros.', []);
     }
@@ -286,6 +298,39 @@
 
   setZoom(1);
   applyFilters();
-  const refreshSeconds = Math.max(0, Number(root.dataset.refreshSeconds) || 0);
-  if (refreshSeconds) window.setTimeout(() => window.location.reload(), refreshSeconds * 1000);
+  // The original Playermap refreshes its live data every five seconds without
+  // resetting the selected continent, zoom, search, or filters.
+  const refreshSeconds = Math.max(0, Number(root.dataset.refreshSeconds) || 5);
+  let refreshInProgress = false;
+  const refreshMapData = async () => {
+    if (refreshInProgress || document.hidden) return;
+    refreshInProgress = true;
+    try {
+      const response = await fetch(window.location.href, {
+        credentials: 'same-origin',
+        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html'}
+      });
+      if (!response.ok) return;
+      const html = await response.text();
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      const freshRoot = parsed.querySelector('[data-world-map]');
+      if (!freshRoot) return;
+      const freshPlayers = JSON.parse(freshRoot.dataset.players || '[]');
+      players = Array.isArray(freshPlayers) ? freshPlayers : [];
+      root.dataset.players = freshRoot.dataset.players || '[]';
+      const freshZones = freshRoot.querySelector('[data-map-zones]');
+      const currentZones = root.querySelector('[data-map-zones]');
+      if (freshZones && currentZones) currentZones.innerHTML = freshZones.innerHTML;
+      applyFilters();
+      const totalLabel = root.querySelector('.world-map-stat-total strong');
+      if (totalLabel) totalLabel.textContent = String(players.length);
+      const directoryTotal = root.querySelector('.world-map-directory-heading > span');
+      if (directoryTotal) directoryTotal.textContent = players.length.toLocaleString() + ' en línea';
+    } catch (_) {
+      // A temporary network hiccup must not interrupt map interaction.
+    } finally {
+      refreshInProgress = false;
+    }
+  };
+  if (refreshSeconds) window.setInterval(refreshMapData, refreshSeconds * 1000);
 })();
