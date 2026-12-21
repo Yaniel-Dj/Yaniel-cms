@@ -15,6 +15,12 @@ $mountView = (string) file_get_contents($root . '/app/Views/armory/partials/moun
 $css = (string) file_get_contents($root . '/assets/css/armory-mounts.css');
 $js = (string) file_get_contents($root . '/assets/js/armory-mounts.js');
 $metadata = (string) file_get_contents($root . '/app/Models/ArmoryCollectionMetadata.php');
+$mountCatalogSource = (string) file_get_contents($root . '/app/Models/MountCatalog.php');
+$mountAdminSource = (string) file_get_contents($root . '/app/Services/MountAdminService.php');
+$adminMountView = (string) file_get_contents($root . '/app/Views/admin/index.php');
+$customMounts = array_values(array_filter($mounts, static fn(array $mount): bool => !empty($mount['custom'])));
+$customItemEntries = [];
+foreach ($customMounts as $mount) foreach ((array) ($mount['item_entries'] ?? []) as $itemEntry) $customItemEntries[] = (int) $itemEntry;
 
 $keys = array_column($mounts, 'key');
 $flatSpellIds = [];
@@ -36,6 +42,12 @@ $checks = [
     'catalog_excludes_riding_skill_as_mount' => !in_array(828, $spellIds, true),
     'catalog_groups_spell_variants_into_one_mount' => count(array_filter($mounts, static fn(array $m): bool => $m['key'] === 'argentwarhorse' && count($m['spell_ids']) === 2)) === 1,
     'catalog_has_unique_mount_keys' => count($keys) === count(array_unique($keys)),
+    'yaniel_custom_seed_is_loaded_separately' => str_contains($mountCatalogSource, 'mounts_custom_yaniel.json'),
+    'catalog_contains_all_115_yaniel_custom_mounts' => count($customMounts) === 115,
+    'custom_mounts_include_exact_learned_spell_range' => in_array(123456, $spellIds, true) && in_array(150054, $spellIds, true) && in_array(150167, $spellIds, true),
+    'custom_mount_item_entries_are_unique_and_complete' => count($customItemEntries) === 115 && count(array_unique($customItemEntries)) === 115 && min($customItemEntries) === 445081 && max($customItemEntries) === 445195,
+    'custom_mounts_preserve_confirmed_requirements_without_inventing_speed' => count(array_filter($customMounts, static fn(array $m): bool => $m['type'] === 'flying' && $m['required_level'] === 70 && $m['riding_skill'] === 300 && $m['speed_percent'] === null)) === 115 && str_contains($metadata, "empty($entry['custom'])"),
+    'custom_mounts_are_available_to_local_image_admin' => str_contains($mountAdminSource, 'MountCatalog::all()') && str_contains($adminMountView, 'mount_update'),
     'catalog_has_spanish_names_for_mounts' => count(array_filter($mounts, static fn(array $m): bool => trim((string) ($m['name_es'] ?? '')) !== '')) >= 200,
     'catalog_does_not_expose_english_mount_names' => count(array_filter($mounts, static fn(array $m): bool => array_key_exists('name_en', $m))) === 0,
     'catalog_has_unique_spell_ids' => count($flatSpellIds) === count(array_unique($flatSpellIds)),
@@ -50,6 +62,7 @@ $checks = [
     'view_shows_local_mount_category_art' => str_contains($mountView, '/assets/images/mounts/') && str_contains($mountView, '/uploads/monturas/'),
     'view_has_wotlk_riding_requirements_guide' => str_contains($mountView, 'mount-riding-guide') && str_contains($mountView, '310%'),
     'view_has_advanced_wiki_filters' => str_contains($mountView, 'id="mount-source"') && str_contains($mountView, 'id="mount-faction"') && str_contains($mountView, 'id="mount-speed"') && str_contains($mountView, 'id="mount-reputation"'),
+    'view_exposes_custom_mount_source_and_item_ids' => str_contains($mountView, "'custom'=>'Personalizada'") && str_contains($mountView, 'Objeto de aprendizaje'),
     'view_has_mount_detail_dialog_and_acquisition_fields' => str_contains($mountView, 'mount-detail-dialog') && str_contains($mountView, 'Probabilidad de botín') && str_contains($mountView, 'Vendedor / jefe / NPC'),
     'filters_support_search_status_and_type' => str_contains($mountView, 'id="mount-search"') && str_contains($mountView, 'id="mount-status"') && str_contains($mountView, 'id="mount-type"'),
     'javascript_applies_advanced_filters_and_detail_dialog' => str_contains($js, "'source'") && str_contains($js, "'reputation'") && str_contains($js, 'showModal') && str_contains($js, 'applyFilters'),
