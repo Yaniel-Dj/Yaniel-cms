@@ -229,9 +229,18 @@ final class PublicPageController
         $characters = [];
         $databaseError = false;
         try {
+            // Load GM accounts first. If auth cannot be checked, fail closed:
+            // never risk exposing a GM character on the public map.
+            $auth = Database::connection('auth');
+            $gmRows = $auth->query(
+                "SELECT DISTINCT id FROM account_access
+                 WHERE gmlevel > 0 AND RealmID IN (-1, 1)"
+            )->fetchAll(\PDO::FETCH_COLUMN);
+            $gmAccountIds = array_fill_keys(array_map('intval', $gmRows), true);
+
             $db = Database::connection('characters');
             $characters = $db->query(
-                "SELECT c.guid, c.account AS account_id, c.extra_flags,
+                "SELECT c.guid, c.account AS account_id,
                         c.name, c.race, c.class, c.gender, c.level,
                         c.zone AS zone_id, c.map AS map_id,
                         c.position_x, c.position_y,
@@ -243,30 +252,14 @@ final class PublicPageController
                  ORDER BY c.name ASC
                  LIMIT 1000"
             )->fetchAll();
-            $characters = \Yaniel\Support\CharacterLocation::enrich($characters);
+            $characters = \\Yaniel\\Support\\CharacterLocation::enrich($characters);
 
-            // Match Dustin's default GM visibility: show GMs only when GM mode is off
-            // and the character is not hidden. If auth is unavailable, do not hide players.
-            $gmAccountIds = [];
-            try {
-                $auth = Database::connection('auth');
-                $gmRows = $auth->query(
-                    "SELECT DISTINCT id FROM account_access
-                     WHERE gmlevel > 0 AND RealmID IN (-1, 1)"
-                )->fetchAll(\PDO::FETCH_COLUMN);
-                $gmAccountIds = array_fill_keys(array_map('intval', $gmRows), true);
-            } catch (Throwable $gmError) {
-                error_log('[world-map:gm-visibility] ' . $gmError->getMessage());
-            }
-
-            $characters = array_values(array_filter($characters, static function (array $character) use ($gmAccountIds): bool {
-                $accountId = (int) ($character['account_id'] ?? 0);
-                if (!isset($gmAccountIds[$accountId])) {
-                    return true;
-                }
-                $flags = (int) ($character['extra_flags'] ?? 0);
-                return ($flags & 0x1) === 0 && ($flags & 0x10) === 0;
-            }));
+            // All GM accounts are excluded, regardless of GM mode or visibility flags.
+            $characters = array_values(array_filter(
+                $characters,
+                static fn(array $character): bool =>
+                    !isset($gmAccountIds[(int) ($character['account_id'] ?? 0)])
+            ));
         } catch (Throwable $error) {
             $databaseError = true;
             error_log('[world-map] ' . $error->getMessage());
