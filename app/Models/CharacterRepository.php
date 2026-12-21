@@ -152,6 +152,150 @@ final class CharacterRepository
         return $pdo->query($sql)->fetchAll();
     }
 
+    /**
+     * Validate the game-core guild tables before running public directory queries.
+     * AzerothCore and TrinityCore LK share the guild/guild_member layout.
+     */
+    private function guildSchema(): ?array
+    {
+        $pdo = Database::connection('characters');
+        if (!GameCoreSchema::hasTable($pdo, 'guild') || !GameCoreSchema::hasTable($pdo, 'guild_member')) {
+            return null;
+        }
+
+        $guildColumns = GameCoreSchema::tableColumns($pdo, 'guild');
+        $memberColumns = GameCoreSchema::tableColumns($pdo, 'guild_member');
+        foreach (['guildid', 'name'] as $required) {
+            if (!isset($guildColumns[$required])) return null;
+        }
+        foreach (['guildid', 'guid'] as $required) {
+            if (!isset($memberColumns[$required])) return null;
+        }
+
+        return ['pdo' => $pdo, 'guild' => $guildColumns, 'members' => $memberColumns];
+    }
+
+    /** Count every guild, including empty guilds, with an optional name filter. */
+    public function guildDirectoryCount(string $search = ''): int
+    {
+        $schema = $this->guildSchema();
+        if ($schema === null) return 0;
+
+        if ($search === '') {
+            return (int) $schema['pdo']->query('SELECT COUNT(*) FROM guild')->fetchColumn();
+        }
+
+        $stmt = $schema['pdo']->prepare('SELECT COUNT(*) FROM guild WHERE name LIKE ?');
+        $stmt->execute(['%' . $search . '%']);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** Paginated public guild directory, ordered by roster size and activity. */
+    public function guildDirectory(string $search = '', int $offset = 0, int $limit = 24): array
+    {
+        $schema = $this->guildSchema();
+        if ($schema === null) return [];
+
+        $offset = max(0, $offset);
+        $limit = max(1, min(100, $limit));
+        $hasLeader = isset($schema['guild']['leaderguid']);
+        $leaderSelect = $hasLeader
+            ? 'leader.name AS leader_name,g.leaderguid AS leader_guid'
+            : "'' AS leader_name,0 AS leader_guid";
+        $leaderJoin = $hasLeader ? ' LEFT JOIN characters leader ON leader.guid = g.leaderguid' : '';
+        $leaderGroup = $hasLeader ? ',g.leaderguid,leader.name' : '';
+        $where = $search !== '' ? ' WHERE g.name LIKE ?' : '';
+
+        $sql = "SELECT g.guildid AS guild_id,g.name AS guild_name,{$leaderSelect},
+                       COUNT(c.guid) AS members,
+                       COALESCE(SUM(c.online = 1),0) AS online_members,
+                       COALESCE(ROUND(AVG(c.level)),0) AS average_level,
+                       COALESCE(MAX(c.level),0) AS top_level,
+                       COALESCE(SUM(c.race IN (1,3,4,7,11)),0) AS alliance_members,
+                       COALESCE(SUM(c.race IN (2,5,6,8,10)),0) AS horde_members
+                FROM guild g
+                LEFT JOIN guild_member gm ON gm.guildid = g.guildid
+                LEFT JOIN characters c ON c.guid = gm.guid
+                {$leaderJoin}
+                {$where}
+                GROUP BY g.guildid,g.name{$leaderGroup}
+                ORDER BY members DESC,online_members DESC,g.name ASC
+                LIMIT {$offset},{$limit}";
+        $stmt = $schema['pdo']->prepare($sql);
+        if ($search !== '') $stmt->execute(['%' . $search . '%']);
+        else $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    /** Load one guild and its public summary for the detail page. */
+    public function guildById(int $guildId): ?array
+    {
+        if ($guildId <= 0) return null;
+        $schema = $this->guildSchema();
+        if ($schema === null) return null;
+
+        $hasLeader = isset($schema['guild']['leaderguid']);
+        $leaderSelect = $hasLeader
+            ? 'leader.name AS leader_name,g.leaderguid AS leader_guid'
+            : "'' AS leader_name,0 AS leader_guid";
+        $leaderJoin = $hasLeader ? ' LEFT JOIN characters leader ON leader.guid = g.leaderguid' : '';
+        $leaderGroup = $hasLeader ? ',g.leaderguid,leader.name' : '';
+        $sql = "SELECT g.guildid AS guild_id,g.name AS guild_name,{$leaderSelect},
+                       COUNT(c.guid) AS members,
+                       COALESCE(SUM(c.online = 1),0) AS online_members,
+                       COALESCE(ROUND(AVG(c.level)),0) AS average_level,
+                       COALESCE(MAX(c.level),0) AS top_level,
+                       COALESCE(SUM(c.race IN (1,3,4,7,11)),0) AS alliance_members,
+                       COALESCE(SUM(c.race IN (2,5,6,8,10)),0) AS horde_members
+                FROM guild g
+                LEFT JOIN guild_member gm ON gm.guildid = g.guildid
+                LEFT JOIN characters c ON c.guid = gm.guid
+                {$leaderJoin}
+                WHERE g.guildid = ?
+                GROUP BY g.guildid,g.name{$leaderGroup}
+                LIMIT 1";
+        $stmt = $schema['pdo']->prepare($sql);
+        $stmt->execute([$guildId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    /** Count the actual characters in a guild roster. */
+    public function guildMemberCount(int $guildId): int
+    {
+        if ($guildId <= 0) return 0;
+        $schema = $this->guildSchema();
+        if ($schema === null) return 0;
+
+        $stmt = $schema['pdo']->prepare(
+            'SELECT COUNT(*) FROM guild_member gm
+             INNER JOIN characters c ON c.guid = gm.guid
+             WHERE gm.guildid = ?'
+        );
+        $stmt->execute([$guildId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** Paginated roster for a selected guild; no account credentials are exposed. */
+    public function guildMembers(int $guildId, int $offset = 0, int $limit = 50): array
+    {
+        if ($guildId <= 0) return [];
+        $schema = $this->guildSchema();
+        if ($schema === null) return [];
+
+        $offset = max(0, $offset);
+        $limit = max(1, min(100, $limit));
+        $stmt = $schema['pdo']->prepare(
+            "SELECT c.guid,c.name,c.level,c.race,c.class,c.gender,c.online
+             FROM guild_member gm
+             INNER JOIN characters c ON c.guid = gm.guid
+             WHERE gm.guildid = ?
+             ORDER BY c.level DESC,c.name ASC
+             LIMIT {$offset},{$limit}"
+        );
+        $stmt->execute([$guildId]);
+        return $stmt->fetchAll();
+    }
+
     /** Arena player rankings: slot 0=2v2, 1=3v3, 2=5v5. */
     public function topArenaBracket(int $slot, int $limit = 5): array
     {
