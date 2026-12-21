@@ -29,3 +29,11 @@ jobs:
         run: php tests/guild-directory.php
       - name: Verify interactive realm map
         run: php tests/world-map.php
+      - name: Verify mount and companion pet collections
+        run: |
+          php tests/armory-mounts.php
+          php tests/armory-pets.php
+      - name: Verify advanced guild profiles
+        run: |
+          php tests/guild-directory.php
+          php tests/guilds-advanced.php
