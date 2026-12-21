@@ -8,6 +8,7 @@ $guideProfessionIcons = [
     'inscripcion' => 'IMG_3901.webp',
     'ingenieria' => 'IMG_3902.webp',
     'herboristeria' => 'IMG_3903.webp',
+    'mineria' => 'IMG_3904.webp',
     'joyeria' => 'IMG_3905.webp',
     'desuello' => 'IMG_3906.webp',
     'cocina' => 'IMG_3907.webp',
