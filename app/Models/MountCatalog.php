@@ -27,7 +27,7 @@ final class MountCatalog
             $type = (string)($row['type'] ?? 'ground');
             if ($key === '' || isset($seen[$key]) || $name === '') continue;
             if (!in_array($type, ['ground','flying','aquatic'], true)) $type = 'ground';
-            $spellIds = array_values(array_unique(array_filter(array_map('intval',(array)($row['spell_ids'] ?? [])),static fn(int $id): bool => $id > 0)));
+            $spellIds = array_values(array_unique(array_filter(array_map('intval',(array)($row['spell_ids'] ?? [])),static function (int $id): bool { return $id > 0; })));
             if (!$spellIds) continue;
             $override = is_array($overrides[$key] ?? null) ? $overrides[$key] : [];
             $fact = is_array($details[$key] ?? null) ? $details[$key] : [];
@@ -54,7 +54,7 @@ final class MountCatalog
             ];
             $seen[$key] = true;
         }
-        usort($mounts, static fn(array $a,array $b): int => strcasecmp($a['name_es'],$b['name_es']));
+        usort($mounts, static function (array $a, array $b): int { return strcasecmp($a['name_es'], $b['name_es']); });
         return self::$cached = $mounts;
     }
     public static function spellIds(): array
