@@ -21,10 +21,22 @@ final class PublicPageController
 
     public function guides(): void
     {
-        $guides=[];
-        try { $guides=(new GuideRepository())->all(Translator::lang()); }
-        catch(Throwable $e) { error_log('[guides] '.$e->getMessage()); }
-        View::render('guides/index',['pageTitle'=>'Guías de profesiones','guides'=>$guides]);
+        $guides = [];
+        $macros = [];
+        try {
+            $guides = (new GuideRepository())->all(Translator::lang());
+            $macros = (new MacroRepository())->all();
+        } catch (Throwable $error) {
+            error_log('[guides] ' . $error->getMessage());
+        }
+
+        View::render('guides/index', [
+            'pageTitle' => 'Guías y macros',
+            'pageStylesheets' => ['/assets/css/guides-macros.css'],
+            'pageScripts' => ['/assets/js/guides-macros.js'],
+            'guides' => $guides,
+            'macros' => $macros,
+        ]);
     }
 
     public function factions(): void
