@@ -32,7 +32,7 @@ $guideProfessionIcons = [
   </a>
 <?php endforeach; ?>
 </nav>
-<nav class="guide-nav" aria-label="Secciones de guías"><a href="#macros">⌘ <span>Macros universales WotLK</span></a></nav>
+<nav class="guide-nav" aria-label="Secciones de guías"><a href="#macros">⌘ <span>Biblioteca de macros WotLK</span></a></nav>
 <div class="guide-sections">
 <?php foreach ($guides as $guide): ?>
 <?php $guideIconFile = $guideProfessionIcons[$guide['slug'] ?? ''] ?? null; ?>
@@ -65,8 +65,8 @@ $macroCategoryLabels = [
   <header class="guides-macros-heading">
     <div>
       <div class="eyebrow">BIBLIOTECA · WOTLK 3.3.5a</div>
-      <h2>Macros universales</h2>
-      <p>Macros útiles para cualquier clase. Busca por nombre, función o comando; abre la explicación y copia el código para pegarlo en el juego.</p>
+      <h2>Macros para todas las clases</h2>
+      <p>Biblioteca completa de macros universales y específicas de cada clase. Busca por nombre, función o comando; filtra por clase y categoría, abre la explicación y copia el código para pegarlo en el juego.</p>
     </div>
     <span class="macro-tag"><?= count($macros ?? []) ?> MACROS</span>
   </header>
@@ -86,6 +86,15 @@ $macroCategoryLabels = [
   <div class="macro-filters macro-class-filters" aria-label="Filtrar por clase">
     <button class="macro-filter" type="button" data-macro-class-filter="all" aria-pressed="true">Todas las clases</button>
     <button class="macro-filter" type="button" data-macro-class-filter="warrior" aria-pressed="false">Guerrero</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="paladin" aria-pressed="false">Paladín</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="hunter" aria-pressed="false">Cazador</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="rogue" aria-pressed="false">Pícaro</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="priest" aria-pressed="false">Sacerdote</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="deathknight" aria-pressed="false">Caballero de la Muerte</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="shaman" aria-pressed="false">Chamán</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="mage" aria-pressed="false">Mago</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="warlock" aria-pressed="false">Brujo</button>
+    <button class="macro-filter" type="button" data-macro-class-filter="druid" aria-pressed="false">Druida</button>
   </div>
   <p class="macro-count" data-macro-count><?= count($macros ?? []) ?> macros disponibles</p>
   <div class="macro-grid">
