@@ -404,7 +404,12 @@
 
   picker.addEventListener('click', (event) => {
     const button = event.target.closest('[data-class]');
-    if (!button || !data.classes[button.dataset.class]) return;
+    if (!button) return;
+    if (!data) {
+      setStatus('La base de talentos todavía no está disponible.');
+      return;
+    }
+    if (!data.classes[button.dataset.class]) return;
     currentClass = button.dataset.class;
     selectedTree = 0;
     selectedTalentId = null;
