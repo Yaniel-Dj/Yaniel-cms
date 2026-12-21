@@ -239,8 +239,11 @@ final class CharacterRepository
             ? 'leader.name AS leader_name,g.leaderguid AS leader_guid'
             : "'' AS leader_name,0 AS leader_guid";
         $leaderJoin = $hasLeader ? ' LEFT JOIN characters leader ON leader.guid = g.leaderguid' : '';
-        $leaderGroup = $hasLeader ? ',g.leaderguid,leader.name' : '';
+        $guildInfo = isset($schema['guild']['info']) ? 'MAX(g.info)' : "''";
+        $guildMotd = isset($schema['guild']['motd']) ? 'MAX(g.motd)' : "''";
+        $guildCreated = isset($schema['guild']['createdate']) ? 'MAX(g.createdate)' : '0';
         $sql = "SELECT g.guildid AS guild_id,g.name AS guild_name,{$leaderSelect},
+                       {$guildInfo} AS guild_info,{$guildMotd} AS guild_motd,{$guildCreated} AS created_at,
                        COUNT(c.guid) AS members,
                        COALESCE(SUM(c.online = 1),0) AS online_members,
                        COALESCE(ROUND(AVG(c.level)),0) AS average_level,
@@ -252,7 +255,7 @@ final class CharacterRepository
                 LEFT JOIN characters c ON c.guid = gm.guid
                 {$leaderJoin}
                 WHERE g.guildid = ?
-                GROUP BY g.guildid,g.name{$leaderGroup}
+                GROUP BY g.guildid,g.name" . ($hasLeader ? ',g.leaderguid,leader.name' : '') . "
                 LIMIT 1";
         $stmt = $schema['pdo']->prepare($sql);
         $stmt->execute([$guildId]);
@@ -284,12 +287,22 @@ final class CharacterRepository
 
         $offset = max(0, $offset);
         $limit = max(1, min(100, $limit));
+        $hasRank = isset($schema['members']['rank']);
+        $hasRankTable = $hasRank && GameCoreSchema::hasTable($schema['pdo'], 'guild_rank');
+        $rankColumns = $hasRankTable ? GameCoreSchema::tableColumns($schema['pdo'], 'guild_rank') : [];
+        $canResolveRank = $hasRankTable && isset($rankColumns['guildid'], $rankColumns['rid'], $rankColumns['rname']);
+        $rankSelect = $hasRank
+            ? ($canResolveRank ? "gm.rank AS guild_rank_id,COALESCE(gr.rname,CASE gm.rank WHEN 0 THEN 'Maestro' WHEN 1 THEN 'Oficial' ELSE 'Miembro' END) AS guild_rank_name" : "gm.rank AS guild_rank_id,CASE gm.rank WHEN 0 THEN 'Maestro' WHEN 1 THEN 'Oficial' ELSE 'Miembro' END AS guild_rank_name")
+            : "0 AS guild_rank_id,'Miembro' AS guild_rank_name";
+        $rankJoin = $canResolveRank ? ' LEFT JOIN guild_rank gr ON gr.guildid = gm.guildid AND gr.rid = gm.rank' : '';
+        $rankOrder = $hasRank ? 'gm.rank ASC,' : '';
         $stmt = $schema['pdo']->prepare(
-            "SELECT c.guid,c.name,c.level,c.race,c.class,c.gender,c.online
+            "SELECT c.guid,c.name,c.level,c.race,c.class,c.gender,c.online,{$rankSelect}
              FROM guild_member gm
              INNER JOIN characters c ON c.guid = gm.guid
+             {$rankJoin}
              WHERE gm.guildid = ?
-             ORDER BY c.level DESC,c.name ASC
+             ORDER BY {$rankOrder} c.level DESC,c.name ASC
              LIMIT {$offset},{$limit}"
         );
         $stmt->execute([$guildId]);
