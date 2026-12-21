@@ -1,0 +1,62 @@
+{
+  "version": "3.3.5a",
+  "description": "Catálogo inicial de mascotas de compañía no combatientes. Se consultan hechizos aprendidos en characters.character_spell; no incluye mascotas de combate de cazadores ni demonios de brujos.",
+  "pets": [
+    {
+      "key": "mechanical_squirrel",
+      "name_es": "Ardilla mecánica",
+      "spell_ids": [
+        4055
+      ],
+      "category": "mechanical"
+    },
+    {
+      "key": "dark_whelpling",
+      "name_es": "Cría de dragón oscuro",
+      "spell_ids": [
+        10695
+      ],
+      "category": "dragon"
+    },
+    {
+      "key": "crimson_whelpling",
+      "name_es": "Cría de dragón carmesí",
+      "spell_ids": [
+        10697
+      ],
+      "category": "dragon"
+    },
+    {
+      "key": "sprite_darter_hatchling",
+      "name_es": "Prole de duende dardo",
+      "spell_ids": [
+        15067
+      ],
+      "category": "dragon"
+    },
+    {
+      "key": "phoenix_hatchling",
+      "name_es": "Cría de fénix",
+      "spell_ids": [
+        46599
+      ],
+      "category": "dragon"
+    },
+    {
+      "key": "deviate_hatchling",
+      "name_es": "Cría descarriada",
+      "spell_ids": [
+        67414
+      ],
+      "category": "companion"
+    },
+    {
+      "key": "plump_turkey",
+      "name_es": "Pavo cebado",
+      "spell_ids": [
+        61773
+      ],
+      "category": "seasonal"
+    }
+  ]
+}
