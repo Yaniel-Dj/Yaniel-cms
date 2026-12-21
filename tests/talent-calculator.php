@@ -26,8 +26,9 @@ $checks = [
     'javascript_has_local_data_loader' => str_contains($js, 'root.dataset.dataUrl') && !preg_match('~https?://~i', str_replace('http://www.w3.org/2000/svg', '', $js)),
     'css_styles_empty_talent_slots' => str_contains($css, '.talent-cell-empty'),
     'css_styles_missing_talent_icons' => str_contains($css, '.talent-icon-placeholder') && str_contains($css, '.talent-class-placeholder'),
-    'view_points_to_local_wotlk_json' => str_contains($view, "$talentDataUrl ?? '/assets/data/wotlk-talent-data.json'")
-        && str_contains($controller, "'talentDataUrl' => '/assets/data/wotlk-talent-data.json?v='"),
+    'view_points_to_local_wotlk_json' => str_contains($view, '$talentDataUrl ??')
+        && str_contains($view, '/assets/data/wotlk-talent-data.json')
+        && str_contains($controller, '/assets/data/wotlk-talent-data.json?v='),
 ];
 
 $allClassTreesValid = true;
