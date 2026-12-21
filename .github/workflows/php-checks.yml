@@ -36,6 +36,7 @@ jobs:
       - name: Verify WotLK talent calculator layout and data
         run: |
           php tests/talent-calculator.php
+          node --check assets/js/talent-calculator-i18n-es.js
           node --check assets/js/talent-calculator.js
       - name: Verify advanced guild profiles
         run: |

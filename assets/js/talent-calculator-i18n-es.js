@@ -54,6 +54,8 @@
     'improved defensive stance':'Actitud defensiva mejorada','vigilance':'Vigilancia',
     'focused rage':'Ira enfocada','vitality':'Vitalidad','safeguard':'Salvaguarda',
     'warbringer':'Belisario','devastate':'Devastar','critical block':'Bloqueo crítico',
+    'carnage':'Carnicería','abomination's might':'Poderío de la abominación',
+    'rune mastery':'Maestría con runas','morbidity':'Morbilidad','unholy command':'Orden profano',
     'sword and board':'Espada y escudo','damage shield':'Escudo de daño','shockwave':'Ola de choque',
     'starlight wrath':'Cólera de la luz estelar','genesis':'Génesis','moonglow':'Brillo lunar',
     "nature's majesty":'Majestad de la naturaleza','improved moonfire':'Fuego lunar mejorado',
@@ -221,6 +223,17 @@
     'heal':'sanación','aegis':'égida','renew':'renovar','recovery':'recuperación',
     'searing':'abrasador','resilience':'resiliencia','psychic':'psíquico','shadowform':'forma de las Sombras',
     'poisons':'venenos','sinister':'siniestro','mace':'maza','dirty':'sucio','tricks':'trucos',
+    'opponent':'adversario','experience':'experiencia','honor':'honor','combat':'combate',
+    'improved':'mejorado','range':'alcance','duration':'duración','lasts':'dura',
+    'stacks':'acumulaciones','stack':'acumular','dispelled':'disipado','suffered':'sufrido',
+    'periodic':'periódico','aimed':'apuntado','burst':'estallido','drain':'drenar',
+    'grants':'otorga','dealing':'infligiendo','dealt':'infligido','healed':'sanado',
+    'healing':'sanación','damaging':'dañino','increasing':'aumentando','reduced':'reducido',
+    'reducing':'reduciendo','equal':'igual','occur':'ocurrir','occurs':'ocurre',
+    'instantly':'instantáneamente','gains':'obtiene','gain':'obtener','per':'por',
+    'every':'cada','once':'una vez','does':'hace','their':'su','its':'su','which':'que',
+    'into':'en','over':'durante','cannot':'no puede','not':'no','any':'cualquier',
+    'than':'que','more':'más','less':'menos','other':'otro','other':'otro',
     'devastation':'devastación','thunder':'trueno','unrelenting':'inexorable','booming':'retumbante',
     'lava':'lava','knowledge':'conocimiento','shamanistic':'chamánico','howl':'aullido',
     'affliction':'aflicción','imp':'diablillo','bolt':'descarga','leech':'absorber',
@@ -412,7 +425,10 @@
       .replace(/\b(\d+(?:\.\d+)?) sec(?:onds?)?\b/gi,'$1 s')
       .replace(/\b(\d+(?:\.\d+)?) min(?:utes?)?\b/gi,'$1 min')
       .replace(/\byards?\b/gi,'m').replace(/\byds\b/gi,'m')
-      .replace(/\bpoints?\b/gi,'puntos').replace(/\bchance\b/gi,'probabilidad');
+      .replace(/\bpoints?\b/gi,'puntos').replace(/\bchance\b/gi,'probabilidad')
+      .replace(/\b1 puntos\b/gi,'1 punto')
+      .replace(/\b(tu) ([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚáéíóúñ ]*?) ability\b/gi,'$1 facultad $2')
+      .replace(/\b([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚáéíóúñ ]*?) ability\b/gi,'facultad $1');
     value = applyMap(value,terms,wordFirst);
     value = value.replace(/\bthe\b/gi,'el').replace(/\band\b/gi,'y')
       .replace(/\bor\b/gi,'o').replace(/\bof\b/gi,'de')

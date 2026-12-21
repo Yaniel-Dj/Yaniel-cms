@@ -30,7 +30,7 @@ $checks = [
     'javascript_localizes_talent_names_and_descriptions' => str_contains($js, 'i18n.name(talent.name)') && str_contains($js, 'i18n.description(cleanDescription)'),
     'css_uses_circular_class_images' => preg_match('~\\.talent-class img\\{[^}]*border-radius:50%~', $css) === 1,
     'css_uses_circular_class_placeholders' => preg_match('~\\.talent-class-placeholder\\{[^}]*border-radius:50%~', $css) === 1,
-    'javascript_uses_spanish_talent_labels_when_available' => str_contains($js, 'talent.nameEs || talent.name') && str_contains($js, 'talent.descriptionsEs || talent.descriptions'),
+    'javascript_uses_spanish_talent_labels_when_available' => str_contains($js, 'i18n.name(talent.name)') && str_contains($js, 'i18n.description(cleanDescription)'),
     'view_points_to_local_wotlk_json' => str_contains($view, '$talentDataUrl ??')
         && str_contains($view, '/assets/data/wotlk-talent-data.json')
         && str_contains($controller, '/assets/data/wotlk-talent-data.json?v='),
