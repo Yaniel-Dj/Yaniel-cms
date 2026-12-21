@@ -35,7 +35,7 @@ final class PublicPageController
         View::render('guides/index', [
             'pageTitle' => 'Guías y macros',
             'pageStylesheets' => ['/assets/css/guides-macros.css', '/assets/css/guides-battlegrounds.css'],
-            'pageScripts' => ['/assets/js/guides-macros.js'],
+            'pageScripts' => ['/assets/js/guides-macros.js', '/assets/js/guides-battlegrounds.js'],
             'guides' => $guides,
             'macros' => $macros,
             'battlegrounds' => $battlegrounds,
