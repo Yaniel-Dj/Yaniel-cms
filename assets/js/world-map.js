@@ -267,11 +267,15 @@
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
   [search, factionFilter, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
-  root.querySelectorAll('.world-zone-toggle').forEach(button => button.addEventListener('click', () => {
+  // Delegation keeps zone cards interactive after each live directory refresh.
+  root.addEventListener('click', event => {
+    const button = event.target.closest('.world-zone-toggle');
+    if (!button || !root.contains(button)) return;
     const card = button.closest('[data-zone-card]');
+    if (!card) return;
     const collapsed = card.classList.toggle('is-collapsed');
     button.setAttribute('aria-expanded', String(!collapsed));
-  }));
+  });
   root.querySelector('[data-map-refresh]')?.addEventListener('click', () => window.location.reload());
   root.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => setZoom(zoom + 0.2));
   root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
