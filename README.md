@@ -25,7 +25,7 @@ Portal web para reinos **World of Warcraft: Wrath of the Lich King 3.3.5a**, des
 - Gestión de artículos e imágenes de la tienda.
 - Noticias, reglas y guías en español. La interfaz y el contenido del sitio se ofrecen únicamente en español.
 - Búsqueda y moderación de cuentas y personajes.
-- Gestión de rangos GM, baneos, códigos de canje y rifas.
+- Gestión de rangos GM, baneos temporales/permanentes y silenciamientos (mutes) temporales/permanentes con retirada anticipada, códigos de canje y rifas.
 - Catálogo y administración de monturas.
 - Administración de destinos y acciones de teletransporte mediante SOAP.
 
