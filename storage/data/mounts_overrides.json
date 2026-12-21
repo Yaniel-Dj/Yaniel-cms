@@ -161,5 +161,78 @@
   },
   "silvercovenanthippogryph": {
     "image": "IMG_3898.webp"
+  },
+  "crusader_sblackwarhorse": {
+    "image": "IMG_3833.webp",
+    "images": [
+      "IMG_3833.webp"
+    ]
+  },
+  "crusader_swhitewarhorse": {
+    "image": "IMG_3835.webp",
+    "images": [
+      "IMG_3835.webp"
+    ]
+  },
+  "bigblizzardbear": {
+    "image": "IMG_3837.webp",
+    "images": [
+      "IMG_3837.webp"
+    ]
+  },
+  "armoredbrownbear": {
+    "image": "IMG_3838.webp",
+    "images": [
+      "IMG_3838.webp"
+    ]
+  },
+  "argentcharger": {
+    "image": "IMG_3840.webp",
+    "images": [
+      "IMG_3840.webp"
+    ]
+  },
+  "argentwarhorse": {
+    "image": "IMG_3841.webp",
+    "images": [
+      "IMG_3841.webp"
+    ]
+  },
+  "swiftbluegryphon": {
+    "image": "IMG_3847.webp",
+    "images": [
+      "IMG_3847.webp"
+    ]
+  },
+  "mekgineer_schopper": {
+    "image": "IMG_3849.webp",
+    "images": [
+      "IMG_3849.webp"
+    ]
+  },
+  "onyxiandrake": {
+    "image": "IMG_3850.webp",
+    "images": [
+      "IMG_3850.webp",
+      "IMG_3855.webp"
+    ]
+  },
+  "bloodbathedfrostbroodvanquisher": {
+    "image": "IMG_3851.webp",
+    "images": [
+      "IMG_3851.webp"
+    ]
+  },
+  "mechano_hog": {
+    "image": "IMG_3852.webp",
+    "images": [
+      "IMG_3852.webp"
+    ]
+  },
+  "traveler_stundramammoth": {
+    "image": "IMG_3856.webp",
+    "images": [
+      "IMG_3856.webp"
+    ]
   }
 }
