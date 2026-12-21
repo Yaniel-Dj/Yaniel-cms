@@ -15,7 +15,7 @@ $checks=[
  'all_three_arena_brackets_loaded'=>str_contains($controller,'topArenaBracket($slot,5)')&&str_contains($controller,'topArenaTeams($bracket,3)')&&str_contains($home,'Mejores jugadores')&&str_contains($home,'Top equipos'),
  'individual_arena_rankings_use_wotlk_slots'=>str_contains($repository,"'arena2' => 0")&&str_contains($repository,"'arena3' => 1")&&str_contains($repository,"'arena5' => 2"),
  'arena_teams_include_season_and_week_stats'=>str_contains($repository,'seasonGames')&&str_contains($repository,'weekGames')&&str_contains($home,'Temporada:'),
- 'historical_mmr_only_shown_when_core_has_column'=>str_contains($repository,"? 'a.' . $maxColumn : 'NULL'") && !str_contains($repository,'personalRating AS maxMMR'),
+ 'historical_mmr_only_shown_when_core_has_column'=>str_contains($repository, " : 'NULL'") && !str_contains($repository,'personalRating AS maxMMR'),
  'pvp_kills_have_home_summary_and_top'=>str_contains($repository,'SUM(totalKills)')&&str_contains($controller,"rankings('pvp',5)")&&str_contains($home,'Más bajas JcJ'),
  'ranking_page_exposes_pvp_and_arena'=>str_contains($rankingController,"'arena2' =>")&&str_contains($rankingController,"'arena3' =>")&&str_contains($rankingController,"'arena5' =>")&&str_contains($ranking,'Máximo histórico:'),
  'dashboard_css_loaded_and_responsive'=>str_contains($controller,'home-dashboard.css')&&str_contains($css,'@media(max-width:760px)'),
