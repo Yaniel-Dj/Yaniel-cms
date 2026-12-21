@@ -251,14 +251,14 @@ final class AdminController
     private function userMute(int $id, string $reason, int $duration): void
     {
         if ($id <= 0 || $id === (int) Auth::id()) {
-            throw new \\RuntimeException('No puedes silenciar esa cuenta.');
+            throw new \RuntimeException('No puedes silenciar esa cuenta.');
         }
 
         $auth = Database::connection('auth');
         $accountCheck = $auth->prepare('SELECT id FROM account WHERE id = ? LIMIT 1');
         $accountCheck->execute([$id]);
         if (!$accountCheck->fetchColumn()) {
-            throw new \\RuntimeException('La cuenta seleccionada no existe.');
+            throw new \RuntimeException('La cuenta seleccionada no existe.');
         }
 
         $characterDb = Database::connection('characters');
@@ -267,8 +267,8 @@ final class AdminController
         );
         $characterStmt->execute([$id]);
         $characterName = (string) $characterStmt->fetchColumn();
-        if ($characterName === '' || !preg_match('/^[A-Za-z][A-Za-z\\-\\\']{1,11}$/', $characterName)) {
-            throw new \\RuntimeException('La cuenta no tiene un personaje válido para aplicar el mute.');
+        if ($characterName === "" || !preg_match("/^[A-Za-z][A-Za-z\'-]{1,11}$/", $characterName)) {
+            throw new \RuntimeException('La cuenta no tiene un personaje válido para aplicar el mute.');
         }
 
         $reason = trim(preg_replace('/[\\r\\n\\x00"\\\\]+/u', ' ', $reason) ?? '');
@@ -279,7 +279,7 @@ final class AdminController
             $coreDuration = 2147483647;
         } else {
             $seconds = max(60, min(315360000, $duration));
-            $coreDuration = \\Yaniel\\Core\\GameCoreSchema::name() === 'trinitycore'
+            $coreDuration = \Yaniel\Core\GameCoreSchema::name() === 'trinitycore'
                 ? max(1, (int) ceil($seconds / 60))
                 : $seconds;
         }
@@ -290,7 +290,7 @@ final class AdminController
     private function userUnmute(int $id): void
     {
         if ($id <= 0) {
-            throw new \\RuntimeException('ID de cuenta no válido.');
+            throw new \RuntimeException('ID de cuenta no válido.');
         }
 
         $characterStmt = Database::connection('characters')->prepare(
@@ -298,8 +298,8 @@ final class AdminController
         );
         $characterStmt->execute([$id]);
         $characterName = (string) $characterStmt->fetchColumn();
-        if ($characterName === '' || !preg_match('/^[A-Za-z][A-Za-z\\-\\\']{1,11}$/', $characterName)) {
-            throw new \\RuntimeException('La cuenta no tiene un personaje válido para retirar el mute.');
+        if ($characterName === "" || !preg_match("/^[A-Za-z][A-Za-z\'-]{1,11}$/", $characterName)) {
+            throw new \RuntimeException('La cuenta no tiene un personaje válido para retirar el mute.');
         }
 
         (new SoapService())->execute('.unmute ' . $characterName);
