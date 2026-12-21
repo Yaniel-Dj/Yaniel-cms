@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-use Yaniel\\Core\\Http;
+use Yaniel\Core\Http;
 $mountCollection=$mountCollection??['items'=>[],'counts'=>['total'=>0,'owned'=>0,'missing'=>0,'percent'=>0]];
 $mountItems=$mountCollection['items']??[];$mountCounts=$mountCollection['counts']??[];
 $typeNames=['ground'=>'Terrestre','flying'=>'Voladora','aquatic'=>'Acuática'];
