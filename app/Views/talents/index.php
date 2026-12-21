@@ -19,15 +19,25 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
   <div class="talent-class-picker" id="talent-class-picker" aria-label="Seleccionar clase">
     <?php foreach ($talentClasses as [$classKey, $classSlug, $classLabel]): ?>
       <button type="button" class="talent-class<?= $classKey === 'Warrior' ? ' active' : '' ?>" data-class="<?= \Yaniel\Core\Http::escape($classKey) ?>" aria-pressed="<?= $classKey === 'Warrior' ? 'true' : 'false' ?>">
-        <span class="talent-class-placeholder" aria-hidden="true"><?= \Yaniel\Core\Http::escape(substr($classLabel, 0, 1)) ?></span>
-        <img loading="lazy" src="/assets/img/calculador-talentos/class-images/<?= \Yaniel\Core\Http::escape($classSlug) ?>.png" alt="">
+        <span class="talent-class-media">
+          <span class="talent-class-placeholder" aria-hidden="true"><?= \Yaniel\Core\Http::escape(substr($classLabel, 0, 1)) ?></span>
+          <img data-fallback-image loading="lazy" src="/assets/img/calculador-talentos/class-images/<?= \Yaniel\Core\Http::escape($classSlug) ?>.png" alt="">
+        </span>
         <span class="talent-class-name"><?= \Yaniel\Core\Http::escape($classLabel) ?></span>
       </button>
     <?php endforeach; ?>
   </div>
 
   <div class="talent-toolbar">
-    <div class="talent-points"><strong id="talent-spent">0</strong><span> / <b id="talent-available">71</b> puntos utilizados</span></div>
+    <div class="talent-points">
+      <div class="talent-points-total"><strong id="talent-spent">0</strong><span> / <b id="talent-available">71</b> puntos utilizados</span></div>
+      <div class="talent-points-progress">
+        <div class="talent-points-track" id="talent-points-progress" role="progressbar" aria-label="Progreso de puntos de talento" aria-valuemin="0" aria-valuemax="71" aria-valuenow="0">
+          <span id="talent-points-progress-fill"></span>
+        </div>
+        <small id="talent-points-progress-text">0 de 71 puntos asignados · 71 disponibles</small>
+      </div>
+    </div>
     <div class="talent-actions">
       <button type="button" class="talent-btn" id="talent-reset-tree">Reiniciar árbol</button>
       <button type="button" class="talent-btn" id="talent-reset-all">Reiniciar todo</button>
@@ -38,9 +48,5 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
   <div class="talent-status" id="talent-status" role="status" aria-live="polite">Cargando calculador de talentos…</div>
   <div class="talent-trees" id="talent-trees"></div>
   <div class="talent-tooltip" id="talent-tooltip" role="tooltip" hidden></div>
-  <aside class="talent-detail" id="talent-detail">
-    <div class="talent-detail-icon">✦</div>
-    <div><strong>Detalles del talento</strong><p>Selecciona un talento para consultar sus rangos y requisitos.</p></div>
-  </aside>
   <p class="talent-footnote">Calculador independiente de Yaniel CMS. Los iconos se cargan desde los recursos locales de esta instalación.</p>
 </section>

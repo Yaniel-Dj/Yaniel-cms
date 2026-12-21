@@ -9,7 +9,6 @@
   const picker = $('talent-class-picker');
   const treesEl = $('talent-trees');
   const status = $('talent-status');
-  const detail = $('talent-detail');
   const tooltip = $('talent-tooltip');
   const level = $('talent-level');
 
@@ -103,44 +102,12 @@
       const initial = esc(classInfo.label.slice(0, 1).toUpperCase());
       return '<button type="button" class="talent-class' + (key === currentClass ? ' active' : '')
         + '" data-class="' + esc(key) + '" aria-pressed="' + (key === currentClass ? 'true' : 'false') + '">'
-        + '<span class="talent-class-placeholder" aria-hidden="true">' + initial + '</span>'
+        + '<span class="talent-class-media"><span class="talent-class-placeholder" aria-hidden="true">' + initial + '</span>'
         + '<img data-fallback-image loading="lazy" src="' + base + 'class-images/' + esc(classInfo.key)
-        + '.png" alt="">'
+        + '.png" alt=""></span>'
         + '<span class="talent-class-name">' + esc(classInfo.label) + '</span></button>';
     }).join('');
     bindImageFallbacks(picker);
-  }
-
-  function renderDetail(talent) {
-    if (!talent) {
-      detail.innerHTML = '<div class="talent-detail-icon"><span class="talent-detail-placeholder">✦</span></div>'
-        + '<div><strong>Detalles del talento</strong><p>Selecciona un talento para consultar sus rangos y requisitos.</p></div>';
-      return;
-    }
-
-    const rank = Number(ranks()[talent.id] || 0);
-    const requirement = talent.requires === null || talent.requires === undefined ? null : byId(talent.requires);
-    const descriptions = localizedDescriptions(talent).map((description, index) =>
-      '<span><b>Rango ' + (index + 1) + ':</b> ' + esc(description) + '</span>'
-    ).join('');
-    const requiredPoints = (Number(talent.row) - 1) * 5;
-
-    detail.innerHTML = '<div class="talent-detail-icon">'
-      + '<span class="talent-detail-placeholder" aria-hidden="true">✦</span>'
-      + '<img data-fallback-image width="44" height="44" src="' + iconPath(talent, rank === 0) + '" alt="">'
-      + '</div><div class="talent-detail-copy">'
-      + '<strong>' + esc(talentLabel(talent)) + ' · ' + rank + '/' + Number(talent.max) + '</strong>'
-      + '<p>' + (requirement ? 'Requiere ' + esc(talentLabel(requirement)) + ' rango ' + Number(talent.requiresRank || 1) + '. ' : '')
-      + 'Requiere ' + requiredPoints + ' puntos en ' + esc(treeLabel(classData().trees[talent.tree])) + '.</p>'
-      + '<div class="detail-ranks">' + descriptions + '</div>'
-      + '<div class="talent-detail-actions"><button type="button" class="talent-rank-action" data-rank-change="-1"'
-      + (rank <= 0 || !canRemove(talent) ? ' disabled' : '') + ' aria-label="Quitar un punto">−</button>'
-      + '<span>Rango ' + rank + ' / ' + Number(talent.max) + '</span>'
-      + '<button type="button" class="talent-rank-action" data-rank-change="1"'
-      + (rank >= Number(talent.max) || !unlocked(talent) || total() >= pointsMax() ? ' disabled' : '')
-      + ' aria-label="Añadir un punto">+</button></div></div>';
-
-    bindImageFallbacks(detail);
   }
 
   function positionTooltip(target) {
@@ -175,41 +142,44 @@
   function showTooltip(talent, target) {
     if (!tooltip || !talent || !target) return;
 
-    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) {
-      selectedTalentId = talent.id;
-      renderDetail(talent);
-      return;
-    }
-
     const rank = Number(ranks()[talent.id] || 0);
     const maxRank = Number(talent.max);
-    const requiredTalent = talent.requires === null || talent.requires === undefined
-      ? null
-      : byId(talent.requires);
+    const nextRank = rank < maxRank ? rank + 1 : null;
+    const descriptions = localizedDescriptions(talent);
+    const progress = maxRank > 0 ? Math.round((rank / maxRank) * 100) : 0;
+    const requiredTalent = talent.requires === null || talent.requires === undefined ? null : byId(talent.requires);
     const requiredPoints = (Number(talent.row) - 1) * 5;
     const requirementLines = [];
 
-    if (requiredTalent) {
-      requirementLines.push('Requiere ' + talentLabel(requiredTalent) + ' rango ' + Number(talent.requiresRank || 1) + '.');
-    }
-    if (requiredPoints > 0) {
-      requirementLines.push('Requiere ' + requiredPoints + ' puntos en ' + treeLabel(classData().trees[talent.tree]) + '.');
-    }
+    if (requiredTalent) requirementLines.push('Requiere ' + talentLabel(requiredTalent) + ' rango ' + Number(talent.requiresRank || 1) + '.');
+    if (requiredPoints > 0) requirementLines.push('Requiere ' + requiredPoints + ' puntos en ' + treeLabel(classData().trees[talent.tree]) + '.');
 
-    const descriptions = localizedDescriptions(talent).map((description, index) =>
-      '<div class="talent-tooltip-rank' + (index + 1 === Math.max(1, rank) ? ' current' : '') + '">'
-      + '<b>Rango ' + (index + 1) + ':</b> ' + esc(description) + '</div>'
-    ).join('');
+    const currentEffect = rank > 0
+      ? '<div class="talent-tooltip-effect talent-tooltip-current"><span>Efecto actual · Rango ' + rank + '</span><p>'
+        + esc(descriptions[rank - 1] || 'Sin descripción disponible.') + '</p></div>'
+      : '<div class="talent-tooltip-effect talent-tooltip-unspent"><span>Sin puntos asignados todavía.</span><p>El primer punto activa el rango 1 de este talento.</p></div>';
 
-    const hint = rank >= maxRank
-      ? 'Talento completado.'
-      : unlocked(talent)
-        ? 'Haz clic para aprender o mejorar este talento. Clic derecho para quitar un punto.'
-        : 'Talento bloqueado: cumple los requisitos para aprenderlo.';
+    const nextEffect = nextRank !== null
+      ? '<div class="talent-tooltip-effect talent-tooltip-next"><span>Con el siguiente punto · Rango ' + nextRank + '</span><p>'
+        + esc(descriptions[nextRank - 1] || 'Sin descripción disponible.') + '</p></div>'
+      : '<div class="talent-tooltip-effect talent-tooltip-complete"><span>Has alcanzado el rango máximo.</span></div>';
+
+    const rankRows = descriptions.map((description, index) => {
+      const stage = index + 1;
+      const state = stage === rank ? ' current' : (stage === nextRank ? ' next' : '');
+      const label = stage === rank ? ' · Actual' : (stage === nextRank ? ' · Siguiente' : '');
+      return '<div class="talent-tooltip-rank' + state + '"><b>Rango ' + stage + label + ':</b> ' + esc(description) + '</div>';
+    }).join('');
+
+    const hint = rank >= maxRank ? 'Talento completado.'
+      : unlocked(talent) ? 'Haz clic para invertir un punto. Clic derecho para retirar un punto.'
+      : 'Talento bloqueado: cumple los requisitos para aprenderlo.';
 
     tooltip.innerHTML = '<strong class="talent-tooltip-title">' + esc(talentLabel(talent)) + '</strong>'
-      + '<div class="talent-tooltip-rankline">Rango ' + rank + '/' + maxRank + '</div>'
-      + '<div class="talent-tooltip-descriptions">' + (descriptions || '<span>Sin descripción disponible.</span>') + '</div>'
+      + '<div class="talent-tooltip-rankline">Progreso del talento: ' + rank + '/' + maxRank + ' rangos (' + progress + '%)</div>'
+      + '<div class="talent-tooltip-progress"><span style="width:' + progress + '%"></span></div>'
+      + currentEffect + nextEffect
+      + '<div class="talent-tooltip-stages"><b>Progresión por rango</b>' + rankRows + '</div>'
       + (requirementLines.length ? '<div class="talent-tooltip-requirements">' + requirementLines.map(esc).join('<br>') + '</div>' : '')
       + '<div class="talent-tooltip-hint">' + esc(hint) + '</div>';
 
@@ -221,9 +191,23 @@
     window.requestAnimationFrame(() => positionTooltip(target));
   }
 
-  function updateSummary() {
-    $('talent-spent').textContent = String(total());
-    $('talent-available').textContent = String(pointsMax());
+    function updateSummary() {
+    const spentPoints = total();
+    const availablePoints = pointsMax();
+    const progressValue = Math.min(spentPoints, availablePoints);
+    const progressPercent = availablePoints > 0 ? Math.min(100, Math.round((progressValue / availablePoints) * 100)) : 0;
+
+    $('talent-spent').textContent = String(spentPoints);
+    $('talent-available').textContent = String(availablePoints);
+
+    const progress = $('talent-points-progress');
+    const progressFill = $('talent-points-progress-fill');
+    const progressText = $('talent-points-progress-text');
+    progress.setAttribute('aria-valuemax', String(availablePoints));
+    progress.setAttribute('aria-valuenow', String(progressValue));
+    progressFill.style.width = progressPercent + '%';
+    progressText.textContent = spentPoints + ' de ' + availablePoints + ' puntos asignados · '
+      + Math.max(0, availablePoints - spentPoints) + ' disponibles';
   }
 
   function render() {
@@ -271,11 +255,6 @@
     bindImageFallbacks(treesEl);
     window.requestAnimationFrame(drawPrerequisiteArrows);
 
-    if (selectedTalentId !== null) {
-      const selected = byId(selectedTalentId);
-      if (selected) renderDetail(selected);
-      else renderDetail(null);
-    }
   }
 
   function drawPrerequisiteArrows() {
@@ -361,32 +340,38 @@
     selectedTalentId = talent.id;
     selectedTree = talent.tree;
     const currentRank = Number(ranks()[talent.id] || 0);
+    const touchMode = window.matchMedia && !window.matchMedia('(hover: hover)').matches;
 
     if (delta > 0) {
       if (currentRank >= Number(talent.max)) {
         setStatus('Este talento ya tiene todos sus rangos.');
-        renderDetail(talent);
+        const button = treesEl.querySelector('[data-id="' + talent.id + '"]');
+        if (button) showTooltip(talent, button);
         return;
       }
       if (!unlocked(talent)) {
         setStatus('Necesitas más puntos en este árbol o cumplir el requisito previo.');
-        renderDetail(talent);
+        const button = treesEl.querySelector('[data-id="' + talent.id + '"]');
+        if (button) showTooltip(talent, button);
         return;
       }
       if (total() >= pointsMax()) {
         setStatus('No tienes puntos disponibles para este nivel.');
-        renderDetail(talent);
+        const button = treesEl.querySelector('[data-id="' + talent.id + '"]');
+        if (button) showTooltip(talent, button);
         return;
       }
       ranks()[talent.id] = currentRank + 1;
     } else {
       if (currentRank <= 0) {
-        renderDetail(talent);
+        const button = treesEl.querySelector('[data-id="' + talent.id + '"]');
+        if (button) showTooltip(talent, button);
         return;
       }
       if (!canRemove(talent)) {
         setStatus('Primero debes quitar los talentos que dependen de este o liberar puntos de niveles inferiores.');
-        renderDetail(talent);
+        const button = treesEl.querySelector('[data-id="' + talent.id + '"]');
+        if (button) showTooltip(talent, button);
         return;
       }
       ranks()[talent.id] = currentRank - 1;
@@ -395,31 +380,28 @@
 
     setStatus('');
     render();
-    renderDetail(talent);
 
-    if (refreshTooltip) {
-      const refreshedButton = treesEl.querySelector('[data-id="' + talent.id + '"]');
-      if (refreshedButton) showTooltip(talent, refreshedButton);
-    }
+    const refreshedButton = treesEl.querySelector('[data-id="' + talent.id + '"]');
+    if (refreshedButton && (refreshTooltip || touchMode)) showTooltip(talent, refreshedButton);
   }
 
-  function resetTree(treeIndex) {
+    function resetTree(treeIndex) {
+    hideTooltip();
     classData().talents.filter((talent) => talent.tree === treeIndex)
       .forEach((talent) => delete ranks()[talent.id]);
     selectedTree = treeIndex;
     selectedTalentId = null;
     setStatus('Árbol reiniciado.');
     render();
-    renderDetail(null);
   }
 
   function resetAll() {
+    hideTooltip();
     spent[currentClass] = {};
     selectedTree = 0;
     selectedTalentId = null;
     setStatus('Todos los árboles de ' + classData().label + ' se han reiniciado.');
     render();
-    renderDetail(null);
   }
 
   function encodeBuild() {
@@ -502,12 +484,12 @@
       return;
     }
     if (!data.classes[button.dataset.class]) return;
+    hideTooltip();
     currentClass = button.dataset.class;
     selectedTree = 0;
     selectedTalentId = null;
     renderPicker();
     render();
-    renderDetail(null);
     setStatus('Clase seleccionada: ' + classData().label + '. Elige los talentos de sus tres árboles.');
   });
 
@@ -562,17 +544,12 @@
     if (tooltipTarget === button) hideTooltip();
   });
 
-  detail.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-rank-change]');
-    if (!button || selectedTalentId === null) return;
-    change(selectedTalentId, Number(button.dataset.rankChange));
-  });
-
   $('talent-reset-tree').addEventListener('click', () => resetTree(selectedTree));
   $('talent-reset-all').addEventListener('click', resetAll);
   $('talent-share').addEventListener('click', share);
 
   level.addEventListener('change', () => {
+    hideTooltip();
     const value = Math.trunc(Number(level.value));
     level.value = String(Math.max(10, Math.min(80, Number.isFinite(value) && value > 0 ? value : 80)));
     setStatus(total() > pointsMax()
@@ -608,7 +585,6 @@
       if (selectedTalentId === null && !new URLSearchParams(window.location.search).has('build')) {
         setStatus('Guerrero seleccionado. Elige talentos en cualquiera de sus tres árboles.');
       }
-      renderDetail(selectedTalentId === null ? null : byId(selectedTalentId));
     })
     .catch((error) => {
       setStatus(error && error.message ? error.message : 'No se pudo iniciar el calculador de talentos.');

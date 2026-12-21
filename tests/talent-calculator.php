@@ -49,7 +49,7 @@ $checks = [
     'css_talent_cells_do_not_cover_neighboring_rank_badges' => preg_match('~\\.talent-cell\\{z-index:auto~', $css) === 1,
     'javascript_has_missing_icon_fallbacks' => str_contains($js, 'bindImageFallbacks') && str_contains($js, 'talent-icon-placeholder'),
     'javascript_draws_prerequisite_connectors' => str_contains($js, 'drawPrerequisiteArrows') && str_contains($js, 'talent-connectors'),
-    'javascript_has_mobile_rank_controls' => str_contains($js, 'data-rank-change'),
+    'javascript_supports_right_click_to_remove_talent_rank' => str_contains($js, "addEventListener('contextmenu'") && str_contains($js, 'change(button.dataset.id, -1)'),
     'javascript_has_local_data_loader' => str_contains($js, 'root.dataset.dataUrl') && !preg_match('~https?://~i', str_replace('http://www.w3.org/2000/svg', '', $js)),
     'css_styles_empty_talent_slots' => str_contains($css, '.talent-cell-empty'),
     'css_styles_missing_talent_icons' => str_contains($css, '.talent-icon-placeholder') && str_contains($css, '.talent-class-placeholder'),
@@ -62,7 +62,13 @@ $checks = [
     'javascript_shows_tooltip_on_hover_instead_of_rendering_details_below' => str_contains($js, 'function showTooltip') && str_contains($js, "addEventListener('mouseover'") && str_contains($js, 'positionTooltip(target)'),
     'javascript_hides_tooltip_when_pointer_leaves_talent' => str_contains($js, 'function hideTooltip') && str_contains($js, "addEventListener('mouseout'"),
     'javascript_tooltip_uses_localized_rank_descriptions' => str_contains($js, 'localizedDescriptions(talent)') && str_contains($js, 'talentLabel(talent)'),
-    'css_positions_tooltip_as_fixed_overlay' => preg_match('~\\.talent-tooltip\\{[^}]*position:fixed~', $css) === 1 && str_contains($css, '.talent-calculator.has-active-tooltip .talent-detail'),
+    'css_positions_tooltip_as_fixed_overlay' => preg_match('~\\.talent-tooltip\\{[^}]*position:fixed~', $css) === 1 && str_contains($css, '.talent-tooltip-next'),
+    'view_removes_redundant_bottom_talent_detail_panel' => !str_contains($view, 'id="talent-detail"') && !str_contains($view, 'class="talent-detail"'),
+    'javascript_has_no_bottom_talent_detail_panel_references' => !str_contains($js, 'renderDetail') && !str_contains($js, 'talent-detail'),
+    'class_picker_reserves_a_fixed_area_for_each_portrait' => str_contains($js, 'talent-class-media') && str_contains($view, 'talent-class-media') && str_contains($css, '.talent-class-media{position:relative'),
+    'class_picker_labels_can_wrap_without_overlapping_portraits' => str_contains($css, 'white-space:normal;overflow:visible;text-overflow:clip'),
+    'global_talent_point_progress_meter_exists' => str_contains($view, 'id="talent-points-progress"') && str_contains($js, 'talent-points-progress-fill') && str_contains($js, 'progressPercent'),
+    'tooltip_shows_current_and_next_rank_benefits' => str_contains($js, 'Efecto actual · Rango') && str_contains($js, 'Con el siguiente punto · Rango') && str_contains($js, 'Progresión por rango'),
     'view_points_to_local_wotlk_json' => str_contains($view, '$talentDataUrl ??')
         && str_contains($view, '/assets/data/wotlk-talent-data.json')
         && str_contains($controller, '/assets/data/wotlk-talent-data.json?v='),
