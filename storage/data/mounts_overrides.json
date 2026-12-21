@@ -34,5 +34,13 @@
   "woolymammoth": {
     "name_es": "Mamut lanudo",
     "image": "IMG_3856.webp"
+  },
+  "flyingcarpet": {
+    "name_es": "Alfombra voladora",
+    "image": "IMG_3858.webp"
+  },
+  "frostyflyingcarpet": {
+    "name_es": "Alfombra voladora helada",
+    "image": "IMG_3857.webp"
   }
 }
