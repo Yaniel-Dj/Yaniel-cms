@@ -83,7 +83,19 @@ final class ArmoryRepository
         }
 
         $mounts = MountCatalog::all();
-        $spellIds = MountCatalog::spellIds();
+        try {
+            $mounts = ArmoryCollectionMetadata::enrichMounts(Database::connection('world'), $mounts);
+        } catch (Throwable $exception) {
+            error_log('[armory:mount-metadata] ' . $exception->getMessage());
+        }
+        $spellIdMap = [];
+        foreach ($mounts as $mount) {
+            foreach ((array) ($mount['spell_ids'] ?? []) as $spellId) {
+                $spellId = (int) $spellId;
+                if ($spellId > 0) $spellIdMap[$spellId] = $spellId;
+            }
+        }
+        $spellIds = array_values($spellIdMap);
         if (!$mounts || !$spellIds) {
             return ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
         }
@@ -139,7 +151,19 @@ final class ArmoryRepository
     {
         if ($guid <= 0) return ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
         $pets = PetCatalog::all();
-        $spellIds = PetCatalog::spellIds();
+        try {
+            $pets = ArmoryCollectionMetadata::discoverPets(Database::connection('world'), $pets);
+        } catch (Throwable $exception) {
+            error_log('[armory:pet-metadata] ' . $exception->getMessage());
+        }
+        $spellIdMap = [];
+        foreach ($pets as $pet) {
+            foreach ((array) ($pet['spell_ids'] ?? []) as $spellId) {
+                $spellId = (int) $spellId;
+                if ($spellId > 0) $spellIdMap[$spellId] = $spellId;
+            }
+        }
+        $spellIds = array_values($spellIdMap);
         if (!$pets || !$spellIds) return ['items' => [], 'counts' => ['total' => count($pets), 'owned' => 0, 'missing' => count($pets), 'percent' => 0]];
 
         $placeholders = implode(',', array_fill(0, count($spellIds), '?'));
