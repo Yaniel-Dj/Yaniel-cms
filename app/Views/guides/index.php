@@ -9,8 +9,9 @@ $guideProfessionIcons = [
     'ingenieria' => 'IMG_3902.webp',
     'herboristeria' => 'IMG_3903.webp',
     'mineria' => 'IMG_3904.webp',
+    'peleteria' => 'IMG_3911.jpeg',
     'joyeria' => 'IMG_3905.webp',
-    'desuello' => 'IMG_3906.webp',
+    'desuello' => 'IMG_3912.jpeg',
     'cocina' => 'IMG_3907.webp',
     'pesca' => 'IMG_3909.webp',
 ];
