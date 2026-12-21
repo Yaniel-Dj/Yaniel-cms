@@ -9,7 +9,11 @@
   },
   "fierywarhorse": {
     "name_es": "Caballo de guerra ígneo",
-    "image": "IMG_3843.webp"
+    "image": "IMG_3843.webp",
+    "images": [
+      "IMG_3843.webp",
+      "IMG_3859.webp"
+    ]
   },
   "headlesshorseman_smount": {
     "name_es": "Montura del Jinete decapitado",
@@ -21,7 +25,11 @@
   },
   "reddrake": {
     "name_es": "Draco rojo",
-    "image": "IMG_3846.webp"
+    "image": "IMG_3846.webp",
+    "images": [
+      "IMG_3846.webp",
+      "IMG_3865.webp"
+    ]
   },
   "azuredrake": {
     "name_es": "Draco azur",
@@ -29,7 +37,11 @@
   },
   "flyingmachine": {
     "name_es": "Máquina voladora",
-    "image": "IMG_3853.webp"
+    "image": "IMG_3853.webp",
+    "images": [
+      "IMG_3853.webp",
+      "IMG_3885.webp"
+    ]
   },
   "woolymammoth": {
     "name_es": "Mamut lanudo",
@@ -42,5 +54,112 @@
   "frostyflyingcarpet": {
     "name_es": "Alfombra voladora helada",
     "image": "IMG_3857.webp"
+  },
+  "argenthippogryph": {
+    "image": "IMG_3860.webp"
+  },
+  "ashesofal_ar": {
+    "image": "IMG_3861.webp"
+  },
+  "azurenetherwingdrake": {
+    "image": "IMG_3862.webp"
+  },
+  "veridiannetherwingdrake": {
+    "image": "IMG_3863.webp"
+  },
+  "turbo_chargedflyingmachine": {
+    "image": "IMG_3864.webp"
+  },
+  "ravenlord": {
+    "image": "IMG_3866.webp"
+  },
+  "whiteskeletalwarhorse": {
+    "image": "IMG_3867.webp",
+    "images": [
+      "IMG_3867.webp",
+      "IMG_3896.webp"
+    ]
+  },
+  "blackstallion": {
+    "image": "IMG_3868.webp"
+  },
+  "amaniwarbear": {
+    "image": "IMG_3869.webp"
+  },
+  "blackwarbear": {
+    "image": "IMG_3870.webp"
+  },
+  "purpleelekk": {
+    "image": "IMG_3871.webp"
+  },
+  "woolywhiterhino": {
+    "image": "IMG_3872.webp",
+    "images": [
+      "IMG_3872.webp",
+      "IMG_3894.webp"
+    ]
+  },
+  "grandicemammoth": {
+    "image": "IMG_3873.webp"
+  },
+  "grandblackwarmammoth": {
+    "image": "IMG_3874.webp"
+  },
+  "blackram": {
+    "image": "IMG_3875.webp"
+  },
+  "blackwarsteed": {
+    "image": "IMG_3876.webp"
+  },
+  "brownhorse": {
+    "image": "IMG_3877.webp"
+  },
+  "swiftfrostsaber": {
+    "image": "IMG_3878.webp"
+  },
+  "blackwarwolf": {
+    "image": "IMG_3879.webp"
+  },
+  "direwolf": {
+    "image": "IMG_3880.webp"
+  },
+  "deadlygladiator_sfrostwyrm": {
+    "image": "IMG_3881.webp"
+  },
+  "purpleridingnetherray": {
+    "image": "IMG_3882.webp"
+  },
+  "greenproto_drake": {
+    "image": "IMG_3883.webp"
+  },
+  "cenarionwarhippogryph": {
+    "image": "IMG_3884.webp"
+  },
+  "blueproto_drake": {
+    "image": "IMG_3886.webp"
+  },
+  "blueqirajibattletank": {
+    "image": "IMG_3887.webp"
+  },
+  "purplenetherwingdrake": {
+    "image": "IMG_3888.webp"
+  },
+  "bronzedrake": {
+    "image": "IMG_3891.webp"
+  },
+  "exodarelekk": {
+    "image": "IMG_3892.webp"
+  },
+  "chestnutmare": {
+    "image": "IMG_3893.webp"
+  },
+  "whiteram": {
+    "image": "IMG_3895.webp"
+  },
+  "brownwolf": {
+    "image": "IMG_3897.webp"
+  },
+  "silvercovenanthippogryph": {
+    "image": "IMG_3898.webp"
   }
 }
