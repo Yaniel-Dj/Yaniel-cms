@@ -252,7 +252,7 @@ final class PublicPageController
                  ORDER BY c.name ASC
                  LIMIT 1000"
             )->fetchAll();
-            $characters = \\Yaniel\\Support\\CharacterLocation::enrich($characters);
+            $characters = \Yaniel\Support\CharacterLocation::enrich($characters);
 
             // All GM accounts are excluded, regardless of GM mode or visibility flags.
             $characters = array_values(array_filter(
