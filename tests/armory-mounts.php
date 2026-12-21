@@ -54,6 +54,15 @@ $mountAdmin=(string)file_get_contents($root.'/app/Services/MountAdminService.php
 $checks['admin_has_mount_management_tab']=str_contains($adminController,"'monturas'")&&str_contains($adminView,'mount_update');
 $checks['mount_admin_supports_local_image_upload_and_spanish_name']=str_contains($mountAdmin,'uploads/monturas')&&str_contains($mountAdmin,'name_es');
 $checks['catalog_merges_admin_mount_overrides']=str_contains((string)file_get_contents($root.'/app/Models/MountCatalog.php'),'mounts_overrides.json');
+$mountOverrides=json_decode((string)file_get_contents($root.'/storage/data/mounts_overrides.json'),true) ?: [];
+$uploadedMountImages=[];
+foreach($mountOverrides as $override){
+    foreach((array)($override['images'] ?? [$override['image'] ?? '']) as $image){
+        if(is_string($image) && preg_match('/^IMG_(?:3859|386[0-9]|387[0-9]|388[0-8]|389[1-8])\\.webp$/',$image)) $uploadedMountImages[$image]=is_file($root.'/uploads/monturas/'.$image);
+    }
+}
+$checks['new_mount_uploads_are_all_assigned_and_exist']=count($uploadedMountImages)===38 && !in_array(false,$uploadedMountImages,true);
+$checks['catalog_exposes_multiple_mount_images_for_detail_gallery']=str_contains((string)file_get_contents($root.'/app/Models/MountCatalog.php'),"'images'=>") && str_contains($mountView,'mount-detail-gallery');
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) echo ($passed ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
 if ($failed !== []) {
