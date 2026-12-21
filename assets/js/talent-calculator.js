@@ -240,8 +240,8 @@
           );
 
           if (!talent) {
-            slots.push('<div class="talent-cell talent-cell-empty" data-empty-slot="' + row + '-' + col
-              + '" aria-hidden="true"><span></span></div>');
+            slots.push('<div class="talent-cell talent-cell-empty" style="grid-column:' + col + ';grid-row:' + row
+              + '" data-empty-slot="' + row + '-' + col + '" aria-hidden="true"><span></span></div>');
             continue;
           }
 

@@ -12,3 +12,13 @@
 .talent-tooltip-requirements{margin-top:9px;padding-top:7px;border-top:1px solid rgba(208,183,126,.35);color:#c7cbd2;font-size:11px}
 .talent-tooltip-hint{margin-top:8px;color:#68e36c;font-size:11px;font-weight:700}
 @media (hover:hover){.talent-calculator.has-active-tooltip .talent-detail{display:none}}
+
+/* Ajuste de geometría del árbol: cada casilla conserva su coordenada y los rangos no invaden al vecino. */
+.talent-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(11,58px);column-gap:9px;row-gap:9px;padding:10px;grid-auto-flow:row}
+.talent-cell{z-index:auto}
+.talent-icon{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px}
+.talent-rank{right:2px;bottom:2px;z-index:4;min-width:0;padding:0 3px;line-height:12px;font-size:9px;pointer-events:none}
+@media(max-width:560px){
+  .talent-grid{grid-template-rows:repeat(11,53px);column-gap:6px;row-gap:6px;padding:8px}
+  .talent-icon{width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px}
+}
