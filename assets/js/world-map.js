@@ -96,7 +96,8 @@
   }
 
   function getMapKey(player) {
-    return mapIds.has(Number(player.map_id)) ? player.layer : '';
+    // The controller assigns the matching continent layer to outdoor maps and supported instances.
+    return player.layer || '';
   }
 
   function makeMarker(group, x, y, icon, label, onClick, extraClass='') {
