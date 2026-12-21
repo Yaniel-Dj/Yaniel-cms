@@ -60,7 +60,12 @@
     "image": "IMG_3857.webp"
   },
   "argenthippogryph": {
-    "image": "IMG_3860.webp"
+    "image": "IMG_3860.webp",
+    "name_es": "Hipogrifo Argenta",
+    "images": [
+      "IMG_3860.webp",
+      "IMG_3834.webp"
+    ]
   },
   "ashesofal_ar": {
     "image": "IMG_3861.webp"
@@ -244,6 +249,20 @@
     "image": "IMG_3842.webp",
     "images": [
       "IMG_3842.webp"
+    ]
+  },
+  "ebongryphon": {
+    "name_es": "Grifo de ébano",
+    "image": "IMG_3836.webp",
+    "images": [
+      "IMG_3836.webp"
+    ]
+  },
+  "silverridingnetherray": {
+    "name_es": "Raya abisal de montar plateada",
+    "image": "IMG_3839.webp",
+    "images": [
+      "IMG_3839.webp"
     ]
   }
 }
