@@ -41,6 +41,18 @@ $checks = [
         && str_contains($js, 'setInterval(refreshMapData')
         && str_contains($js, 'new DOMParser()')
         && !str_contains($js, 'window.setTimeout(() => window.location.reload()'),
+    'continent_counters_use_controller_keys' => str_contains($controller, "'Reinos del Este' => 0")
+        && str_contains($controller, "'Terrallende' => 0")
+        && str_contains($controller, "'Rasganorte' => 0")
+        && str_contains($view, "$counts[$name] ?? 0"),
+    'live_refresh_updates_all_statistics_and_directory' => str_contains($js, "querySelector('.world-map-stats')")
+        && str_contains($js, "querySelector('.world-map-faction-summary')")
+        && str_contains($js, "querySelector('.world-map-directory')")
+        && str_contains($js, "querySelector('.world-map-updated')"),
+    'manual_refresh_uses_live_refresh_without_reloading' => str_contains($js, "refreshButton?.addEventListener('click'")
+        && str_contains($js, 'refreshMapData();')
+        && !str_contains($js, 'window.location.reload()'),
+    'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 5 segundos'),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
