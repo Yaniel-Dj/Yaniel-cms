@@ -39,10 +39,12 @@ $checks = [
     'mounts_tab_is_linked_inside_armory' => str_contains($partial, 'tab=monturas') && str_contains($partial, "require __DIR__ . '/mounts.php'"),
     'view_displays_collected_and_missing_states' => str_contains($mountView, "data-mount-status") && str_contains($mountView, 'is-owned') && str_contains($mountView, 'is-missing'),
     'view_shows_local_mount_category_art' => str_contains($mountView, '/assets/images/mounts/') && str_contains($mountView, '/uploads/monturas/'),
-    'view_discloses_195_obtainable_wotlk_335_mount_reference' => str_contains($mountView, '195 monturas obtenibles') && str_contains($mountView, 'legacyofwarcraft.com/db/wrath/items/mounts.html'),
+    'view_has_wotlk_riding_requirements_guide' => str_contains($mountView, 'mount-riding-guide') && str_contains($mountView, '310%'),
+    'view_has_advanced_wiki_filters' => str_contains($mountView, 'id="mount-source"') && str_contains($mountView, 'id="mount-faction"') && str_contains($mountView, 'id="mount-speed"') && str_contains($mountView, 'id="mount-reputation"'),
+    'view_has_mount_detail_dialog_and_acquisition_fields' => str_contains($mountView, 'mount-detail-dialog') && str_contains($mountView, 'Probabilidad de botín') && str_contains($mountView, 'Vendedor / jefe / NPC'),
     'filters_support_search_status_and_type' => str_contains($mountView, 'id="mount-search"') && str_contains($mountView, 'id="mount-status"') && str_contains($mountView, 'id="mount-type"'),
-    'javascript_applies_all_three_filters' => str_contains($js, 'matchesName') && str_contains($js, 'matchesStatus') && str_contains($js, 'matchesType'),
-    'css_includes_responsive_cards_and_hidden_filter_state' => str_contains($css, '@media(max-width:520px)') && str_contains($css, '.mount-collection-card[hidden]'),
+    'javascript_applies_advanced_filters_and_detail_dialog' => str_contains($js, 'mount-source') && str_contains($js, 'mount-reputation') && str_contains($js, 'showModal') && str_contains($js, 'applyFilters'),
+    'css_includes_responsive_cards_and_detail_dialog' => str_contains($css, '@media(max-width:520px)') && str_contains($css, '.mount-collection-card[hidden]') && str_contains($css, '.mount-detail-dialog'),
     'local_artwork_files_exist' => is_file($root . '/assets/images/mounts/ground.svg') && is_file($root . '/assets/images/mounts/flying.svg') && is_file($root . '/assets/images/mounts/aquatic.svg'),
 ];
 
