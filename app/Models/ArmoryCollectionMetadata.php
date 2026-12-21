@@ -90,7 +90,6 @@ final class ArmoryCollectionMetadata
             }
 
             $pets = [];
-            $groupByName = [];
             foreach ($bySpell as $spellId => $itemRows) {
                 foreach ($itemRows as $itemRow) {
                     $itemId = (int) ($itemRow['entry'] ?? 0);
@@ -121,6 +120,15 @@ final class ArmoryCollectionMetadata
                 $pet['item_entries'] = array_values(array_unique(array_filter(array_map('intval', (array) ($pet['item_entries'] ?? [])))));
             }
             unset($pet);
+            $matchedSeedKeys = [];
+            foreach ($pets as $pet) {
+                foreach ((array) ($pet['spell_ids'] ?? []) as $petSpellId) {
+                    if (isset($seedBySpell[(int) $petSpellId])) $matchedSeedKeys[(string) $seedBySpell[(int) $petSpellId]['key']] = true;
+                }
+            }
+            foreach ($catalogue as $seedPet) {
+                if (!isset($matchedSeedKeys[(string) ($seedPet['key'] ?? '')])) $pets['seed:' . (string) $seedPet['key']] = $seedPet;
+            }
             $pets = array_values($pets);
             usort($pets, static fn(array $a, array $b): int => strcasecmp((string) $a['name_es'], (string) $b['name_es']));
             return $pets ?: $catalogue;
@@ -190,7 +198,7 @@ final class ArmoryCollectionMetadata
 
     private static function loadSources(PDO $world, array $itemIds): array
     {
-        $out = ['vendor' => [], 'loot' => [], 'gameobject' => [], 'quest' => []];
+        $out = ['vendor' => [], 'loot' => [], 'gameobject' => [], 'quest' => [], 'npc_locations' => [], 'object_locations' => []];
         if (!$itemIds) return $out;
 
         foreach (array_chunk($itemIds, 350) as $chunk) {
@@ -246,7 +254,61 @@ final class ArmoryCollectionMetadata
                 // Quest schema differs slightly between some database releases.
             }
         }
+
+        // Resolve actual spawn zones for vendors and loot creatures/objects.
+        $npcIds = [];
+        foreach (['vendor', 'loot'] as $sourceType) {
+            foreach ($out[$sourceType] as $records) foreach ($records as $record) {
+                $id = (int) ($record['npc_id'] ?? 0);
+                if ($id > 0) $npcIds[$id] = $id;
+            }
+        }
+        foreach (array_chunk(array_values($npcIds), 350) as $chunk) {
+            $marks = implode(',', array_fill(0, count($chunk), '?'));
+            try {
+                $stmt = $world->prepare("SELECT id,map,zoneId,areaId FROM creature WHERE id IN ({$marks})");
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $spawn) {
+                    $id = (int) ($spawn['id'] ?? 0);
+                    $location = self::formatLocation((int) ($spawn['map'] ?? 0), (int) ($spawn['zoneId'] ?? 0), (int) ($spawn['areaId'] ?? 0));
+                    if ($id > 0 && $location !== '') $out['npc_locations'][$id][$location] = $location;
+                }
+            } catch (Throwable $exception) {
+                // Spawn table or calculated zone columns may be missing on custom cores.
+            }
+        }
+
+        $objectIds = [];
+        foreach ($out['gameobject'] as $records) foreach ($records as $record) {
+            $id = (int) ($record['object_id'] ?? 0);
+            if ($id > 0) $objectIds[$id] = $id;
+        }
+        foreach (array_chunk(array_values($objectIds), 350) as $chunk) {
+            $marks = implode(',', array_fill(0, count($chunk), '?'));
+            try {
+                $stmt = $world->prepare("SELECT id,map,zoneId,areaId FROM gameobject WHERE id IN ({$marks})");
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $spawn) {
+                    $id = (int) ($spawn['id'] ?? 0);
+                    $location = self::formatLocation((int) ($spawn['map'] ?? 0), (int) ($spawn['zoneId'] ?? 0), (int) ($spawn['areaId'] ?? 0));
+                    if ($id > 0 && $location !== '') $out['object_locations'][$id][$location] = $location;
+                }
+            } catch (Throwable $exception) {
+                // Optional on stripped world databases.
+            }
+        }
+
         return $out;
+    }
+
+    private static function formatLocation(int $map, int $zoneId, int $areaId): string
+    {
+        $mapName = self::MAP_NAMES[$map] ?? ('Mapa #' . $map);
+        $parts = [];
+        if ($zoneId > 0) $parts[] = 'Zona #' . $zoneId;
+        if ($areaId > 0 && $areaId !== $zoneId) $parts[] = 'Área #' . $areaId;
+        $parts[] = $mapName;
+        return implode(' · ', array_unique($parts));
     }
 
     private static function applyFacts(array $entry, array $items, array $localNames, array $sources): array
@@ -292,10 +354,17 @@ final class ArmoryCollectionMetadata
         }
 
         if (empty($entry['faction'])) {
-            $flags = (int) ($first['FlagsExtra'] ?? 0);
-            if (($flags & 1) === 1) $entry['faction'] = 'horde';
-            elseif (($flags & 2) === 2) $entry['faction'] = 'alliance';
-            elseif (($flags & 3) === 3) $entry['faction'] = 'both';
+            // AllowableRace is a race bitmask; do not confuse it with item FlagsExtra.
+            $raceMask = (int) ($first['AllowableRace'] ?? -1);
+            if ($raceMask > 0) {
+                $allianceMask = 1 | 4 | 8 | 64 | 1024;
+                $hordeMask = 2 | 16 | 32 | 128 | 512;
+                $hasAlliance = ($raceMask & $allianceMask) !== 0;
+                $hasHorde = ($raceMask & $hordeMask) !== 0;
+                if ($hasAlliance && !$hasHorde) $entry['faction'] = 'alliance';
+                elseif ($hasHorde && !$hasAlliance) $entry['faction'] = 'horde';
+                elseif ($hasAlliance && $hasHorde) $entry['faction'] = 'both';
+            }
         }
 
         if (empty($entry['speed_percent']) && isset($entry['type']) && !empty($entry['riding_skill'])) {
@@ -318,7 +387,7 @@ final class ArmoryCollectionMetadata
         foreach (array_values($itemIds) as $itemId) {
             foreach ($sources['vendor'][$itemId] ?? [] as $source) {
                 $vendorNames[(string) $source['npc_name']] = (string) $source['npc_name'];
-                $locations = array_merge($locations, self::npcLocations($source['npc_id']));
+                $locations = array_merge($locations, array_values($sources['npc_locations'][(int) $source['npc_id']] ?? []));
             }
             foreach ($sources['loot'][$itemId] ?? [] as $source) {
                 $lootNames[(string) $source['npc_name']] = (string) $source['npc_name'];
@@ -330,6 +399,11 @@ final class ArmoryCollectionMetadata
             }
             foreach ($sources['gameobject'][$itemId] ?? [] as $source) {
                 $lootNames[(string) $source['object_name']] = (string) $source['object_name'];
+                $locations = array_merge($locations, array_values($sources['object_locations'][(int) $source['object_id']] ?? []));
+                if ((int) ($source['reference_id'] ?? 0) === 0 && (int) ($source['group_id'] ?? 0) === 0) {
+                    $chance = (float) ($source['chance'] ?? 0);
+                    if ($chance > 0) $chanceValues[number_format($chance, 2, '.', '')] = number_format($chance, 2, '.', '') . '%';
+                }
             }
             foreach ($sources['quest'][$itemId] ?? [] as $source) {
                 $questName = trim((string) ($source['quest_name'] ?? ''));
@@ -340,6 +414,7 @@ final class ArmoryCollectionMetadata
         if (empty($entry['source_type'])) {
             if ($vendorNames) $entry['source_type'] = 'vendor';
             elseif ($lootNames) $entry['source_type'] = 'rare';
+            elseif (!empty($sources['gameobject'])) $entry['source_type'] = 'container';
             elseif ($questNames) $entry['source_type'] = 'quest';
             elseif ($requiredSkill > 0 && $requiredSkill !== 762) $entry['source_type'] = 'crafted';
         }
@@ -363,15 +438,11 @@ final class ArmoryCollectionMetadata
         return $entry;
     }
 
-    private static function npcLocations(int $npcId): array
-    {
-        return [];
-    }
-
     private static function normaliseName(string $name): string
     {
         $name = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
-        return preg_replace('/[^a-z0-9]+/i', '', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: $name) ?: $name;
+        if (function_exists('iconv')) $name = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: $name;
+        return preg_replace('/[^a-z0-9]+/i', '', $name) ?: $name;
     }
 
     private static function petCategory(string $name): string
