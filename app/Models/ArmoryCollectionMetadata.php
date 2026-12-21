@@ -213,7 +213,7 @@ final class ArmoryCollectionMetadata
 
     private static function loadSources(PDO $world, array $itemIds): array
     {
-        $out = ['vendor' => [], 'loot' => [], 'gameobject' => [], 'quest' => [], 'npc_locations' => [], 'object_locations' => [], 'npc_map_ids' => [], 'object_map_ids' => []];
+        $out = ['vendor' => [], 'loot' => [], 'gameobject' => [], 'quest' => [], 'achievement' => [], 'npc_locations' => [], 'object_locations' => [], 'npc_map_ids' => [], 'object_map_ids' => []];
         if (!$itemIds) return $out;
 
         foreach (array_chunk($itemIds, 350) as $chunk) {
@@ -324,6 +324,14 @@ final class ArmoryCollectionMetadata
                 } catch (Throwable $fallbackException) {
                     // Some TrinityCore forks use a different quest reward schema.
                 }
+            }
+
+            try {
+                $stmt = $world->prepare("SELECT ID AS achievement_id,ItemID AS item_id FROM achievement_reward WHERE ItemID IN ({$marks})");
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $out['achievement'][(int) $row['item_id']][] = $row;
+            } catch (Throwable $exception) {
+                // Some 3.3.5 world DB forks keep achievement rewards only in DBC files.
             }
         }
 
@@ -461,6 +469,7 @@ final class ArmoryCollectionMetadata
         $lootNames = [];
         $gameObjectNames = [];
         $questNames = [];
+        $achievementIds = [];
         $chanceValues = [];
         $locations = [];
         $sourceMapIds = [];
@@ -495,6 +504,10 @@ final class ArmoryCollectionMetadata
                 $questName = trim((string) ($source['quest_name'] ?? ''));
                 if ($questName !== '') $questNames[$questName] = $questName;
             }
+            foreach ($sources['achievement'][$itemId] ?? [] as $source) {
+                $achievementId = (int) ($source['achievement_id'] ?? 0);
+                if ($achievementId > 0) $achievementIds[$achievementId] = 'Logro #' . $achievementId;
+            }
         }
 
         if (empty($entry['source_type'])) {
@@ -504,10 +517,11 @@ final class ArmoryCollectionMetadata
             elseif ($lootNames) $entry['source_type'] = 'rare';
             elseif ($gameObjectNames) $entry['source_type'] = 'container';
             elseif ($questNames) $entry['source_type'] = 'quest';
+            elseif ($achievementIds) $entry['source_type'] = 'achievement';
             elseif ($requiredSkill > 0 && $requiredSkill !== 762) $entry['source_type'] = 'crafted';
         }
         if (empty($entry['source_name'])) {
-            $names = $vendorNames ?: ($lootNames ?: ($gameObjectNames ?: $questNames));
+            $names = $vendorNames ?: ($lootNames ?: ($gameObjectNames ?: ($questNames ?: $achievementIds)));
             $entry['source_name'] = implode(', ', array_slice(array_values($names), 0, 5));
         }
         if (empty($entry['drop_chance']) && $chanceValues) {
@@ -515,6 +529,8 @@ final class ArmoryCollectionMetadata
         }
         if (empty($entry['source_detail']) && $questNames) {
             $entry['source_detail'] = 'Recompensa de misión: ' . implode(', ', array_slice(array_values($questNames), 0, 4));
+        } elseif (empty($entry['source_detail']) && $achievementIds) {
+            $entry['source_detail'] = 'Recompensa asociada al logro: ' . implode(', ', array_values($achievementIds));
         }
 
         if (empty($entry['location']) && $locations) {
