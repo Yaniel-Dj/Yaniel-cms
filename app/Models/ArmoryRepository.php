@@ -130,6 +130,43 @@ final class ArmoryRepository
         ];
     }
 
+
+    /**
+     * Build a WotLK non-combat companion collection from learned character spells.
+     * Hunter and warlock combat pets are intentionally excluded.
+     */
+    public function findPetCollection(int $guid): array
+    {
+        if ($guid <= 0) return ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
+        $pets = PetCatalog::all();
+        $spellIds = PetCatalog::spellIds();
+        if (!$pets || !$spellIds) return ['items' => [], 'counts' => ['total' => count($pets), 'owned' => 0, 'missing' => count($pets), 'percent' => 0]];
+
+        $placeholders = implode(',', array_fill(0, count($spellIds), '?'));
+        $db = Database::connection('characters');
+        $hasSpecMask = (bool) $db->query("SHOW COLUMNS FROM character_spell LIKE 'specMask'")->fetchColumn();
+        $sql = $hasSpecMask
+            ? "SELECT spell FROM character_spell WHERE guid = ? AND specMask > 0 AND spell IN ({$placeholders})"
+            : "SELECT spell FROM character_spell WHERE guid = ? AND disabled = 0 AND spell IN ({$placeholders})";
+        $stmt = $db->prepare($sql);
+        $stmt->execute(array_merge([$guid], $spellIds));
+        $known = [];
+        foreach ($stmt->fetchAll() as $row) $known[(int) $row['spell']] = true;
+
+        $owned = 0;
+        foreach ($pets as &$pet) {
+            $pet['owned_spell_ids'] = array_values(array_filter($pet['spell_ids'], static fn(int $id): bool => isset($known[$id])));
+            $pet['owned'] = $pet['owned_spell_ids'] !== [];
+            if ($pet['owned']) $owned++;
+        }
+        unset($pet);
+        $total = count($pets);
+        return ['items' => $pets, 'counts' => [
+            'total' => $total, 'owned' => $owned, 'missing' => max(0, $total - $owned),
+            'percent' => $total > 0 ? (int) round($owned / $total * 100) : 0,
+        ]];
+    }
+
     private function findGuild(\PDO $characters, int $guid): ?array
     {
         try {
