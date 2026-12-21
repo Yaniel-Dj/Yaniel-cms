@@ -27,7 +27,7 @@ $checks = [
     'soap_namespace_follows_selected_core' => str_contains($soap, "'urn:TC' : 'urn:AC'"),
     'soap_uses_rpc_and_configured_credentials' => str_contains($soap, "'style' => SOAP_RPC") && str_contains($soap, "Env::required('SOAP_USERNAME')") && str_contains($soap, "Env::required('SOAP_PASSWORD')"),
     'installer_exposes_both_wotlk_cores' => str_contains($installer, 'value="azerothcore"') && str_contains($installer, 'value="trinitycore"'),
-    'installer_keeps_shop_separate_from_game_databases' => str_contains($installer, 'Las bases auth, characters y world del emulador no se crean ni modifican'),
+    'installer_keeps_shop_separate_from_game_databases' => str_contains($installer, 'El instalador nunca crea, altera ni importa datos en auth, characters o world') && str_contains($installer, 'testDatabaseConnections($values, false)') && str_contains($installer, 'runShopMigrations($values, $root)'),
 ];
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
