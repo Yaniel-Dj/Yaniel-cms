@@ -29,6 +29,8 @@ jobs:
         run: php tests/guild-directory.php
       - name: Verify interactive realm map
         run: php tests/world-map.php
+      - name: Verify armory and reputation rendering
+        run: php tests/armory.php
       - name: Verify mount and companion pet collections
         run: |
           php tests/armory-mounts.php
