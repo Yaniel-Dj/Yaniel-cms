@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController};
+use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController};
 
 $router = new Router();
 $home = new HomeController();
@@ -19,6 +19,7 @@ $pages = new PublicPageController();
 $armory = new ArmoryController();
 $professions = new ProfessionsController();
 $teleport = new TeleportController();
+$talentCalculator = new TalentCalculatorController();
 $admin = new AdminController();
 
 $router->get('/', [$home, 'index']);
@@ -41,9 +42,13 @@ $router->get('/reglas', [$pages, 'rules']);
 $router->get('/guias', [$pages, 'guides']);
 $router->get('/facciones', [$pages, 'factions']);
 $router->get('/ranking', [$pages, 'ranking']);
+$router->get('/mapa', [$pages, 'worldMap']);
+$router->get('/hermandades', [$pages, 'guilds']);
+$router->get('/hermandad', [$pages, 'guild']);
 $router->get('/sanciones', [$pages, 'sanctions']);
 $router->get('/perfil', [$pages, 'profile']);
 $router->get('/armeria', [$armory, 'index']);
+$router->get('/calculador-talentos', [$talentCalculator, 'index']);
 $router->get('/profesiones', [$professions, 'index']);
 $router->get('/teletransporte', [$teleport, 'index']);
 $router->post('/teletransporte/comprar', [$teleport, 'purchase']);

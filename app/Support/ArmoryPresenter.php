@@ -81,14 +81,95 @@ final class ArmoryPresenter
 
     public static function reputationRank(int $standing): array
     {
-        if ($standing >= 42000) return ['Exaltado','#00ff00'];
-        if ($standing >= 21000) return ['Reverenciado','#00ccff'];
-        if ($standing >= 9000) return ['Honorable','#00ff88'];
-        if ($standing >= 3000) return ['Amistoso','#88ff00'];
-        if ($standing >= 0) return ['Neutral','#ffff00'];
-        if ($standing >= -3000) return ['Inamistoso','#ff8800'];
-        if ($standing >= -6000) return ['Hostil','#ff4400'];
-        return ['Odiado','#ff0000'];
+        $progress = self::reputationProgress($standing);
+        return [$progress['rank'], $progress['color']];
+    }
+
+    /**
+     * Sort unfinished reputations by percentage toward their next rank.
+     * Completed Exalted reputations are kept at the end of the list.
+     */
+    public static function sortReputationsByProgress(array $reputations): array
+    {
+        usort($reputations, static function (array $left, array $right): int {
+            $leftProgress = self::reputationProgress((int) ($left['standing'] ?? 0));
+            $rightProgress = self::reputationProgress((int) ($right['standing'] ?? 0));
+
+            $leftComplete = $leftProgress['next'] === null;
+            $rightComplete = $rightProgress['next'] === null;
+            if ($leftComplete !== $rightComplete) {
+                return $leftComplete ? 1 : -1;
+            }
+
+            $progressOrder = $rightProgress['percent'] <=> $leftProgress['percent'];
+            if ($progressOrder !== 0) {
+                return $progressOrder;
+            }
+
+            $standingOrder = (int) ($right['standing'] ?? 0) <=> (int) ($left['standing'] ?? 0);
+            if ($standingOrder !== 0) {
+                return $standingOrder;
+            }
+
+            return strcasecmp(
+                (string) ($left['faction_name'] ?? ''),
+                (string) ($right['faction_name'] ?? '')
+            );
+        });
+
+        return $reputations;
+    }
+
+    /**
+     * Mark a faction as close to Exalted from 75% through Revered onward.
+     */
+    public static function isCloseToExalted(int $standing): bool
+    {
+        $progress = self::reputationProgress($standing);
+
+        return $progress['next'] === 'Exaltado'
+            && $progress['required'] > 0
+            && ($progress['current'] * 4) >= ($progress['required'] * 3);
+    }
+
+    /**
+     * Progress inside the current WotLK reputation bracket, not across the
+     * entire Hated-to-Exalted scale.
+     */
+    public static function reputationProgress(int $standing): array
+    {
+        $standing = max(-42000, min(42999, $standing));
+        $brackets = [
+            ['rank'=>'Odiado','color'=>'#ff0000','start'=>-42000,'end'=>-6000,'next'=>'Hostil'],
+            ['rank'=>'Hostil','color'=>'#ff4400','start'=>-6000,'end'=>-3000,'next'=>'Inamistoso'],
+            ['rank'=>'Inamistoso','color'=>'#ff8800','start'=>-3000,'end'=>0,'next'=>'Neutral'],
+            ['rank'=>'Neutral','color'=>'#ffff00','start'=>0,'end'=>3000,'next'=>'Amistoso'],
+            ['rank'=>'Amistoso','color'=>'#88ff00','start'=>3000,'end'=>9000,'next'=>'Honorable'],
+            ['rank'=>'Honorable','color'=>'#00ff88','start'=>9000,'end'=>21000,'next'=>'Reverenciado'],
+            ['rank'=>'Reverenciado','color'=>'#00ccff','start'=>21000,'end'=>42000,'next'=>'Exaltado'],
+            ['rank'=>'Exaltado','color'=>'#00ff00','start'=>42000,'end'=>42000,'next'=>null],
+        ];
+
+        foreach ($brackets as $bracket) {
+            if ($standing < $bracket['start'] || ($bracket['end'] > $bracket['start'] && $standing >= $bracket['end'])) {
+                continue;
+            }
+
+            $required = $bracket['end'] - $bracket['start'];
+            $current = $required > 0 ? $standing - $bracket['start'] : 0;
+            return [
+                'rank' => $bracket['rank'],
+                'color' => $bracket['color'],
+                'current' => $current,
+                'required' => $required,
+                'percent' => $required > 0 ? round(($current / $required) * 100, 1) : 100.0,
+                'next' => $bracket['next'],
+                'remaining' => $bracket['next'] !== null ? max(0, $bracket['end'] - $standing) : 0,
+            ];
+        }
+
+        // The standing is clamped above, so this is only a defensive fallback.
+        return ['rank'=>'Exaltado','color'=>'#00ff00','current'=>0,'required'=>0,'percent'=>100.0,'next'=>null,'remaining'=>0];
     }
 
     public static function qualityClass(int $quality): string

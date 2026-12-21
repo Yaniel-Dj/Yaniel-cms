@@ -4,12 +4,13 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use Yaniel\Core\View;
+use Yaniel\Models\ArmoryRepository;
 use Yaniel\Support\ArmoryPresenter;
 use Yaniel\Support\CharacterIcons;
 
 $testRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'yaniel-armory-test-' . bin2hex(random_bytes(5));
 $paths = [
-    'Img/armeria/clases',
+    'assets/img/calculador-talentos/class-images',
     'Img/armeria/avatares',
     'Img/armeria/facciones',
     'Img/armeria/slots',
@@ -18,7 +19,7 @@ foreach ($paths as $path) {
     mkdir($testRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path), 0777, true);
 }
 foreach ([
-    'Img/armeria/clases/3.png',
+    'assets/img/calculador-talentos/class-images/hunter.png',
     'Img/armeria/avatares/7-1.png',
     'Img/armeria/facciones/1 2.png',
     'Img/armeria/slots/head.gif',
@@ -28,12 +29,78 @@ foreach ([
 $_SERVER['DOCUMENT_ROOT'] = $testRoot;
 
 $checks = [];
-$checks['hunter_uses_exact_class_id_3'] = str_contains(CharacterIcons::classOnly(3), '/Img/armeria/clases/3.png');
-$checks['missing_class_does_not_substitute_warrior_icon'] = CharacterIcons::classOnly(1) === '';
+$checks['hunter_uses_local_talent_calculator_class_icon'] = str_contains(CharacterIcons::classOnly(3), '/assets/img/calculador-talentos/class-images/hunter.png');
+$checks['unknown_class_does_not_get_a_substitute_icon'] = CharacterIcons::classOnly(12) === '';
 $checks['race_avatar_uses_race_gender_path'] = str_contains(CharacterIcons::raceOnly(7, 1), '/Img/armeria/avatares/7-1.png');
 $checks['slot_uses_original_gif_artwork'] = str_contains(CharacterIcons::slot(0), '/Img/armeria/slots/head.gif');
 $checks['hunter_model_path_is_correct'] = ArmoryPresenter::modelPath(7, 1) === '/Img/armeria/3dmodels/character/Gnome/Female/gnome.gltf';
 $checks['play_time_keeps_original_display'] = ArmoryPresenter::formatPlayTime(90061) === '1d 1h';
+$neutralProgress = ArmoryPresenter::reputationProgress(0);
+$checks['neutral_reputation_is_zero_of_3000_toward_friendly'] =
+    $neutralProgress['rank'] === 'Neutral'
+    && $neutralProgress['current'] === 0
+    && $neutralProgress['required'] === 3000
+    && $neutralProgress['next'] === 'Amistoso'
+    && $neutralProgress['percent'] === 0.0;
+$friendlyProgress = ArmoryPresenter::reputationProgress(6000);
+$checks['friendly_reputation_progress_is_measured_inside_current_rank'] =
+    $friendlyProgress['rank'] === 'Amistoso'
+    && $friendlyProgress['current'] === 3000
+    && $friendlyProgress['required'] === 6000
+    && $friendlyProgress['next'] === 'Honorable'
+    && $friendlyProgress['percent'] === 50.0;
+$checks['exalted_reputation_is_marked_complete'] =
+    ArmoryPresenter::reputationProgress(42000)['rank'] === 'Exaltado'
+    && ArmoryPresenter::reputationProgress(42000)['percent'] === 100.0
+    && ArmoryPresenter::reputationProgress(42000)['next'] === null;
+$checks['negative_reputation_progress_uses_correct_hostile_bracket'] =
+    ArmoryPresenter::reputationProgress(-4500)['rank'] === 'Hostil'
+    && ArmoryPresenter::reputationProgress(-4500)['current'] === 1500
+    && ArmoryPresenter::reputationProgress(-4500)['required'] === 3000;
+$checks['wotlk_faction_1050_is_valiance_expedition'] = ArmoryRepository::factionName(1050) === 'Expedición de Denuedo';
+$checks['wotlk_faction_1045_remains_vrykul'] = ArmoryRepository::factionName(1045) === 'Vrykul';
+$checks['wotlk_faction_taunka_is_present'] = ArmoryRepository::factionName(1064) === 'Los Taunka';
+$checks['wotlk_faction_frostborn_is_present'] = ArmoryRepository::factionName(1126) === 'Los Natoescarcha';
+$orderedReputations = ArmoryPresenter::sortReputationsByProgress([
+    ['faction_name'=>'Neutral lento','standing'=>900],
+    ['faction_name'=>'Cercana al Exaltado','standing'=>40000],
+    ['faction_name'=>'Cercana a Amistoso','standing'=>2850],
+    ['faction_name'=>'Exaltada','standing'=>42000],
+]);
+$checks['reputations_are_sorted_by_progress_to_next_rank'] =
+    array_column($orderedReputations, 'faction_name') === [
+        'Cercana a Amistoso','Cercana al Exaltado','Neutral lento','Exaltada',
+    ];
+$checks['near_exalted_highlight_starts_at_75_percent_of_revered'] =
+    !ArmoryPresenter::isCloseToExalted(36749)
+    && ArmoryPresenter::isCloseToExalted(36750)
+    && !ArmoryPresenter::isCloseToExalted(42000);
+
+$reputationCharacter = [
+    'guid'=>123,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,
+    'online'=>0,'title_name'=>'','guild'=>null,'equipment'=>[],'avg_ilvl'=>0,
+    'totalKills'=>0,'arenaPoints'=>0,'totalHonorPoints'=>0,'money'=>0,'totaltime'=>0,
+    'reputations'=>[
+        ['faction_name'=>'Neutral lento','standing'=>900],
+        ['faction_name'=>'Cercana al Exaltado','standing'=>40000],
+        ['faction_name'=>'Cercana a Amistoso','standing'=>2850],
+    ],
+];
+ob_start();
+View::render('armory/index', [
+    'character'=>$reputationCharacter,'results'=>[],'search'=>'','characterGuid'=>123,
+    'tab'=>'reputacion','error'=>'','pageTitle'=>'Armería',
+]);
+$reputationHtml = (string) ob_get_clean();
+$firstFriendly = strpos($reputationHtml, 'Cercana a Amistoso');
+$secondExalted = strpos($reputationHtml, 'Cercana al Exaltado');
+$thirdNeutral = strpos($reputationHtml, 'Neutral lento');
+$checks['reputation_tab_displays_progress_order'] =
+    $firstFriendly !== false && $secondExalted !== false && $thirdNeutral !== false
+    && $firstFriendly < $secondExalted && $secondExalted < $thirdNeutral;
+$checks['reputation_tab_marks_factions_near_exalted'] =
+    str_contains($reputationHtml, 'Cerca de Exaltado')
+    && str_contains($reputationHtml, '2.000 puntos para Exaltado');
 
 $character = [
     'guid'=>123,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,
@@ -52,7 +119,7 @@ View::render('armory/index', [
     'pageScripts'=>['/js/three.min.js','/js/GLTFLoader.js','/js/OrbitControls.js','/assets/js/armory-viewer.js'],
 ]);
 $html = (string) ob_get_clean();
-$checks['detail_view_renders_class_icon_from_class_id'] = str_contains($html, '/Img/armeria/clases/3.png');
+$checks['detail_view_renders_class_icon_from_class_id'] = str_contains($html, '/assets/img/calculador-talentos/class-images/hunter.png');
 $checks['detail_view_renders_race_gender_avatar'] = str_contains($html, '/Img/armeria/avatares/7-1.png');
 $checks['detail_view_renders_original_equipment_slots'] = str_contains($html, 'Test Helm') && str_contains($html, 'contenedor-3d');
 $checks['layout_loads_armory_stylesheet'] = str_contains($html, '/assets/css/armory.css');
@@ -65,7 +132,7 @@ View::render('armory/index', [
     'search'=>'TestHunter','characterGuid'=>0,'tab'=>'equipo','error'=>'','pageTitle'=>'Armería',
 ], '');
 $listHtml = (string) ob_get_clean();
-$checks['results_list_shows_class_icon_with_name'] = str_contains($listHtml, '/Img/armeria/clases/3.png') && str_contains($listHtml, 'TestHunter');
+$checks['results_list_shows_class_icon_with_name'] = str_contains($listHtml, '/assets/img/calculador-talentos/class-images/hunter.png') && str_contains($listHtml, 'TestHunter');
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) {

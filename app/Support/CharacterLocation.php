@@ -102,7 +102,14 @@ final class CharacterLocation
             return [];
         }
 
-        if (!$world->query("SHOW TABLES LIKE '{$table}'")->fetchColumn()) {
+        $tableCheck = $world->prepare(
+            'SELECT 1
+             FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?
+             LIMIT 1'
+        );
+        $tableCheck->execute([$table]);
+        if (!$tableCheck->fetchColumn()) {
             return [];
         }
 

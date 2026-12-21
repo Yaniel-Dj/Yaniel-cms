@@ -10,6 +10,9 @@ $css = (string) file_get_contents($root . '/assets/css/online-players.css');
 $checks = [
     'online_query_reads_character_zone_and_map' => str_contains($players, 'c.zone AS zone_id')
         && str_contains($players, 'c.map AS map_id'),
+    'location_uses_exact_table_name_lookup' => str_contains($location, 'information_schema.TABLES')
+        && str_contains($location, 'TABLE_NAME = ?')
+        && !str_contains($location, 'SHOW TABLES LIKE'),
     'location_uses_area_table_for_zone_names' => str_contains($location, "'areatable_dbc'")
         && str_contains($location, 'AreaName_Lang_esES'),
     'location_prefers_spanish_map_names' => str_contains($location, "'map_dbc'")

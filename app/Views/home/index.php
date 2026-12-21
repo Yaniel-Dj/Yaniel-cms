@@ -123,15 +123,150 @@ $wintergraspRemainder = $wintergraspSeconds % 60;
     <p><?php if (!$wintergraspAvailable): ?><?= 'El reino todavía no ha proporcionado los datos del temporizador.' ?><?php elseif ($wintergraspInBattle): ?><?= 'El campo de batalla está activo en Rasganorte.' ?><?php else: ?><?= 'Prepara a tu personaje para el próximo combate.' ?><?php endif; ?></p>
   </div>
 </section>
-<section class="stats-grid">
-  <div class="stat-card"><span class="faction-stat-label"><?= \Yaniel\Support\CharacterIcons::faction(1) ?> Alianza</span><strong><?= (int) ($factions['alliance_total'] ?? 0) ?></strong><small><?= (int) ($factions['alliance_online'] ?? 0) ?> en línea</small></div>
-  <div class="stat-card"><span class="faction-stat-label"><?= \Yaniel\Support\CharacterIcons::faction(2) ?> Horda</span><strong><?= (int) ($factions['horde_total'] ?? 0) ?></strong><small><?= (int) ($factions['horde_online'] ?? 0) ?> en línea</small></div>
-  <div class="stat-card"><span>Personajes recientes</span><strong><?= count($newest ?? []) ?></strong><small>Últimos aventureros</small></div>
+<?php
+$classNames=[1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida'];
+$raceNames=[1=>'Humano',2=>'Orco',3=>'Enano',4=>'Elfo de la Noche',5=>'No-muerto',6=>'Tauren',7=>'Gnomo',8=>'Trol',10=>'Elfo de Sangre',11=>'Draenei'];
+$classColors=[1=>'#C79C6E',2=>'#F58CBA',3=>'#ABD473',4=>'#FFF569',5=>'#FFFFFF',6=>'#C41F3B',7=>'#0070DE',8=>'#69CCF0',9=>'#9482C9',11=>'#FF7D0A'];
+$totalCharacters=array_sum(array_map(static fn(array $row):int=>(int)($row['quantity']??0),$classStats??[]));
+$pvpSummary=$pvpSummary??[];
+$arenaByBracket=$arenaByBracket??[2=>[],3=>[],5=>[]];
+$arenaTeamsByBracket=$arenaTeamsByBracket??[2=>[],3=>[],5=>[]];
+?>
+<section class="stats-grid home-stats-grid">
+  <div class="stat-card"><span class="faction-stat-label"><?= \Yaniel\Support\CharacterIcons::faction(1) ?> Alianza</span><strong><?= (int)($factions['alliance_total']??0) ?></strong><small><?= (int)($factions['alliance_online']??0) ?> en línea</small></div>
+  <div class="stat-card"><span class="faction-stat-label"><?= \Yaniel\Support\CharacterIcons::faction(2) ?> Horda</span><strong><?= (int)($factions['horde_total']??0) ?></strong><small><?= (int)($factions['horde_online']??0) ?> en línea</small></div>
+  <div class="stat-card"><span>Personajes del reino</span><strong><?= $totalCharacters ?></strong><small>Diez clases disponibles</small></div>
+  <div class="stat-card home-pvp-stat-card"><span>Eliminaciones JcJ</span><strong><?= number_format((int)($pvpSummary['totalKills']??0)) ?></strong><small><?= number_format((int)($pvpSummary['fighters']??0)) ?> combatientes</small></div>
 </section>
-<section class="section"><div class="section-heading"><div><div class="eyebrow">COMUNIDAD</div><h2>Últimas noticias</h2></div><a href="/noticias">Ver todas →</a></div>
-  <?php if (empty($news)): ?><div class="empty">Todavía no hay noticias publicadas.</div><?php else: ?><div class="cards-grid"><?php foreach ($news as $item): ?><article class="panel content-card"><div class="eyebrow"><?= Http::escape($item['fecha'] ?? '') ?> · <?= Http::escape($item['autor'] ?? '') ?></div><h3><?= Http::escape($item['titulo'] ?? 'Noticia') ?></h3><p><?= nl2br(Http::escape($item['contenido'] ?? '')) ?></p></article><?php endforeach; ?></div><?php endif; ?>
-</section>
-<section class="section"><div class="section-heading"><div><div class="eyebrow">HÉROES DEL REINO</div><h2>Mayor nivel</h2></div><a href="/ranking">Ranking completo →</a></div><div class="table-wrap"><table><thead><tr><th>Personaje</th><th>Nivel</th><th>Raza</th><th>Clase</th></tr></thead><tbody><?php foreach (($topCharacters ?? []) as $row): ?><tr><td><a href="/armeria?guid=<?= (int) $row['guid'] ?>"><?= Http::escape($row['name']) ?></a></td><td><?= (int) $row['level'] ?></td><td><?= \Yaniel\Support\CharacterIcons::raceOnly((int) $row['race'], (int) ($row['gender'] ?? 0)) ?></td><td><?= \Yaniel\Support\CharacterIcons::classOnly((int) $row['class']) ?></td></tr><?php endforeach; ?><?php if (empty($topCharacters)): ?><tr><td colspan="4">Sin datos de personajes.</td></tr><?php endif; ?></tbody></table></div></section>
 
-<section class="section"><div class="section-heading"><div><div class="eyebrow">CLASIFICACIONES</div><h2>Los mejores del reino</h2></div></div><div class="cards-grid"><article class="panel"><h3>Top hermandades</h3><?php foreach (($guilds ?? []) as $i => $g): ?><p><strong><?= $i + 1 ?>. <?= Http::escape($g['name']) ?></strong><span class="muted"> · <?= (int) $g['members'] ?> miembros</span></p><?php endforeach; ?><?php if (empty($guilds)): ?><p class="muted">Sin hermandades.</p><?php endif; ?></article><article class="panel"><h3>Top JcJ</h3><?php foreach (($arena ?? []) as $i => $p): ?><p class="arena-top-row"><?= \Yaniel\Support\CharacterIcons::identity((int) $p['race'], (int) ($p['gender'] ?? 0), (int) $p['class']) ?> <strong><?= $i + 1 ?>. <?= Http::escape($p['name']) ?></strong><span class="muted"> · <?= (int) $p['matchmakerRating'] ?> MMR</span></p><?php endforeach; ?><?php if (empty($arena)): ?><p class="muted">Sin clasificación JcJ.</p><?php endif; ?></article><article class="panel"><h3>Clases más jugadas</h3><?php foreach (array_slice(($classStats ?? []), 0, 5) as $c): ?><p class="class-stat-row"><?= \Yaniel\Support\CharacterIcons::classOnly((int) $c['class']) ?> <span class="muted"> · <?= (int) $c['quantity'] ?> personajes</span></p><?php endforeach; ?><?php if (empty($classStats)): ?><p class="muted">Sin datos.</p><?php endif; ?></article></div></section>
-<section class="section"><div class="section-heading"><div><div class="eyebrow">NUEVOS AVENTUREROS</div><h2>Últimos personajes creados</h2></div></div><div class="cards-grid"><?php foreach (($newest ?? []) as $p): ?><article class="panel character-card"><div class="character-level">Nv. <?= (int) $p['level'] ?></div><h3><a href="/armeria?guid=<?= (int) $p['guid'] ?>"><?= Http::escape($p['name']) ?></a></h3><p class="character-card-identity"><?= \Yaniel\Support\CharacterIcons::identity((int) $p['race'], (int) ($p['gender'] ?? 0), (int) $p['class']) ?></p></article><?php endforeach; ?><?php if (empty($newest)): ?><div class="empty">Todavía no hay personajes creados.</div><?php endif; ?></div></section>
+<section class="section">
+  <div class="section-heading"><div><div class="eyebrow">COMUNIDAD</div><h2>Últimas noticias</h2></div><a href="/noticias">Ver todas →</a></div>
+  <?php if(empty($news)): ?><div class="empty">Todavía no hay noticias publicadas.</div>
+  <?php else: ?><div class="cards-grid"><?php foreach($news as $item): ?><article class="panel content-card"><div class="eyebrow"><?= Http::escape($item['fecha']??'') ?> · <?= Http::escape($item['autor']??'') ?></div><h3><?= Http::escape($item['titulo']??'Noticia') ?></h3><p><?= nl2br(Http::escape($item['contenido']??'')) ?></p></article><?php endforeach; ?></div><?php endif; ?>
+</section>
+
+<section class="section">
+  <div class="section-heading"><div><div class="eyebrow">HÉROES DEL REINO</div><h2>Mayor nivel</h2></div><a href="/ranking?tipo=nivel">Ver ranking completo →</a></div>
+  <div class="table-wrap"><table class="home-level-table">
+    <thead><tr><th>#</th><th>Personaje</th><th>Nivel</th><th>Raza</th><th>Clase</th><th>Estado</th></tr></thead>
+    <tbody>
+    <?php foreach(($topCharacters??[]) as $index=>$row): ?>
+      <?php $classId=(int)($row['class']??0);$raceId=(int)($row['race']??0);$classColor=$classColors[$classId]??'#c9d8f0';$isOnline=(int)($row['online']??0)===1; ?>
+      <tr>
+        <td class="home-rank-position"><?= $index+1 ?></td>
+        <td><a class="home-character-link" style="--class-color:<?= Http::escape($classColor) ?>" href="/armeria?guid=<?= (int)($row['guid']??0) ?>"><?= Http::escape($row['name']??'Personaje') ?></a></td>
+        <td><strong><?= (int)($row['level']??0) ?></strong></td>
+        <td class="home-identity-cell"><?= \Yaniel\Support\CharacterIcons::raceOnly($raceId,(int)($row['gender']??0)) ?><span><?= Http::escape($raceNames[$raceId]??'Raza desconocida') ?></span></td>
+        <td class="home-identity-cell"><?= \Yaniel\Support\CharacterIcons::classOnly($classId) ?><span style="color:<?= Http::escape($classColor) ?>"><?= Http::escape($classNames[$classId]??'Clase desconocida') ?></span></td>
+        <td><span class="home-online-state <?= $isOnline?'is-online':'is-offline' ?>"><?= $isOnline?'En línea':'Desconectado' ?></span></td>
+      </tr>
+    <?php endforeach; ?>
+    <?php if(empty($topCharacters)): ?><tr><td colspan="6" class="home-table-empty">Todavía no hay personajes para mostrar.</td></tr><?php endif; ?>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="section home-community-grid">
+  <article class="panel home-guild-panel">
+    <div class="home-panel-heading"><div><div class="eyebrow">COMUNIDAD</div><h2>Top hermandades</h2></div><span class="home-panel-emblem" aria-hidden="true">♜</span></div>
+    <?php if(empty($guilds)): ?><div class="home-inline-empty">Todavía no hay hermandades registradas.</div>
+    <?php else: ?><div class="home-guild-list"><?php foreach($guilds as $index=>$guild): ?>
+      <div class="home-guild-row">
+        <span class="home-guild-rank"><?= $index+1 ?></span>
+        <div class="home-guild-main">
+          <strong><?= Http::escape($guild['name']??'Hermandad') ?></strong>
+          <small>Maestro: <?= Http::escape($guild['leader_name']??'No disponible') ?></small>
+          <div class="home-guild-faction"><span><?= \Yaniel\Support\CharacterIcons::faction(1) ?> <?= (int)($guild['alliance_members']??0) ?></span><span><?= \Yaniel\Support\CharacterIcons::faction(2) ?> <?= (int)($guild['horde_members']??0) ?></span></div>
+        </div>
+        <div class="home-guild-numbers"><strong><?= (int)($guild['members']??0) ?></strong><small>miembros</small><span><?= (int)($guild['online_members']??0) ?> conectados</span></div>
+        <div class="home-guild-level"><strong><?= (int)($guild['average_level']??0) ?></strong><small>nivel medio</small><span>Máx. <?= (int)($guild['top_level']??0) ?></span></div>
+      </div>
+    <?php endforeach; ?></div><?php endif; ?>
+  </article>
+
+  <article class="panel home-class-panel">
+    <div class="home-panel-heading"><div><div class="eyebrow">POBLACIÓN DEL REINO</div><h2>Clases más jugadas</h2></div><span class="home-panel-emblem" aria-hidden="true">✦</span></div>
+    <p class="home-panel-description">Porcentaje de personajes creados por clase.</p>
+    <?php if(empty($classStats)): ?><div class="home-inline-empty">No hay estadísticas de clases disponibles.</div>
+    <?php else: ?><div class="home-class-list"><?php foreach($classStats as $class): ?>
+      <?php $classId=(int)($class['class']??0);$classColor=$classColors[$classId]??'#c9d8f0';$quantity=(int)($class['quantity']??0);$percentage=max(0,min(100,(float)($class['percentage']??0))); ?>
+      <div class="home-class-stat" style="--class-color:<?= Http::escape($classColor) ?>">
+        <div class="home-class-stat-heading">
+          <span class="home-class-name"><?= \Yaniel\Support\CharacterIcons::classOnly($classId) ?><?= Http::escape($classNames[$classId]??'Clase desconocida') ?></span>
+          <strong><?= number_format($quantity) ?> <small><?= number_format($percentage,1) ?>%</small></strong>
+        </div>
+        <div class="home-class-track" role="progressbar" aria-label="<?= Http::escape($classNames[$classId]??'Clase') ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= number_format($percentage,1,'.','') ?>"><span style="width:<?= number_format($percentage,1,'.','') ?>%"></span></div>
+      </div>
+    <?php endforeach; ?></div><?php endif; ?>
+  </article>
+</section>
+
+<section class="section home-pvp-section">
+  <div class="section-heading"><div><div class="eyebrow">GLORIA EN EL CAMPO DE BATALLA</div><h2>Clasificación JcJ</h2></div><a href="/ranking?tipo=pvp">Todos los rankings JcJ →</a></div>
+  <div class="home-pvp-summary">
+    <div><span>Bajas acumuladas</span><strong><?= number_format((int)($pvpSummary['totalKills']??0)) ?></strong></div>
+    <div><span>Combatientes</span><strong><?= number_format((int)($pvpSummary['fighters']??0)) ?></strong></div>
+    <div><span>Equipos de arena</span><strong><?= number_format((int)($pvpSummary['arenaTeams']??0)) ?></strong></div>
+    <div><span>Partidas de temporada</span><strong><?= number_format((int)($pvpSummary['seasonGames']??0)) ?></strong></div>
+  </div>
+  <div class="home-pvp-grid">
+    <article class="panel home-pvp-card">
+      <div class="home-panel-heading"><div><div class="eyebrow">HONOR Y COMBATE</div><h3>Más bajas JcJ</h3></div><span class="home-panel-emblem">⚔</span></div>
+      <?php if(empty($topKills)): ?><div class="home-inline-empty">Aún no hay bajas JcJ registradas.</div>
+      <?php else: ?><ol class="home-pvp-list"><?php foreach($topKills as $index=>$player): ?>
+        <?php $classId=(int)($player['class']??0);$classColor=$classColors[$classId]??'#c9d8f0'; ?>
+        <li><span class="home-pvp-position"><?= $index+1 ?></span><div class="home-pvp-player"><a style="--class-color:<?= Http::escape($classColor) ?>" href="/armeria?guid=<?= (int)($player['guid']??0) ?>"><?= Http::escape($player['name']??'Personaje') ?></a><small><?= Http::escape($classNames[$classId]??'Clase desconocida') ?> · Nv. <?= (int)($player['level']??0) ?></small></div><strong class="home-pvp-value"><?= number_format((int)($player['totalKills']??0)) ?></strong></li>
+      <?php endforeach; ?></ol><?php endif; ?>
+    </article>
+    <?php foreach([2=>'2v2',3=>'3v3',5=>'5v5'] as $bracket=>$label): ?>
+      <article class="panel home-pvp-card">
+        <div class="home-panel-heading"><div><div class="eyebrow">ARENA · <?= $label ?></div><h3>Mejores jugadores</h3></div><span class="home-panel-emblem">♛</span></div>
+        <?php if(empty($arenaByBracket[$bracket])): ?><div class="home-inline-empty">No hay rating disponible para <?= $label ?>.</div>
+        <?php else: ?><ol class="home-pvp-list"><?php foreach($arenaByBracket[$bracket] as $index=>$player): ?>
+          <?php $classId=(int)($player['class']??0);$classColor=$classColors[$classId]??'#c9d8f0'; ?>
+          <li><span class="home-pvp-position"><?= $index+1 ?></span><div class="home-pvp-player"><a style="--class-color:<?= Http::escape($classColor) ?>" href="/armeria?guid=<?= (int)($player['guid']??0) ?>"><?= Http::escape($player['name']??'Personaje') ?></a><small><?= Http::escape($classNames[$classId]??'Clase desconocida') ?> · Nv. <?= (int)($player['level']??0) ?></small></div><strong class="home-pvp-value"><?= number_format((int)($player['arenaRating']??0)) ?><small> MMR</small></strong></li>
+        <?php endforeach; ?></ol><?php endif; ?>
+        <a class="home-pvp-more" href="/ranking?tipo=arena<?= $bracket===2?'2':($bracket===3?'3':'5') ?>">Ver ranking <?= $label ?> →</a>
+      </article>
+    <?php endforeach; ?>
+  </div>
+  <div class="home-arena-teams">
+    <?php foreach([2=>'2v2',3=>'3v3',5=>'5v5'] as $bracket=>$label): ?>
+      <article class="panel home-arena-team-panel">
+        <div class="home-panel-heading"><div><div class="eyebrow">ARENA · <?= $label ?></div><h3>Top equipos</h3></div><span class="home-panel-emblem">♜</span></div>
+        <?php if(empty($arenaTeamsByBracket[$bracket])): ?><div class="home-inline-empty">No hay equipos <?= $label ?> clasificados.</div>
+        <?php else: ?><ol class="home-team-list"><?php foreach($arenaTeamsByBracket[$bracket] as $index=>$team): ?>
+          <?php $games=(int)($team['seasonGames']??0);$wins=(int)($team['seasonWins']??0);$winRate=$games>0?round(($wins/$games)*100,1):0; ?>
+          <li><span class="home-pvp-position"><?= $index+1 ?></span><div class="home-team-main"><strong><?= Http::escape($team['name']??'Equipo') ?></strong><small>Capitán: <?= Http::escape($team['captainName']??'No disponible') ?> · <?= (int)($team['members']??0) ?> miembros · <?= (int)($team['onlineMembers']??0) ?> conectados</small><small>Temporada: <?= $wins ?>/<?= $games ?> victorias (<?= number_format($winRate,1) ?>%) · Semana: <?= (int)($team['weekWins']??0) ?>/<?= (int)($team['weekGames']??0) ?></small></div><strong class="home-team-rating"><?= number_format((int)($team['rating']??0)) ?><small> rating</small></strong></li>
+        <?php endforeach; ?></ol><?php endif; ?>
+      </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+<section class="section home-newest-section">
+  <div class="section-heading"><div><div class="eyebrow">NUEVOS AVENTUREROS</div><h2>Últimos personajes creados</h2></div><a href="/armeria">Explorar personajes →</a></div>
+  <?php if(empty($newest)): ?><div class="empty">Todavía no hay personajes creados.</div>
+  <?php else: ?><div class="home-newest-grid"><?php foreach($newest as $player): ?>
+    <?php
+      $raceId=(int)($player['race']??0);$classId=(int)($player['class']??0);$classColor=$classColors[$classId]??'#c9d8f0';
+      $creationDate=$player['creation_date']??null;$creationLabel='Fecha de creación no disponible';
+      if($creationDate!==null && $creationDate!=='' && $creationDate!=='0'){
+        $timestamp=is_numeric($creationDate)?(int)$creationDate:strtotime((string)$creationDate);
+        if($timestamp!==false && $timestamp>0)$creationLabel='Creado el '.date('d/m/Y',$timestamp);
+      }
+    ?>
+    <article class="panel home-new-character" style="--class-color:<?= Http::escape($classColor) ?>">
+      <a class="home-new-character-link" href="/armeria?guid=<?= (int)($player['guid']??0) ?>" aria-label="Ver personaje <?= Http::escape($player['name']??'') ?>">
+        <div class="home-new-character-avatar"><?= \Yaniel\Support\CharacterIcons::avatar($raceId,(int)($player['gender']??0),'home-new-avatar') ?></div>
+        <div class="home-new-character-info">
+          <strong><?= Http::escape($player['name']??'Personaje') ?></strong>
+          <span><?= \Yaniel\Support\CharacterIcons::classOnly($classId) ?><?= Http::escape($classNames[$classId]??'Clase desconocida') ?></span>
+          <small><?= \Yaniel\Support\CharacterIcons::raceOnly($raceId,(int)($player['gender']??0)) ?><?= Http::escape($raceNames[$raceId]??'Raza desconocida') ?> · <?= \Yaniel\Support\CharacterIcons::faction($raceId) ?> <?= in_array($raceId,[2,5,6,8,10],true)?'Horda':'Alianza' ?></small>
+          <small class="home-new-created"><?= Http::escape($creationLabel) ?></small>
+        </div>
+        <span class="home-new-level">Nv. <?= (int)($player['level']??0) ?></span>
+      </a>
+    </article>
+  <?php endforeach; ?></div><?php endif; ?>
+</section>

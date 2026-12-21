@@ -1,98 +1,43 @@
 <?php
 declare(strict_types=1);
-
 use Yaniel\Core\Http;
-
-$mountCollection = $mountCollection ?? ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
-$mountItems = $mountCollection['items'] ?? [];
-$mountCounts = $mountCollection['counts'] ?? ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0];
-$typeNames = [
-    'ground' => 'Terrestre',
-    'flying' => 'Voladora',
-    'aquatic' => 'Acuática',
-];
+$mountCollection=$mountCollection??['items'=>[],'counts'=>['total'=>0,'owned'=>0,'missing'=>0,'percent'=>0]];
+$mountItems=$mountCollection['items']??[];$mountCounts=$mountCollection['counts']??[];
+$typeNames=['ground'=>'Terrestre','flying'=>'Voladora','aquatic'=>'Acuática'];
+$sourceNames=['vendor'=>'Vendedor','quest'=>'Misión','dungeon'=>'Mazmorra','raid'=>'Banda','rare'=>'Criatura poco común','crafted'=>'Profesión','pvp'=>'JcJ','achievement'=>'Logro','class'=>'Clase','container'=>'Botín/bolsa','custom'=>'Personalizada'];
+$factionNames=['alliance'=>'Alianza','horde'=>'Horda','both'=>'Ambas facciones'];
+$customMountCount=count(array_filter($mountItems,static fn(array $mount):bool=>!empty($mount['custom'])));
 ?>
-<section class="mount-collection" aria-label="<?= 'Colección de monturas' ?>">
-  <?php if (($mountError ?? '') !== ''): ?>
-    <div class="armory-error" role="alert"><?= Http::escape($mountError) ?></div>
-  <?php else: ?>
-    <header class="mount-collection-header">
-      <div>
-        <span class="mount-eyebrow"><?= 'COLECCIÓN DEL PERSONAJE' ?></span>
-        <h2><?= 'Colección de monturas' ?></h2>
-        <p><?= 'Monturas aprendidas por este personaje, consultadas directamente en la base local del reino.' ?></p>
-      </div>
-      <div class="mount-progress-percent"><?= (int) ($mountCounts['percent'] ?? 0) ?>%</div>
-    </header>
-
-    <div class="mount-progress-track" role="progressbar" aria-valuenow="<?= (int) ($mountCounts['percent'] ?? 0) ?>" aria-valuemin="0" aria-valuemax="100" aria-label="<?= 'Progreso de colección de monturas' ?>">
-      <span style="width:<?= (int) ($mountCounts['percent'] ?? 0) ?>%"></span>
-    </div>
-
-    <div class="mount-collection-stats">
-      <article><span><?= 'Conseguidas' ?></span><strong><?= number_format((int) ($mountCounts['owned'] ?? 0)) ?></strong></article>
-      <article><span><?= 'Pendientes' ?></span><strong><?= number_format((int) ($mountCounts['missing'] ?? 0)) ?></strong></article>
-      <article><span><?= 'Catálogo' ?></span><strong><?= number_format((int) ($mountCounts['total'] ?? 0)) ?></strong></article>
-    </div>
-
-    <div class="mount-collection-toolbar">
-      <label class="mount-search-label">
-        <span><?= 'Buscar montura' ?></span>
-        <input type="search" id="mount-search" placeholder="<?= 'Nombre de montura...' ?>" autocomplete="off">
-      </label>
-      <label>
-        <span><?= 'Estado' ?></span>
-        <select id="mount-status">
-          <option value="all"><?= 'Todas' ?></option>
-          <option value="owned"><?= 'Conseguidas' ?></option>
-          <option value="missing"><?= 'Pendientes' ?></option>
-        </select>
-      </label>
-      <label>
-        <span><?= 'Tipo de montura' ?></span>
-        <select id="mount-type">
-          <option value="all"><?= 'Todos los tipos' ?></option>
-          <option value="ground"><?= $typeNames['ground'] ?></option>
-          <option value="flying"><?= $typeNames['flying'] ?></option>
-          <option value="aquatic"><?= $typeNames['aquatic'] ?></option>
-        </select>
-      </label>
-      <span class="mount-visible-count" id="mount-visible-count" aria-live="polite"><?= count($mountItems) ?> <?= 'mostradas' ?></span>
-    </div>
-
-    <?php if (!$mountItems): ?>
-      <div class="vacio-msg"><?= 'El catálogo local de monturas está vacío o no disponible.' ?></div>
-    <?php else: ?>
-      <div class="mount-collection-grid" id="mount-collection-grid">
-        <?php foreach ($mountItems as $mount): ?>
-          <?php
-            $owned = !empty($mount['owned']);
-            $type = in_array(($mount['type'] ?? ''), ['ground', 'flying', 'aquatic'], true) ? $mount['type'] : 'ground';
-            $name = (string) ($mount['name_es'] ?? '');
-            $spellId = (int) (($mount['owned_spell_ids'][0] ?? $mount['spell_ids'][0] ?? 0));
-          ?>
-          <article class="mount-collection-card <?= $owned ? 'is-owned' : 'is-missing' ?>"
-            data-mount-card
-            data-mount-name="<?= Http::escape(function_exists('mb_strtolower') ? mb_strtolower((string) $name, 'UTF-8') : strtolower((string) $name)) ?>"
-            data-mount-type="<?= Http::escape($type) ?>"
-            data-mount-status="<?= $owned ? 'owned' : 'missing' ?>">
-            <div class="mount-collection-art <?= Http::escape($type) ?>">
-              <?php $mountImage=(string)($mount['image']??''); $mountImageFile=basename($mountImage); $hasMountImage=$mountImageFile!=='' && $mountImageFile===$mountImage && is_file(YANIEL_ROOT.'/uploads/monturas/'.$mountImageFile); ?>
-              <?php if($hasMountImage): ?><img src="/uploads/monturas/<?= rawurlencode($mountImageFile) ?>" alt="<?= Http::escape($name) ?>" loading="lazy"><?php else: ?><img src="/assets/images/mounts/<?= Http::escape($type) ?>.svg" alt="" loading="lazy"><?php endif; ?>
-              <?php if ($owned): ?><span class="mount-owned-check" title="<?= 'Conseguida' ?>">✓</span><?php else: ?><span class="mount-missing-lock" aria-hidden="true">◇</span><?php endif; ?>
-            </div>
-            <div class="mount-collection-info">
-              <h3><?= Http::escape($name) ?></h3>
-              <div class="mount-collection-meta">
-                <span><?= Http::escape($typeNames[$type]) ?></span>
-                <span><?= $owned ? ('Conseguida') : ('Pendiente') ?></span>
-              </div>
-              <small><?= 'Hechizo' ?> #<?= $spellId ?></small>
-            </div>
-          </article>
-        <?php endforeach; ?>
-      </div>
-      <div class="mount-no-filter-results vacio-msg" id="mount-no-filter-results" hidden><?= 'No hay monturas que coincidan con esos filtros.' ?></div>
-    <?php endif; ?>
-  <?php endif; ?>
-</section>
+<section class="mount-collection" aria-label="Wiki y colección de monturas">
+<?php if(($mountError??'')!==''): ?><div class="armory-error" role="alert"><?=Http::escape($mountError)?></div><?php else: ?>
+<header class="mount-collection-header"><div><span class="mount-eyebrow">WOTLK 3.3.5A · GUÍA Y COLECCIÓN</span><h2>Wiki de monturas</h2><p>Explora el catálogo, consulta requisitos y revisa cuáles conoce este personaje.</p></div><div class="mount-progress-percent"><?= (int)($mountCounts['percent']??0) ?>%</div></header>
+<div class="mount-progress-track" role="progressbar" aria-valuenow="<?= (int)($mountCounts['percent']??0) ?>" aria-valuemin="0" aria-valuemax="100"><span style="width:<?= (int)($mountCounts['percent']??0) ?>%"></span></div>
+<div class="mount-collection-stats"><article><span>Conseguidas</span><strong><?=number_format((int)($mountCounts['owned']??0))?></strong></article><article><span>Pendientes</span><strong><?=number_format((int)($mountCounts['missing']??0))?></strong></article><article><span>En catálogo</span><strong><?=number_format((int)($mountCounts['total']??0))?></strong></article></div>
+<section class="mount-riding-guide"><div><strong>Requisitos de equitación · WotLK 3.3.5a</strong><span>Valores generales del juego; pueden variar por habilidades de clase o reglas del reino.</span></div><div class="mount-riding-levels">
+<article><b>20</b><span>Aprendiz</span><strong>75 · terrestre 60%</strong></article><article><b>40</b><span>Jinete</span><strong>150 · terrestre 100%</strong></article><article><b>60</b><span>Experto</span><strong>250 · vuelo 150%</strong></article><article><b>70</b><span>Artesano</span><strong>300 · vuelo 280%</strong></article><article><b>77</b><span>Clima frío</span><strong>Volar en Rasganorte</strong></article></div><p>Algunas monturas especiales alcanzan un 310% de velocidad de vuelo.</p></section>
+<div class="mount-collection-toolbar mount-wiki-filters">
+<label class="mount-search-label"><span>Buscar montura</span><input type="search" id="mount-search" placeholder="Nombre de montura..." autocomplete="off"></label>
+<label><span>Estado</span><select id="mount-status"><option value="all">Todas</option><option value="owned">Conseguidas</option><option value="missing">Pendientes</option></select></label>
+<label><span>Tipo</span><select id="mount-type"><option value="all">Todos</option><option value="ground">Terrestre</option><option value="flying">Voladora</option><option value="aquatic">Acuática</option></select></label>
+<label><span>Obtención</span><select id="mount-source"><option value="all">Todas</option><?php foreach($sourceNames as $k=>$v):?><option value="<?=Http::escape($k)?>"><?=Http::escape($v)?></option><?php endforeach?><option value="unknown">Por verificar</option></select></label>
+<label><span>Facción</span><select id="mount-faction"><option value="all">Todas</option><option value="alliance">Alianza</option><option value="horde">Horda</option><option value="both">Ambas</option><option value="unknown">Por verificar</option></select></label>
+<label><span>Velocidad</span><select id="mount-speed"><option value="all">Todas</option><option value="60">60%</option><option value="100">100%</option><option value="150">150%</option><option value="280">280%</option><option value="310">310%</option><option value="unknown">Por verificar</option></select></label>
+<label><span>Reputación</span><select id="mount-reputation"><option value="all">Todas</option><option value="required">Requiere reputación</option><option value="none">Sin requisito</option><option value="unknown">Por verificar</option></select></label>
+<span class="mount-visible-count" id="mount-visible-count" aria-live="polite"><?=count($mountItems)?> mostradas</span></div>
+<?php if(!$mountItems):?><div class="vacio-msg">El catálogo local de monturas no está disponible.</div><?php else:?>
+<div class="mount-collection-grid" id="mount-collection-grid">
+<?php foreach($mountItems as $mount):
+$owned=!empty($mount['owned']);$type=in_array(($mount['type']??''),['ground','flying','aquatic'],true)?$mount['type']:'ground';$name=(string)($mount['name_es']??'');$spellId=(int)(($mount['owned_spell_ids'][0]??$mount['spell_ids'][0]??0));$itemEntry=(int)(($mount['item_entries'][0]??0));$source=(string)($mount['source_type']??'');$faction=(string)($mount['faction']??'');$speed=$mount['speed_percent']??'';$rep=(string)($mount['reputation']??'');$image=(string)($mount['image']??'');$imageFile=basename($image);$hasImage=$imageFile!==''&&$imageFile===$image&&is_file(YANIEL_ROOT.'/uploads/monturas/'.$imageFile);$mountImages=array_values(array_filter((array)($mount['images']??[$image]),static fn($file):bool=>is_string($file)&&$file!==''&&basename($file)===$file&&is_file(YANIEL_ROOT.'/uploads/monturas/'.$file)));
+?>
+<article class="mount-collection-card mount-wiki-card <?=$owned?'is-owned':'is-missing'?>" data-mount-card data-mount-name="<?=Http::escape(function_exists('mb_strtolower')?mb_strtolower($name,'UTF-8'):strtolower($name))?>" data-mount-type="<?=Http::escape($type)?>" data-mount-status="<?=$owned?'owned':'missing'?>" data-mount-source="<?=Http::escape($source)?>" data-mount-faction="<?=Http::escape($faction)?>" data-mount-speed="<?=Http::escape((string)$speed)?>" data-mount-reputation="<?=$rep!==''?'required':'unknown'?>">
+<button type="button" class="mount-detail-trigger" data-mount-detail aria-label="Ver ficha de <?=Http::escape($name)?>">
+<span class="mount-collection-art <?=Http::escape($type)?>"><?php if($hasImage):?><img src="/uploads/monturas/<?=rawurlencode($imageFile)?>" alt="<?=Http::escape($name)?>" loading="lazy"><?php else:?><img src="/assets/images/mounts/<?=Http::escape($type)?>.svg" alt="" loading="lazy"><?php endif?><?php if($owned):?><span class="mount-owned-check">✓</span><?php else:?><span class="mount-missing-lock">◇</span><?php endif?></span>
+<span class="mount-collection-info"><strong><?=Http::escape($name)?></strong><span class="mount-collection-meta"><span><?=Http::escape($typeNames[$type])?></span><span><?=$owned?'Conseguida':'Pendiente'?></span></span><small><?php if($itemEntry>0):?>Objeto #<?=$itemEntry?> · <?php endif?>Hechizo #<?=$spellId?></small><em>Ver ficha completa ↗</em></span></button>
+<template data-mount-detail-content><h3><?=Http::escape($name)?></h3><p><?=Http::escape((string)($mount['description']??''))?:'Ficha de WotLK 3.3.5a. Los datos específicos se completarán cuando estén verificados.'?></p><dl>
+<div><dt>Tipo</dt><dd><?=Http::escape($typeNames[$type])?></dd></div><div><dt>Velocidad</dt><dd><?=$speed!==''?(int)$speed.'%':'Por verificar'?></dd></div><div><dt>Nivel requerido</dt><dd><?=!empty($mount['required_level'])?(int)$mount['required_level']:'Por verificar'?></dd></div><div><dt>Habilidad de equitación</dt><dd><?=!empty($mount['riding_skill'])?(int)$mount['riding_skill']:'Por verificar'?></dd></div>
+<div><dt>Facción</dt><dd><?=Http::escape($factionNames[$faction]??'Por verificar')?></dd></div><div><dt>Obtención</dt><dd><?=Http::escape($sourceNames[$source]??'Por verificar')?></dd></div><div><dt>Vendedor / jefe / NPC</dt><dd><?=Http::escape((string)($mount['source_name']??''))?:'Por verificar'?></dd></div><div><dt>Zona / ubicación</dt><dd><?=Http::escape((string)($mount['location']??''))?:'Por verificar'?></dd></div>
+<div><dt>Reputación</dt><dd><?=Http::escape($rep)?:'Por verificar'?></dd></div><div><dt>Probabilidad de botín</dt><dd><?=Http::escape((string)($mount['drop_chance']??''))?:'Por verificar'?></dd></div><div><dt>Clase / profesión</dt><dd><?=Http::escape(trim((string)($mount['class']??'').' '.(string)($mount['profession']??'')))?:'No indicada'?></dd></div><div><dt>Hechizo</dt><dd>#<?=$spellId?></dd></div><?php if($itemEntry>0):?><div><dt>Objeto de aprendizaje</dt><dd>#<?=$itemEntry?></dd></div><?php endif?></dl><?php if(count($mountImages)>1):?><div class="mount-detail-gallery" aria-label="Imágenes de esta montura"><?php foreach($mountImages as $galleryImage):?><img src="/uploads/monturas/<?=rawurlencode($galleryImage)?>" alt="<?=Http::escape($name)?>" loading="lazy"><?php endforeach?></div><?php endif?><?php if(!empty($mount['source_detail'])):?><p><?=Http::escape($mount['source_detail'])?></p><?php endif?></template></article>
+<?php endforeach?></div><div class="mount-no-filter-results vacio-msg" id="mount-no-filter-results" hidden>No hay monturas que coincidan con esos filtros.</div><?php endif?>
+<p class="mount-data-note">El catálogo reúne 249 monturas base y <?=number_format($customMountCount)?> monturas personalizadas de Yaniel. Las custom se identifican mediante el hechizo que enseña su objeto; la velocidad individual se mantiene como «Por verificar» cuando el SQL no aporta ese dato.</p>
+<dialog class="mount-detail-dialog" id="mount-detail-dialog" aria-labelledby="mount-detail-title"><div class="mount-detail-dialog-inner"><button type="button" class="mount-detail-close" data-mount-close aria-label="Cerrar">×</button><div id="mount-detail-body"></div></div></dialog>
+<?php endif?></section>

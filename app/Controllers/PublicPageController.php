@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth,Flash,Guard,Translator,View,Database};
-use Yaniel\Models\{CharacterRepository,ContentRepository,GuideRepository};
+use Yaniel\Models\{CharacterRepository,ContentRepository,GuideRepository,MacroRepository,BattlegroundRepository};
 use Yaniel\Core\Env;
 
 final class PublicPageController
@@ -21,10 +21,25 @@ final class PublicPageController
 
     public function guides(): void
     {
-        $guides=[];
-        try { $guides=(new GuideRepository())->all(Translator::lang()); }
-        catch(Throwable $e) { error_log('[guides] '.$e->getMessage()); }
-        View::render('guides/index',['pageTitle'=>'Guías de profesiones','guides'=>$guides]);
+        $guides = [];
+        $macros = [];
+        $battlegrounds = [];
+        try {
+            $guides = (new GuideRepository())->all();
+            $macros = (new MacroRepository())->all();
+            $battlegrounds = (new BattlegroundRepository())->all();
+        } catch (Throwable $error) {
+            error_log('[guides] ' . $error->getMessage());
+        }
+
+        View::render('guides/index', [
+            'pageTitle' => 'Guías y macros',
+            'pageStylesheets' => ['/assets/css/guides-macros.css', '/assets/css/guides-battlegrounds.css'],
+            'pageScripts' => ['/assets/js/guides-macros.js', '/assets/js/guides-battlegrounds.js'],
+            'guides' => $guides,
+            'macros' => $macros,
+            'battlegrounds' => $battlegrounds,
+        ]);
     }
 
     public function factions(): void
@@ -41,34 +56,13 @@ final class PublicPageController
         // La definición de pestañas conserva los cuatro rankings, sus iconos,
         // columnas de orden y formatos; la consulta SQL vive en el repositorio.
         $rankings = [
-            'nivel' => [
-                'title' => 'Nivel',
-                'icon' => '★',
-                'metric' => 'level',
-                'valueField' => 'level',
-                'format' => fn($value): string => (string) (int) $value,
-            ],
-            'oro' => [
-                'title' => 'Oro',
-                'icon' => '◈',
-                'metric' => 'gold',
-                'valueField' => 'money',
-                'format' => fn($value): string => number_format(intdiv(max(0, (int) $value), 10000)) . ' oro',
-            ],
-            'tiempo' => [
-                'title' => 'Tiempo jugado',
-                'icon' => '◷',
-                'metric' => 'time',
-                'valueField' => 'totaltime',
-                'format' => fn($value): string => (string) intdiv(max(0, (int) $value), 3600) . ' h',
-            ],
-            'pvp' => [
-                'title' => 'Bajas JcJ',
-                'icon' => '⚔',
-                'metric' => 'pvp',
-                'valueField' => 'totalKills',
-                'format' => fn($value): string => number_format(max(0, (int) $value)),
-            ],
+            'nivel' => ['title'=>'Nivel','icon'=>'★','metric'=>'level','valueField'=>'level','format'=>fn($value): string => (string)(int)$value],
+            'oro' => ['title'=>'Oro','icon'=>'◈','metric'=>'gold','valueField'=>'money','format'=>fn($value): string => number_format(intdiv(max(0,(int)$value),10000)).' oro'],
+            'tiempo' => ['title'=>'Tiempo jugado','icon'=>'◷','metric'=>'time','valueField'=>'totaltime','format'=>fn($value): string => (string)intdiv(max(0,(int)$value),3600).' h'],
+            'pvp' => ['title'=>'Bajas JcJ','icon'=>'⚔','metric'=>'pvp','valueField'=>'totalKills','format'=>fn($value): string => number_format(max(0,(int)$value))],
+            'arena2' => ['title'=>'Arena 2v2','icon'=>'⚔','metric'=>'arena2','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
+            'arena3' => ['title'=>'Arena 3v3','icon'=>'⚔','metric'=>'arena3','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
+            'arena5' => ['title'=>'Arena 5v5','icon'=>'⚔','metric'=>'arena5','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
         ];
 
         $metric = (string) ($_GET['tipo'] ?? 'nivel');
@@ -89,6 +83,14 @@ final class PublicPageController
             'race_names' => [1=>'Humano',2=>'Orco',3=>'Enano',4=>'Elfo de la Noche',5=>'No-Muerto',6=>'Tauren',7=>'Gnomo',8=>'Trol',10=>'Elfo de Sangre',11=>'Draenei'],
             'class_names' => [1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida'],
         ];
+
+        $labels['subtitle'] = match ($metric) {
+            'pvp' => 'Los personajes con más bajas JcJ acumuladas en el reino.',
+            'arena2' => 'Clasificación individual de rating en arenas 2v2.',
+            'arena3' => 'Clasificación individual de rating en arenas 3v3.',
+            'arena5' => 'Clasificación individual de rating en arenas 5v5.',
+            default => 'Los 50 mejores personajes del reino.',
+        };
 
         $rows = [];
         $databaseError = false;
@@ -111,6 +113,95 @@ final class PublicPageController
             'rankings' => $rankings,
             'rankingConfig' => $rankingConfig,
             'labels' => $labels,
+            'databaseError' => $databaseError,
+        ]);
+    }
+
+    /** Public directory of all guilds with pagination and name search. */
+    public function guilds(): void
+    {
+        $repo = new CharacterRepository();
+        $search = trim((string) ($_GET['buscar'] ?? ''));
+        if (function_exists('mb_substr')) $search = mb_substr($search, 0, 80);
+        else $search = substr($search, 0, 80);
+
+        $perPage = 24;
+        $page = max(1, (int) ($_GET['pagina'] ?? 1));
+        $guilds = [];
+        $total = 0;
+        $totalPages = 1;
+        $databaseError = false;
+
+        try {
+            $total = $repo->guildDirectoryCount($search);
+            $totalPages = max(1, (int) ceil($total / $perPage));
+            $page = min($page, $totalPages);
+            $guilds = $repo->guildDirectory($search, ($page - 1) * $perPage, $perPage);
+        } catch (Throwable $error) {
+            $databaseError = true;
+            error_log('[guild-directory] ' . $error->getMessage());
+        }
+
+        View::render('guilds/index', [
+            'pageTitle' => 'Hermandades',
+            'pageStylesheets' => ['/assets/css/guilds.css'],
+            'guilds' => $guilds,
+            'search' => $search,
+            'page' => $page,
+            'perPage' => $perPage,
+            'total' => $total,
+            'totalPages' => $totalPages,
+            'databaseError' => $databaseError,
+        ]);
+    }
+
+    /** Public detail page with every participant in the selected guild. */
+    public function guild(): void
+    {
+        $guildId = (int) ($_GET['id'] ?? 0);
+        if ($guildId <= 0) {
+            http_response_code(404);
+            View::render('errors/404', ['pageTitle' => 'Hermandad no encontrada']);
+            return;
+        }
+
+        $repo = new CharacterRepository();
+        $guild = null;
+        $members = [];
+        $memberTotal = 0;
+        $perPage = 50;
+        $page = max(1, (int) ($_GET['pagina'] ?? 1));
+        $totalPages = 1;
+        $databaseError = false;
+
+        try {
+            $guild = $repo->guildById($guildId);
+            if ($guild !== null) {
+                $memberTotal = $repo->guildMemberCount($guildId);
+                $totalPages = max(1, (int) ceil($memberTotal / $perPage));
+                $page = min($page, $totalPages);
+                $members = $repo->guildMembers($guildId, ($page - 1) * $perPage, $perPage);
+            }
+        } catch (Throwable $error) {
+            $databaseError = true;
+            error_log('[guild-detail] ' . $error->getMessage());
+        }
+
+        if ($guild === null && !$databaseError) {
+            http_response_code(404);
+            View::render('errors/404', ['pageTitle' => 'Hermandad no encontrada']);
+            return;
+        }
+
+        View::render('guilds/show', [
+            'pageTitle' => $guild !== null ? (string) $guild['guild_name'] : 'Hermandad',
+            'pageStylesheets' => ['/assets/css/guilds.css'],
+            'guild' => $guild,
+            'members' => $members,
+            'memberTotal' => $memberTotal,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => $totalPages,
             'databaseError' => $databaseError,
         ]);
     }
@@ -140,6 +231,146 @@ final class PublicPageController
         $page=min($page,$totalPages);
         $rows=array_slice($rows,($page-1)*$perPage,$perPage);
         View::render('content/sanctions',['pageTitle'=>'Sanciones','rows'=>$rows,'page'=>$page,'totalPages'=>$totalPages,'totalRows'=>$totalRows]);
+    }
+
+
+    /** Interactive realm atlas: groups connected characters by their current WotLK zone. */
+    /**
+     * Interactive realm map, using Dustin Hendrickson's AzerothCore Playermap
+     * coordinate projection and the CMS' shared PDO/location services.
+     */
+    public function worldMap(): void
+    {
+        $characters = [];
+        $databaseError = false;
+        try {
+            // Load GM accounts first. If auth cannot be checked, fail closed:
+            // never risk exposing a GM character on the public map.
+            $auth = Database::connection('auth');
+            $gmRows = $auth->query(
+                "SELECT DISTINCT id FROM account_access
+                 WHERE gmlevel > 0 AND RealmID IN (-1, 1)"
+            )->fetchAll(\PDO::FETCH_COLUMN);
+            $gmAccountIds = array_fill_keys(array_map('intval', $gmRows), true);
+
+            $db = Database::connection('characters');
+            $characters = $db->query(
+                "SELECT c.guid, c.account AS account_id,
+                        c.name, c.race, c.class, c.gender, c.level,
+                        c.zone AS zone_id, c.map AS map_id,
+                        c.position_x, c.position_y,
+                        COALESCE(g.name, '') AS guild_name
+                 FROM characters c
+                 LEFT JOIN guild_member gm ON gm.guid = c.guid
+                 LEFT JOIN guild g ON g.guildid = gm.guildid
+                 WHERE c.online = 1
+                 ORDER BY c.name ASC
+                 LIMIT 1000"
+            )->fetchAll();
+            $characters = \Yaniel\Support\CharacterLocation::enrich($characters);
+
+            // All GM accounts are excluded, regardless of GM mode or visibility flags.
+            $characters = array_values(array_filter(
+                $characters,
+                static fn(array $character): bool =>
+                    !isset($gmAccountIds[(int) ($character['account_id'] ?? 0)])
+            ));
+        } catch (Throwable $error) {
+            $databaseError = true;
+            error_log('[world-map] ' . $error->getMessage());
+        }
+
+        $continentNames = [
+            0 => 'Reinos del Este',
+            1 => 'Kalimdor',
+            530 => 'Terrallende',
+            571 => 'Rasganorte',
+        ];
+        // Instance IDs use the same continent layers and fixed icon coordinates as Dustin's map.
+        $outlandInstances = [540, 542, 543, 544, 545, 546, 547, 548, 550, 552, 553, 554, 555, 556, 557, 558, 559, 562, 564, 565];
+        $northrendInstances = [533, 574, 575, 576, 578, 599, 600, 601, 602, 603, 604, 608, 615, 616, 617, 619, 624, 631, 632, 649, 650, 658, 668, 724];
+        $layers = [
+            0 => 'azeroth',
+            1 => 'azeroth',
+            530 => 'outland',
+            571 => 'northrend',
+            609 => 'azeroth',
+        ];
+        foreach ($outlandInstances as $instanceId) {
+            $layers[$instanceId] = 'outland';
+        }
+        foreach ($northrendInstances as $instanceId) {
+            $layers[$instanceId] = 'northrend';
+        }
+        $zones = [];
+        $mapPlayers = [];
+        $factionCounts = ['alliance' => 0, 'horde' => 0];
+
+        foreach ($characters as $character) {
+            $mapId = (int) ($character['map_id'] ?? -1);
+            $race = (int) ($character['race'] ?? 0);
+            $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
+            $factionCounts[$faction]++;
+            $continent = $continentNames[$mapId] ?? 'Instancias y otras zonas';
+            $zoneName = trim((string) ($character['location_name'] ?? 'Ubicación no disponible'));
+            $key = $mapId . ':' . $zoneName;
+
+            if (!isset($zones[$key])) {
+                $zones[$key] = [
+                    'key' => $key,
+                    'map_id' => $mapId,
+                    'continent' => $continent,
+                    'zone' => $zoneName,
+                    'count' => 0,
+                    'players' => [],
+                ];
+            }
+            $zones[$key]['count']++;
+            $zones[$key]['players'][] = $character;
+
+            $mapPlayers[] = [
+                'guid' => (int) ($character['guid'] ?? 0),
+                'name' => (string) ($character['name'] ?? ''),
+                'race' => $race,
+                'class' => (int) ($character['class'] ?? 0),
+                'gender' => (int) ($character['gender'] ?? 0),
+                'level' => (int) ($character['level'] ?? 0),
+                'map_id' => $mapId,
+                'zone_id' => (int) ($character['zone_id'] ?? 0),
+                'zone' => $zoneName,
+                'map_name' => (string) ($character['location_map_name'] ?? ''),
+                'position_x' => (float) ($character['position_x'] ?? 0),
+                'position_y' => (float) ($character['position_y'] ?? 0),
+                'guild' => (string) ($character['guild_name'] ?? ''),
+                'faction' => $faction,
+                'continent' => $continent,
+                'layer' => $layers[$mapId] ?? '',
+            ];
+        }
+
+        uasort($zones, static fn(array $a, array $b): int => $b['count'] <=> $a['count']);
+        $continentCounts = [
+            'Reinos del Este' => 0,
+            'Kalimdor' => 0,
+            'Terrallende' => 0,
+            'Rasganorte' => 0,
+            'Instancias y otras zonas' => 0,
+        ];
+        foreach ($mapPlayers as $player) {
+            $continentCounts[$player['continent']]++;
+        }
+
+        View::render('world-map/index', [
+            'pageTitle' => 'Mapa del reino',
+            'pageStylesheets' => ['/assets/css/world-map.css'],
+            'pageScripts' => ['/assets/js/world-map.js'],
+            'worldMapZones' => array_values($zones),
+            'worldMapPlayers' => $mapPlayers,
+            'worldMapTotal' => count($mapPlayers),
+            'worldMapCounts' => $continentCounts,
+            'worldMapFactionCounts' => $factionCounts,
+            'worldMapDatabaseError' => $databaseError,
+        ]);
     }
 
     public function profile(): void
