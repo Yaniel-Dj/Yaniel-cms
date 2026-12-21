@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
-use Yaniel\\Models\\PetCatalog;
+use Yaniel\Models\PetCatalog;
 $root = dirname(__DIR__);
 $pets = PetCatalog::all();
 $ids = PetCatalog::spellIds();
