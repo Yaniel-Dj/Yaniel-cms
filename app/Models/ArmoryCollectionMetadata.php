@@ -453,7 +453,7 @@ final class ArmoryCollectionMetadata
             elseif ($rank >= 75) $entry['required_level'] = 20;
         }
 
-        if (empty($entry['speed_percent']) && isset($entry['type']) && !empty($entry['riding_skill'])) {
+        if (empty($entry['custom']) && empty($entry['speed_percent']) && isset($entry['type']) && !empty($entry['riding_skill'])) {
             $rank = (int) $entry['riding_skill'];
             if ($entry['type'] === 'flying') {
                 if ($rank >= 300) $entry['speed_percent'] = 280;
