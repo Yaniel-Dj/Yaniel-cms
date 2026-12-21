@@ -27,3 +27,5 @@ jobs:
         run: php tests/home-dashboard.php
       - name: Verify public guild directory and rosters
         run: php tests/guild-directory.php
+      - name: Verify interactive realm map
+        run: php tests/world-map.php
