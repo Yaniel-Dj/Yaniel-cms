@@ -1,4 +1,4 @@
-<?php use Yaniel\\Core\\Http; ?>
+<?php use Yaniel\Core\Http; ?>
 <?php
 // Iconos locales de las profesiones. Las profesiones sin icono confirmado
 // conservan el símbolo que ya trae el catálogo, sin mostrar imágenes incorrectas.
