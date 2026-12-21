@@ -30,6 +30,8 @@
     .filter((talent) => talent.tree === treeIndex)
     .reduce((sum, talent) => sum + Number(ranks()[talent.id] || 0), 0);
   const byId = (id) => classData().talents.find((talent) => talent.id === Number(id));
+  const talentLabel = (talent) => talent && (talent.nameEs || talent.name);
+  const treeLabel = (tree) => tree.nameEs || tree.name;
 
   function setStatus(message) {
     status.textContent = message || '';
@@ -111,7 +113,7 @@
 
     const rank = Number(ranks()[talent.id] || 0);
     const requirement = talent.requires === null || talent.requires === undefined ? null : byId(talent.requires);
-    const descriptions = (talent.descriptions || []).map((description, index) =>
+    const descriptions = (talent.descriptionsEs || talent.descriptions || []).map((description, index) =>
       '<span><b>Rango ' + (index + 1) + ':</b> '
       + esc(String(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()) + '</span>'
     ).join('');
@@ -121,8 +123,8 @@
       + '<span class="talent-detail-placeholder" aria-hidden="true">✦</span>'
       + '<img data-fallback-image width="44" height="44" src="' + iconPath(talent, rank === 0) + '" alt="">'
       + '</div><div class="talent-detail-copy">'
-      + '<strong>' + esc(talent.name) + ' · ' + rank + '/' + Number(talent.max) + '</strong>'
-      + '<p>' + (requirement ? 'Requiere ' + esc(requirement.name) + ' rango ' + Number(talent.requiresRank || 1) + '. ' : '')
+      + '<strong>' + esc(talentLabel(talent)) + ' · ' + rank + '/' + Number(talent.max) + '</strong>'
+      + '<p>' + (requirement ? 'Requiere ' + esc(talentLabel(requirement)) + ' rango ' + Number(talent.requiresRank || 1) + '. ' : '')
       + 'Requiere ' + requiredPoints + ' puntos en ' + esc(classData().trees[talent.tree].name) + '.</p>'
       + '<div class="detail-ranks">' + descriptions + '</div>'
       + '<div class="talent-detail-actions"><button type="button" class="talent-rank-action" data-rank-change="-1"'
@@ -165,9 +167,9 @@
 
           slots.push('<div class="talent-cell" style="grid-column:' + col + ';grid-row:' + row + '">'
             + '<button type="button" class="talent-icon ' + state + (selected ? ' selected' : '')
-            + '" data-id="' + talent.id + '" aria-label="' + esc(talent.name) + ', rango ' + rank + ' de '
+            + '" data-id="' + talent.id + '" aria-label="' + esc(talentLabel(talent)) + ', rango ' + rank + ' de '
             + Number(talent.max) + '" aria-pressed="' + (rank > 0 ? 'true' : 'false') + '" title="'
-            + esc(talent.name) + '">'
+            + esc(talentLabel(talent)) + '">'
             + '<span class="talent-icon-placeholder" aria-hidden="true">✦</span>'
             + '<img data-fallback-image class="talent-icon-image" loading="lazy" src="' + iconPath(talent, rank === 0)
             + '" alt="">'
@@ -177,7 +179,7 @@
       }
 
       return '<section class="talent-tree" data-tree-index="' + treeIndex + '">'
-        + '<header class="talent-tree-head"><h2>' + esc(tree.name) + '</h2><span>'
+        + '<header class="talent-tree-head"><h2>' + esc(treeLabel(tree)) + '</h2><span>'
         + treePoints(treeIndex) + ' puntos</span></header>'
         + '<div class="talent-grid" data-talent-grid data-tree-index="' + treeIndex
         + '" aria-label="Árbol de talentos ' + esc(tree.name) + '">' + slots.join('') + '</div></section>';
