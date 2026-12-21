@@ -53,6 +53,8 @@ final class AdminController
                 case 'item_delete': $this->itemDelete((int)($_POST['id']??0)); break;
                 case 'user_ban': $this->userBan((int)($_POST['id']??0),trim((string)($_POST['reason']??'')),(int)($_POST['duration']??0)); break;
                 case 'user_unban': $this->userUnban((int)($_POST['id']??0)); break;
+                case 'user_mute': $this->userMute((int)($_POST['id']??0),trim((string)($_POST['reason']??'')),(int)($_POST['mute_duration']??0)); break;
+                case 'user_unmute': $this->userUnmute((int)($_POST['id']??0)); break;
                 case 'user_gm': $this->userGm((int)($_POST['id']??0),(int)($_POST['gmlevel']??0)); break;
                 case 'character_ban': $this->characterBan((int)($_POST['guid']??0),trim((string)($_POST['reason']??'')),(int)($_POST['duration']??0)); break;
                 case 'character_unban': $this->characterUnban((int)($_POST['guid']??0)); break;
@@ -238,6 +240,69 @@ final class AdminController
         $pdo=Database::connection('auth');
         if(!$pdo->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn()) throw new \RuntimeException('No existe account_banned en la base de autenticación.');
         $s=$pdo->prepare('UPDATE account_banned SET active=0 WHERE id=?');$s->execute([$id]);
+    }
+
+    /**
+     * Mutes every character on an account through the emulator's native command.
+     * AzerothCore accepts the duration in seconds; TrinityCore LK accepts minutes.
+     * A large positive duration represents a permanent mute without changing the
+     * emulator schema or bypassing its live-session handling.
+     */
+    private function userMute(int $id, string $reason, int $duration): void
+    {
+        if ($id <= 0 || $id === (int) Auth::id()) {
+            throw new \\RuntimeException('No puedes silenciar esa cuenta.');
+        }
+
+        $auth = Database::connection('auth');
+        $accountCheck = $auth->prepare('SELECT id FROM account WHERE id = ? LIMIT 1');
+        $accountCheck->execute([$id]);
+        if (!$accountCheck->fetchColumn()) {
+            throw new \\RuntimeException('La cuenta seleccionada no existe.');
+        }
+
+        $characterDb = Database::connection('characters');
+        $characterStmt = $characterDb->prepare(
+            'SELECT name FROM characters WHERE account = ? ORDER BY online DESC, guid ASC LIMIT 1'
+        );
+        $characterStmt->execute([$id]);
+        $characterName = (string) $characterStmt->fetchColumn();
+        if ($characterName === '' || !preg_match('/^[A-Za-z][A-Za-z\\-\\\']{1,11}$/', $characterName)) {
+            throw new \\RuntimeException('La cuenta no tiene un personaje válido para aplicar el mute.');
+        }
+
+        $reason = trim(preg_replace('/[\\r\\n\\x00"\\\\]+/u', ' ', $reason) ?? '');
+        $reason = $reason !== '' ? mb_substr($reason, 0, 200) : 'Silenciado por administrador';
+
+        if ($duration === 0) {
+            // Fits signed 32-bit command parsers on both supported WotLK cores.
+            $coreDuration = 2147483647;
+        } else {
+            $seconds = max(60, min(315360000, $duration));
+            $coreDuration = \\Yaniel\\Core\\GameCoreSchema::name() === 'trinitycore'
+                ? max(1, (int) ceil($seconds / 60))
+                : $seconds;
+        }
+
+        (new SoapService())->execute('.mute ' . $characterName . ' ' . $coreDuration . ' "' . $reason . '"');
+    }
+
+    private function userUnmute(int $id): void
+    {
+        if ($id <= 0) {
+            throw new \\RuntimeException('ID de cuenta no válido.');
+        }
+
+        $characterStmt = Database::connection('characters')->prepare(
+            'SELECT name FROM characters WHERE account = ? ORDER BY online DESC, guid ASC LIMIT 1'
+        );
+        $characterStmt->execute([$id]);
+        $characterName = (string) $characterStmt->fetchColumn();
+        if ($characterName === '' || !preg_match('/^[A-Za-z][A-Za-z\\-\\\']{1,11}$/', $characterName)) {
+            throw new \\RuntimeException('La cuenta no tiene un personaje válido para retirar el mute.');
+        }
+
+        (new SoapService())->execute('.unmute ' . $characterName);
     }
 
     private function characterBan(int $guid,string $reason,int $duration): void
