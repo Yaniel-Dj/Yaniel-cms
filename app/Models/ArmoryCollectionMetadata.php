@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Models;
+namespace Yaniel\Models;
 
 use PDO;
 use Throwable;
@@ -381,6 +381,7 @@ final class ArmoryCollectionMetadata
 
         $vendorNames = [];
         $lootNames = [];
+        $gameObjectNames = [];
         $questNames = [];
         $chanceValues = [];
         $locations = [];
@@ -399,6 +400,7 @@ final class ArmoryCollectionMetadata
             }
             foreach ($sources['gameobject'][$itemId] ?? [] as $source) {
                 $lootNames[(string) $source['object_name']] = (string) $source['object_name'];
+                $gameObjectNames[(string) $source['object_name']] = (string) $source['object_name'];
                 $locations = array_merge($locations, array_values($sources['object_locations'][(int) $source['object_id']] ?? []));
                 if ((int) ($source['reference_id'] ?? 0) === 0 && (int) ($source['group_id'] ?? 0) === 0) {
                     $chance = (float) ($source['chance'] ?? 0);
@@ -414,12 +416,12 @@ final class ArmoryCollectionMetadata
         if (empty($entry['source_type'])) {
             if ($vendorNames) $entry['source_type'] = 'vendor';
             elseif ($lootNames) $entry['source_type'] = 'rare';
-            elseif (!empty($sources['gameobject'])) $entry['source_type'] = 'container';
+            elseif ($gameObjectNames) $entry['source_type'] = 'container';
             elseif ($questNames) $entry['source_type'] = 'quest';
             elseif ($requiredSkill > 0 && $requiredSkill !== 762) $entry['source_type'] = 'crafted';
         }
         if (empty($entry['source_name'])) {
-            $names = $vendorNames ?: ($lootNames ?: $questNames);
+            $names = $vendorNames ?: ($lootNames ?: ($questNames ?: $gameObjectNames));
             $entry['source_name'] = implode(', ', array_slice(array_values($names), 0, 5));
         }
         if (empty($entry['drop_chance']) && $chanceValues) {
