@@ -101,7 +101,7 @@ $macroCategoryLabels = [
       <article class="macro-card"
         data-macro-card
         data-category="<?= Http::escape($category) ?>"
-        data-search="<?= Http::escape(mb_strtolower($searchText, 'UTF-8')) ?>">
+        data-search="<?= Http::escape(function_exists('mb_strtolower') ? mb_strtolower($searchText, 'UTF-8') : strtolower($searchText)) ?>">
         <div class="macro-card-head">
           <div><h3><?= Http::escape($macro['name'] ?? '') ?></h3><p><?= Http::escape($macro['summary'] ?? '') ?></p></div>
           <span class="macro-tag"><?= Http::escape($categoryLabel) ?></span>
