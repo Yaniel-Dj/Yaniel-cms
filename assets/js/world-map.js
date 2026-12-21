@@ -277,7 +277,6 @@
     button.setAttribute('aria-expanded', String(!collapsed));
   });
   const refreshButton = root.querySelector('[data-map-refresh]');
-  refreshButton?.addEventListener('click', () => refreshMapData());
   root.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => setZoom(zoom + 0.2));
   root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
   root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => { setZoom(1); viewport.scrollTo({left:0,top:0,behavior:'smooth'}); });
