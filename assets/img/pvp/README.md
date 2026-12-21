@@ -1,10 +1,9 @@
-# Imágenes de monedas PvP
+# Iconos de monedas PvP
 
-Esta carpeta reúne los iconos locales usados para representar las monedas PvP en las distintas secciones del sitio.
+Iconos identificados y utilizados en la armería pública:
 
-Archivos previstos:
-- `honor-alianza.png`: puntos de honor de la Alianza.
-- `honor-horda.png`: puntos de honor de la Horda.
-- `puntos-arena.png`: puntos de arena.
+- `IMG_3933.webp`: emblema de la Horda, usado junto a los puntos de honor de personajes Horda.
+- `IMG_3934.webp`: emblema de la Alianza, usado junto a los puntos de honor de personajes Alianza.
+- `IMG_3935.webp`: icono de puntos de arena, usado junto al saldo de arena.
 
-Cuando se suban las imágenes, enlazarlas desde las vistas que muestran los saldos o recompensas correspondientes. Mantener los nombres de archivo indicados para facilitar su integración.
+Los nombres originales de las imágenes se conservan. La armería selecciona automáticamente el emblema de honor según la raza del personaje.
