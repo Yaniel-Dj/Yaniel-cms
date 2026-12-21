@@ -39,6 +39,7 @@ $checks = [
     'mounts_tab_is_linked_inside_armory' => str_contains($partial, 'tab=monturas') && str_contains($partial, "require __DIR__ . '/mounts.php'"),
     'view_displays_collected_and_missing_states' => str_contains($mountView, "data-mount-status") && str_contains($mountView, 'is-owned') && str_contains($mountView, 'is-missing'),
     'view_shows_local_mount_category_art' => str_contains($mountView, '/assets/images/mounts/') && str_contains($mountView, '/uploads/monturas/'),
+    'view_discloses_195_obtainable_wotlk_335_mount_reference' => str_contains($mountView, '195 monturas obtenibles') && str_contains($mountView, 'legacyofwarcraft.com/db/wrath/items/mounts.html'),
     'filters_support_search_status_and_type' => str_contains($mountView, 'id="mount-search"') && str_contains($mountView, 'id="mount-status"') && str_contains($mountView, 'id="mount-type"'),
     'javascript_applies_all_three_filters' => str_contains($js, 'matchesName') && str_contains($js, 'matchesStatus') && str_contains($js, 'matchesType'),
     'css_includes_responsive_cards_and_hidden_filter_state' => str_contains($css, '@media(max-width:520px)') && str_contains($css, '.mount-collection-card[hidden]'),
