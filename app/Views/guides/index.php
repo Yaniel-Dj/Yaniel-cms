@@ -54,6 +54,8 @@ $guideProfessionIcons = [
 <?php endforeach; ?>
 </div>
 
+<?php require __DIR__ . '/battlegrounds.php'; ?>
+
 <?php
 $macroCategoryLabels = [
     'general' => 'General',
