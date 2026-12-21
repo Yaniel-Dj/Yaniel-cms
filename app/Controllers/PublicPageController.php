@@ -24,7 +24,7 @@ final class PublicPageController
         $guides = [];
         $macros = [];
         try {
-            $guides = (new GuideRepository())->all(Translator::lang());
+            $guides = (new GuideRepository())->all();
             $macros = (new MacroRepository())->all();
         } catch (Throwable $error) {
             error_log('[guides] ' . $error->getMessage());
