@@ -14,6 +14,7 @@ $partial = (string) file_get_contents($root . '/app/Views/armory/partials/charac
 $mountView = (string) file_get_contents($root . '/app/Views/armory/partials/mounts.php');
 $css = (string) file_get_contents($root . '/assets/css/armory-mounts.css');
 $js = (string) file_get_contents($root . '/assets/js/armory-mounts.js');
+$metadata = (string) file_get_contents($root . '/app/Models/ArmoryCollectionMetadata.php');
 
 $keys = array_column($mounts, 'key');
 $flatSpellIds = [];
@@ -24,6 +25,11 @@ foreach ($mounts as $mount) {
 $checks = [
     'local_catalog_loads_at_least_240_wotlk_mounts' => count($mounts) >= 240,
     'catalog_contains_acherus_deathcharger' => in_array(48778, $spellIds, true),
+    'world_metadata_resolver_exists' => str_contains($repository, 'ArmoryCollectionMetadata::enrichMounts'),
+    'world_metadata_reads_wotlk_mount_items' => str_contains($metadata, 'FROM item_template WHERE class = 15') && str_contains($metadata, '$kind === \'mount\' ? [5]'),
+    'world_metadata_reads_vendor_loot_and_quests' => str_contains($metadata, 'FROM npc_vendor') && str_contains($metadata, 'FROM creature_loot_template') && str_contains($metadata, 'FROM quest_template'),
+    'world_metadata_resolves_npc_spawn_zones' => str_contains($metadata, 'FROM creature WHERE id IN') && str_contains($metadata, 'npc_locations'),
+    'world_metadata_uses_verified_faction_flags' => str_contains($metadata, 'FlagsExtra bit 1 = Horde and bit 2 = Alliance'),
     'catalog_excludes_riding_skill_as_mount' => !in_array(828, $spellIds, true),
     'catalog_groups_spell_variants_into_one_mount' => count(array_filter($mounts, static fn(array $m): bool => $m['key'] === 'argentwarhorse' && count($m['spell_ids']) === 2)) === 1,
     'catalog_has_unique_mount_keys' => count($keys) === count(array_unique($keys)),
