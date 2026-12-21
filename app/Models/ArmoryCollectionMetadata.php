@@ -285,7 +285,7 @@ final class ArmoryCollectionMetadata
                 $stmt->execute($chunk);
                 foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $spawn) {
                     $id = (int) ($spawn['id'] ?? 0);
-                    $location = self::formatLocation((int) ($spawn['map'] ?? 0), (int) ($spawn['zoneId'] ?? 0), (int) ($spawn['areaId'] ?? 0));
+                    $location = self::formatLocation((int) ($spawn['map'] ?? 0), (int) ($spawn['zoneId'] ?? 0), (int) ($spawn['areaId'] ?? 0), (float) ($spawn['position_x'] ?? 0), (float) ($spawn['position_y'] ?? 0));
                     if ($id > 0 && $location !== '') $out['npc_locations'][$id][$location] = $location;
                     if ($id > 0) $out['npc_map_ids'][$id][(int) ($spawn['map'] ?? 0)] = (int) ($spawn['map'] ?? 0);
                 }
@@ -318,13 +318,14 @@ final class ArmoryCollectionMetadata
         return $out;
     }
 
-    private static function formatLocation(int $map, int $zoneId, int $areaId): string
+    private static function formatLocation(int $map, int $zoneId, int $areaId, float $x = 0.0, float $y = 0.0): string
     {
         $mapName = self::MAP_NAMES[$map] ?? ('Mapa #' . $map);
         $parts = [];
         if ($zoneId > 0) $parts[] = 'Zona #' . $zoneId;
         if ($areaId > 0 && $areaId !== $zoneId) $parts[] = 'Área #' . $areaId;
         $parts[] = $mapName;
+        if ($x != 0.0 || $y != 0.0) $parts[] = 'X ' . number_format($x, 1, '.', '') . ' / Y ' . number_format($y, 1, '.', '');
         return implode(' · ', array_unique($parts));
     }
 
@@ -419,7 +420,9 @@ final class ArmoryCollectionMetadata
                     $chance = (float) ($source['chance'] ?? 0);
                     if ($chance > 0) $chanceValues[number_format($chance, 2, '.', '')] = number_format($chance, 2, '.', '') . '%';
                 }
-                $locations = array_merge($locations, array_values($sources['npc_locations'][(int) $source['npc_id']] ?? []));
+                $npcId = (int) $source['npc_id'];
+                $locations = array_merge($locations, array_values($sources['npc_locations'][$npcId] ?? []));
+                $sourceMapIds = array_merge($sourceMapIds, array_values($sources['npc_map_ids'][$npcId] ?? []));
             }
             foreach ($sources['gameobject'][$itemId] ?? [] as $source) {
                 $gameObjectNames[(string) $source['object_name']] = (string) $source['object_name'];
