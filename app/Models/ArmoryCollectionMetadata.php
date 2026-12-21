@@ -1,0 +1,384 @@
+<?php
+declare(strict_types=1);
+
+namespace Yaniel\\Models;
+
+use PDO;
+use Throwable;
+
+/**
+ * Enriches the local WotLK catalogue with facts from the configured world DB.
+ * All lookups are read-only and optional: a missing table/version falls back to
+ * the local seed rather than breaking the armory.
+ */
+final class ArmoryCollectionMetadata
+{
+    private const CLASS_NAMES = [
+        1 => 'Guerrero', 2 => 'Paladín', 4 => 'Cazador', 8 => 'Pícaro',
+        16 => 'Sacerdote', 32 => 'Caballero de la Muerte', 64 => 'Chamán',
+        128 => 'Mago', 256 => 'Brujo', 1024 => 'Druida',
+    ];
+
+    private const PROFESSION_NAMES = [
+        164 => 'Herrería', 165 => 'Peletería', 171 => 'Alquimia',
+        182 => 'Herboristería', 186 => 'Minería', 197 => 'Sastrería',
+        202 => 'Ingeniería', 185 => 'Cocina', 356 => 'Pesca', 333 => 'Encantamiento',
+    ];
+
+    private const MAP_NAMES = [
+        0 => 'Reinos del Este', 1 => 'Kalimdor', 530 => 'Terrallende',
+        571 => 'Rasganorte', 533 => 'Naxxramas', 574 => 'Fortaleza de Utgarde',
+        575 => 'Pináculo de Utgarde', 576 => 'El Nexo', 578 => 'Oculus',
+        595 => 'La Matanza de Stratholme', 599 => 'Cámaras de Piedra',
+        600 => 'Fortaleza de Drak’Tharon', 601 => 'Azjol-Nerub',
+        602 => 'Cámaras de Relámpagos', 603 => 'Ulduar', 604 => 'Gundrak',
+        608 => 'El Bastión Violeta', 615 => 'El Sagrario Obsidiana',
+        616 => 'El Ojo de la Eternidad', 619 => 'Ahn’kahet',
+        624 => 'Cámara de Archavon', 631 => 'Ciudadela de la Corona de Hielo',
+        632 => 'Forja de Almas', 649 => 'Prueba del Cruzado',
+        650 => 'Foso de Saron', 658 => 'Cámaras de Reflexión',
+    ];
+
+    public static function enrichMounts(PDO $world, array $mounts): array
+    {
+        return self::enrich($world, $mounts, 'mount');
+    }
+
+    public static function discoverPets(PDO $world, array $seedPets): array
+    {
+        return self::enrich($world, $seedPets, 'pet');
+    }
+
+    private static function enrich(PDO $world, array $catalogue, string $kind): array
+    {
+        try {
+            $subclasses = $kind === 'mount' ? [5] : [2, 3];
+            $rows = self::loadItemRows($world, $subclasses);
+            if (!$rows) return $catalogue;
+
+            $itemIds = [];
+            $bySpell = [];
+            foreach ($rows as $row) {
+                $itemId = (int) ($row['entry'] ?? 0);
+                if ($itemId > 0) $itemIds[$itemId] = $itemId;
+                foreach (self::learnedSpellIds($row) as $spellId) {
+                    $bySpell[$spellId][] = $row;
+                }
+            }
+            if (!$bySpell) return $catalogue;
+
+            $localNames = self::loadSpanishItemNames($world, array_values($itemIds));
+            $sources = self::loadSources($world, array_values($itemIds));
+
+            if ($kind === 'mount') {
+                foreach ($catalogue as &$entry) {
+                    $matched = [];
+                    foreach ((array) ($entry['spell_ids'] ?? []) as $spellId) {
+                        foreach ($bySpell[(int) $spellId] ?? [] as $itemRow) $matched[(int) $itemRow['entry']] = $itemRow;
+                    }
+                    if ($matched) $entry = self::applyFacts($entry, array_values($matched), $localNames, $sources);
+                }
+                unset($entry);
+                return $catalogue;
+            }
+
+            $seedBySpell = [];
+            foreach ($catalogue as $pet) {
+                foreach ((array) ($pet['spell_ids'] ?? []) as $spellId) {
+                    $seedBySpell[(int) $spellId] = $pet;
+                }
+            }
+
+            $pets = [];
+            $groupByName = [];
+            foreach ($bySpell as $spellId => $itemRows) {
+                foreach ($itemRows as $itemRow) {
+                    $itemId = (int) ($itemRow['entry'] ?? 0);
+                    if ($itemId <= 0) continue;
+                    $seed = $seedBySpell[(int) $spellId] ?? null;
+                    $resolvedName = trim((string) ($localNames[$itemId] ?? ''));
+                    if ($resolvedName === '') $resolvedName = trim((string) ($itemRow['name'] ?? ''));
+                    if ($resolvedName === '') continue;
+
+                    $groupKey = $seed ? 'seed:' . (string) $seed['key'] : 'name:' . self::normaliseName($resolvedName);
+                    if (!isset($pets[$groupKey])) {
+                        $pets[$groupKey] = $seed ?: [
+                            'key' => 'world_' . $itemId,
+                            'name_es' => $resolvedName,
+                            'spell_ids' => [],
+                            'category' => (int) ($itemRow['subclass'] ?? 2) === 3 ? 'seasonal' : self::petCategory($resolvedName),
+                        ];
+                        $pets[$groupKey]['item_entries'] = [];
+                    }
+                    $pets[$groupKey]['spell_ids'][] = (int) $spellId;
+                    $pets[$groupKey]['item_entries'][] = $itemId;
+                    $pets[$groupKey] = self::applyFacts($pets[$groupKey], [$itemRow], $localNames, $sources);
+                }
+            }
+
+            foreach ($pets as &$pet) {
+                $pet['spell_ids'] = array_values(array_unique(array_filter(array_map('intval', (array) $pet['spell_ids']))));
+                $pet['item_entries'] = array_values(array_unique(array_filter(array_map('intval', (array) ($pet['item_entries'] ?? [])))));
+            }
+            unset($pet);
+            $pets = array_values($pets);
+            usort($pets, static fn(array $a, array $b): int => strcasecmp((string) $a['name_es'], (string) $b['name_es']));
+            return $pets ?: $catalogue;
+        } catch (Throwable $exception) {
+            error_log('[armory:collection-metadata] ' . $exception->getMessage());
+            return $catalogue;
+        }
+    }
+
+    private static function loadItemRows(PDO $world, array $subclasses): array
+    {
+        $subPlaceholders = implode(',', array_fill(0, count($subclasses), '?'));
+        $spellColumns = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $spellColumns[] = "spellid_{$i}";
+            $spellColumns[] = "spelltrigger_{$i}";
+        }
+        $sql = 'SELECT entry,name,class,subclass,RequiredLevel,RequiredSkill,RequiredSkillRank,'
+            . 'RequiredReputationFaction,RequiredReputationRank,AllowableClass,AllowableRace,FlagsExtra,'
+            . implode(',', $spellColumns)
+            . " FROM item_template WHERE class = 15 AND subclass IN ({$subPlaceholders})";
+        $stmt = $world->prepare($sql);
+        $stmt->execute($subclasses);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /** Item trigger 6 teaches the spell in that item-spell slot (WotLK item_template). */
+    private static function learnedSpellIds(array $row): array
+    {
+        $ids = [];
+        for ($i = 1; $i <= 5; $i++) {
+            $id = (int) ($row["spellid_{$i}"] ?? 0);
+            $trigger = (int) ($row["spelltrigger_{$i}"] ?? 0);
+            if ($id > 0 && $trigger === 6) $ids[$id] = $id;
+        }
+        // Older/custom rows may store the learned spell directly in slot 1.
+        $first = (int) ($row['spellid_1'] ?? 0);
+        if (!$ids && $first > 0 && $first !== 483 && in_array((int) ($row['spelltrigger_1'] ?? 0), [0, 5], true)) {
+            $ids[$first] = $first;
+        }
+        return array_values($ids);
+    }
+
+    private static function loadSpanishItemNames(PDO $world, array $itemIds): array
+    {
+        if (!$itemIds) return [];
+        $result = [];
+        foreach (['esES', 'esMX'] as $locale) {
+            try {
+                foreach (array_chunk($itemIds, 400) as $chunk) {
+                    $marks = implode(',', array_fill(0, count($chunk), '?'));
+                    $stmt = $world->prepare("SELECT ID,Name FROM item_template_locale WHERE locale = ? AND ID IN ({$marks})");
+                    $stmt->execute(array_merge([$locale], $chunk));
+                    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                        $id = (int) ($row['ID'] ?? 0);
+                        $name = trim((string) ($row['Name'] ?? ''));
+                        if ($id > 0 && $name !== '' && !isset($result[$id])) $result[$id] = $name;
+                    }
+                }
+            } catch (Throwable $exception) {
+                // Localization tables are optional on some private-core databases.
+                break;
+            }
+        }
+        return $result;
+    }
+
+    private static function loadSources(PDO $world, array $itemIds): array
+    {
+        $out = ['vendor' => [], 'loot' => [], 'gameobject' => [], 'quest' => []];
+        if (!$itemIds) return $out;
+
+        foreach (array_chunk($itemIds, 350) as $chunk) {
+            $marks = implode(',', array_fill(0, count($chunk), '?'));
+            try {
+                $sql = "SELECT nv.item AS item_id,ct.entry AS npc_id,ct.name AS npc_name "
+                    . "FROM npc_vendor nv JOIN creature_template ct ON ct.entry = nv.entry "
+                    . "WHERE nv.item IN ({$marks}) ORDER BY ct.name";
+                $stmt = $world->prepare($sql);
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $out['vendor'][(int) $row['item_id']][] = $row;
+            } catch (Throwable $exception) {
+                // Vendor table may be absent in stripped-down world databases.
+            }
+
+            try {
+                $sql = "SELECT cl.Item AS item_id,ct.entry AS npc_id,ct.name AS npc_name,cl.Chance AS chance,"
+                    . "cl.Reference AS reference_id,cl.GroupId AS group_id "
+                    . "FROM creature_loot_template cl JOIN creature_template ct ON ct.entry = cl.Entry "
+                    . "WHERE cl.Item IN ({$marks}) ORDER BY ct.name";
+                $stmt = $world->prepare($sql);
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $out['loot'][(int) $row['item_id']][] = $row;
+            } catch (Throwable $exception) {
+                // Keep any vendor/quest results if this core does not expose the standard loot schema.
+            }
+
+            try {
+                $sql = "SELECT gl.Item AS item_id,gt.entry AS object_id,gt.name AS object_name,gl.Chance AS chance,"
+                    . "gl.Reference AS reference_id,gl.GroupId AS group_id "
+                    . "FROM gameobject_loot_template gl JOIN gameobject_template gt ON gt.entry = gl.Entry "
+                    . "WHERE gl.Item IN ({$marks}) ORDER BY gt.name";
+                $stmt = $world->prepare($sql);
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $out['gameobject'][(int) $row['item_id']][] = $row;
+            } catch (Throwable $exception) {
+                // Optional: some custom cores omit gameobject loot data.
+            }
+
+            try {
+                $sql = "SELECT entry AS quest_id,Title AS quest_name,RewardItem1,RewardItem2,RewardItem3,RewardItem4 "
+                    . "FROM quest_template WHERE RewardItem1 IN ({$marks}) OR RewardItem2 IN ({$marks}) "
+                    . "OR RewardItem3 IN ({$marks}) OR RewardItem4 IN ({$marks})";
+                $stmt = $world->prepare($sql);
+                $stmt->execute(array_merge($chunk, $chunk, $chunk, $chunk));
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    for ($i = 1; $i <= 4; $i++) {
+                        $id = (int) ($row["RewardItem{$i}"] ?? 0);
+                        if ($id > 0) $out['quest'][$id][] = $row;
+                    }
+                }
+            } catch (Throwable $exception) {
+                // Quest schema differs slightly between some database releases.
+            }
+        }
+        return $out;
+    }
+
+    private static function applyFacts(array $entry, array $items, array $localNames, array $sources): array
+    {
+        $itemIds = [];
+        foreach ($items as $item) {
+            $id = (int) ($item['entry'] ?? 0);
+            if ($id > 0) $itemIds[$id] = $id;
+        }
+        if (!$itemIds) return $entry;
+
+        $entry['item_entries'] = array_values(array_unique(array_merge((array) ($entry['item_entries'] ?? []), array_values($itemIds))));
+        $first = $items[0];
+        $requiredLevel = (int) ($first['RequiredLevel'] ?? 0);
+        if (empty($entry['required_level']) && $requiredLevel > 0) $entry['required_level'] = $requiredLevel;
+
+        $requiredSkill = (int) ($first['RequiredSkill'] ?? 0);
+        $requiredRank = (int) ($first['RequiredSkillRank'] ?? 0);
+        if ($requiredSkill === 762 && $requiredRank > 0 && empty($entry['riding_skill'])) {
+            $entry['riding_skill'] = $requiredRank;
+        }
+        if ($requiredSkill > 0 && $requiredSkill !== 762 && empty($entry['profession'])) {
+            $profession = self::PROFESSION_NAMES[$requiredSkill] ?? ('Profesión #' . $requiredSkill);
+            $entry['profession'] = $profession . ($requiredRank > 0 ? ' (' . $requiredRank . ')' : '');
+        }
+
+        $repFaction = (int) ($first['RequiredReputationFaction'] ?? 0);
+        $repRank = (int) ($first['RequiredReputationRank'] ?? 0);
+        if ($repFaction > 0 && empty($entry['reputation'])) {
+            $ranks = ['Odiado','Hostil','Inamistoso','Neutral','Amistoso','Honorable','Reverenciado','Exaltado'];
+            $entry['reputation'] = 'Facción #' . $repFaction . ($ranks[$repRank] ?? '');
+        }
+
+        if (empty($entry['class'])) {
+            $mask = (int) ($first['AllowableClass'] ?? -1);
+            if ($mask === -1 || $mask === 0) {
+                $entry['class'] = '';
+            } else {
+                $allowed = [];
+                foreach (self::CLASS_NAMES as $bit => $label) if (($mask & $bit) === $bit) $allowed[] = $label;
+                $entry['class'] = implode(', ', $allowed);
+            }
+        }
+
+        if (empty($entry['faction'])) {
+            $flags = (int) ($first['FlagsExtra'] ?? 0);
+            if (($flags & 1) === 1) $entry['faction'] = 'horde';
+            elseif (($flags & 2) === 2) $entry['faction'] = 'alliance';
+            elseif (($flags & 3) === 3) $entry['faction'] = 'both';
+        }
+
+        if (empty($entry['speed_percent']) && isset($entry['type']) && !empty($entry['riding_skill'])) {
+            $rank = (int) $entry['riding_skill'];
+            if ($entry['type'] === 'flying') {
+                if ($rank >= 300) $entry['speed_percent'] = 280;
+                elseif ($rank >= 225) $entry['speed_percent'] = 150;
+            } elseif ($rank >= 150) {
+                $entry['speed_percent'] = 100;
+            } elseif ($rank >= 75) {
+                $entry['speed_percent'] = 60;
+            }
+        }
+
+        $vendorNames = [];
+        $lootNames = [];
+        $questNames = [];
+        $chanceValues = [];
+        $locations = [];
+        foreach (array_values($itemIds) as $itemId) {
+            foreach ($sources['vendor'][$itemId] ?? [] as $source) {
+                $vendorNames[(string) $source['npc_name']] = (string) $source['npc_name'];
+                $locations = array_merge($locations, self::npcLocations($source['npc_id']));
+            }
+            foreach ($sources['loot'][$itemId] ?? [] as $source) {
+                $lootNames[(string) $source['npc_name']] = (string) $source['npc_name'];
+                if ((int) ($source['reference_id'] ?? 0) === 0 && (int) ($source['group_id'] ?? 0) === 0) {
+                    $chance = (float) ($source['chance'] ?? 0);
+                    if ($chance > 0) $chanceValues[number_format($chance, 2, '.', '')] = number_format($chance, 2, '.', '') . '%';
+                }
+                $locations = array_merge($locations, self::npcLocations($source['npc_id']));
+            }
+            foreach ($sources['gameobject'][$itemId] ?? [] as $source) {
+                $lootNames[(string) $source['object_name']] = (string) $source['object_name'];
+            }
+            foreach ($sources['quest'][$itemId] ?? [] as $source) {
+                $questName = trim((string) ($source['quest_name'] ?? ''));
+                if ($questName !== '') $questNames[$questName] = $questName;
+            }
+        }
+
+        if (empty($entry['source_type'])) {
+            if ($vendorNames) $entry['source_type'] = 'vendor';
+            elseif ($lootNames) $entry['source_type'] = 'rare';
+            elseif ($questNames) $entry['source_type'] = 'quest';
+            elseif ($requiredSkill > 0 && $requiredSkill !== 762) $entry['source_type'] = 'crafted';
+        }
+        if (empty($entry['source_name'])) {
+            $names = $vendorNames ?: ($lootNames ?: $questNames);
+            $entry['source_name'] = implode(', ', array_slice(array_values($names), 0, 5));
+        }
+        if (empty($entry['drop_chance']) && $chanceValues) {
+            $entry['drop_chance'] = implode(' / ', array_values($chanceValues));
+        }
+        if (empty($entry['source_detail']) && $questNames) {
+            $entry['source_detail'] = 'Recompensa de misión: ' . implode(', ', array_slice(array_values($questNames), 0, 4));
+        }
+
+        if (empty($entry['location']) && $locations) {
+            $entry['location'] = implode('; ', array_slice(array_unique($locations), 0, 3));
+        } elseif (empty($entry['location']) && $lootNames && !$questNames) {
+            $entry['location'] = 'Consulta la ubicación del NPC o jefe indicado.';
+        }
+
+        return $entry;
+    }
+
+    private static function npcLocations(int $npcId): array
+    {
+        return [];
+    }
+
+    private static function normaliseName(string $name): string
+    {
+        $name = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+        return preg_replace('/[^a-z0-9]+/i', '', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: $name) ?: $name;
+    }
+
+    private static function petCategory(string $name): string
+    {
+        $normal = self::normaliseName($name);
+        if (strpos($normal, 'dragon') !== false || strpos($normal, 'whelpling') !== false || strpos($normal, 'drake') !== false) return 'dragon';
+        if (strpos($normal, 'mechanical') !== false || strpos($normal, 'robot') !== false || strpos($normal, 'squirrel') !== false) return 'mechanical';
+        return 'companion';
+    }
+}
