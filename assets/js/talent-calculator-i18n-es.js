@@ -54,7 +54,7 @@
     'improved defensive stance':'Actitud defensiva mejorada','vigilance':'Vigilancia',
     'focused rage':'Ira enfocada','vitality':'Vitalidad','safeguard':'Salvaguarda',
     'warbringer':'Belisario','devastate':'Devastar','critical block':'Bloqueo crítico',
-    'carnage':'Carnicería','abomination's might':'Poderío de la abominación',
+    'carnage':'Carnicería',"abomination's might":'Poderío de la abominación',
     'rune mastery':'Maestría con runas','morbidity':'Morbilidad','unholy command':'Orden profano',
     'sword and board':'Espada y escudo','damage shield':'Escudo de daño','shockwave':'Ola de choque',
     'starlight wrath':'Cólera de la luz estelar','genesis':'Génesis','moonglow':'Brillo lunar',
