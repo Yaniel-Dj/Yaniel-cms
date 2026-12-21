@@ -30,8 +30,9 @@
     .filter((talent) => talent.tree === treeIndex)
     .reduce((sum, talent) => sum + Number(ranks()[talent.id] || 0), 0);
   const byId = (id) => classData().talents.find((talent) => talent.id === Number(id));
-  const talentLabel = (talent) => talent && (talent.nameEs || talent.name);
-  const treeLabel = (tree) => tree.nameEs || tree.name;
+  const i18n = window.YanielTalentI18n || { name: (value) => value, tree: (value) => value, description: (value) => value };
+  const talentLabel = (talent) => talent && (talent.nameEs || i18n.name(talent.name));
+  const treeLabel = (tree) => tree.nameEs || i18n.tree(tree.name);
 
   function setStatus(message) {
     status.textContent = message || '';
@@ -113,10 +114,11 @@
 
     const rank = Number(ranks()[talent.id] || 0);
     const requirement = talent.requires === null || talent.requires === undefined ? null : byId(talent.requires);
-    const descriptions = (talent.descriptionsEs || talent.descriptions || []).map((description, index) =>
-      '<span><b>Rango ' + (index + 1) + ':</b> '
-      + esc(String(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()) + '</span>'
-    ).join('');
+    const descriptions = (talent.descriptionsEs || talent.descriptions || []).map((description, index) => {
+      const cleanDescription = String(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const localizedDescription = talent.descriptionsEs ? cleanDescription : i18n.description(cleanDescription);
+      return '<span><b>Rango ' + (index + 1) + ':</b> ' + esc(localizedDescription) + '</span>';
+    }).join('');
     const requiredPoints = (Number(talent.row) - 1) * 5;
 
     detail.innerHTML = '<div class="talent-detail-icon">'
@@ -125,7 +127,7 @@
       + '</div><div class="talent-detail-copy">'
       + '<strong>' + esc(talentLabel(talent)) + ' · ' + rank + '/' + Number(talent.max) + '</strong>'
       + '<p>' + (requirement ? 'Requiere ' + esc(talentLabel(requirement)) + ' rango ' + Number(talent.requiresRank || 1) + '. ' : '')
-      + 'Requiere ' + requiredPoints + ' puntos en ' + esc(classData().trees[talent.tree].name) + '.</p>'
+      + 'Requiere ' + requiredPoints + ' puntos en ' + esc(treeLabel(classData().trees[talent.tree])) + '.</p>'
       + '<div class="detail-ranks">' + descriptions + '</div>'
       + '<div class="talent-detail-actions"><button type="button" class="talent-rank-action" data-rank-change="-1"'
       + (rank <= 0 || !canRemove(talent) ? ' disabled' : '') + ' aria-label="Quitar un punto">−</button>'
@@ -182,7 +184,7 @@
         + '<header class="talent-tree-head"><h2>' + esc(treeLabel(tree)) + '</h2><span>'
         + treePoints(treeIndex) + ' puntos</span></header>'
         + '<div class="talent-grid" data-talent-grid data-tree-index="' + treeIndex
-        + '" aria-label="Árbol de talentos ' + esc(tree.name) + '">' + slots.join('') + '</div></section>';
+        + '" aria-label="Árbol de talentos ' + esc(treeLabel(tree)) + '">' + slots.join('') + '</div></section>';
     }).join('');
 
     bindImageFallbacks(treesEl);

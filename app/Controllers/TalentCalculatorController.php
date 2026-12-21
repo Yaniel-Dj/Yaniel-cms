@@ -21,6 +21,7 @@ final class TalentCalculatorController
                 '/assets/css/talent-calculator.css?v=' . rawurlencode($assetVersion('assets/css/talent-calculator.css')),
             ],
             'pageScripts' => [
+                '/assets/js/talent-calculator-i18n-es.js?v=' . rawurlencode($assetVersion('assets/js/talent-calculator-i18n-es.js')),
                 '/assets/js/talent-calculator.js?v=' . rawurlencode($assetVersion('assets/js/talent-calculator.js')),
             ],
             'talentDataUrl' => '/assets/data/wotlk-talent-data.json?v=' . rawurlencode($assetVersion('assets/data/wotlk-talent-data.json')),
