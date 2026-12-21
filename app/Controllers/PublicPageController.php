@@ -253,7 +253,7 @@ final class PublicPageController
                 $gmRows = $auth->query(
                     "SELECT DISTINCT id FROM account_access
                      WHERE gmlevel > 0 AND RealmID IN (-1, 1)"
-                )->fetchAll(\\PDO::FETCH_COLUMN);
+                )->fetchAll(\PDO::FETCH_COLUMN);
                 $gmAccountIds = array_fill_keys(array_map('intval', $gmRows), true);
             } catch (Throwable $gmError) {
                 error_log('[world-map:gm-visibility] ' . $gmError->getMessage());
