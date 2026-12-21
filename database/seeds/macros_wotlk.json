@@ -1,0 +1,215 @@
+[
+  {
+    "id": "smart-attack",
+    "name": "Ataque inteligente",
+    "category": "general",
+    "tags": [
+      "Objetivo",
+      "DPS",
+      "Subir nivel"
+    ],
+    "summary": "Selecciona un enemigo válido si hace falta y activa el autoataque sin apagarlo al volver a pulsar.",
+    "code": "/targetenemy [noharm][dead]\n/startattack",
+    "how": "Úsala para iniciar combates cuerpo a cuerpo. Si ya tienes seleccionado un enemigo vivo, conserva ese objetivo y mantiene el autoataque.",
+    "requirements": "Nivel 1. No requiere objetos ni hechizos adicionales.",
+    "limitations": "No cambia un objetivo enemigo que siga vivo.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/smart-attack"
+  },
+  {
+    "id": "set-clear-focus",
+    "name": "Establecer o borrar foco",
+    "category": "general",
+    "tags": [
+      "Objetivo",
+      "Foco"
+    ],
+    "summary": "Guarda como foco la unidad bajo el cursor o tu objetivo; mantén Mayús para borrar el foco.",
+    "code": "/clearfocus [mod:shift]\n/stopmacro [mod:shift]\n/focus [@mouseover,exists][]",
+    "how": "Coloca el cursor sobre el enemigo o aliado que quieras vigilar y pulsa la macro. Si no hay unidad bajo el cursor, toma tu objetivo actual. Con Mayús, limpia el foco.",
+    "requirements": "Nivel 1. No requiere objetos ni hechizos adicionales.",
+    "limitations": "El foco se pierde si la unidad desaparece, por ejemplo al morir y desaparecer del mundo.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/set-focus"
+  },
+  {
+    "id": "assist-focus",
+    "name": "Asistir al foco",
+    "category": "pve",
+    "tags": [
+      "Objetivo",
+      "Mazmorras",
+      "Bandas"
+    ],
+    "summary": "Cambia tu objetivo al objetivo de tu foco; si no tienes foco, asiste a tu objetivo actual.",
+    "code": "/assist [@focus,exists][]",
+    "how": "En mazmorras o bandas, fija al tanque como foco. Al pulsar esta macro seleccionarás lo que el tanque esté atacando. Sin foco, asistirá a tu objetivo actual.",
+    "requirements": "Nivel 1. No requiere objetos ni hechizos adicionales.",
+    "limitations": "No hace nada si la unidad a la que asistes no tiene un objetivo.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/assist-focus"
+  },
+  {
+    "id": "next-enemy-player",
+    "name": "Siguiente jugador enemigo",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Objetivo"
+    ],
+    "summary": "Selecciona jugadores enemigos cercanos y evita elegir mascotas, tótems y criaturas.",
+    "code": "/targetenemyplayer",
+    "how": "Colócala en una tecla cómoda para campos de batalla o JcJ de mundo. Cada pulsación pasa al siguiente jugador enemigo disponible.",
+    "requirements": "Nivel 1. No requiere objetos ni hechizos adicionales.",
+    "limitations": "Como la selección de objetivos normal, depende de que el jugador esté dentro del alcance y en tu campo de visión.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/nearest-enemy-player"
+  },
+  {
+    "id": "trinkets",
+    "name": "Abalorio superior o inferior",
+    "category": "general",
+    "tags": [
+      "Utilidad",
+      "Equipo"
+    ],
+    "summary": "Usa el abalorio del hueco superior; mantén Alt para activar el del hueco inferior.",
+    "code": "#showtooltip\n/use [mod:alt] 14; 13",
+    "how": "Equipa tus abalorios en las ranuras habituales y pulsa la macro. Sin modificador activa la ranura 13; con Alt activa la 14.",
+    "requirements": "Nivel 1. Debes tener un abalorio equipado en la ranura que quieras usar.",
+    "limitations": "Respeta el tiempo de reutilización propio de cada abalorio.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/trinkets"
+  },
+  {
+    "id": "mount-dismount",
+    "name": "Montar y desmontar",
+    "category": "general",
+    "tags": [
+      "Movimiento",
+      "Monturas"
+    ],
+    "summary": "Con una sola tecla te desmontas si ya estás montado o invocas la montura indicada.",
+    "code": "#showtooltip\n/dismount [mounted]\n/stopmacro [mounted]\n/use <Nombre exacto de tu montura>",
+    "how": "Sustituye el texto entre signos angulares por el nombre exacto de una montura que tengas. La misma tecla sirve para montar y desmontar.",
+    "requirements": "Nivel 1. Debes conocer y tener disponible la montura elegida.",
+    "limitations": "No podrás montar en zonas o situaciones donde el juego lo prohíba. Reemplaza el marcador antes de usarla.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/mount"
+  },
+  {
+    "id": "flying-ground-mount",
+    "name": "Montura voladora o terrestre",
+    "category": "general",
+    "tags": [
+      "Movimiento",
+      "Monturas"
+    ],
+    "summary": "Invoca la montura voladora cuando la zona permite volar y la terrestre en el resto de lugares.",
+    "code": "#showtooltip\n/dismount [mounted]\n/stopmacro [mounted]\n/use [flyable] <Montura voladora>; <Montura terrestre>",
+    "how": "Reemplaza ambos marcadores por los nombres exactos de tus monturas. La macro elige automáticamente según la zona.",
+    "requirements": "Nivel 1. Necesitas ambas monturas y la habilidad de vuelo correspondiente para la zona.",
+    "limitations": "En zonas donde no se permite volar se usará la montura terrestre. No olvides sustituir los dos marcadores.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/flying-mount"
+  },
+  {
+    "id": "bandage-self",
+    "name": "Venda para uno mismo",
+    "category": "general",
+    "tags": [
+      "Supervivencia",
+      "Subir nivel"
+    ],
+    "summary": "Aplica una venda sobre tu personaje sin cambiar el objetivo que tienes seleccionado.",
+    "code": "#showtooltip\n/use [@player] <Nombre exacto de la venda>",
+    "how": "Sustituye el marcador por el nombre exacto de la venda que llevas. Úsala entre combates o cuando el enemigo esté controlado.",
+    "requirements": "Nivel 1. Debes llevar la venda indicada en las bolsas.",
+    "limitations": "Recibir daño o moverte interrumpe el canalizado; el daño también puede romper el control del enemigo.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/bandage-self"
+  },
+  {
+    "id": "healthstone-potion",
+    "name": "Piedra de salud y después poción",
+    "category": "general",
+    "tags": [
+      "Supervivencia",
+      "Consumibles"
+    ],
+    "summary": "La primera pulsación usa la piedra de salud y la siguiente intenta usar una poción de curación.",
+    "code": "#showtooltip\n/castsequence reset=120 <Nombre de tu piedra de salud>, <Nombre de tu poción de curación>",
+    "how": "Cambia ambos marcadores por los nombres exactos de los consumibles que tienes. Pulsa una vez para la piedra y otra para la poción si aún la necesitas.",
+    "requirements": "Nivel 1. Debes tener los consumibles correspondientes.",
+    "limitations": "La secuencia se reinicia tras 120 segundos. La disponibilidad y los tiempos de reutilización de los objetos siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/healthstone-potion"
+  },
+  {
+    "id": "swap-weapons",
+    "name": "Cambiar armas",
+    "category": "general",
+    "tags": [
+      "Equipo",
+      "Utilidad"
+    ],
+    "summary": "Equipa el arma principal y el objeto de mano secundaria que indiques.",
+    "code": "/equipslot 16 <Arma de mano principal>\n/equipslot 17 <Objeto de mano secundaria>",
+    "how": "Sustituye los marcadores por los nombres exactos de los objetos. Puedes crear una macro distinta para cada combinación, por ejemplo arma y escudo.",
+    "requirements": "Nivel 1. Los objetos deben estar en tus bolsas o equipados.",
+    "limitations": "Algunos cambios de equipo están restringidos durante el combate. La clase debe poder equipar esos objetos.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/swap-weapons"
+  },
+  {
+    "id": "equip-set",
+    "name": "Equipar conjunto guardado",
+    "category": "general",
+    "tags": [
+      "Equipo",
+      "Utilidad"
+    ],
+    "summary": "Equipa un conjunto completo previamente guardado en el administrador de equipo.",
+    "code": "/equipset <Nombre del conjunto>",
+    "how": "Abre la ventana del personaje, guarda un conjunto en el administrador de equipo y escribe aquí su nombre exacto.",
+    "requirements": "Nivel 1. Debes tener conjuntos guardados en el administrador de equipo.",
+    "limitations": "Durante el combate no se puede cambiar la armadura; el juego puede permitir únicamente el cambio de armas.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/equip-set"
+  },
+  {
+    "id": "focus-arena",
+    "name": "Foco de arena 1, 2 o 3",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Arena",
+      "Foco"
+    ],
+    "summary": "Establece como foco al enemigo 1; con Mayús el enemigo 2 y con Ctrl el enemigo 3.",
+    "code": "/focus [mod:ctrl] arena3; [mod:shift] arena2; arena1",
+    "how": "Al comenzar una arena, pulsa sin modificador para fijar arena1, con Mayús para arena2 o con Ctrl para arena3. Después podrás usar macros que actúen sobre tu foco.",
+    "requirements": "Nivel 1. Debes estar en una arena con los marcos de enemigos disponibles.",
+    "limitations": "Solo selecciona unidades arena1, arena2 o arena3; no sirve para elegir objetivos fuera de la arena.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/focus-arena"
+  },
+  {
+    "id": "eat-drink",
+    "name": "Comer y beber",
+    "category": "general",
+    "tags": [
+      "Utilidad",
+      "Subir nivel"
+    ],
+    "summary": "Usa la comida y la bebida indicadas para recuperar salud y maná.",
+    "code": "#showtooltip\n/use <Nombre de tu comida>\n/use <Nombre de tu bebida>",
+    "how": "Sustituye los dos marcadores por los nombres exactos de la comida y bebida que llevas. Úsala cuando estés fuera de combate.",
+    "requirements": "Nivel 1. Debes llevar comida y bebida utilizables.",
+    "limitations": "Comer y beber requiere estar fuera de combate; moverte o recibir daño interrumpe la recuperación.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/eat-and-drink"
+  },
+  {
+    "id": "next-living-enemy",
+    "name": "Siguiente enemigo vivo",
+    "category": "general",
+    "tags": [
+      "Objetivo",
+      "Utilidad"
+    ],
+    "summary": "Busca un enemigo cercano únicamente cuando tu objetivo actual no es un enemigo válido o está muerto.",
+    "code": "/targetenemy [noharm][dead]",
+    "how": "Pulsa la macro para seleccionar el siguiente enemigo disponible sin iniciar autoataque. Es útil para cambiar de objetivo entre grupos sin atacar automáticamente.",
+    "requirements": "Nivel 1. No requiere objetos ni hechizos adicionales.",
+    "limitations": "Conserva tu objetivo actual mientras sea un enemigo vivo.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/next-living-enemy"
+  }
+]
