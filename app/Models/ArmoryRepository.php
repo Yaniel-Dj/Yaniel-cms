@@ -298,15 +298,14 @@ final class ArmoryRepository
             $stmt = $characters->prepare(
                 'SELECT faction,standing
                  FROM character_reputation
-                 WHERE guid = ? AND (flags & 1) = 1 AND standing <> 0
-                 ORDER BY standing DESC
-                 LIMIT 20'
+                 WHERE guid = ? AND (flags & 1) = 1
+                 ORDER BY standing DESC,faction ASC'
             );
             $stmt->execute([$guid]);
             $rows = $stmt->fetchAll();
             foreach ($rows as &$row) {
                 $factionId = (int) $row['faction'];
-                $row['faction_name'] = self::FACTIONS[$factionId] ?? ('Facción #' . $factionId);
+                $row['faction_name'] = self::factionName($factionId);
             }
             unset($row);
             return $rows;
@@ -338,6 +337,11 @@ final class ArmoryRepository
         return $titles[$id] ?? '';
     }
 
+    public static function factionName(int $factionId): string
+    {
+        return self::FACTIONS[$factionId] ?? ('Facción #' . $factionId);
+    }
+
     /** Common WotLK reputation names used by the original facciones.php page. */
     private const FACTIONS = [
         21=>'Bahía del Botín',47=>'Forjaz',48=>'Enanos Hierro Negro',56=>'Cruzada Escarlata',
@@ -348,11 +352,12 @@ final class ArmoryRepository
         909=>'Feria de la Luna Negra',930=>'El Exodar',932=>'Los Aldor',933=>'El Consorcio',
         934=>'Los Arúspices',935=>"Los Sha'tar",941=>"Los Mag'har",942=>'Expedición Cenarion',
         967=>'El Ojo Violeta',1037=>'Vanguardia de la Alianza',1038=>"Ogri'la",1045=>'Vrykul',
-        1050=>'Expedición de Denuedo',1052=>'Expedición de la Horda',1067=>'La Mano de la Venganza',
-        1068=>'Liga de Expedicionarios',1073=>"Los Kalu'ak",1085=>'Ofensiva Grito de Guerra',
+        1050=>'Expedición de Denuedo',1052=>'Expedición de la Horda',1064=>'Los Taunka',
+        1067=>'La Mano de la Venganza',1068=>'Liga de Expedicionarios',1073=>"Los Kalu'ak",
+        1085=>'Ofensiva Grito de Guerra',
         1090=>'Kirin Tor',1091=>'El Acuerdo del Reposo del Dragón',1094=>'El Pacto de Plata',
         1098=>'Caballeros de la Espada de Ébano',1104=>'Tribu Corazón Frenético',1105=>'Los Oráculos',
         1106=>'Cruzada Argenta',1117=>'Cuenca de Sholazar',1119=>'Los Hijos de Hodir',
-        1124=>'Los Atracasol',1156=>'El Veredicto Cinéreo',
+        1124=>'Los Atracasol',1126=>'Los Natoescarcha',1156=>'El Veredicto Cinéreo',
     ];
 }

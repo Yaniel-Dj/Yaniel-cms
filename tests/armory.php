@@ -34,6 +34,32 @@ $checks['race_avatar_uses_race_gender_path'] = str_contains(CharacterIcons::race
 $checks['slot_uses_original_gif_artwork'] = str_contains(CharacterIcons::slot(0), '/Img/armeria/slots/head.gif');
 $checks['hunter_model_path_is_correct'] = ArmoryPresenter::modelPath(7, 1) === '/Img/armeria/3dmodels/character/Gnome/Female/gnome.gltf';
 $checks['play_time_keeps_original_display'] = ArmoryPresenter::formatPlayTime(90061) === '1d 1h';
+$neutralProgress = ArmoryPresenter::reputationProgress(0);
+$checks['neutral_reputation_is_zero_of_3000_toward_friendly'] =
+    $neutralProgress['rank'] === 'Neutral'
+    && $neutralProgress['current'] === 0
+    && $neutralProgress['required'] === 3000
+    && $neutralProgress['next'] === 'Amistoso'
+    && $neutralProgress['percent'] === 0.0;
+$friendlyProgress = ArmoryPresenter::reputationProgress(6000);
+$checks['friendly_reputation_progress_is_measured_inside_current_rank'] =
+    $friendlyProgress['rank'] === 'Amistoso'
+    && $friendlyProgress['current'] === 3000
+    && $friendlyProgress['required'] === 6000
+    && $friendlyProgress['next'] === 'Honorable'
+    && $friendlyProgress['percent'] === 50.0;
+$checks['exalted_reputation_is_marked_complete'] =
+    ArmoryPresenter::reputationProgress(42000)['rank'] === 'Exaltado'
+    && ArmoryPresenter::reputationProgress(42000)['percent'] === 100.0
+    && ArmoryPresenter::reputationProgress(42000)['next'] === null;
+$checks['negative_reputation_progress_uses_correct_hostile_bracket'] =
+    ArmoryPresenter::reputationProgress(-4500)['rank'] === 'Hostil'
+    && ArmoryPresenter::reputationProgress(-4500)['current'] === 1500
+    && ArmoryPresenter::reputationProgress(-4500)['required'] === 3000;
+$checks['wotlk_faction_1050_is_valiance_expedition'] = Yaniel\\Models\\ArmoryRepository::factionName(1050) === 'Expedición de Denuedo';
+$checks['wotlk_faction_1045_remains_vrykul'] = Yaniel\\Models\\ArmoryRepository::factionName(1045) === 'Vrykul';
+$checks['wotlk_faction_taunka_is_present'] = Yaniel\\Models\\ArmoryRepository::factionName(1064) === 'Los Taunka';
+$checks['wotlk_faction_frostborn_is_present'] = Yaniel\\Models\\ArmoryRepository::factionName(1126) === 'Los Natoescarcha';
 
 $character = [
     'guid'=>123,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,
