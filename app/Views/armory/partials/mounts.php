@@ -35,6 +35,12 @@ $typeNames = [
       <article><span><?= 'Catálogo' ?></span><strong><?= number_format((int) ($mountCounts['total'] ?? 0)) ?></strong></article>
     </div>
 
+    <p class="mount-catalog-reference">
+      Referencia de WotLK 3.3.5: <strong>195 monturas obtenibles</strong>, según el catálogo de Legacy of Warcraft.
+      El contador de colección de arriba sigue usando las entradas del catálogo local de Yaniel CMS.
+      <a href="https://legacyofwarcraft.com/db/wrath/items/mounts.html" target="_blank" rel="noopener noreferrer">Consultar fuente</a>.
+    </p>
+
     <div class="mount-collection-toolbar">
       <label class="mount-search-label">
         <span><?= 'Buscar montura' ?></span>
