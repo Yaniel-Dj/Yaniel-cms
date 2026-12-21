@@ -1,14 +1,31 @@
 # Imágenes de campos de batalla PvP
 
-Coloca aquí las imágenes locales de los seis campos de batalla de Wrath of the Lich King 3.3.5a.
+Carpeta de imágenes locales para Guías → PvP → Campos de batalla de WotLK 3.3.5a.
 
-Nombres recomendados:
+Cada campo utiliza dos imágenes: una vista general o ilustración y un mapa del campo.
 
-- `garganta-grito-de-guerra.webp`
-- `cuenca-de-arathi.webp`
-- `valle-de-alterac.webp`
-- `ojo-de-la-tormenta.webp`
-- `playa-de-los-ancestros.webp`
-- `isla-de-la-conquista.webp`
+## Garganta Grito de Guerra
+- `garganta-grito-de-guerra.webp` — vista general.
+- `mapa-garganta-grito-de-guerra.webp` — mapa.
 
-Usa estos nombres para que después podamos asociar cada imagen con su ficha interactiva en Guías → PvP → Campos de batalla. Se aceptan imágenes `.webp`, `.png` o `.jpg`; al subirlas, elimina este README si ya no lo necesitas.
+## Cuenca de Arathi
+- `cuenca-de-arathi.webp` — vista general.
+- `mapa-cuenca-de-arathi.webp` — mapa.
+
+## Valle de Alterac
+- `valle-de-alterac.webp` — vista general.
+- `mapa-valle-de-alterac.webp` — mapa.
+
+## Ojo de la Tormenta
+- `ojo-de-la-tormenta.webp` — vista general.
+- `mapa-ojo-de-la-tormenta.webp` — mapa.
+
+## Playa de los Ancestros
+- `playa-de-los-ancestros.webp` — vista general.
+- `mapa-playa-de-los-ancestros.webp` — mapa.
+
+## Isla de la Conquista
+- `isla-de-la-conquista.webp` — vista general.
+- `mapa-isla-de-la-conquista.webp` — mapa.
+
+Las dos imágenes originales que ya se subieron para Garganta Grito de Guerra se conservan por ahora como `IMG_3914.jpeg` (detalle) y `IMG_3915.webp` (mapa completo). No las reemplaces hasta que se hayan asociado las nuevas imágenes definitivas.
