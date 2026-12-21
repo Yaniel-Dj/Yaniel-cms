@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use Yaniel\\Core\\Http;
+use Yaniel\Core\Http;
 
 $petCollection = $petCollection ?? ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
 $petItems = $petCollection['items'] ?? [];
