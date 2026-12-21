@@ -23,8 +23,8 @@ $checks = [
     'requests_core_and_soap_credentials' => str_contains($installer, 'name="GAME_CORE"') && str_contains($installer, 'name="SOAP_USERNAME"') && str_contains($installer, 'name="SOAP_PASSWORD"'),
     'verifies_emulator_databases_at_final_step' => str_contains($installer, 'if ($action === \'install\' && $postedStep === 4)') && str_contains($installer, 'testDatabaseConnections($values, false)'),
     'does_not_allow_skipping_fresh_install_database_check' => !str_contains($installer, 'skip_db_test'),
-    'keeps_post_install_migration_action' => str_contains($installer, "isset($_POST['upgrade_schema'])") && str_contains($installer, 'runShopMigrations($existingConfig, $root)'),
-    'keeps_mysql_and_soap_diagnostics' => str_contains($installer, "isset($_POST['test_connections'])") && str_contains($installer, "isset($_POST['test_soap'])"),
+    'keeps_post_install_migration_action' => str_contains($installer, 'isset($_POST[\'upgrade_schema\'])') && str_contains($installer, 'runShopMigrations($existingConfig, $root)'),
+    'keeps_mysql_and_soap_diagnostics' => str_contains($installer, 'isset($_POST[\'test_connections\'])') && str_contains($installer, 'isset($_POST[\'test_soap\'])'),
 ];
 
 foreach ($checks as $name => $passed) {
