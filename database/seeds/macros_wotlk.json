@@ -211,5 +211,320 @@
     "requirements": "Nivel 1. No requiere objetos ni hechizos adicionales.",
     "limitations": "Conserva tu objetivo actual mientras sea un enemigo vivo.",
     "source": "https://wowcalc.net/en/wotlk/wiki/macros/universal/next-living-enemy"
+  },
+  {
+    "id": "warrior-charge-intercept",
+    "name": "Carga o Interceptar",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "general",
+    "tags": [
+      "Movimiento",
+      "Posturas",
+      "Armas"
+    ],
+    "summary": "Usa Cargar fuera de combate e Interceptar durante el combate, cambiando a la postura necesaria.",
+    "code": "#showtooltip\n/cast [nocombat,stance:1] Cargar; [combat,stance:3] Interceptar; [nocombat] Actitud de batalla; Actitud rabiosa",
+    "how": "Pulsa para iniciar el combate con Cargar. Durante el combate, vuelve a pulsar para alcanzar al enemigo con Interceptar. Si estás en otra postura, primero cambia de postura y tendrás que pulsar otra vez.",
+    "requirements": "Guerrero nivel 30. Requiere Cargar, Interceptar, Actitud de batalla y Actitud rabiosa.",
+    "limitations": "Cambiar de postura puede consumir la ira que exceda el límite conservado por Maestría táctica. Comprueba los nombres localizados de las habilidades en tu cliente.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior"
+  },
+  {
+    "id": "warrior-battle-commanding-shout",
+    "name": "Grito de batalla o Grito de orden",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "general",
+    "tags": [
+      "Mejoras",
+      "Grupo"
+    ],
+    "summary": "Lanza Grito de batalla; mantén Mayús para lanzar Grito de orden.",
+    "code": "#showtooltip\n/cast [mod:shift] Grito de orden; Grito de batalla",
+    "how": "Pulsa normalmente para Grito de batalla. Mantén Mayús al pulsar para usar Grito de orden.",
+    "requirements": "Guerrero. Debes conocer los gritos correspondientes.",
+    "limitations": "Usa el nombre exacto de las habilidades en el idioma de tu cliente.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior"
+  },
+  {
+    "id": "warrior-overpower",
+    "name": "Dominación",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "DPS",
+      "Posturas"
+    ],
+    "summary": "Cambia a Actitud de batalla si es necesario y después intenta lanzar Dominación.",
+    "code": "#showtooltip Dominación\n/cast [nostance:1] Actitud de batalla; Dominación",
+    "how": "Cuando el objetivo esquive un ataque, pulsa la macro. Si estás en otra postura, la primera pulsación cambia a Actitud de batalla; vuelve a pulsar para lanzar Dominación.",
+    "requirements": "Guerrero nivel 12. Requiere Dominación y Actitud de batalla.",
+    "limitations": "Dominación solo se puede usar tras un esquive y durante su breve ventana de activación.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/overpower"
+  },
+  {
+    "id": "warrior-pummel-shield-bash",
+    "name": "Zurrar o Azote de escudo",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "Interrupción",
+      "DPS"
+    ],
+    "summary": "Usa Zurrar en Actitud rabiosa y Azote de escudo en las demás posturas.",
+    "code": "#showtooltip\n/cast [stance:3] Zurrar; Azote de escudo",
+    "how": "Usa una sola tecla para interrumpir hechizos. En Actitud rabiosa lanza Zurrar; en las otras posturas intenta Azote de escudo.",
+    "requirements": "Guerrero. Requiere Zurrar y Azote de escudo; Azote de escudo requiere escudo equipado.",
+    "limitations": "La habilidad disponible depende de tu postura y del equipo. Verifica los nombres de hechizo del cliente.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/pummel-shield-bash"
+  },
+  {
+    "id": "warrior-shield-wall",
+    "name": "Muro de escudo",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "Defensivo",
+      "Tanque"
+    ],
+    "summary": "Cambia a Actitud defensiva si hace falta y lanza Muro de escudo.",
+    "code": "#showtooltip Muro de escudo\n/cast [nostance:2] Actitud defensiva; Muro de escudo",
+    "how": "Pulsa para entrar en Actitud defensiva si no estás en ella; vuelve a pulsar para activar Muro de escudo.",
+    "requirements": "Guerrero. Requiere Actitud defensiva y Muro de escudo; equipa un escudo si tu versión del servidor lo exige.",
+    "limitations": "El cambio de postura y el lanzamiento pueden requerir dos pulsaciones. Muro de escudo tiene un tiempo de reutilización largo.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/shield-wall"
+  },
+  {
+    "id": "warrior-mouseover-taunt",
+    "name": "Provocar bajo el cursor",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "Tanque",
+      "Mouseover"
+    ],
+    "summary": "Provoca al enemigo bajo el cursor sin cambiar tu objetivo actual; si no hay unidad bajo el cursor, provoca a tu objetivo.",
+    "code": "#showtooltip Provocar\n/cast [@mouseover,harm,nodead][] Provocar",
+    "how": "Coloca el cursor sobre el enemigo que quieras provocar y pulsa. Si no tienes una unidad válida bajo el cursor, usa tu objetivo actual.",
+    "requirements": "Guerrero. Requiere Provocar.",
+    "limitations": "La unidad debe ser un enemigo vivo y estar dentro del alcance de Provocar.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/mouseover-taunt"
+  },
+  {
+    "id": "warrior-heroic-cleave",
+    "name": "Golpe heroico o Rajar",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "DPS",
+      "Amenaza"
+    ],
+    "summary": "Inicia el autoataque y encola Golpe heroico; mantén Mayús para encolar Rajar.",
+    "code": "#showtooltip\n/startattack\n/cast [mod:shift] Rajar; Golpe heroico",
+    "how": "Pulsa normalmente para encolar Golpe heroico en el siguiente golpe. Mantén Mayús para encolar Rajar cuando luches contra varios enemigos.",
+    "requirements": "Guerrero. Requiere Golpe heroico; Rajar requiere su aprendizaje.",
+    "limitations": "Son ataques que se encolan para el siguiente golpe automático. No sustituyen una habilidad instantánea del tiempo de reutilización global.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/heroic-strike-cleave"
+  },
+  {
+    "id": "warrior-whirlwind",
+    "name": "Torbellino",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "DPS",
+      "Área",
+      "Posturas"
+    ],
+    "summary": "Inicia el autoataque, cambia a Actitud rabiosa si hace falta e intenta lanzar Torbellino.",
+    "code": "#showtooltip Torbellino\n/startattack\n/cast [nostance:3] Actitud rabiosa; Torbellino",
+    "how": "Pulsa para cambiar a Actitud rabiosa si no estás en ella. Vuelve a pulsar para lanzar Torbellino.",
+    "requirements": "Guerrero. Requiere Actitud rabiosa y Torbellino.",
+    "limitations": "Puede requerir dos pulsaciones si empiezas en otra postura.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/whirlwind"
+  },
+  {
+    "id": "warrior-revenge-sunder",
+    "name": "Revancha o Rajar armadura",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "Tanque",
+      "Amenaza"
+    ],
+    "summary": "Inicia el autoataque, intenta lanzar Revancha y usa Rajar armadura si Revancha no está disponible.",
+    "code": "#showtooltip\n/startattack\n/cast Revancha\n/cast Rajar armadura",
+    "how": "Úsala como tecla de amenaza contra un objetivo. Cuando Revancha esté disponible se lanzará primero; si no, el juego intentará Rajar armadura.",
+    "requirements": "Guerrero. Requiere Revancha y Rajar armadura.",
+    "limitations": "Revancha requiere que se active tras bloquear, esquivar o parar y normalmente exige Actitud defensiva. El resultado depende de las condiciones de combate.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/revenge-or-sunder"
+  },
+  {
+    "id": "warrior-sunder-heroic",
+    "name": "Rajar armadura y Golpe heroico",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "Tanque",
+      "Amenaza"
+    ],
+    "summary": "Inicia el autoataque, aplica Rajar armadura y encola Golpe heroico para el siguiente golpe.",
+    "code": "#showtooltip Rajar armadura\n/startattack\n/cast Rajar armadura\n/cast Golpe heroico",
+    "how": "Pulsa cuando tengas ira suficiente para mantener la amenaza. Rajar armadura aplica reducción de armadura y Golpe heroico se encola para el siguiente golpe automático.",
+    "requirements": "Guerrero. Requiere Rajar armadura y Golpe heroico.",
+    "limitations": "Golpe heroico consume ira adicional en el siguiente golpe; vigila tu recurso para no quedarte sin ira para habilidades defensivas.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/sunder-heroic-strike"
+  },
+  {
+    "id": "warrior-death-wish-trinket",
+    "name": "Deseo de muerte y abalorio",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pve",
+    "tags": [
+      "DPS",
+      "Enfriamientos"
+    ],
+    "summary": "Activa Deseo de muerte y usa el abalorio de la ranura superior.",
+    "code": "#showtooltip Deseo de muerte\n/cast Deseo de muerte\n/use 13",
+    "how": "Pulsa durante tu ventana de daño para activar Deseo de muerte y usar el abalorio de la ranura 13.",
+    "requirements": "Guerrero. Requiere Deseo de muerte y un abalorio utilizable en la ranura superior.",
+    "limitations": "Cada habilidad u objeto conserva su propio tiempo de reutilización. No activa automáticamente el abalorio inferior.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/death-wish-trinket"
+  },
+  {
+    "id": "warrior-focus-interrupt",
+    "name": "Interrumpir al foco",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Interrupción",
+      "Foco"
+    ],
+    "summary": "Interrumpe al foco con Zurrar o Azote de escudo según tu postura; si no hay foco válido, usa el objetivo actual.",
+    "code": "#showtooltip\n/cast [@focus,harm,nodead,stance:3] Zurrar; [@focus,harm,nodead] Azote de escudo; [stance:3] Zurrar; Azote de escudo",
+    "how": "Establece un lanzador enemigo como foco. Usa esta macro para interrumpirlo sin perder tu objetivo principal.",
+    "requirements": "Guerrero. Requiere Zurrar y Azote de escudo; Azote de escudo necesita escudo equipado.",
+    "limitations": "Si el foco está vivo pero no puedes alcanzar al objetivo, la interrupción fallará. La postura y el escudo condicionan la habilidad.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/focus-interrupt"
+  },
+  {
+    "id": "warrior-retaliation",
+    "name": "Represalias",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Defensivo",
+      "Posturas"
+    ],
+    "summary": "Cambia a Actitud de batalla si es necesario y después activa Represalias.",
+    "code": "#showtooltip Represalias\n/cast [nostance:1] Actitud de batalla; Represalias",
+    "how": "Pulsa para cambiar a Actitud de batalla si hace falta y vuelve a pulsar para activar Represalias cuando estés bajo ataques cuerpo a cuerpo.",
+    "requirements": "Guerrero. Requiere Actitud de batalla y Represalias.",
+    "limitations": "Represalias tiene un tiempo de reutilización largo y su utilidad depende de recibir ataques cuerpo a cuerpo.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/retaliation"
+  },
+  {
+    "id": "warrior-disarm",
+    "name": "Desarmar",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Control",
+      "Foco"
+    ],
+    "summary": "Cambia a Actitud defensiva si hace falta y desarma al foco enemigo válido o a tu objetivo.",
+    "code": "#showtooltip Desarmar\n/cast [nostance:2] Actitud defensiva; [@focus,harm,nodead][] Desarmar",
+    "how": "Fija como foco al jugador cuerpo a cuerpo que quieras neutralizar. Pulsa para cambiar de postura si es necesario y vuelve a pulsar para desarmarlo.",
+    "requirements": "Guerrero. Requiere Actitud defensiva y Desarmar.",
+    "limitations": "Desarmar solo funciona contra objetivos susceptibles de ser desarmados. El cambio de postura puede requerir una segunda pulsación.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/disarm"
+  },
+  {
+    "id": "warrior-mouseover-intervene",
+    "name": "Intervenir bajo el cursor",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Ayuda",
+      "Mouseover"
+    ],
+    "summary": "Cambia a Actitud defensiva si hace falta e interviene al aliado bajo el cursor o a tu objetivo amistoso.",
+    "code": "#showtooltip Intervenir\n/cast [nostance:2] Actitud defensiva; [@mouseover,help,nodead][help] Intervenir",
+    "how": "Coloca el cursor sobre un compañero y pulsa para intervenir sobre él sin cambiar tu objetivo. Si no hay aliado bajo el cursor, usa tu objetivo amistoso.",
+    "requirements": "Guerrero. Requiere Actitud defensiva e Intervenir.",
+    "limitations": "El aliado debe estar vivo y dentro del alcance. Si necesitas cambiar de postura, puede requerir otra pulsación.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/mouseover-intervene"
+  },
+  {
+    "id": "warrior-spell-reflection",
+    "name": "Reflejo de hechizos",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Defensivo",
+      "Hechizos"
+    ],
+    "summary": "Sale de Actitud rabiosa hacia Actitud de batalla si es necesario y después activa Reflejo de hechizos.",
+    "code": "#showtooltip Reflejo de hechizos\n/cast [stance:3] Actitud de batalla; Reflejo de hechizos",
+    "how": "Pulsa cuando esperes un hechizo enemigo. Si estás en Actitud rabiosa, primero cambia a Actitud de batalla; vuelve a pulsar para reflejar.",
+    "requirements": "Guerrero. Requiere Reflejo de hechizos y un escudo equipado.",
+    "limitations": "La habilidad tiene requisitos de equipo y tiempo de reutilización. Comprueba que llevas escudo antes de usarla.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/spell-reflection"
+  },
+  {
+    "id": "warrior-shattering-throw",
+    "name": "Lanzamiento destrozador",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Antiinmunidad",
+      "Foco"
+    ],
+    "summary": "Cambia a Actitud de batalla si hace falta y lanza Lanzamiento destrozador al foco enemigo o a tu objetivo.",
+    "code": "#showtooltip Lanzamiento destrozador\n/cast [nostance:1] Actitud de batalla; [@focus,harm,nodead][] Lanzamiento destrozador",
+    "how": "Fija como foco a un enemigo protegido por una inmunidad. Pulsa para cambiar a Actitud de batalla si es necesario y vuelve a pulsar para lanzar la habilidad.",
+    "requirements": "Guerrero. Requiere Actitud de batalla y Lanzamiento destrozador.",
+    "limitations": "Tiene tiempo de lanzamiento y restricciones de uso. No elimina todos los efectos defensivos del juego.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/shattering-throw"
+  },
+  {
+    "id": "warrior-shield-defensive",
+    "name": "Escudo y Actitud defensiva",
+    "class": "warrior",
+    "className": "Guerrero",
+    "category": "pvp",
+    "tags": [
+      "JcJ",
+      "Defensivo",
+      "Equipo"
+    ],
+    "summary": "Equipa el arma de una mano y el escudo indicados y cambia a Actitud defensiva.",
+    "code": "#showtooltip Actitud defensiva\n/equipslot 16 <Arma de una mano>\n/equipslot 17 <Tu escudo>\n/cast [nostance:2] Actitud defensiva",
+    "how": "Sustituye los marcadores por los nombres exactos de tu arma y escudo. Pulsa para equiparlos y cambiar a Actitud defensiva cuando necesites sobrevivir.",
+    "requirements": "Guerrero. Debes tener el arma y el escudo en las bolsas y conocer Actitud defensiva.",
+    "limitations": "No se puede cambiar armadura durante el combate; el cambio de armas puede estar permitido según las reglas del servidor. Puede requerir otra pulsación para completar el cambio de postura.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/sword-and-board"
   }
 ]
