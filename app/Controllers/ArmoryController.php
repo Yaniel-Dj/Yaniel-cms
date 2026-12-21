@@ -21,7 +21,7 @@ final class ArmoryController
 
         $guid = max(0, (int) ($_GET['guid'] ?? 0));
         $tab = (string) ($_GET['tab'] ?? 'equipo');
-        if (!in_array($tab, ['equipo', 'stats', 'reputacion', 'monturas'], true)) {
+        if (!in_array($tab, ['equipo', 'stats', 'reputacion', 'monturas', 'mascotas'], true)) {
             $tab = 'equipo';
         }
 
@@ -31,6 +31,8 @@ final class ArmoryController
         $error = '';
         $mountCollection = ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
         $mountError = '';
+        $petCollection = ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
+        $petError = '';
 
         try {
             // Keep the search/list query independent from the selected character query.
@@ -46,6 +48,13 @@ final class ArmoryController
                         error_log('[armory:mounts] ' . $mountException->getMessage());
                         $mountError = 'No se pudo consultar la colección de monturas. Comprueba character_spell en la base de personajes.';
                     }
+                } elseif ($tab === 'mascotas') {
+                    try {
+                        $petCollection = $repository->findPetCollection($guid);
+                    } catch (Throwable $petException) {
+                        error_log('[armory:pets] ' . $petException->getMessage());
+                        $petError = 'No se pudo consultar la colección de mascotas. Comprueba character_spell en la base de personajes.';
+                    }
                 }
             }
         } catch (Throwable $exception) {
@@ -54,7 +63,7 @@ final class ArmoryController
         }
 
         $pageScripts = [];
-        if ($character !== null && $tab === 'monturas') {
+        if ($character !== null && in_array($tab, ['monturas', 'mascotas'], true)) {
             $pageScripts = ['/assets/js/armory-mounts.js'];
         } elseif ($character !== null && $tab === 'equipo') {
             $pageScripts = [
@@ -66,7 +75,7 @@ final class ArmoryController
         }
 
         $pageStylesheets = ['/assets/css/armory.css'];
-        if ($tab === 'monturas') {
+        if (in_array($tab, ['monturas', 'mascotas'], true)) {
             $pageStylesheets[] = '/assets/css/armory-mounts.css';
         }
 
@@ -82,6 +91,8 @@ final class ArmoryController
             'error' => $error,
             'mountCollection' => $mountCollection,
             'mountError' => $mountError,
+            'petCollection' => $petCollection,
+            'petError' => $petError,
         ]);
     }
 }
