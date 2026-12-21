@@ -1,6 +1,6 @@
 <?php
-use Yaniel\\Core\\Http;
-use Yaniel\\Support\\ArmoryPresenter;
+use Yaniel\Core\Http;
+use Yaniel\Support\ArmoryPresenter;
 
 $raceId = (int) ($character['race'] ?? 0);
 $honorIcon = in_array($raceId, [1, 3, 4, 7, 11], true)
