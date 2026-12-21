@@ -396,10 +396,9 @@ final class ArmoryCollectionMetadata
                     $chance = (float) ($source['chance'] ?? 0);
                     if ($chance > 0) $chanceValues[number_format($chance, 2, '.', '')] = number_format($chance, 2, '.', '') . '%';
                 }
-                $locations = array_merge($locations, self::npcLocations($source['npc_id']));
+                $locations = array_merge($locations, array_values($sources['npc_locations'][(int) $source['npc_id']] ?? []));
             }
             foreach ($sources['gameobject'][$itemId] ?? [] as $source) {
-                $lootNames[(string) $source['object_name']] = (string) $source['object_name'];
                 $gameObjectNames[(string) $source['object_name']] = (string) $source['object_name'];
                 $locations = array_merge($locations, array_values($sources['object_locations'][(int) $source['object_id']] ?? []));
                 if ((int) ($source['reference_id'] ?? 0) === 0 && (int) ($source['group_id'] ?? 0) === 0) {
@@ -421,7 +420,7 @@ final class ArmoryCollectionMetadata
             elseif ($requiredSkill > 0 && $requiredSkill !== 762) $entry['source_type'] = 'crafted';
         }
         if (empty($entry['source_name'])) {
-            $names = $vendorNames ?: ($lootNames ?: ($questNames ?: $gameObjectNames));
+            $names = $vendorNames ?: ($lootNames ?: ($gameObjectNames ?: $questNames));
             $entry['source_name'] = implode(', ', array_slice(array_values($names), 0, 5));
         }
         if (empty($entry['drop_chance']) && $chanceValues) {
@@ -433,7 +432,7 @@ final class ArmoryCollectionMetadata
 
         if (empty($entry['location']) && $locations) {
             $entry['location'] = implode('; ', array_slice(array_unique($locations), 0, 3));
-        } elseif (empty($entry['location']) && $lootNames && !$questNames) {
+        } elseif (empty($entry['location']) && ($lootNames || $gameObjectNames) && !$questNames) {
             $entry['location'] = 'Consulta la ubicación del NPC o jefe indicado.';
         }
 
