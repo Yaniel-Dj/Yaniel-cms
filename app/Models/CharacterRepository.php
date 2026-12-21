@@ -187,8 +187,10 @@ final class CharacterRepository
                 return [];
             }
             $type = $slot === 0 ? 2 : ($slot === 1 ? 3 : 5);
-            $seasonGames = isset($memberColumns['seasongames']) ? 'atm.' . $memberColumns['seasongames'] : '0';
-            $seasonWins = isset($memberColumns['seasonwins']) ? 'atm.' . $memberColumns['seasonwins'] : '0';
+            $seasonGamesColumn = $memberColumns['seasongames'] ?? null;
+            $seasonGames = $seasonGamesColumn !== null && preg_match('/^[A-Za-z0-9_]+$/', $seasonGamesColumn) ? 'atm.' . $seasonGamesColumn : '0';
+            $seasonWinsColumn = $memberColumns['seasonwins'] ?? null;
+            $seasonWins = $seasonWinsColumn !== null && preg_match('/^[A-Za-z0-9_]+$/', $seasonWinsColumn) ? 'atm.' . $seasonWinsColumn : '0';
             $stmt = $pdo->prepare(
                 'SELECT c.guid,c.name,c.level,c.race,c.class,c.gender,c.online,
                         atm.personalRating AS arenaRating,
