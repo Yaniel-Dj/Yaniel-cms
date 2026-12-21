@@ -33,6 +33,10 @@ jobs:
         run: |
           php tests/armory-mounts.php
           php tests/armory-pets.php
+      - name: Verify WotLK talent calculator layout and data
+        run: |
+          php tests/talent-calculator.php
+          node --check assets/js/talent-calculator.js
       - name: Verify advanced guild profiles
         run: |
           php tests/guild-directory.php
