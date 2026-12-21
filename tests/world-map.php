@@ -44,7 +44,7 @@ $checks = [
     'continent_counters_use_controller_keys' => str_contains($controller, "'Reinos del Este' => 0")
         && str_contains($controller, "'Terrallende' => 0")
         && str_contains($controller, "'Rasganorte' => 0")
-        && str_contains($view, "$counts[$name] ?? 0"),
+        && str_contains($view, '$counts[$name] ?? 0'),
     'live_refresh_updates_all_statistics_and_directory' => str_contains($js, "querySelector('.world-map-stats')")
         && str_contains($js, "querySelector('.world-map-faction-summary')")
         && str_contains($js, "querySelector('.world-map-directory')")
