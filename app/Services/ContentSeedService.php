@@ -15,7 +15,7 @@ final class ContentSeedService
         if (is_file($marker)) return;
 
         $completed = true;
-        foreach (['noticias_es.json','noticias_en.json','reglas_es.json','reglas_en.json','guias_es.json','guias_en.json'] as $filename) {
+        foreach (['noticias_es.json','reglas_es.json','guias_es.json'] as $filename) {
             $source = $seedDirectory . '/' . $filename;
             $destination = $contentDirectory . '/' . $filename;
             $needsSeed = !is_file($destination);

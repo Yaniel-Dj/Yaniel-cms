@@ -2,12 +2,11 @@
 use Yaniel\Core\{Csrf, Http, Translator};
 
 $tabs = [
-    'personajes' => '👥 ' . Translator::t('my_characters'),
-    'password' => '🔑 ' . Translator::t('change_password'),
-    'historial' => '📜 ' . Translator::t('purchase_history'),
-    'canjear' => '🎁 ' . Translator::t('redeem_code'),
-    'rifa' => '🎟️ ' . Translator::t('current_raffle'),
+    'inicio' => 'Panel', 'perfil' => 'Perfil', 'seguridad' => 'Seguridad',
+    'personajes' => 'Personajes', 'historial' => 'Historial',
+    'canjear' => 'Canjear código', 'rifa' => 'Rifa',
 ];
+$accountJoinedTime = $accountJoined !== '' ? strtotime($accountJoined) : false;
 $goldPerCopper = 10000;
 $races = [1 => 'Humano', 2 => 'Orco', 3 => 'Enano', 4 => 'Elfo de la Noche', 5 => 'No-Muerto', 6 => 'Tauren', 7 => 'Gnomo', 8 => 'Trol', 10 => 'Elfo de Sangre', 11 => 'Draenei'];
 $classes = [1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro', 5 => 'Sacerdote', 6 => 'Caballero de la Muerte', 7 => 'Chamán', 8 => 'Mago', 9 => 'Brujo', 11 => 'Druida'];
@@ -15,20 +14,59 @@ $passwordMinLength = 6;
 $passwordMaxLength = 16;
 ?>
 
-<div class="account-page">
-    <header class="account-heading">
-        <h1>👤 <?= Http::escape(Translator::t('my_account')) ?></h1>
-        <p><?= Http::escape(Translator::t('my_account_subtitle')) ?></p>
-    </header>
-
-    <nav class="cuenta-tabs" aria-label="Secciones de mi cuenta">
-        <?php foreach ($tabs as $tabKey => $tabLabel): ?>
-            <a href="/cuenta?tab=<?= Http::escape($tabKey) ?>"
-               class="cuenta-tab<?= $activeTab === $tabKey ? ' active' : '' ?>"
-               <?= $activeTab === $tabKey ? 'aria-current="page"' : '' ?>><?= $tabLabel ?></a>
-        <?php endforeach; ?>
-    </nav>
-
+<div class="account-page account-dashboard">
+    <header class="account-heading"><div><span class="account-eyebrow">YANIEL REALM · CENTRO DE JUGADOR</span><h1>Mi cuenta</h1><p>Administra tu perfil, tus personajes y los servicios del reino.</p></div></header>
+    <div class="account-layout">
+        <aside class="account-sidebar">
+            <div class="account-sidebar-label">MI ESPACIO</div>
+            <nav class="account-side-nav" aria-label="Secciones de mi cuenta">
+                <?php foreach ($tabs as $tabKey => $tabLabel): ?>
+                    <?php $isActiveTab = $activeTab === $tabKey || ($tabKey === 'seguridad' && $activeTab === 'password'); ?>
+                    <a href="/cuenta?tab=<?= Http::escape($tabKey) ?>" class="account-side-link<?= $isActiveTab ? ' active' : '' ?>" <?= $isActiveTab ? 'aria-current="page"' : '' ?>>
+                        <span class="account-side-icon" aria-hidden="true"><?= ['inicio'=>'▦','perfil'=>'◈','seguridad'=>'♜','personajes'=>'⚔','historial'=>'▤','canjear'=>'✧','rifa'=>'🎟'][$tabKey] ?></span><span><?= Http::escape($tabLabel) ?></span>
+                        <?php if ($isActiveTab): ?><span class="account-side-current"></span><?php endif; ?>
+                    </a>
+                <?php endforeach; ?>
+            </nav>
+            <div class="account-sidebar-divider"></div><div class="account-sidebar-label">MUNDO DE AZEROTH</div>
+            <a class="account-side-link" href="/profesiones"><span class="account-side-icon">⚒</span><span>Profesiones</span><span class="account-side-arrow">↗</span></a>
+            <a class="account-side-link" href="/armeria"><span class="account-side-icon">♜</span><span>Armería</span><span class="account-side-arrow">↗</span></a>
+            <a class="account-side-link" href="/tienda"><span class="account-side-icon">◇</span><span>Tienda</span><span class="account-side-arrow">↗</span></a>
+            <div class="account-sidebar-foot">Tu aventura continúa.</div>
+        </aside>
+        <div class="account-main">
+            <?php if ($activeTab === 'perfil'): ?>
+            <section class="account-profile-hero panel" aria-label="Perfil de jugador">
+                <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo" id="yaniel-profile-avatar-wrap">
+                    <?php if (!empty($avatarUrl)): ?><img id="yaniel-profile-avatar-img" width="128" height="128" src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) $displayName, 0, 1)) ?></span><?php endif; ?>
+                </div></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
+                <div class="account-profile-copy"><span class="account-eyebrow">PERFIL DEL JUGADOR</span><h2><?= Http::escape($displayName) ?></h2>
+                    <p>Esta es tu foto de perfil. Puedes subir una imagen nueva cuando quieras.</p>
+                    <div class="account-profile-actions">
+                        <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
+                            <?= Csrf::field() ?><input type="hidden" name="avatar_action" value="upload">
+                            <label class="account-file-button"><?= !empty($avatarUrl) ? "Cambiar foto" : "Añadir foto" ?><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+                            <button class="button button-gold" type="submit">Guardar foto</button>
+                        </form>
+                        <?php if (!empty($avatarUrl)): ?><form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');"><?= Csrf::field() ?><input type="hidden" name="avatar_action" value="delete"><button class="button button-danger" type="submit">Eliminar</button></form><?php endif; ?>
+                    </div><small class="account-upload-hint">JPG, PNG, WEBP o GIF · Máximo 5 MB · Se guarda en tu servidor.</small>
+                </div>
+            </section>
+            <?php endif; ?>
+            <section class="seccion-cuenta<?= $activeTab === 'inicio' ? ' activa' : '' ?>" id="inicio">
+                <div class="account-welcome-panel"><div><span class="account-eyebrow">PANEL DE JUGADOR</span><h2>Bienvenido, <?= Http::escape($displayName) ?></h2><p>Este es el resumen de tu cuenta de Yaniel. Desde el menú puedes administrar el perfil, la seguridad y tus personajes.</p></div><div class="account-welcome-mark">✦</div></div>
+                <div class="account-overview-grid">
+                    <article><small>Usuario de juego</small><strong><?= Http::escape(\Yaniel\Core\Auth::username()) ?></strong></article>
+                    <article><small>ID de cuenta</small><strong>#<?= (int) $accountId ?></strong></article>
+                    <article><small>Fecha de registro</small><strong><?= $accountJoinedTime !== false ? date('d/m/Y', $accountJoinedTime) : 'No disponible' ?></strong></article>
+                </div>
+                <div class="account-shortcuts">
+                    <a href="/cuenta?tab=personajes"><strong><?= count($characters) ?></strong><span>Personajes</span></a>
+                    <a href="/cuenta?tab=seguridad"><strong>♜</strong><span>Seguridad</span></a>
+                    <a href="/profesiones"><strong>⚒</strong><span>Profesiones</span></a>
+                    <a href="/cuenta?tab=historial"><strong><?= count($purchases) ?></strong><span>Compras recientes</span></a>
+                </div>
+            </section>
     <!-- 1. MIS PERSONAJES -->
     <section class="seccion-cuenta<?= $activeTab === 'personajes' ? ' activa' : '' ?>" id="personajes">
         <?php if (empty($characters)): ?>
@@ -52,11 +90,56 @@ $passwordMaxLength = 16;
         <?php endif; ?>
     </section>
 
+    <!-- Seguridad y actividad de la cuenta. -->
+    <section class="seccion-cuenta<?= $activeTab === 'seguridad' ? ' activa' : '' ?>" id="seguridad">
+        <div class="account-section-heading">
+            <div><span class="account-eyebrow">PROTECCIÓN DE LA CUENTA</span><h2>Seguridad</h2><p>Consulta la actividad reciente y administra la contraseña de tu cuenta.</p></div>
+        </div>
+        <article class="account-security-card account-security-password">
+            <div class="account-security-icon">♜</div>
+            <div class="account-security-copy"><strong>Contraseña de juego</strong><span>El cambio de contraseña de Yaniel mantiene el coste de 500 de oro.</span></div>
+            <a class="button button-gold" href="/cuenta?tab=password">Cambiar contraseña</a>
+        </article>
+        <section class="account-security-activity panel">
+            <div class="account-section-heading"><div><span class="account-eyebrow">SEGUIMIENTO</span><h2>Actividad de seguridad</h2><p>Últimos accesos y cambios realizados en tu cuenta.</p></div></div>
+            <?php if (empty($securityLogs)): ?>
+                <div class="empty">Todavía no hay actividad registrada.</div>
+            <?php else: ?>
+                <div class="account-security-table-wrap">
+                    <table class="account-security-table">
+                        <thead><tr><th>Fecha</th><th>Estado</th><th>Actividad</th><th>Dirección IP</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($securityLogs as $securityLog): ?>
+                            <?php if (($securityLog['event'] ?? '') === 'email_change') continue; ?>
+                            <?php
+                                $securityDate = !empty($securityLog['created_at']) ? strtotime((string) $securityLog['created_at']) : false;
+                                $securityEvents = [
+                                    'login' => 'Inicio de sesión',
+                                    'logout' => 'Cierre de sesión',
+                                    'password_change' => 'Cambio de contraseña',
+                                    'profile_update' => 'Actualización del perfil',
+                                ];
+                                $securityStatusOk = ($securityLog['status'] ?? '') === 'success';
+                            ?>
+                            <tr>
+                                <td><?= $securityDate !== false ? date('d/m/Y H:i', $securityDate) : '—' ?></td>
+                                <td><span class="account-log-status<?= $securityStatusOk ? ' ok' : ' failed' ?>"><?= $securityStatusOk ? 'Correcto' : 'Fallido' ?></span></td>
+                                <td><strong><?= Http::escape($securityEvents[$securityLog['event'] ?? ''] ?? 'Actividad de cuenta') ?></strong><small><?= Http::escape($securityLog['message'] ?? '') ?></small></td>
+                                <td><?= Http::escape($securityLog['ip'] ?? '') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </section>
+    </section>
+
     <!-- 2. CAMBIAR CONTRASEÑA -->
     <section class="seccion-cuenta<?= $activeTab === 'password' ? ' activa' : '' ?>" id="password">
-        <p class="account-note">
-            El coste para cambiar la contraseña es de <strong>500 de oro</strong> (se descuenta del personaje que elijas).
-        </p>
+        <div class="account-section-heading"><div><span class="account-eyebrow">SEGURIDAD DEL REINO</span><h2>Cambiar contraseña</h2><p>El coste se descuenta del personaje que elijas.</p></div></div>
+        <p class="account-note">El coste para cambiar la contraseña es de <strong>500 de oro</strong> (se descuenta del personaje que elijas).</p>
+        <p class="account-back-link"><a href="/cuenta?tab=seguridad">← Volver a Seguridad</a></p>
         <?php if (empty($characters)): ?>
             <div class="empty">No tienes personajes.</div>
         <?php else: ?>
@@ -202,4 +285,6 @@ $passwordMaxLength = 16;
     </section>
 
 
+        </div>
+    </div>
 </div>

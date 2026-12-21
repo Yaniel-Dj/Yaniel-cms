@@ -56,3 +56,547 @@
     .rifa-card-cuenta { padding:18px 14px; }
     .account-form button { width:100%; }
 }
+
+
+/* Foto de perfil */
+.account-profile{display:flex;align-items:center;gap:18px;margin:0 0 24px;padding:18px;border-color:rgba(231,189,84,.28)}
+.account-profile-preview{width:88px;height:88px;flex:0 0 88px;display:grid;place-items:center;overflow:hidden;border:2px solid var(--gold);border-radius:50%;background:#081321;color:var(--gold);font-size:34px;font-weight:900}
+.account-profile-preview img{width:100%;height:100%;object-fit:cover}
+.account-profile-copy{min-width:0;flex:1}
+.account-profile-copy h2{margin:0 0 4px;color:var(--gold);font-size:18px}
+.account-profile-copy p{margin:0 0 12px;font-size:12px}
+.account-avatar-form,.account-avatar-delete{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.account-avatar-form input[type=file]{max-width:100%;font-size:12px;color:var(--muted)}
+.header-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;object-fit:cover;border:1px solid var(--gold);background:#081321}
+.header-avatar-fallback{display:inline-grid;place-items:center;color:var(--gold);font-size:13px;font-weight:900}
+@media(max-width:620px){.account-profile{align-items:flex-start;flex-direction:column}.account-avatar-form{align-items:stretch}.account-avatar-form .button,.account-avatar-delete .button{width:100%}}
+
+
+/* Dashboard de cuenta: panel lateral, identidad del jugador y selección de marcos. */
+.account-dashboard{max-width:1240px;margin:0 auto}
+.account-dashboard .account-heading{text-align:left;margin:0 0 22px;padding:8px 2px}
+.account-eyebrow{display:block;color:#c5a45b;font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:7px}
+.account-dashboard .account-heading h1{font-size:30px;letter-spacing:.4px}
+.account-layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px;align-items:start}
+.account-sidebar{position:sticky;top:18px;padding:18px 12px;background:linear-gradient(160deg,rgba(10,24,43,.97),rgba(4,11,22,.97));border:1px solid rgba(212,175,55,.22);border-radius:13px;min-height:480px;box-shadow:0 12px 35px rgba(0,0,0,.18)}
+.account-sidebar-label{padding:3px 10px 10px;color:#71839c;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.account-side-nav{display:grid;gap:4px}
+.account-side-link{position:relative;display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:8px;color:#aebed2;text-decoration:none;font-size:12px;font-weight:650;transition:background .18s,color .18s}
+.account-side-link:hover,.account-side-link.active{background:linear-gradient(90deg,rgba(205,164,75,.17),rgba(205,164,75,.045));color:#f2d58c}
+.account-side-link.active:before{content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:3px;background:#d9b45d;border-radius:0 3px 3px 0}
+.account-side-icon{width:21px;text-align:center;color:#d8b45d;font-size:16px}
+.account-side-current{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#e8c66e;box-shadow:0 0 9px #d5a94b}
+.account-sidebar-divider{height:1px;background:rgba(212,175,55,.16);margin:17px 7px}
+.account-side-arrow{margin-left:auto;color:#687b92}
+.account-sidebar-foot{margin:35px 10px 0;padding-top:14px;border-top:1px solid rgba(212,175,55,.12);color:#71839c;font-size:10px}
+.account-main{min-width:0;display:grid;gap:17px}
+.account-profile-hero{display:flex;align-items:center;gap:23px;padding:22px;border-color:rgba(212,175,55,.32);background:radial-gradient(ellipse at 12% 50%,rgba(130,91,30,.14),transparent 42%),linear-gradient(120deg,rgba(10,24,43,.96),rgba(5,13,25,.96))}
+.account-profile-art{width:140px;flex:0 0 140px;display:grid;justify-items:center;gap:12px}
+.account-avatar-stage{position:relative;width:112px;height:112px;display:grid;place-items:center}
+.account-avatar-photo{width:76px;height:76px;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#071321;border:2px solid rgba(218,181,91,.55);color:#e6c36b;font-size:30px;font-weight:900}
+.account-avatar-photo img{width:100%;height:100%;object-fit:cover}
+.account-avatar-frame-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.account-profile-status{display:flex;align-items:center;gap:6px;color:#9bb6a2;font-size:10px}
+.account-profile-status i{width:6px;height:6px;border-radius:50%;background:#61c783;box-shadow:0 0 8px rgba(97,199,131,.6)}
+.account-profile-copy{min-width:0;flex:1}
+.account-profile-copy h2{margin:0 0 6px;color:#f1d38a;font-size:24px}
+.account-profile-copy>p{max-width:590px;margin:0 0 13px;color:#9fb0c5;font-size:12px;line-height:1.65}
+.account-profile-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.account-profile-actions form{margin:0}
+.account-avatar-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.account-file-button{position:relative;display:inline-flex;align-items:center;padding:9px 13px;border:1px solid rgba(212,175,55,.38);border-radius:7px;color:#e5c77f;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden}
+.account-file-button input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.account-upload-hint{display:block;margin-top:9px;color:#71839c;font-size:10px}
+.account-frame-panel{padding:19px;border-color:rgba(212,175,55,.22)}
+.account-section-heading h2{margin:0 0 5px;color:#f0d28a;font-size:18px}
+.account-section-heading p{margin:0 0 16px;color:#91a4bd;font-size:11px}
+.account-frame-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:15px}
+.account-frame-option{position:relative;display:grid;justify-items:center;gap:6px;padding:10px 5px 9px;border:1px solid rgba(157,177,202,.16);border-radius:9px;background:rgba(1,8,18,.38);cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.account-frame-option:hover{transform:translateY(-2px);border-color:rgba(221,183,96,.5)}
+.account-frame-option.selected{border-color:#d7b45f;background:rgba(205,164,75,.11);box-shadow:inset 0 0 0 1px rgba(215,180,95,.12)}
+.account-frame-option input{position:absolute;opacity:0;pointer-events:none}
+.account-frame-thumb{position:relative;width:58px;height:58px;display:grid;place-items:center}
+.account-frame-thumb:before{content:"";position:absolute;width:39px;height:39px;border-radius:50%;background:linear-gradient(145deg,#52647a,#14253b);border:1px solid rgba(255,255,255,.16)}
+.account-frame-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.account-frame-name{color:#b9c5d4;font-size:10px;font-weight:700;text-align:center}
+.account-frame-check{display:none;position:absolute;right:5px;top:5px;width:15px;height:15px;border-radius:50%;background:#d7b45f;color:#172033;font-size:10px;text-align:center;line-height:15px;font-weight:900}
+.account-frame-option.selected .account-frame-check{display:block}
+.account-frame-form>.button{font-size:11px}
+.account-welcome-panel{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px;border:1px solid rgba(212,175,55,.2);border-radius:11px;background:linear-gradient(110deg,rgba(13,30,51,.92),rgba(7,16,30,.92))}
+.account-welcome-panel h2{margin:0 0 6px;color:#e8ca83;font-size:18px}
+.account-welcome-panel p{margin:0;color:#94a8c1;font-size:11px;line-height:1.6}
+.account-welcome-mark{color:rgba(218,181,91,.45);font-size:42px}
+.account-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.account-shortcuts a{display:grid;gap:5px;padding:15px;border:1px solid rgba(212,175,55,.19);border-radius:9px;background:rgba(5,15,29,.72);text-decoration:none}
+.account-shortcuts strong{color:#e5c36e;font-size:20px}
+.account-shortcuts span{color:#9aacc2;font-size:10px}
+.account-hidden-tabs{display:none}
+.account-dashboard .seccion-cuenta.activa{padding:17px;border:1px solid rgba(212,175,55,.18);border-radius:10px;background:rgba(5,14,27,.55)}
+.header-avatar-frame{position:relative;width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center}
+.header-avatar-inner{width:25px;height:25px;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#081321;border:1px solid rgba(218,181,91,.6)}
+.header-avatar-inner img{width:100%;height:100%;object-fit:cover}
+.header-avatar-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.header-avatar-fallback{color:#e6c36b;font-size:12px;font-weight:900}
+@media(max-width:900px){.account-layout{grid-template-columns:185px minmax(0,1fr)}.account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.account-layout{grid-template-columns:1fr}.account-sidebar{position:static;min-height:0;padding:12px}.account-sidebar-label,.account-sidebar-divider,.account-sidebar-foot,.account-sidebar>a.account-side-link{display:none}.account-side-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}.account-side-link{flex:0 0 auto;padding:9px 10px;font-size:10px}.account-side-link.active:before{left:5px;right:5px;top:auto;bottom:0;width:auto;height:2px}.account-side-current{display:none}.account-profile-hero{align-items:flex-start;gap:14px;padding:15px}.account-profile-art{width:95px;flex-basis:95px}.account-avatar-stage{width:88px;height:88px}.account-avatar-photo{width:59px;height:59px}.account-profile-copy h2{font-size:19px}.account-profile-copy>p{font-size:11px}.account-avatar-form{align-items:stretch}.account-profile-actions .button{padding:9px 10px}.account-frame-panel{padding:14px}.account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.account-frame-thumb{width:51px;height:51px}.account-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.account-dashboard .account-heading h1{font-size:25px}}
+
+
+/* Ajustes de usabilidad: selector de marcos más compacto y vista previa del avatar. */
+.account-frame-panel { padding:16px; }
+.account-frame-options {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(82px,1fr));
+    gap:8px;
+    align-items:start;
+    margin-bottom:12px;
+}
+.account-frame-option {
+    min-height:82px;
+    padding:7px 4px 6px;
+    gap:4px;
+    border-radius:8px;
+}
+.account-frame-thumb { width:42px; height:42px; }
+.account-frame-thumb:before { width:29px; height:29px; }
+.account-frame-name { font-size:9px; line-height:1.2; }
+.account-frame-check {
+    right:4px;
+    top:4px;
+    width:13px;
+    height:13px;
+    line-height:13px;
+    font-size:9px;
+}
+.account-frame-option:focus-within {
+    outline:2px solid rgba(231,189,84,.75);
+    outline-offset:2px;
+}
+.account-avatar-preview-note {
+    display:block;
+    flex-basis:100%;
+    margin-top:5px;
+    color:#9db4d8;
+    font-size:10px;
+    line-height:1.5;
+}
+@media(max-width:650px) {
+    .account-frame-options {
+        grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
+        gap:6px;
+    }
+    .account-frame-option { min-height:75px; }
+    .account-frame-thumb { width:38px; height:38px; }
+    .account-frame-thumb:before { width:26px; height:26px; }
+}
+
+
+/* Ajuste definitivo del selector de marcos y del editor de perfil (inspirado en BlizzCMS). */
+.account-frame-panel{padding:14px!important}
+.account-frame-options{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:7px!important;
+  align-items:start;
+}
+.account-frame-option{
+  width:100%!important;
+  min-width:0!important;
+  min-height:62px!important;
+  padding:6px 3px!important;
+  gap:3px!important;
+  overflow:hidden!important;
+}
+.account-frame-thumb{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+}
+.account-frame-thumb:before{
+  width:21px!important;
+  height:21px!important;
+}
+.account-frame-thumb img{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:30px!important;
+  height:30px!important;
+  max-width:30px!important;
+  max-height:30px!important;
+  object-fit:contain!important;
+}
+.account-frame-name{font-size:9px!important;line-height:1.15!important}
+.account-frame-check{right:2px!important;top:2px!important}
+.account-avatar-photo{position:relative;flex:0 0 76px}
+.account-avatar-photo img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+}
+.account-file-button{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:38px;
+  padding:8px 13px;
+  border:1px solid rgba(212,175,55,.45);
+  border-radius:8px;
+  background:rgba(212,175,55,.1);
+  color:#f1d38a;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+.account-file-button input[type=file]{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+.account-avatar-preview-note{flex-basis:100%;margin-top:5px}
+@media(max-width:900px){
+  .account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:650px){
+  .account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .account-frame-option{min-height:58px!important}
+  .account-frame-thumb,.account-frame-thumb img{width:27px!important;height:27px!important;max-width:27px!important;max-height:27px!important}
+  .account-frame-thumb:before{width:19px!important;height:19px!important}
+}
+
+
+/* Composición de avatar y marco: la foto queda centrada debajo del SVG transparente. */
+.account-avatar-stage{
+  position:relative!important;
+  isolation:isolate;
+  display:block!important;
+  width:112px!important;
+  height:112px!important;
+  flex:0 0 112px;
+}
+.account-avatar-photo{
+  position:absolute!important;
+  z-index:1!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:76px!important;
+  height:76px!important;
+  min-width:76px!important;
+  min-height:76px!important;
+  padding:0!important;
+  margin:0!important;
+  border:2px solid rgba(218,181,91,.55)!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  background:#071321!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.account-avatar-photo img{
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  border:0!important;
+  border-radius:50%!important;
+}
+.account-avatar-photo>span{
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  color:#e6c36b;
+  font-size:30px;
+  font-weight:900;
+}
+.account-avatar-frame-art{
+  position:absolute!important;
+  z-index:2!important;
+  inset:0!important;
+  display:block!important;
+  width:112px!important;
+  height:112px!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  pointer-events:none!important;
+}
+.account-frame-options{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:6px!important;
+}
+.account-frame-option{
+  min-height:60px!important;
+  padding:5px 3px!important;
+  overflow:hidden!important;
+}
+.account-frame-thumb,
+.account-frame-thumb img{
+  width:30px!important;
+  height:30px!important;
+  max-width:30px!important;
+  max-height:30px!important;
+}
+.account-frame-thumb:before{width:20px!important;height:20px!important}
+.account-frame-thumb img{display:block!important;object-fit:contain!important}
+.account-overview-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:15px 0;
+}
+.account-overview-grid article,
+.account-readonly-grid>div{
+  min-width:0;
+  display:grid;
+  gap:5px;
+  padding:13px;
+  border:1px solid rgba(212,175,55,.17);
+  border-radius:9px;
+  background:rgba(1,8,18,.3);
+}
+.account-overview-grid small,
+.account-readonly-grid small{color:#8194ad;font-size:10px}
+.account-overview-grid strong,
+.account-readonly-grid strong{color:#e8ca83;font-size:12px;overflow-wrap:anywhere}
+.account-profile-details{padding:18px;border-color:rgba(212,175,55,.2)}
+.account-details-form{max-width:560px}
+.account-details-form input,
+.account-email-form input{
+  width:100%;
+  min-width:0;
+  padding:11px 12px;
+  border:1px solid rgba(160,180,210,.2);
+  border-radius:9px;
+  background:#081321;
+  color:#e9edf4;
+  font:inherit;
+}
+.account-readonly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:6px 0 12px}
+.account-security-card{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px;
+  border:1px solid rgba(212,175,55,.2);
+  border-radius:10px;
+  background:rgba(4,12,23,.55);
+  margin:12px 0;
+}
+.account-security-icon{
+  width:40px;height:40px;flex:0 0 40px;
+  display:grid;place-items:center;
+  border-radius:9px;
+  background:rgba(212,175,55,.12);
+  color:#e7bd54;
+  font-size:20px;
+}
+.account-security-copy{display:grid;gap:3px;flex:1;min-width:0}
+.account-security-copy strong{color:#f0d28a;font-size:13px}
+.account-security-copy span{color:#9aacc2;font-size:11px;overflow-wrap:anywhere}
+.account-email-form{max-width:520px;margin:12px 0 20px}
+.account-security-password{flex-wrap:wrap}
+.account-security-note,.account-back-link{color:#91a4bd;font-size:11px}
+.account-back-link a{color:#e7bd54}
+.header-avatar-frame{position:relative;isolation:isolate}
+.header-avatar-inner{position:relative;z-index:1}
+.header-avatar-inner img{display:block;width:100%;height:100%;object-fit:cover}
+.header-avatar-art{z-index:2;display:block}
+@media(max-width:900px){
+  .account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:650px){
+  .account-overview-grid{grid-template-columns:1fr 1fr}
+  .account-readonly-grid{grid-template-columns:1fr}
+  .account-profile-hero{align-items:flex-start}
+  .account-profile-art{flex-basis:112px;width:112px}
+  .account-avatar-stage{width:112px!important;height:112px!important}
+  .account-frame-options{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .account-security-card .button{width:100%}
+}
+
+/* Actividad de seguridad del panel de cuenta. */
+.account-security-activity{margin-top:16px;padding:17px;border-color:rgba(212,175,55,.2)}
+.account-security-table-wrap{width:100%;overflow-x:auto;border:1px solid rgba(212,175,55,.13);border-radius:9px}
+.account-security-table{width:100%;min-width:580px;border-collapse:collapse}
+.account-security-table th{padding:10px 12px;color:#e5c36e;background:rgba(212,175,55,.08);font-size:9px;text-align:left;white-space:nowrap}
+.account-security-table td{padding:10px 12px;border-top:1px solid rgba(255,255,255,.055);color:#bfcbda;font-size:11px;vertical-align:middle}
+.account-security-table td strong,.account-security-table td small{display:block}
+.account-security-table td small{margin-top:2px;color:#7f91a9;font-size:9px}
+.account-log-status{display:inline-block;padding:3px 7px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap}
+.account-log-status.ok{color:#8ce0b1;background:rgba(84,195,139,.12)}
+.account-log-status.failed{color:#ffc1c5;background:rgba(212,91,96,.15)}
+.account-details-form>select{width:100%;min-width:0;padding:11px 12px;border:1px solid rgba(160,180,210,.2);border-radius:9px;background:#081321;color:#e9edf4;font:inherit}
+.account-readonly-grid a{color:#e7bd54}
+@media(max-width:650px){.account-security-activity{padding:12px}.account-security-table{min-width:540px}}
+
+/* Navegación de cuenta en botones claros y separados. */
+.account-side-nav{display:grid;gap:8px}
+.account-side-link{
+  min-height:46px;
+  padding:8px 11px;
+  border:1px solid rgba(151,174,205,.14);
+  border-radius:11px;
+  background:linear-gradient(135deg,rgba(17,34,55,.82),rgba(7,17,31,.82));
+  box-shadow:0 5px 14px rgba(0,0,0,.12);
+}
+.account-side-link:hover{
+  border-color:rgba(222,185,99,.48);
+  background:linear-gradient(135deg,rgba(42,43,39,.9),rgba(12,25,42,.95));
+}
+.account-side-link.active{
+  border-color:rgba(222,185,99,.7);
+  background:linear-gradient(110deg,rgba(195,151,62,.2),rgba(14,29,47,.96));
+  box-shadow:inset 0 0 0 1px rgba(222,185,99,.09),0 7px 17px rgba(0,0,0,.16);
+}
+.account-side-link.active:before{display:none}
+.account-side-icon{
+  width:31px;height:31px;flex:0 0 31px;
+  display:grid;place-items:center;
+  border:1px solid rgba(222,185,99,.19);
+  border-radius:9px;
+  background:rgba(222,185,99,.09);
+  color:#e7c675;
+  font-size:15px;
+}
+.account-side-link.active .account-side-icon{
+  border-color:rgba(222,185,99,.42);
+  background:rgba(222,185,99,.17);
+  color:#ffe3a0;
+}
+.account-side-current{
+  width:7px;height:7px;flex:0 0 7px;
+  margin-left:auto;border-radius:50%;
+  background:#e7c675;
+  box-shadow:0 0 9px rgba(231,198,117,.65);
+}
+
+/* Avatar circular, sin superposición de marcos. */
+.account-profile-art{width:148px;flex:0 0 148px;display:flex;flex-direction:column;align-items:center}
+.account-avatar-stage{
+  width:132px!important;height:132px!important;flex:0 0 132px!important;
+  display:grid!important;place-items:center!important;
+}
+.account-avatar-photo{
+  position:relative!important;left:auto!important;top:auto!important;
+  transform:none!important;z-index:1!important;
+  width:124px!important;height:124px!important;
+  min-width:124px!important;min-height:124px!important;
+  border:3px solid rgba(222,185,99,.78)!important;
+  border-radius:50%!important;
+  box-shadow:0 0 0 4px rgba(222,185,99,.09),0 10px 28px rgba(0,0,0,.34),0 0 24px rgba(222,185,99,.12)!important;
+}
+.account-avatar-photo img{
+  width:100%!important;height:100%!important;
+  border-radius:50%!important;object-fit:cover!important;
+}
+.account-avatar-frame-art{display:none!important}
+.account-profile-status{margin-top:8px}
+.account-profile-actions{gap:10px}
+.account-file-button,.account-avatar-form>.button,.account-avatar-delete .button{
+  min-height:40px;border-radius:9px;
+}
+.account-upload-hint{display:block;margin-top:10px;color:#9aaec5;line-height:1.55}
+.account-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.account-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+  .account-sidebar>.account-sidebar-label:first-child{display:block!important;padding:2px 6px 10px}
+  .account-side-nav{
+    display:grid!important;grid-template-columns:1fr!important;
+    gap:8px!important;overflow:visible!important;
+    padding:0!important;
+  }
+  .account-side-nav .account-side-link{
+    display:flex!important;width:100%;min-width:0;
+    min-height:48px;padding:8px 11px;
+  }
+  .account-side-link>span:nth-child(2){font-size:12px}
+  .account-profile-hero{flex-direction:column;align-items:center;text-align:center}
+  .account-profile-art{width:100%;flex-basis:auto}
+  .account-profile-copy{width:100%}
+  .account-profile-actions{justify-content:center}
+  .account-avatar-form{justify-content:center}
+  .account-overview-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){
+  .account-overview-grid{grid-template-columns:1fr}
+}
+
+/* Avatar del perfil siguiendo el formato de BlizzCMS: 128x128 y circular. */
+.account-profile-art .account-avatar-stage{
+  display:block!important;
+  width:128px!important;
+  height:128px!important;
+  min-width:128px!important;
+  min-height:128px!important;
+  flex:0 0 128px!important;
+}
+#yaniel-profile-avatar-wrap{
+  position:relative!important;
+  display:block!important;
+  width:128px!important;
+  height:128px!important;
+  min-width:128px!important;
+  min-height:128px!important;
+  max-width:128px!important;
+  max-height:128px!important;
+  flex:0 0 128px!important;
+  overflow:hidden!important;
+  padding:0!important;
+  margin:0!important;
+  border:3px solid rgba(218,181,91,.78)!important;
+  border-radius:50%!important;
+  background:#071321!important;
+  box-shadow:0 0 0 3px rgba(218,181,91,.1),0 8px 22px rgba(0,0,0,.32)!important;
+  aspect-ratio:1/1!important;
+  box-sizing:border-box!important;
+}
+#yaniel-profile-avatar-wrap #yaniel-profile-avatar-img{
+  display:block!important;
+  position:static!important;
+  width:122px!important;
+  height:122px!important;
+  min-width:122px!important;
+  min-height:122px!important;
+  max-width:122px!important;
+  max-height:122px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  float:none!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#yaniel-profile-avatar-wrap>span{
+  display:grid!important;
+  place-items:center!important;
+  width:122px!important;
+  height:122px!important;
+  border-radius:50%!important;
+  font-size:42px!important;
+}
+@media(max-width:650px){
+  .account-profile-art .account-avatar-stage{
+    width:128px!important;height:128px!important;
+    min-width:128px!important;min-height:128px!important;
+  }
+  #yaniel-profile-avatar-wrap{
+    width:128px!important;height:128px!important;
+    min-width:128px!important;min-height:128px!important;
+  }
+}

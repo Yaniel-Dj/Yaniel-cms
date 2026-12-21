@@ -23,7 +23,7 @@ final class RaffleRepository
     }
     public function history(int $accountId): array
     {
-        $stmt=Database::connection('shop')->prepare('SELECT b.*,r.item_nombre,r.item_nombre_en FROM web_rifas_boletos b JOIN web_rifas r ON r.id=b.rifa_id WHERE b.account_id=? ORDER BY b.id DESC LIMIT 30');
+        $stmt=Database::connection('shop')->prepare('SELECT b.*,r.item_nombre FROM web_rifas_boletos b JOIN web_rifas r ON r.id=b.rifa_id WHERE b.account_id=? ORDER BY b.id DESC LIMIT 30');
         $stmt->execute([$accountId]); return $stmt->fetchAll();
     }
 }

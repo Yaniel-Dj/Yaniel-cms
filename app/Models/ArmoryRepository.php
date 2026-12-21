@@ -89,12 +89,15 @@ final class ArmoryRepository
         }
 
         $placeholders = implode(',', array_fill(0, count($spellIds), '?'));
-        $stmt = Database::connection('characters')->prepare(
-            "SELECT spell
-             FROM character_spell
-             WHERE guid = ? AND specMask > 0
-               AND spell IN ({$placeholders})"
-        );
+        $charactersDb = Database::connection('characters');
+        $hasSpecMask = (bool) $charactersDb->query("SHOW COLUMNS FROM character_spell LIKE 'specMask'")->fetchColumn();
+        if ($hasSpecMask) {
+            $spellSql = "SELECT spell FROM character_spell WHERE guid = ? AND specMask > 0 AND spell IN ({$placeholders})";
+        } else {
+            // TrinityCore LK stores learned spells with active/disabled flags and has no specMask column.
+            $spellSql = "SELECT spell FROM character_spell WHERE guid = ? AND disabled = 0 AND spell IN ({$placeholders})";
+        }
+        $stmt = $charactersDb->prepare($spellSql);
         $stmt->execute(array_merge([$guid], $spellIds));
         $knownSpells = [];
         foreach ($stmt->fetchAll() as $row) {

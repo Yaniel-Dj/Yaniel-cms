@@ -32,7 +32,6 @@ $classes=[1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6
         <div class="teleport-destination-info">
           <div class="eyebrow"><?= (int)$destination['faction']===1?'ALIANZA':((int)$destination['faction']===2?'HORDA':'TODAS LAS FACCIONES') ?></div>
           <h3><?= Http::escape($destination['name_es']) ?></h3>
-          <p><?= Http::escape($destination['name_en']??'') ?></p>
           <strong class="teleport-price"><?= number_format((int)$destination['price_copper']/10000,0,',','.') ?> oro</strong>
           <form method="post" action="/teletransporte/comprar" class="teleport-buy-form" onsubmit="return confirm('¿Confirmas el viaje? Se descontará el oro del personaje y el destino se aplicará al volver a conectarse.')">
             <?= Csrf::field() ?>

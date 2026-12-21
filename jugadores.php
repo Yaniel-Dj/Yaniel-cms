@@ -5,10 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\Database;
-use Yaniel\Core\Translator;
 use Yaniel\Core\View;
+use Yaniel\Support\CharacterLocation;
 
-$lang = Translator::lang();
 $characters = [];
 $stats = ['total' => 0, 'alliance' => 0, 'horde' => 0];
 $databaseError = false;
@@ -32,6 +31,7 @@ try {
 
     $characters = $db->query(
         'SELECT c.guid, c.name, c.race, c.class, c.gender, c.level,
+                c.zone AS zone_id, c.map AS map_id,
                 COALESCE(g.name, \'\') AS guild_name
          FROM characters AS c
          LEFT JOIN guild_member AS gm ON gm.guid = c.guid
@@ -40,17 +40,17 @@ try {
          ORDER BY c.level DESC, c.name ASC
          LIMIT 200'
     )->fetchAll();
+    $characters = CharacterLocation::enrich($characters);
 } catch (\Throwable $error) {
     $databaseError = true;
     error_log('[online-players] ' . $error->getMessage());
 }
 
 View::render('online/index', [
-    'pageTitle' => $lang === 'en' ? 'Players online' : 'Jugadores conectados',
+    'pageTitle' => 'Jugadores conectados',
     'pageStylesheets' => ['/assets/css/online-players.css'],
     'onlineCharacters' => $characters,
     'onlineStats' => $stats,
     'onlineDatabaseError' => $databaseError,
     'onlineUpdatedAt' => date('H:i:s'),
-    'lang' => $lang,
 ]);

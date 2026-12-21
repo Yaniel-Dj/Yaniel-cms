@@ -2,7 +2,7 @@ name: Pruebas PHP
 
 on:
   push:
-    branches: [main]
+    branches: [main, pruebas]
   pull_request:
   workflow_dispatch:
 

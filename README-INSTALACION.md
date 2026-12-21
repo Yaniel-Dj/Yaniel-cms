@@ -8,16 +8,20 @@ Este paquete es una versión MVC propia en PHP + MySQL, sin Composer ni framewor
 2. Extrae el ZIP directamente en `public_html` o en la raíz del dominio.
 3. Comprueba que estén al mismo nivel `index.php`, `install.php`, `.htaccess`, `app/`, `assets/`, `database/`, `storage/` y `uploads/`. **Copia también tu carpeta `Img/` original junto a `index.php`** (no se sobrescribe ni se incluye en este ZIP).
 4. Da permisos de escritura a `storage/`, `storage/logs/`, `storage/cache/`, `storage/content/` y `uploads/tienda/` para el usuario PHP.
-5. Abre `https://tu-dominio/install.php`, introduce MySQL, el host del juego y las credenciales SOAP y pulsa **Guardar configuración e instalar**.
-6. Si marcaste «Guardar sin probar conexiones», vuelve a `install.php` y pulsa **Actualizar tablas del CMS** cuando las bases estén accesibles.
-7. Tras instalar, conserva `install.php` solo si necesitas utilizar su actualización protegida; usa una contraseña de administrador fuerte y limita el acceso a esa página mediante el hosting cuando sea posible.
+5. Abre `https://tu-dominio/install.php`. El asistente se divide en cuatro pasos, siguiendo el recorrido de instalación de BlizzCMS:
+   - **Requisitos:** comprueba la versión/extensiones PHP y los permisos de las carpetas necesarias.
+   - **MySQL:** introduce host, puerto, usuario, contraseña y los nombres de las bases `auth`, `characters`, `world` y la base propia del CMS (por ejemplo, `acore_shop`).
+   - **Servidor y SOAP:** selecciona AzerothCore o TrinityCore LK y configura host/puerto del reino, zona horaria y credenciales del usuario GM de SOAP.
+   - **Finalizar:** revisa el resumen y pulsa **Comprobar conexiones e instalar**. En este último paso se prueban `auth`, `characters` y `world`; solo la base propia de Yaniel CMS se crea o recibe migraciones.
+6. Al finalizar se guarda `.env` y se bloquea la instalación inicial. Las contraseñas se mantienen temporalmente en la sesión del asistente y no se escriben en `.env` hasta confirmar el último paso.
+7. Conserva `install.php` para futuras actualizaciones. Restringe el acceso desde el hosting cuando sea posible.
 
 ## Actualizar una instalación MVC existente
 
 1. Haz copia de seguridad de la carpeta y de `acore_shop`.
 2. Sube el contenido de este ZIP reemplazando los archivos MVC anteriores, pero **no reemplaces tu `.env`**.
-3. Abre `install.php` y pulsa **Actualizar tablas del CMS**. La actualización ejecuta las migraciones `001_operation_ledger.sql` y `002_shop_runtime.sql` de forma aditiva.
-4. En esa misma página pulsa **Probar bases MySQL** y **Probar SOAP**. SOAP debe devolver información del servidor; si falla, revisa `SOAP.Enabled`, la IP autorizada, `RealmID = -1`, el nivel GM y las credenciales del usuario SOAP.
+3. Abre `install.php` y pulsa **Verificar y aplicar migraciones**. El instalador compara `web_schema_migrations` con las migraciones incluidas en esta versión y aplica solo las pendientes.
+4. En esa misma página puedes usar **Probar bases MySQL** y **Probar SOAP** para revisar las conexiones sin modificar datos del reino. SOAP debe devolver información del servidor; si falla, revisa `SOAP.Enabled`, la IP autorizada, `RealmID = -1`, el nivel GM y las credenciales del usuario SOAP.
 5. Cierra sesión y vuelve a entrar para actualizar la marca de permisos GM de tu sesión.
 6. No importes `acore_shop.sql` sobre una base existente: el volcado histórico contiene `DROP TABLE`.
 
@@ -26,9 +30,9 @@ Este paquete es una versión MVC propia en PHP + MySQL, sin Composer ni framewor
 - Inicio, registro e inicio de sesión SRP6 compatible con AzerothCore.
 - Mi cuenta conserva cinco pestañas: personajes, cambio de contraseña SRP6, historial de compras, canje de códigos y compra de boletos de la rifa actual. La recuperación de personajes se retiró de la interfaz y de las acciones del apartado.
 - Tienda de objetos con pago en oro de personaje desconectado, envío por SOAP, registro de compra y reembolso cuando una entrega falla antes de confirmarse.
-- Panel GM con administración de artículos y fotografía; noticias y reglas ES/EN con alta, edición y eliminación; cuentas, rangos GM y sanciones; sanciones individuales de personajes; códigos de canje; rifas.
+- Panel GM con administración de artículos y fotografía; noticias y reglas en español con alta, edición y eliminación; cuentas, rangos GM y sanciones; sanciones individuales de personajes; códigos de canje; rifas.
 - Canje de códigos de recompensa en oro u objetos.
-- Noticias y reglas bilingües. El instalador copia el contenido de inicio cuando faltan los archivos o cuando encuentra los antiguos archivos vacíos `[]`; conserva las noticias, reglas y guías que ya haya editado un GM. Esta compatibilidad se ejecuta una sola vez.
+- Noticias y reglas disponibles únicamente en español. El instalador copia el contenido de inicio cuando faltan los archivos o cuando encuentra los antiguos archivos vacíos `[]`; conserva las noticias, reglas y guías que ya haya editado un GM. Esta compatibilidad se ejecuta una sola vez.
 - 14 guías de profesiones WotLK 1–450: Minería, Herboristería, Peletería, Sastrería, Herrería, Joyería, Alquimia, Encantamiento, Ingeniería, Inscripción, Desuello, Cocina, Pesca y Primeros Auxilios.
 - Facciones, ranking, sanciones públicas paginadas, perfil público por `?guid=` y armería con equipo, estadísticas y reputaciones.
 - Mi cuenta: las tres acciones POST (cambio de contraseña, canje y compra de boletos) pasan por CSRF; descuentos y cobros reutilizan los servicios con control de repetición y comprobación de propiedad del personaje.

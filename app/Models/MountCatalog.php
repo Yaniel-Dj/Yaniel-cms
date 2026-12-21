@@ -37,9 +37,8 @@ final class MountCatalog
             if (!is_array($row)) continue;
             $key = (string) ($row['key'] ?? '');
             $nameEs = trim((string) ($row['name_es'] ?? ''));
-            $nameEn = trim((string) ($row['name_en'] ?? ''));
             $type = (string) ($row['type'] ?? 'ground');
-            if ($key === '' || isset($seenKeys[$key]) || $nameEs === '' || $nameEn === '') continue;
+            if ($key === '' || isset($seenKeys[$key]) || $nameEs === '') continue;
             if (!in_array($type, ['ground', 'flying', 'aquatic'], true)) $type = 'ground';
 
             $spellIds = array_values(array_unique(array_filter(
@@ -52,7 +51,6 @@ final class MountCatalog
             $mounts[] = [
                 'key' => $key,
                 'name_es' => trim((string)($override['name_es'] ?? '')) !== '' ? trim((string)$override['name_es']) : $nameEs,
-                'name_en' => $nameEn,
                 'image' => (string)($override['image'] ?? ''),
                 'spell_ids' => $spellIds,
                 'type' => $type,

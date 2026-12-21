@@ -29,7 +29,7 @@ MONTURAS PERSONALIZADAS
 Para añadir una montura de un módulo custom, edita
 database/seeds/mounts_wotlk.json y añade una entrada en "mounts":
 - key: identificador único en minúsculas.
-- name_es y name_en: nombre para cada idioma.
+- name_es: nombre de la montura en español.
 - spell_ids: uno o más spell IDs que enseñan la montura.
 - type: ground, flying o aquatic.
 

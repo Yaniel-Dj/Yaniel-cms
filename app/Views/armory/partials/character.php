@@ -25,9 +25,9 @@ $preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
     <div class="char-subtitle">
       Nivel <?= (int) $character['level'] ?>
       <?php if ((int) $character['online'] === 1): ?>
-        <span class="online-status">● Online</span>
+        <span class="online-status">● En línea</span>
       <?php else: ?>
-        <span class="offline-status">● Offline</span>
+        <span class="offline-status">● Desconectado</span>
       <?php endif; ?>
     </div>
     <?php if (!empty($character['guild']['guild_name'])): ?>

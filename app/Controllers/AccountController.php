@@ -5,8 +5,8 @@ namespace Yaniel\Controllers;
 
 use Throwable;
 use Yaniel\Core\{Auth, Flash, Guard, Http, Translator, View};
-use Yaniel\Models\{CharacterRepository, RaffleRepository, ShopRepository};
-use Yaniel\Services\{AccountService, GiftCodeService, RaffleService};
+use Yaniel\Models\{AccountProfileRepository, AccountRepository, AccountSecurityLogRepository, CharacterRepository, RaffleRepository, ShopRepository};
+use Yaniel\Services\{AccountService, GiftCodeService, ProfileImageService, RaffleService};
 
 /**
  * Account page controller.
@@ -15,7 +15,7 @@ use Yaniel\Services\{AccountService, GiftCodeService, RaffleService};
  */
 final class AccountController
 {
-    private const VALID_TABS = ['personajes', 'password', 'historial', 'canjear', 'rifa'];
+    private const VALID_TABS = ['inicio', 'perfil', 'seguridad', 'personajes', 'password', 'historial', 'canjear', 'rifa'];
 
     public function action(): void
     {
@@ -25,7 +25,7 @@ final class AccountController
         $accountId = (int) Auth::id();
         $operationKey = (string) ($_POST['_operation'] ?? '');
         $type = (string) ($_POST['action'] ?? '');
-        $tab = 'personajes';
+        $tab = 'inicio';
 
         try {
             switch ($type) {
@@ -64,7 +64,7 @@ final class AccountController
                     $ok = false;
                     $message = 'Acción no válida.';
                     $postedTab = (string) ($_POST['return_tab'] ?? 'personajes');
-                    $tab = in_array($postedTab, self::VALID_TABS, true) ? $postedTab : 'personajes';
+                    $tab = in_array($postedTab, self::VALID_TABS, true) ? $postedTab : 'inicio';
                     break;
             }
         } catch (Throwable $error) {
@@ -73,8 +73,95 @@ final class AccountController
             $message = 'No se pudo completar la operación. Revisa los datos e inténtalo de nuevo.';
         }
 
+        if ($ok && $type === 'change_password') {
+            try {
+                (new AccountSecurityLogRepository())->record($accountId, 'password_change', 'success', 'Contraseña de juego actualizada.');
+            } catch (Throwable $logError) {
+                error_log('[account:security-log] ' . $logError->getMessage());
+            }
+        }
+
         Flash::set($ok ? 'success' : 'error', (string) $message);
         Http::redirect('/cuenta?tab=' . rawurlencode($tab));
+    }
+
+    public function avatarAction(): void
+    {
+        Guard::login();
+        Guard::post();
+        $accountId = (int) Auth::id();
+        $profiles = new AccountProfileRepository();
+        $images = new ProfileImageService();
+        try {
+            $action = (string) ($_POST['avatar_action'] ?? 'upload');
+            if ($action === 'delete') {
+                $old = $profiles->removeAvatar($accountId);
+                $images->delete($old);
+                Flash::set('success', 'Foto de perfil eliminada.');
+                $this->logSecurity($accountId, 'profile_update', 'success', 'Foto de perfil eliminada.');
+            } elseif ($action === 'upload') {
+                $new = $images->save($_FILES['avatar'] ?? []);
+                $old = $profiles->avatarFor($accountId);
+                $profiles->saveAvatar($accountId, $new);
+                if ($old !== $new) $images->delete($old);
+                Flash::set('success', 'Foto de perfil actualizada.');
+                $this->logSecurity($accountId, 'profile_update', 'success', 'Foto de perfil actualizada.');
+            } else { throw new \RuntimeException('Acción de foto no válida.'); }
+        } catch (Throwable $error) {
+            error_log('[account:avatar] ' . $error->getMessage());
+            Flash::set('error', $error instanceof \RuntimeException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
+        }
+        Http::redirect('/cuenta?tab=perfil');
+    }
+
+    public function avatarImageAction(): void
+    {
+        Guard::login();
+        $accountId = (int) Auth::id();
+        $filename = (new AccountProfileRepository())->avatarFor($accountId);
+
+        if (!is_string($filename) || !preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $filename)) {
+            http_response_code(404);
+            exit;
+        }
+
+        $path = YANIEL_ROOT . '/uploads/perfiles/' . $filename;
+        clearstatcache(true, $path);
+        if (!is_file($path) || !is_readable($path)) {
+            http_response_code(404);
+            exit;
+        }
+
+        header('Content-Type: image/jpeg');
+        header('Content-Disposition: inline; filename="avatar.jpg"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=300');
+        header('Content-Length: ' . (string) filesize($path));
+        readfile($path);
+        exit;
+    }
+
+    public function profileAction(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        $displayName = trim((string) ($_POST['display_name'] ?? ''));
+        if (mb_strlen($displayName) < 3 || mb_strlen($displayName) > 24
+            || !preg_match('/^[\\p{L}\\p{N} _.-]+$/u', $displayName)) {
+            Flash::set('error', 'El nombre público debe tener entre 3 y 24 caracteres y solo puede contener letras, números, espacios, punto, guion o guion bajo.');
+            Http::redirect('/cuenta?tab=perfil');
+        }
+        try {
+            (new AccountProfileRepository())->saveProfile((int) Auth::id(), $displayName, 'es');
+            $_SESSION['lang'] = 'es';
+            $this->logSecurity((int) Auth::id(), 'profile_update', 'success', 'Nombre público del perfil actualizado.');
+            Flash::set('success', 'Tu perfil se ha actualizado correctamente.');
+        } catch (Throwable $error) {
+            error_log('[account:profile-save] ' . $error->getMessage());
+            Flash::set('error', 'No se pudo guardar el perfil. Comprueba que ejecutaste las migraciones 007 y 008.');
+        }
+        Http::redirect('/cuenta?tab=perfil');
     }
 
     public function index(): void
@@ -86,11 +173,43 @@ final class AccountController
         $purchases = [];
         $raffle = null;
         $participants = [];
+        $avatar = null;
+        $avatarUrl = null;
+        $displayName = (string) Auth::username();
+        $accountDetails = [];
+        $securityLogs = [];
+        try {
+            $profileRepository = new AccountProfileRepository();
+            $avatar = $profileRepository->avatarFor($accountId);
+            $displayName = $profileRepository->displayNameFor($accountId) ?? $displayName;
+        } catch (Throwable $error) {
+            error_log('[account:profile] ' . $error->getMessage());
+        }
+
+        // No mostrar URLs rotas: validar nombre y existencia física del archivo antes de exponerlo.
+        if (is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $avatar)) {
+            $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $avatar;
+            if (is_file($avatarPath) && is_readable($avatarPath)) {
+                $avatarUrl = '/cuenta/avatar?v=' . (string) filemtime($avatarPath);
+            }
+        }
+
+        try {
+            $accountDetails = (new AccountRepository())->findById($accountId) ?? [];
+        } catch (Throwable $error) {
+            error_log('[account:details] ' . $error->getMessage());
+        }
 
         try {
             $characters = (new CharacterRepository())->forAccount($accountId);
         } catch (Throwable $error) {
             error_log('[account:characters] ' . $error->getMessage());
+        }
+
+        try {
+            $securityLogs = (new AccountSecurityLogRepository())->recentFor($accountId, 20);
+        } catch (Throwable $error) {
+            error_log('[account:security-logs] ' . $error->getMessage());
         }
 
         try {
@@ -110,24 +229,30 @@ final class AccountController
             error_log('[account:raffles] ' . $error->getMessage());
         }
 
-        $tab = (string) ($_GET['tab'] ?? 'personajes');
+        $tab = (string) ($_GET['tab'] ?? 'inicio');
         if (!in_array($tab, self::VALID_TABS, true)) {
-            $tab = 'personajes';
+            $tab = 'inicio';
         }
 
-        $language = Translator::lang();
         $raffleName = (string) ($raffle['item_nombre'] ?? '');
-        if ($raffle !== null && $language === 'en' && !empty($raffle['item_nombre_en'])) {
-            $raffleName = (string) $raffle['item_nombre_en'];
-        }
 
         $deadline = $raffle !== null ? strtotime((string) ($raffle['fecha_fin'] ?? '')) : false;
+        $accountCssPath = YANIEL_ROOT . '/assets/css/account.css';
+        $accountCssVersion = is_file($accountCssPath) ? (string) filemtime($accountCssPath) : '1';
+        $accountJsPath = YANIEL_ROOT . '/assets/js/account.js';
+        $accountJsVersion = is_file($accountJsPath) ? (string) filemtime($accountJsPath) : '1';
 
         View::render('account/index', [
             'pageTitle' => Translator::t('my_account'),
-            'pageStylesheets' => ['/assets/css/account.css'],
-            'pageScripts' => ['/assets/js/account.js'],
+            'pageStylesheets' => ['/assets/css/account.css?v=' . $accountCssVersion],
+            'pageScripts' => ['/assets/js/account.js?v=' . $accountJsVersion],
             'characters' => $characters,
+            'avatarUrl' => $avatarUrl,
+            'displayName' => $displayName,
+            'accountDetails' => $accountDetails,
+            'securityLogs' => $securityLogs,
+            'accountId' => $accountId,
+            'accountJoined' => (string) ($accountDetails['joindate'] ?? ''),
             'purchases' => $purchases,
             'raffle' => $raffle,
             'raffleName' => $raffleName,
@@ -139,4 +264,14 @@ final class AccountController
             'flash' => Flash::take(),
         ]);
     }
+
+    private function logSecurity(int $accountId, string $event, string $status, string $message): void
+    {
+        try {
+            (new AccountSecurityLogRepository())->record($accountId, $event, $status, $message);
+        } catch (Throwable $error) {
+            error_log('[account:security-log] ' . $error->getMessage());
+        }
+    }
+
 }

@@ -1,0 +1,88 @@
+<?php
+declare(strict_types=1);
+
+namespace Yaniel\Models;
+
+use Yaniel\Core\Database;
+
+final class AccountProfileRepository
+{
+    public function avatarFor(int $accountId): ?string
+    {
+        $stmt = Database::connection('shop')->prepare('SELECT avatar FROM web_account_profiles WHERE account_id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
+        $value = $stmt->fetchColumn();
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function frameFor(int $accountId): string
+    {
+        $stmt = Database::connection('shop')->prepare('SELECT avatar_frame FROM web_account_profiles WHERE account_id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
+        $value = $stmt->fetchColumn();
+        return is_string($value) && $value !== '' ? $value : 'marco-legendario';
+    }
+
+    public function saveAvatar(int $accountId, string $filename): void
+    {
+        $stmt = Database::connection('shop')->prepare(
+            'INSERT INTO web_account_profiles (account_id, avatar) VALUES (?, ?) ON DUPLICATE KEY UPDATE avatar = VALUES(avatar)'
+        );
+        $stmt->execute([$accountId, $filename]);
+    }
+
+    public function saveFrame(int $accountId, string $frame): void
+    {
+        $stmt = Database::connection('shop')->prepare(
+            'INSERT INTO web_account_profiles (account_id, avatar_frame) VALUES (?, ?) ON DUPLICATE KEY UPDATE avatar_frame = VALUES(avatar_frame)'
+        );
+        $stmt->execute([$accountId, $frame]);
+    }
+
+    public function removeAvatar(int $accountId): ?string
+    {
+        $pdo = Database::connection('shop');
+        $stmt = $pdo->prepare('SELECT avatar FROM web_account_profiles WHERE account_id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
+        $filename = $stmt->fetchColumn();
+        $delete = $pdo->prepare('UPDATE web_account_profiles SET avatar = NULL WHERE account_id = ?');
+        $delete->execute([$accountId]);
+        return is_string($filename) && $filename !== '' ? $filename : null;
+    }
+
+    public function displayNameFor(int $accountId): ?string
+    {
+        $stmt = Database::connection('shop')->prepare('SELECT display_name FROM web_account_profiles WHERE account_id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
+        $value = $stmt->fetchColumn();
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    public function saveDisplayName(int $accountId, string $displayName): void
+    {
+        $stmt = Database::connection('shop')->prepare(
+            'INSERT INTO web_account_profiles (account_id, display_name) VALUES (?, ?) ON DUPLICATE KEY UPDATE display_name = VALUES(display_name)'
+        );
+        $stmt->execute([$accountId, $displayName]);
+    }
+
+
+    public function languageFor(int $accountId): string
+    {
+        $stmt = Database::connection('shop')->prepare('SELECT preferred_language FROM web_account_profiles WHERE account_id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
+        $value = $stmt->fetchColumn();
+        return is_string($value) && in_array($value, ['es', 'en'], true) ? $value : 'es';
+    }
+
+    public function saveProfile(int $accountId, string $displayName, string $language): void
+    {
+        $language = in_array($language, ['es', 'en'], true) ? $language : 'es';
+        $stmt = Database::connection('shop')->prepare(
+            'INSERT INTO web_account_profiles (account_id, display_name, preferred_language) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), preferred_language = VALUES(preferred_language)'
+        );
+        $stmt->execute([$accountId, $displayName, $language]);
+    }
+
+}

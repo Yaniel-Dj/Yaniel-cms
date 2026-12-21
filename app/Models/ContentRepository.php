@@ -7,7 +7,7 @@ final class ContentRepository
 {
     private function path(string $name, string $language): string
     {
-        $safe = in_array($language,['en','es'],true) ? $language : 'es';
+        $safe = 'es';
         return rtrim(Env::get('CONTENT_DIRECTORY', dirname(__DIR__,2).'/storage/content'),'/\\') . DIRECTORY_SEPARATOR . $name . '_' . $safe . '.json';
     }
     public function all(string $name, string $language): array

@@ -6,36 +6,35 @@ namespace Yaniel\Models;
 use Yaniel\Core\Database;
 
 /**
- * Read-only local profession data for AzerothCore / WotLK 3.3.5a.
+ * Read-only local profession data for AzerothCore and TrinityCore LK / WotLK 3.3.5a.
  * The catalogue is bundled with the CMS; no external APIs or DBC downloads are used.
  */
 final class ProfessionRepository
 {
     private const CATALOG = [
-        171 => ['es' => 'Alquimia',          'en' => 'Alchemy',          'type' => 'primary'],
-        164 => ['es' => 'Herrería',          'en' => 'Blacksmithing',    'type' => 'primary'],
-        165 => ['es' => 'Peletería',         'en' => 'Leatherworking',   'type' => 'primary'],
-        202 => ['es' => 'Ingeniería',        'en' => 'Engineering',     'type' => 'primary'],
-        197 => ['es' => 'Sastrería',         'en' => 'Tailoring',        'type' => 'primary'],
-        333 => ['es' => 'Encantamiento',     'en' => 'Enchanting',       'type' => 'primary'],
-        755 => ['es' => 'Joyería',           'en' => 'Jewelcrafting',    'type' => 'primary'],
-        773 => ['es' => 'Inscripción',       'en' => 'Inscription',      'type' => 'primary'],
-        182 => ['es' => 'Herboristería',     'en' => 'Herbalism',        'type' => 'primary'],
-        186 => ['es' => 'Minería',           'en' => 'Mining',           'type' => 'primary'],
-        393 => ['es' => 'Desuello',          'en' => 'Skinning',         'type' => 'primary'],
-        185 => ['es' => 'Cocina',            'en' => 'Cooking',          'type' => 'secondary'],
-        356 => ['es' => 'Pesca',             'en' => 'Fishing',          'type' => 'secondary'],
-        129 => ['es' => 'Primeros auxilios', 'en' => 'First Aid',        'type' => 'secondary'],
+        171 => ['es' => 'Alquimia',          'type' => 'primary'],
+        164 => ['es' => 'Herrería',    'type' => 'primary'],
+        165 => ['es' => 'Peletería',   'type' => 'primary'],
+        202 => ['es' => 'Ingeniería',     'type' => 'primary'],
+        197 => ['es' => 'Sastrería',        'type' => 'primary'],
+        333 => ['es' => 'Encantamiento',       'type' => 'primary'],
+        755 => ['es' => 'Joyería',    'type' => 'primary'],
+        773 => ['es' => 'Inscripción',      'type' => 'primary'],
+        182 => ['es' => 'Herboristería',        'type' => 'primary'],
+        186 => ['es' => 'Minería',           'type' => 'primary'],
+        393 => ['es' => 'Desuello',         'type' => 'primary'],
+        185 => ['es' => 'Cocina',          'type' => 'secondary'],
+        356 => ['es' => 'Pesca',          'type' => 'secondary'],
+        129 => ['es' => 'Primeros auxilios',        'type' => 'secondary'],
     ];
 
     public static function catalog(string $language = 'es'): array
     {
-        $language = $language === 'en' ? 'en' : 'es';
-        $catalog = [];
+                $catalog = [];
         foreach (self::CATALOG as $id => $profession) {
             $catalog[$id] = [
                 'id' => $id,
-                'name' => $profession[$language],
+                'name' => $profession['es'],
                 'type' => $profession['type'],
             ];
         }

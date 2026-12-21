@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7C7"/><stop offset=".16" stop-color="#D8AD43"/><stop offset=".34" stop-color="#FFF0A1"/><stop offset=".58" stop-color="#9A671C"/><stop offset=".78" stop-color="#F5D36C"/><stop offset="1" stop-color="#704512"/></linearGradient>
+    <linearGradient id="red" x1="40" y1="40" x2="216" y2="216" gradientUnits="userSpaceOnUse"><stop stop-color="#FFCF9C"/><stop offset=".5" stop-color="#9F2F25"/><stop offset="1" stop-color="#4A171C"/></linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="120" stroke="#321719" stroke-width="13"/>
+  <circle cx="128" cy="128" r="118" stroke="url(#gold)" stroke-width="9"/>
+  <circle cx="128" cy="128" r="105" stroke="#FFE9A0" stroke-width="2"/>
+  <circle cx="128" cy="128" r="98" stroke="url(#red)" stroke-width="6"/>
+  <circle cx="128" cy="128" r="90" stroke="url(#gold)" stroke-width="2" stroke-dasharray="1 5"/>
+  <g fill="url(#gold)" stroke="#633D12" stroke-width="2" stroke-linejoin="round">
+    <path d="m128 2 8 18 16-10-5 21 18 7-19 8-18 17-18-17-19-8 18-7-5-21 16 10 8-18Z"/>
+    <path d="m128 254 8-18 16 10-5-21 18-7-19-8-18-17-18 17-19 8 18 7-5 21 16-10 8 18Z"/>
+    <path d="m2 128 18-8-10-16 21 5 7-18 8 19 17 18-17 18-8 19-7-18-21 5 10-16-18-8Z"/>
+    <path d="m254 128-18-8 10-16-21 5-7-18-8 19-17 18 17 18 8 19 7-18 21 5-10-16 18-8Z"/>
+  </g>
+  <g fill="url(#red)" stroke="url(#gold)" stroke-width="3">
+    <path d="m128 30 9 18-9 13-9-13 9-18Z"/><path d="m128 226 9-18-9-13-9 13 9 18Z"/>
+    <path d="m30 128 18-9 13 9-13 9-18-9Z"/><path d="m226 128-18-9-13 9 13 9 18-9Z"/>
+  </g>
+  <g fill="#FFF1B5"><circle cx="128" cy="15" r="3.5"/><circle cx="241" cy="128" r="3.5"/><circle cx="128" cy="241" r="3.5"/><circle cx="15" cy="128" r="3.5"/></g>
+</svg>

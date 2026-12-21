@@ -63,7 +63,6 @@ document.addEventListener('change', function (event) {
   const statusNodes = document.querySelectorAll('.status[data-server-uptime]');
   if (!statusNodes.length) return;
 
-  const english = document.documentElement.lang === 'en';
   statusNodes.forEach((status) => {
     const small = status.querySelector('small');
     const baseSeconds = Number.parseInt(status.dataset.serverUptime || '0', 10);
@@ -77,10 +76,8 @@ document.addEventListener('change', function (event) {
       const minutes = Math.floor((total % 3600) / 60);
       const seconds = total % 60;
 
-      const elapsed = english
-        ? `${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`
-        : `${days} días, ${hours} horas, ${minutes} minutos, ${seconds} segundos`;
-      small.textContent = ` · ${english ? 'Uptime:' : 'Tiempo activo:'} ${elapsed}`;
+      const elapsed = `${days} días, ${hours} horas, ${minutes} minutos, ${seconds} segundos`;
+      small.textContent = ` · Tiempo activo: ${elapsed}`;
     };
 
     render();
@@ -109,7 +106,6 @@ document.addEventListener('change', function (event) {
   const secondsNode = clock.querySelector('[data-wg-seconds]');
   const phaseNode = document.querySelector('[data-wintergrasp-phase]');
   const captionNode = document.querySelector('[data-wintergrasp-caption]');
-  const english = document.documentElement.lang === 'en';
   const deadline = Date.now() + (initialSeconds * 1000);
   let refreshScheduled = false;
 
@@ -127,8 +123,8 @@ document.addEventListener('change', function (event) {
 
     if (remaining === 0 && !refreshScheduled) {
       refreshScheduled = true;
-      if (phaseNode) phaseNode.textContent = english ? 'Updating battlefield status' : 'Actualizando estado del campo de batalla';
-      if (captionNode) captionNode.textContent = english ? 'Refreshing realm data' : 'Actualizando datos del reino';
+      if (phaseNode) phaseNode.textContent = 'Actualizando estado del campo de batalla';
+      if (captionNode) captionNode.textContent = 'Actualizando datos del reino';
       window.setTimeout(() => window.location.reload(), 65000);
     }
   };
@@ -148,7 +144,7 @@ document.addEventListener('change', function (event) {
     const link = document.createElement('a');
     link.href = '/jugadores.php';
     link.dataset.onlinePlayersNav = '1';
-    link.textContent = document.documentElement.lang === 'en' ? 'Players online' : 'Jugadores';
+    link.textContent = 'Jugadores';
     const before = nav.querySelector('a[href="/facciones"]');
     if (before) nav.insertBefore(link, before);
     else nav.appendChild(link);
@@ -162,3 +158,29 @@ document.addEventListener('change', function (event) {
   }, seconds * 1000);
 })();
 
+
+
+// User menu: close it when the user clicks outside or presses Escape.
+(() => {
+  const closeOpenMenus = (except = null) => {
+    document.querySelectorAll('details.user-menu[open]').forEach((menu) => {
+      if (menu !== except) menu.removeAttribute('open');
+    });
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const insideMenu = target.closest('details.user-menu');
+    closeOpenMenus(insideMenu);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const openMenu = document.querySelector('details.user-menu[open]');
+    if (!openMenu) return;
+    openMenu.removeAttribute('open');
+    const trigger = openMenu.querySelector('summary');
+    if (trigger instanceof HTMLElement) trigger.focus();
+  });
+})();

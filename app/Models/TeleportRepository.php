@@ -8,7 +8,7 @@ final class TeleportRepository
     public function activeDestinations(): array
     {
         return Database::connection('shop')->query(
-            'SELECT id,name_es,name_en,slug,map_id,position_x,position_y,position_z,orientation,price_copper,faction,sort_order
+            'SELECT id,name_es,slug,map_id,position_x,position_y,position_z,orientation,price_copper,faction,sort_order
              FROM web_teleport_destinations WHERE active=1 ORDER BY sort_order ASC,name_es ASC'
         )->fetchAll();
     }

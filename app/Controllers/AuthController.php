@@ -4,6 +4,7 @@ namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth,Csrf,Flash,Guard,Http,Translator};
 use Yaniel\Models\AccountRepository;
+use Yaniel\Models\AccountSecurityLogRepository;
 use Yaniel\Services\Srp6Service;
 final class AuthController
 {
@@ -16,10 +17,22 @@ final class AuthController
         try {
             $account=$this->accounts->findByUsername($username);
             if (!$account || !$this->srp->verify($username,$password,(string)$account['salt'],(string)$account['verifier']) || (int)($account['locked']??0)===1) {
+                if ($account) {
+                    try {
+                        (new AccountSecurityLogRepository())->record((int) $account['id'], 'login', 'failure', 'Intento de inicio de sesión rechazado.');
+                    } catch (Throwable $logError) {
+                        error_log('[auth:security-log] ' . $logError->getMessage());
+                    }
+                }
                 Flash::set('error',Translator::t('login_invalid')); Http::redirect('/');
             }
             $gmLevel=$this->accounts->gmLevel((int)$account['id']);
             Auth::login((int)$account['id'],(string)$account['username'],$gmLevel>=3);
+            try {
+                (new AccountSecurityLogRepository())->record((int) $account['id'], 'login', 'success', 'Inicio de sesión correcto.');
+            } catch (Throwable $logError) {
+                error_log('[auth:security-log] ' . $logError->getMessage());
+            }
             Flash::set('success','Bienvenido, '.(string)$account['username'].'.');
             Http::redirect('/');
         } catch(Throwable $error) { error_log('[auth:login] '.$error->getMessage()); Flash::set('error',Translator::t('error')); Http::redirect('/'); }
@@ -45,5 +58,17 @@ final class AuthController
             Http::redirect('/#register');
         }
     }
-    public function logout(): void { Guard::post(); Auth::logout(); Http::redirect('/'); }
+    public function logout(): void
+    {
+        Guard::post();
+        if (Auth::check()) {
+            try {
+                (new AccountSecurityLogRepository())->record((int) Auth::id(), 'logout', 'success', 'Cierre de sesión correcto.');
+            } catch (Throwable $logError) {
+                error_log('[auth:security-log] ' . $logError->getMessage());
+            }
+        }
+        Auth::logout();
+        Http::redirect('/');
+    }
 }

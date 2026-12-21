@@ -12,13 +12,64 @@ final class AccountRepository
     }
     public function findById(int $id): ?array
     {
-        $stmt = Database::connection('auth')->prepare('SELECT id, username, salt, verifier FROM account WHERE id = ? LIMIT 1');
+        $pdo = Database::connection('auth');
+        $columns = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account');
+        $fields = ['id', 'username', 'salt', 'verifier'];
+        foreach (['email', 'joindate', 'locked', 'last_login'] as $optional) {
+            if (isset($columns[$optional])) {
+                $fields[] = $optional;
+            }
+        }
+        $select = implode(', ', array_map(static fn(string $field): string => '`' . $field . '`', $fields));
+        $stmt = $pdo->prepare('SELECT ' . $select . ' FROM account WHERE id = ? LIMIT 1');
         $stmt->execute([$id]);
-        return $stmt->fetch() ?: null;
+        $account = $stmt->fetch();
+        return $account ?: null;
+    }
+
+    public function emailExists(string $email, int $exceptAccountId): bool
+    {
+        $pdo = Database::connection('auth');
+        $columns = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account');
+        if (!isset($columns['email'])) {
+            throw new \RuntimeException('La tabla account no dispone del campo email.');
+        }
+        $stmt = $pdo->prepare('SELECT 1 FROM account WHERE LOWER(email) = LOWER(?) AND id <> ? LIMIT 1');
+        $stmt->execute([$email, $exceptAccountId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function updateEmail(int $accountId, string $email): void
+    {
+        $pdo = Database::connection('auth');
+        $columns = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account');
+        if (!isset($columns['email'], $columns['id'])) {
+            throw new \RuntimeException('La tabla account no dispone de los campos necesarios para cambiar el correo.');
+        }
+        $stmt = $pdo->prepare('UPDATE account SET `' . $columns['email'] . '` = ? WHERE `' . $columns['id'] . '` = ?');
+        $stmt->execute([$email, $accountId]);
+        if ($stmt->rowCount() > 1) {
+            throw new \RuntimeException('La actualización del correo no devolvió un resultado válido.');
+        }
     }
     public function updateVerifier(int $id, string $salt, string $verifier): void
     {
-        $stmt = Database::connection('auth')->prepare('UPDATE account SET salt = ?, verifier = ? WHERE id = ?');
+        $pdo = Database::connection('auth');
+        $accountColumns = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account');
+        if (!isset($accountColumns['salt'], $accountColumns['verifier'], $accountColumns['id'])) {
+            throw new \RuntimeException('La tabla account no contiene los campos SRP6 esperados.');
+        }
+
+        // Force the game server to establish fresh authentication sessions after
+        // the password changes. AzerothCore and TrinityCore LK use different
+        // session-key columns, and custom builds may expose more than one.
+        $sets = ['salt = ?', 'verifier = ?'];
+        foreach (['session_key', 'session_key_auth', 'session_key_bnet'] as $sessionColumn) {
+            if (isset($accountColumns[$sessionColumn])) {
+                $sets[] = '`' . $accountColumns[$sessionColumn] . "` = ''";
+            }
+        }
+        $stmt = $pdo->prepare('UPDATE account SET ' . implode(', ', $sets) . ' WHERE `' . $accountColumns['id'] . '` = ?');
         $stmt->execute([$salt, $verifier, $id]);
         if ($stmt->rowCount() !== 1) throw new \RuntimeException('No se pudo actualizar la contraseña.');
     }
@@ -30,22 +81,61 @@ final class AccountRepository
     }
     public function gmLevel(int $accountId): int
     {
-        // The original CMS accepted GM access from any realm. Do not hard-code RealmID=1: many realms use a different ID.
-        $stmt = Database::connection('auth')->prepare('SELECT COALESCE(MAX(gmlevel),0) FROM account_access WHERE id = ?');
+        $pdo = Database::connection('auth');
+        $columns = \Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
+        $q = chr(96);
+        $accountColumn = $q . $columns['account'] . $q;
+        $levelColumn = $q . $columns['level'] . $q;
+        $realmWhere = $columns['realm'] !== null ? ' AND ' . $q . $columns['realm'] . $q . ' IN (-1,1)' : '';
+        $stmt = $pdo->prepare("SELECT COALESCE(MAX({$levelColumn}),0) FROM account_access WHERE {$accountColumn} = ?{$realmWhere}");
         $stmt->execute([$accountId]);
         return (int) $stmt->fetchColumn();
     }
     public function listUsers(string $search = '', int $limit = 25, int $offset = 0): array
     {
         $pdo = Database::connection('auth');
-        $hasBanTable = (bool) $pdo->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();
-        $banJoin = $hasBanTable ? "LEFT JOIN (SELECT id,MAX(bandate) AS bandate FROM account_banned WHERE active=1 AND (unbandate=0 OR unbandate=bandate OR unbandate>UNIX_TIMESTAMP()) GROUP BY id) ab ON ab.id=a.id" : '';
-        $banColumn = $hasBanTable ? 'IF(ab.id IS NULL,0,1)' : '0';
-        $where = $search !== '' ? 'WHERE a.username LIKE ? OR CAST(a.id AS CHAR) LIKE ?' : '';
-        $sql = "SELECT a.id,a.username,a.locked,a.last_login,COALESCE(MAX(ac.gmlevel),0) AS gmlevel,{$banColumn} AS banned FROM account a LEFT JOIN account_access ac ON ac.id=a.id {$banJoin} {$where} GROUP BY a.id ORDER BY a.id DESC LIMIT " . max(1,min(100,$limit)) . ' OFFSET ' . max(0,$offset);
+        $access = \Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
+        $q = chr(96);
+        $accountColumn = $q . $access['account'] . $q;
+        $levelColumn = $q . $access['level'] . $q;
+        $accessRealmWhere = $access['realm'] !== null
+            ? ' WHERE ' . $q . $access['realm'] . $q . ' IN (-1,1)'
+            : '';
+
+        // Aggregate access separately so ONLY_FULL_GROUP_BY installations work
+        // and the ban join cannot multiply account rows.
+        $accessJoin = 'LEFT JOIN (SELECT ' . $accountColumn . ' AS account_id, MAX(' . $levelColumn . ') AS gmlevel'
+            . ' FROM account_access' . $accessRealmWhere . ' GROUP BY ' . $accountColumn
+            . ') ac ON ac.account_id = a.id';
+
+        $banJoin = '';
+        if (\Yaniel\Core\GameCoreSchema::hasTable($pdo, 'account_banned')) {
+            $ban = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account_banned');
+            $banAccount = $ban['id'] ?? $ban['accountid'] ?? null;
+            if ($banAccount !== null) {
+                $banWhere = [];
+                if (isset($ban['active'])) $banWhere[] = $q . $ban['active'] . $q . ' = 1';
+                if (isset($ban['unbandate'], $ban['bandate'])) {
+                    $banWhere[] = '(' . $q . $ban['unbandate'] . $q . ' = 0 OR '
+                        . $q . $ban['unbandate'] . $q . ' = ' . $q . $ban['bandate'] . $q
+                        . ' OR ' . $q . $ban['unbandate'] . $q . ' > UNIX_TIMESTAMP())';
+                }
+                $banCondition = $banWhere ? ' WHERE ' . implode(' AND ', $banWhere) : '';
+                $banJoin = ' LEFT JOIN (SELECT ' . $q . $banAccount . $q . ' AS ban_account, 1 AS banned'
+                    . ' FROM account_banned' . $banCondition . ' GROUP BY ' . $q . $banAccount . $q
+                    . ') ab ON ab.ban_account = a.id';
+            }
+        }
+
+        $where = $search !== '' ? 'WHERE (a.username LIKE ? OR CAST(a.id AS CHAR) LIKE ?)' : '';
+        $sql = 'SELECT a.id,a.username,a.locked,a.last_login,COALESCE(ac.gmlevel,0) AS gmlevel,'
+            . 'COALESCE(ab.banned,0) AS banned FROM account a '
+            . $accessJoin . $banJoin . ' ' . $where
+            . ' ORDER BY a.id DESC LIMIT ' . max(1, min(100, $limit))
+            . ' OFFSET ' . max(0, $offset);
         $stmt = $pdo->prepare($sql);
         $needle = '%' . $search . '%';
-        $stmt->execute($search !== '' ? [$needle,$needle] : []);
+        $stmt->execute($search !== '' ? [$needle, $needle] : []);
         return $stmt->fetchAll();
     }
 }
