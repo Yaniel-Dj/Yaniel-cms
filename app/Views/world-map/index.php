@@ -30,7 +30,7 @@ $classNames = [
         <span aria-hidden="true">↻</span> Actualizar
       </button>
     </div>
-    <p class="world-map-updated">Consulta <?= Http::escape(date('d/m/Y H:i:s')) ?> · actualización automática cada minuto</p>
+    <p class="world-map-updated">Consulta <?= Http::escape(date('d/m/Y H:i:s')) ?> · actualización automática cada 5 segundos</p>
   </header>
 
   <?php if (!empty($worldMapDatabaseError)): ?>
