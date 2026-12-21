@@ -561,3 +561,21 @@
   .mvc-armory .char-header-actions { gap: 9px; }
   .mvc-armory .stats-grid { gap: 10px; }
 }
+
+
+/* Currency icons for arena and faction honor points. */
+.mvc-armory .stat-label-currency {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.mvc-armory .stat-currency-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  object-fit: contain;
+  image-rendering: auto;
+  vertical-align: middle;
+}
