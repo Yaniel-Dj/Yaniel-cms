@@ -319,6 +319,29 @@
       const parsed = new DOMParser().parseFromString(html, 'text/html');
       const freshRoot = parsed.querySelector('[data-world-map]');
       if (!freshRoot) return;
+
+      // If the auth/characters database fails, immediately remove all previously
+      // displayed character data. This preserves the public map's fail-closed GM rule.
+      const freshError = freshRoot.querySelector('.alert.error');
+      if (freshError) {
+        players = [];
+        root.dataset.players = '[]';
+        root.querySelector('.world-map-stats')?.remove();
+        root.querySelector('.world-map-explorer')?.remove();
+        root.querySelector('.world-map-directory')?.remove();
+        if (!root.querySelector('.world-map-refresh-error')) {
+          const errorNotice = freshError.cloneNode(true);
+          errorNotice.classList.add('world-map-refresh-error');
+          root.querySelector('.world-map-heading')?.insertAdjacentElement('afterend', errorNotice);
+        }
+        return;
+      }
+      // Rebuild the map only after a previously failed data source recovers.
+      if (root.querySelector('.world-map-refresh-error')) {
+        window.location.reload();
+        return;
+      }
+
       const freshPlayers = JSON.parse(freshRoot.dataset.players || '[]');
       players = Array.isArray(freshPlayers) ? freshPlayers : [];
       root.dataset.players = freshRoot.dataset.players || '[]';
