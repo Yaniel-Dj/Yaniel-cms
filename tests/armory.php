@@ -61,6 +61,46 @@ $checks['wotlk_faction_1050_is_valiance_expedition'] = ArmoryRepository::faction
 $checks['wotlk_faction_1045_remains_vrykul'] = ArmoryRepository::factionName(1045) === 'Vrykul';
 $checks['wotlk_faction_taunka_is_present'] = ArmoryRepository::factionName(1064) === 'Los Taunka';
 $checks['wotlk_faction_frostborn_is_present'] = ArmoryRepository::factionName(1126) === 'Los Natoescarcha';
+$orderedReputations = ArmoryPresenter::sortReputationsByProgress([
+    ['faction_name'=>'Neutral lento','standing'=>900],
+    ['faction_name'=>'Cercana al Exaltado','standing'=>40000],
+    ['faction_name'=>'Cercana a Amistoso','standing'=>2850],
+    ['faction_name'=>'Exaltada','standing'=>42000],
+]);
+$checks['reputations_are_sorted_by_progress_to_next_rank'] =
+    array_column($orderedReputations, 'faction_name') === [
+        'Cercana a Amistoso','Cercana al Exaltado','Neutral lento','Exaltada',
+    ];
+$checks['near_exalted_highlight_starts_at_75_percent_of_revered'] =
+    !ArmoryPresenter::isCloseToExalted(36749)
+    && ArmoryPresenter::isCloseToExalted(36750)
+    && !ArmoryPresenter::isCloseToExalted(42000);
+
+$reputationCharacter = [
+    'guid'=>123,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,
+    'online'=>0,'title_name'=>'','guild'=>null,'equipment'=>[],'avg_ilvl'=>0,
+    'totalKills'=>0,'arenaPoints'=>0,'totalHonorPoints'=>0,'money'=>0,'totaltime'=>0,
+    'reputations'=>[
+        ['faction_name'=>'Neutral lento','standing'=>900],
+        ['faction_name'=>'Cercana al Exaltado','standing'=>40000],
+        ['faction_name'=>'Cercana a Amistoso','standing'=>2850],
+    ],
+];
+ob_start();
+View::render('armory/index', [
+    'character'=>$reputationCharacter,'results'=>[],'search'=>'','characterGuid'=>123,
+    'tab'=>'reputacion','error'=>'','pageTitle'=>'Armería',
+]);
+$reputationHtml = (string) ob_get_clean();
+$firstFriendly = strpos($reputationHtml, 'Cercana a Amistoso');
+$secondExalted = strpos($reputationHtml, 'Cercana al Exaltado');
+$thirdNeutral = strpos($reputationHtml, 'Neutral lento');
+$checks['reputation_tab_displays_progress_order'] =
+    $firstFriendly !== false && $secondExalted !== false && $thirdNeutral !== false
+    && $firstFriendly < $secondExalted && $secondExalted < $thirdNeutral;
+$checks['reputation_tab_marks_factions_near_exalted'] =
+    str_contains($reputationHtml, 'Cerca de Exaltado')
+    && str_contains($reputationHtml, '2.000 puntos para Exaltado');
 
 $character = [
     'guid'=>123,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,

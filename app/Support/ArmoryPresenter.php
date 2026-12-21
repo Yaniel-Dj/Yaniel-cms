@@ -86,6 +86,53 @@ final class ArmoryPresenter
     }
 
     /**
+     * Sort unfinished reputations by percentage toward their next rank.
+     * Completed Exalted reputations are kept at the end of the list.
+     */
+    public static function sortReputationsByProgress(array $reputations): array
+    {
+        usort($reputations, static function (array $left, array $right): int {
+            $leftProgress = self::reputationProgress((int) ($left['standing'] ?? 0));
+            $rightProgress = self::reputationProgress((int) ($right['standing'] ?? 0));
+
+            $leftComplete = $leftProgress['next'] === null;
+            $rightComplete = $rightProgress['next'] === null;
+            if ($leftComplete !== $rightComplete) {
+                return $leftComplete ? 1 : -1;
+            }
+
+            $progressOrder = $rightProgress['percent'] <=> $leftProgress['percent'];
+            if ($progressOrder !== 0) {
+                return $progressOrder;
+            }
+
+            $standingOrder = (int) ($right['standing'] ?? 0) <=> (int) ($left['standing'] ?? 0);
+            if ($standingOrder !== 0) {
+                return $standingOrder;
+            }
+
+            return strcasecmp(
+                (string) ($left['faction_name'] ?? ''),
+                (string) ($right['faction_name'] ?? '')
+            );
+        });
+
+        return $reputations;
+    }
+
+    /**
+     * Mark a faction as close to Exalted from 75% through Revered onward.
+     */
+    public static function isCloseToExalted(int $standing): bool
+    {
+        $progress = self::reputationProgress($standing);
+
+        return $progress['next'] === 'Exaltado'
+            && $progress['required'] > 0
+            && ($progress['current'] * 4) >= ($progress['required'] * 3);
+    }
+
+    /**
      * Progress inside the current WotLK reputation bracket, not across the
      * entire Hated-to-Exalted scale.
      */
