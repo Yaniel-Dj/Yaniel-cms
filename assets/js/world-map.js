@@ -1,32 +1,288 @@
 (() => {
+  'use strict';
   const root = document.querySelector('[data-world-map]');
   if (!root) return;
+
+  const imageBase = root.dataset.imageBase || '/assets/images/world-map/';
+  let players = [];
+  try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
+
+  const viewport = root.querySelector('[data-map-viewport]');
+  const stage = root.querySelector('[data-map-stage]');
+  const image = root.querySelector('[data-map-image]');
+  const markersLayer = root.querySelector('[data-map-markers]');
+  const selection = root.querySelector('[data-map-selection]');
   const search = root.querySelector('[data-map-search]');
-  const continent = root.querySelector('[data-map-continent]');
-  const faction = root.querySelector('[data-map-faction]');
+  const factionFilter = root.querySelector('[data-map-faction]');
   const classFilter = root.querySelector('[data-map-class]');
-  const cards = [...root.querySelectorAll('[data-zone-card]')];
-  const apply = () => {
-    const term = (search?.value || '').trim().toLocaleLowerCase();
-    cards.forEach(card => {
-      let visible = false;
-      card.querySelectorAll('[data-player]').forEach(player => {
-        const match = (!term || player.dataset.name.includes(term) || card.dataset.zone.includes(term))
-          && (!faction?.value || player.dataset.faction === faction.value)
-          && (!classFilter?.value || player.dataset.class === classFilter.value);
-        player.classList.toggle('is-filtered', !match);
-        if (match) visible = true;
-      });
-      const zoneMatch = !term || card.dataset.zone.includes(term) || visible;
-      const continentMatch = !continent?.value || card.dataset.continent === continent.value;
-      card.classList.toggle('is-hidden', !(zoneMatch && continentMatch && visible));
-    });
+  const visibleCount = root.querySelector('[data-map-visible-count]');
+  const zoomLabel = root.querySelector('[data-map-zoom-reset]');
+  const mapConfig = {
+    azeroth: { src: 'azeroth.jpg', label: 'Azeroth · Reinos del Este y Kalimdor', ids: [0, 1, 609] },
+    outland: { src: 'outland.jpg', label: 'Terrallende', ids: [530] },
+    northrend: { src: 'northrend.jpg', label: 'Rasganorte', ids: [571] }
   };
-  [search, continent, faction, classFilter].forEach(control => control?.addEventListener('input', apply));
+  const instanceX = {
+    0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
+    1: {540:593,542:586,543:593,544:588,545:393,546:399,547:388,548:399,550:683,552:680,553:672,554:669,555:495,556:506,557:495,558:483,559:408,562:443,564:740,565:485},
+    2: {533:568,574:749,575:751,576:161,578:159,599:553,600:605,601:395,602:575,603:559,604:740,608:470,615:491,616:155,617:457,619:400,624:363,631:400,632:415,649:475,650:465,658:393,668:410,724:491}
+  };
+  const instanceY = {
+    0: {2:0,13:0,17:0,30:278,33:295,34:511,35:503,36:567,37:0,43:419,44:0,47:508,48:291,70:443,90:419,109:551,129:516,150:0,169:0,189:216,209:568,229:481,230:484,249:514,269:601,289:258,309:589,329:203,349:432,369:497,389:352,409:484,429:496,449:508,450:352,451:0,469:480,489:364,509:607,529:321,531:603,532:569,534:596,560:606,568:172,572:245,580:26,585:16,595:601,618:348},
+    1: {540:399,542:398,543:405,544:402,545:355,546:350,547:353,548:357,550:226,552:215,553:210,554:239,555:569,556:557,557:545,558:557,559:489,562:239,564:567,565:204},
+    2: {533:456,574:577,575:583,576:443,578:451,599:195,600:406,601:462,602:180,603:169,604:292,608:360,615:465,616:447,617:352,619:462,624:369,631:350,632:350,649:207,650:207,658:362,668:365,724:455}
+  };
+  const mapIds = new Set([0, 1, 530, 571, 609]);
+  const instanceLayer = id => id === 530 ? 1 : id === 571 ? 2 : 0;
+  let activeMap = 'azeroth';
+  let zoom = 1;
+  let dragging = false;
+  let dragStart = null;
+  let filteredPlayers = players.slice();
+
+  // Original DustinHendrickson/DustinsAzerothMap coordinate transform.
+  function project(x, y, mapId) {
+    let px = Number(x) || 0;
+    let py = Number(y) || 0;
+    let outlandRegion = 0;
+    px = Math.round(px);
+    py = Math.round(py);
+    if (mapId === 530) {
+      if (py < -1000 && py > -10000 && px > 5000) {
+        px -= 10349; py += 6357; outlandRegion = 1; // Blood Elf starting area
+      } else if (py < -7000 && px < 0) {
+        px += 3961; py += 13931; outlandRegion = 2; // Draenei starting area
+      } else {
+        px -= 3070; py -= 1265; outlandRegion = 3;
+      }
+    } else if (mapId === 609) {
+      px -= 2355; py += 5662;
+    }
+    let mapX, mapY;
+    if (outlandRegion === 3) {
+      mapX = Math.round(px * 0.051446);
+      mapY = Math.round(py * 0.051446);
+    } else if (mapId === 571) {
+      mapX = Math.round(px * 0.050085);
+      mapY = Math.round(py * 0.050085);
+    } else {
+      mapX = Math.round(px * 0.025140);
+      mapY = Math.round(py * 0.025140);
+    }
+    if (mapId === 530) {
+      if (outlandRegion === 1) return { x: 858 - mapY, y: 84 - mapX };
+      if (outlandRegion === 2) return { x: 103 - mapY, y: 261 - mapX };
+      return { x: 684 - mapY, y: 229 - mapX };
+    }
+    if (mapId === 571) return { x: 505 - mapY, y: 642 - mapX };
+    if (mapId === 609) return { x: 896 - mapY, y: 232 - mapX };
+    if (mapId === 1) return { x: 194 - mapY, y: 398 - mapX };
+    if (mapId === 0) return { x: 752 - mapY, y: 291 - mapX };
+    return { x: 194 - mapY, y: 398 - mapX };
+  }
+
+  const classNames = {1:'Guerrero',2:'Paladín',3:'Cazador',4:'Pícaro',5:'Sacerdote',6:'Caballero de la Muerte',7:'Chamán',8:'Mago',9:'Brujo',11:'Druida'};
+  const raceNames = {1:'Humano',2:'Orco',3:'Enano',4:'Elfo de la Noche',5:'No-muerto',6:'Tauren',7:'Gnomo',8:'Trol',10:'Elfo de Sangre',11:'Draenei'};
+  const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
+
+  function playerMatches(player) {
+    const term = (search?.value || '').trim().toLocaleLowerCase();
+    const searchable = [player.name, player.zone, player.guild, player.continent].join(' ').toLocaleLowerCase();
+    return (!term || searchable.includes(term))
+      && (!factionFilter?.value || player.faction === factionFilter.value)
+      && (!classFilter?.value || String(player.class) === classFilter.value);
+  }
+
+  function getMapKey(player) {
+    return mapIds.has(Number(player.map_id)) ? player.layer : '';
+  }
+
+  function makeMarker(group, x, y, icon, label, onClick, extraClass='') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'world-map-marker ' + extraClass;
+    button.style.left = (x / 966 * 100) + '%';
+    button.style.top = (y / 732 * 100) + '%';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    const img = document.createElement('img');
+    img.src = imageBase + icon;
+    img.alt = '';
+    img.draggable = false;
+    button.appendChild(img);
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      onClick();
+    });
+    markersLayer.appendChild(button);
+  }
+
+  function showSelection(title, subtitle, entries) {
+    selection.replaceChildren();
+    const icon = document.createElement('span');
+    icon.className = 'world-map-selection-icon';
+    icon.textContent = '⌖';
+    const content = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const description = document.createElement('p');
+    description.textContent = subtitle;
+    content.append(heading, description);
+    if (entries.length) {
+      const list = document.createElement('div');
+      list.className = 'world-map-selection-players';
+      entries.forEach(player => {
+        const link = document.createElement('a');
+        link.href = '/armeria?guid=' + encodeURIComponent(player.guid);
+        link.className = 'world-map-selection-player';
+        const name = document.createElement('strong');
+        name.textContent = player.name;
+        const details = document.createElement('small');
+        details.textContent = 'Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida') + ' · ' + (player.faction === 'horde' ? 'Horda' : 'Alianza');
+        link.append(name, details);
+        list.appendChild(link);
+      });
+      content.appendChild(list);
+    }
+    selection.append(icon, content);
+  }
+
+  function renderMarkers() {
+    if (!markersLayer) return;
+    markersLayer.replaceChildren();
+    const current = filteredPlayers.filter(player => getMapKey(player) === activeMap);
+    const groups = new Map();
+    const noPosition = [];
+    current.forEach(player => {
+      const mapId = Number(player.map_id);
+      if (!mapIds.has(mapId)) { noPosition.push(player); return; }
+      if ([0, 1, 530, 571, 609].includes(mapId)) {
+        const point = project(player.position_x, player.position_y, mapId);
+        if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) {
+          noPosition.push(player);
+          return;
+        }
+        const key = mapId + ':' + Math.round(point.x / 3) + ':' + Math.round(point.y / 3);
+        if (!groups.has(key)) groups.set(key, {x:point.x,y:point.y,players:[]});
+        groups.get(key).players.push(player);
+      } else {
+        noPosition.push(player);
+      }
+    });
+
+    groups.forEach(group => {
+      const names = group.players.map(player => player.name).join(', ');
+      if (group.players.length > 1) {
+        makeMarker(group, group.x, group.y, 'group-icon.gif', group.players.length + ' jugadores: ' + names,
+          () => showSelection(group.players.length + ' jugadores en este punto', 'Personajes agrupados en la misma posición.', group.players), 'is-group');
+      } else {
+        const player = group.players[0];
+        makeMarker(group, group.x, group.y, factionIcon(player.faction), player.name + ' · Nivel ' + player.level,
+          () => showSelection(player.name, player.zone + ' · Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida'), [player]),
+          player.faction === 'horde' ? 'is-horde' : 'is-alliance');
+      }
+    });
+
+    const layerIndex = activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0;
+    const instanceGroups = new Map();
+    noPosition.forEach(player => {
+      const id = Number(player.map_id);
+      if (instanceLayer(id) !== layerIndex) return;
+      if (!instanceGroups.has(id)) instanceGroups.set(id, []);
+      instanceGroups.get(id).push(player);
+    });
+    instanceGroups.forEach((entries, id) => {
+      const x = instanceX[layerIndex]?.[id];
+      const y = instanceY[layerIndex]?.[id];
+      if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return;
+      const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
+      makeMarker(entries, x, y, 'inst-icon.gif', label,
+        () => showSelection(entries[0].zone, 'Jugadores dentro de esta instancia.', entries), 'is-instance');
+    });
+
+    if (visibleCount) visibleCount.textContent = filteredPlayers.length + ' visibles';
+    if (!current.length) {
+      showSelection('Sin jugadores en este mapa', 'Prueba con otro continente o cambia los filtros.', []);
+    }
+  }
+
+  function applyFilters() {
+    filteredPlayers = players.filter(playerMatches);
+    root.querySelectorAll('[data-player]').forEach(link => {
+      const name = link.dataset.name || '';
+      const guild = link.dataset.guild || '';
+      const match = (!search?.value || (name + ' ' + guild + ' ' + (link.closest('[data-zone-card]')?.dataset.zone || '')).includes(search.value.trim().toLocaleLowerCase()))
+        && (!factionFilter?.value || link.dataset.faction === factionFilter.value)
+        && (!classFilter?.value || link.dataset.class === classFilter.value);
+      link.hidden = !match;
+    });
+    root.querySelectorAll('[data-zone-card]').forEach(card => {
+      const hasPlayers = [...card.querySelectorAll('[data-player]')].some(link => !link.hidden);
+      card.classList.toggle('is-hidden', !hasPlayers);
+    });
+    renderMarkers();
+  }
+
+  function switchMap(map) {
+    if (!mapConfig[map]) return;
+    activeMap = map;
+    image.src = imageBase + mapConfig[map].src;
+    image.alt = 'Mapa de ' + mapConfig[map].label;
+    root.querySelector('[data-map-label]').textContent = mapConfig[map].label;
+    root.querySelectorAll('[data-map-tab]').forEach(button => {
+      const active = button.dataset.mapTab === map;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    viewport.scrollTo({left:0,top:0,behavior:'smooth'});
+    renderMarkers();
+  }
+
+  function setZoom(next) {
+    zoom = Math.min(2.4, Math.max(1, next));
+    stage.style.width = (966 * zoom) + 'px';
+    stage.style.height = (732 * zoom) + 'px';
+    stage.style.transform = 'none';
+    image.style.width = '100%';
+    image.style.height = '100%';
+    markersLayer.style.width = '100%';
+    markersLayer.style.height = '100%';
+    if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+  }
+
+  root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
+  [search, factionFilter, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
   root.querySelectorAll('.world-zone-toggle').forEach(button => button.addEventListener('click', () => {
     const card = button.closest('[data-zone-card]');
     const collapsed = card.classList.toggle('is-collapsed');
     button.setAttribute('aria-expanded', String(!collapsed));
   }));
-  apply();
+  root.querySelector('[data-map-refresh]')?.addEventListener('click', () => window.location.reload());
+  root.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => setZoom(zoom + 0.2));
+  root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
+  root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => { setZoom(1); viewport.scrollTo({left:0,top:0,behavior:'smooth'}); });
+
+  viewport?.addEventListener('wheel', event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    setZoom(zoom + (event.deltaY < 0 ? 0.1 : -0.1));
+  }, {passive:false});
+
+  viewport?.addEventListener('pointerdown', event => {
+    if (event.target.closest('.world-map-marker')) return;
+    dragging = true;
+    dragStart = {x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+    viewport.setPointerCapture?.(event.pointerId);
+  });
+  viewport?.addEventListener('pointermove', event => {
+    if (!dragging || !dragStart) return;
+    viewport.scrollLeft = dragStart.left - (event.clientX - dragStart.x);
+    viewport.scrollTop = dragStart.top - (event.clientY - dragStart.y);
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type => viewport?.addEventListener(type, () => { dragging = false; dragStart = null; }));
+
+  setZoom(1);
+  applyFilters();
+  const refreshSeconds = Math.max(0, Number(root.dataset.refreshSeconds) || 0);
+  if (refreshSeconds) window.setTimeout(() => window.location.reload(), refreshSeconds * 1000);
 })();

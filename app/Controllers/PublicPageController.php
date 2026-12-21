@@ -220,6 +220,10 @@ final class PublicPageController
 
 
     /** Interactive realm atlas: groups connected characters by their current WotLK zone. */
+    /**
+     * Interactive realm map, using Dustin Hendrickson's AzerothCore Playermap
+     * coordinate projection and the CMS' shared PDO/location services.
+     */
     public function worldMap(): void
     {
         $characters = [];
@@ -236,7 +240,7 @@ final class PublicPageController
                  LEFT JOIN guild g ON g.guildid = gm.guildid
                  WHERE c.online = 1
                  ORDER BY c.name ASC
-                 LIMIT 500"
+                 LIMIT 1000"
             )->fetchAll();
             $characters = \Yaniel\Support\CharacterLocation::enrich($characters);
         } catch (Throwable $error) {
@@ -244,36 +248,86 @@ final class PublicPageController
             error_log('[world-map] ' . $error->getMessage());
         }
 
-        $continents = [
+        $continentNames = [
             0 => 'Reinos del Este',
             1 => 'Kalimdor',
             530 => 'Terrallende',
             571 => 'Rasganorte',
         ];
+        $layers = [
+            0 => 'azeroth',
+            1 => 'outland',
+            530 => 'outland',
+            571 => 'northrend',
+            609 => 'azeroth',
+        ];
         $zones = [];
+        $mapPlayers = [];
+        $factionCounts = ['alliance' => 0, 'horde' => 0];
+
         foreach ($characters as $character) {
             $mapId = (int) ($character['map_id'] ?? -1);
-            $continent = $continents[$mapId] ?? 'Otras zonas';
+            $race = (int) ($character['race'] ?? 0);
+            $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
+            $factionCounts[$faction]++;
+            $continent = $continentNames[$mapId] ?? 'Instancias y otras zonas';
             $zoneName = trim((string) ($character['location_name'] ?? 'Ubicación no disponible'));
             $key = $mapId . ':' . $zoneName;
+
             if (!isset($zones[$key])) {
                 $zones[$key] = [
-                    'key' => $key, 'map_id' => $mapId, 'continent' => $continent,
-                    'zone' => $zoneName, 'count' => 0, 'players' => [],
+                    'key' => $key,
+                    'map_id' => $mapId,
+                    'continent' => $continent,
+                    'zone' => $zoneName,
+                    'count' => 0,
+                    'players' => [],
                 ];
             }
             $zones[$key]['count']++;
             $zones[$key]['players'][] = $character;
+
+            $mapPlayers[] = [
+                'guid' => (int) ($character['guid'] ?? 0),
+                'name' => (string) ($character['name'] ?? ''),
+                'race' => $race,
+                'class' => (int) ($character['class'] ?? 0),
+                'gender' => (int) ($character['gender'] ?? 0),
+                'level' => (int) ($character['level'] ?? 0),
+                'map_id' => $mapId,
+                'zone_id' => (int) ($character['zone_id'] ?? 0),
+                'zone' => $zoneName,
+                'map_name' => (string) ($character['location_map_name'] ?? ''),
+                'position_x' => (float) ($character['position_x'] ?? 0),
+                'position_y' => (float) ($character['position_y'] ?? 0),
+                'guild' => (string) ($character['guild_name'] ?? ''),
+                'faction' => $faction,
+                'continent' => $continent,
+                'layer' => $layers[$mapId] ?? '',
+            ];
         }
+
         uasort($zones, static fn(array $a, array $b): int => $b['count'] <=> $a['count']);
+        $continentCounts = [
+            'Reinos del Este' => 0,
+            'Kalimdor' => 0,
+            'Terrallende' => 0,
+            'Rasganorte' => 0,
+            'Instancias y otras zonas' => 0,
+        ];
+        foreach ($mapPlayers as $player) {
+            $continentCounts[$player['continent']]++;
+        }
 
         View::render('world-map/index', [
             'pageTitle' => 'Mapa del reino',
             'pageStylesheets' => ['/assets/css/world-map.css'],
             'pageScripts' => ['/assets/js/world-map.js'],
             'worldMapZones' => array_values($zones),
-            'worldMapCharacters' => $characters,
-            'worldMapTotal' => count($characters),
+            'worldMapPlayers' => $mapPlayers,
+            'worldMapTotal' => count($mapPlayers),
+            'worldMapCounts' => $continentCounts,
+            'worldMapFactionCounts' => $factionCounts,
             'worldMapDatabaseError' => $databaseError,
         ]);
     }

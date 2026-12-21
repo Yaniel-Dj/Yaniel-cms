@@ -7,16 +7,28 @@ $css = (string) file_get_contents($root . '/assets/css/world-map.css');
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
 $index = (string) file_get_contents($root . '/index.php');
 $checks = [
- 'map_route_registered' => str_contains($index, "'/mapa'"),
- 'online_players_query_uses_bound_online_filter' => str_contains($controller, 'WHERE c.online = 1'),
- 'map_reads_zone_and_map_ids' => str_contains($controller, 'c.zone AS zone_id') && str_contains($controller, 'c.map AS map_id'),
- 'map_uses_existing_location_resolver' => str_contains($controller, 'CharacterLocation::enrich'),
- 'map_groups_players_by_zone' => str_contains($controller, "'zone' => $zoneName") && str_contains($controller, "'players' => []"),
- 'armory_links_are_guid_based' => str_contains($view, '/armeria?guid='),
- 'filters_and_zone_collapse_exist' => str_contains($js, 'data-map-faction') && str_contains($js, 'world-zone-toggle'),
- 'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
+    'map_route_registered' => str_contains($index, "'/mapa'"),
+    'online_players_query_uses_bound_online_filter' => str_contains($controller, 'WHERE c.online = 1'),
+    'map_reads_zone_map_and_world_coordinates' => str_contains($controller, 'c.zone AS zone_id')
+        && str_contains($controller, 'c.map AS map_id')
+        && str_contains($controller, 'c.position_x')
+        && str_contains($controller, 'c.position_y'),
+    'map_uses_existing_location_resolver' => str_contains($controller, 'CharacterLocation::enrich'),
+    'map_exposes_players_and_faction_totals' => str_contains($controller, "'worldMapPlayers' => \$mapPlayers")
+        && str_contains($controller, "'worldMapFactionCounts' => \$factionCounts"),
+    'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId)')
+        && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140'),
+    'original_map_assets_are_referenced' => str_contains($js, 'azeroth.jpg')
+        && str_contains($js, 'outland.jpg') && str_contains($js, 'northrend.jpg')
+        && str_contains($js, 'group-icon.gif') && str_contains($js, 'inst-icon.gif'),
+    'map_controls_and_marker_interaction_exist' => str_contains($view, 'data-map-tab')
+        && str_contains($view, 'data-map-zoom-in')
+        && str_contains($js, 'showSelection') && str_contains($js, 'pointerdown'),
+    'filters_and_armory_links_exist' => str_contains($view, 'data-map-faction')
+        && str_contains($view, '/armeria?guid='),
+    'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
 if ($failed !== []) { fwrite(STDERR, 'Failed: ' . implode(', ', $failed) . PHP_EOL); exit(1); }
-echo "OK: world map integration checks passed." . PHP_EOL;
+echo "OK: interactive world map integration checks passed." . PHP_EOL;

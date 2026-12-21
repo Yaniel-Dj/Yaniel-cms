@@ -1,1 +1,79 @@
-.world-map-page{display:grid;gap:18px;margin-bottom:36px}.world-map-title-row{display:flex;align-items:center;justify-content:space-between;gap:16px}.world-map-title-row h1{margin:4px 0;font-size:clamp(28px,4vw,40px)}.world-map-title-row p{margin:5px 0;color:var(--muted)}.world-map-live{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(63,202,133,.25);border-radius:30px;color:#7de3a8;font-size:10px;font-weight:900;white-space:nowrap}.world-map-live i{width:7px;height:7px;border-radius:50%;background:#39d58a;box-shadow:0 0 10px #39d58a}.world-map-updated{margin:0;color:var(--muted);font-size:11px}.world-map-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.world-map-stats .panel{display:grid;gap:8px;padding:15px;background:linear-gradient(135deg,rgba(20,35,54,.95),rgba(8,15,25,.97))}.world-map-stats span{color:#aebfd3;font-size:11px}.world-map-stats strong{color:#f1d17b;font-size:25px}.world-map-explorer{padding:18px}.world-map-toolbar{display:grid;grid-template-columns:2fr repeat(3,minmax(130px,1fr));gap:10px;margin-bottom:18px}.world-map-toolbar label{display:grid;gap:6px;color:#aebfd3;font-size:11px;font-weight:800}.world-map-toolbar input,.world-map-toolbar select{width:100%;min-height:40px;padding:9px 11px;border:1px solid rgba(155,180,211,.2);border-radius:9px;background:#0c1725;color:#edf3fa}.world-map-zone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.world-zone-card{overflow:hidden;border:1px solid rgba(160,184,213,.15);border-radius:12px;background:rgba(7,14,24,.55)}.world-zone-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:13px;border:0;background:linear-gradient(110deg,rgba(27,43,62,.9),rgba(12,22,36,.9));color:#eef3fa;text-align:left;cursor:pointer}.world-zone-pin{display:grid;width:32px;height:32px;place-items:center;border:1px solid rgba(225,190,105,.25);border-radius:9px;color:#e5c675;font-size:20px}.world-zone-title{display:grid;gap:3px;flex:1;min-width:0}.world-zone-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.world-zone-title small{color:var(--muted);font-size:10px}.world-zone-count{display:grid;min-width:28px;height:27px;place-items:center;padding:0 7px;border-radius:8px;background:rgba(222,184,91,.12);color:#f1d17b;font-weight:900}.world-zone-chevron{color:#9db0c5}.world-zone-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px}.world-map-player{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border-radius:8px;color:#e5edf6}.world-map-player:hover{background:rgba(255,255,255,.05);color:#f1d17b}.world-map-avatar{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(170,190,215,.2);border-radius:8px;object-fit:cover}.world-map-player-info{display:grid;gap:3px;flex:1;min-width:0}.world-map-player-info strong{overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.world-map-player-info small{color:var(--muted);font-size:9px}.world-zone-card.is-collapsed .world-zone-players{display:none}.world-zone-card.is-hidden,.world-map-player.is-filtered{display:none}.world-map-empty{display:grid;justify-items:center;padding:45px 12px;text-align:center}.world-map-empty>span{color:#e4c16f;font-size:36px}.world-map-empty h2{margin:8px 0 4px}.world-map-empty p,.world-map-footnote{color:var(--muted);font-size:11px}.world-map-footnote{margin:14px 0 0}@media(max-width:900px){.world-map-stats{grid-template-columns:repeat(3,1fr)}.world-map-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.world-map-title-row{align-items:flex-start;flex-direction:column}.world-map-stats{grid-template-columns:repeat(2,1fr)}.world-map-stats .panel:first-child{grid-column:span 2}.world-map-explorer{padding:12px}.world-map-zone-grid{grid-template-columns:1fr}.world-zone-players{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.world-map-toolbar{grid-template-columns:1fr}.world-zone-players{grid-template-columns:1fr}}
+.world-map-page{display:grid;gap:18px;margin-bottom:36px}
+.world-map-title-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.world-map-title-row h1{margin:4px 0;font-size:clamp(28px,4vw,40px)}
+.world-map-title-row p{margin:5px 0;color:var(--muted)}
+.world-map-refresh{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(225,190,105,.35);border-radius:9px;background:linear-gradient(135deg,#2b2416,#171d28);color:#f2d28b;font-weight:800;cursor:pointer}
+.world-map-refresh span{font-size:18px}
+.world-map-updated{margin:0;color:var(--muted);font-size:11px}
+.world-map-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.world-map-stat{display:grid;gap:8px;padding:15px;background:linear-gradient(135deg,rgba(20,35,54,.95),rgba(8,15,25,.97))}
+.world-map-stat span{color:#aebfd3;font-size:11px}
+.world-map-stat strong{color:#f1d17b;font-size:25px}
+.world-map-explorer,.world-map-directory{padding:18px}
+.world-map-toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:13px}
+.world-map-toolbar label{display:grid;gap:6px;color:#aebfd3;font-size:11px;font-weight:800}
+.world-map-toolbar input,.world-map-toolbar select{width:100%;min-height:40px;padding:9px 11px;border:1px solid rgba(155,180,211,.2);border-radius:9px;background:#0c1725;color:#edf3fa}
+.world-map-faction-summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 0 14px;border-bottom:1px solid rgba(160,184,213,.12);color:#bdc9d7;font-size:11px}
+.world-map-faction-summary>span{display:inline-flex;align-items:center;gap:7px}
+.world-map-faction-summary img{width:18px;height:18px;object-fit:contain}
+.world-map-faction-summary b{color:#f3d58e}
+.world-map-faction-summary .world-map-visible-count{margin-left:auto;color:var(--muted)}
+.world-map-tabs{display:flex;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+.world-map-tabs button{padding:9px 16px;border:1px solid rgba(160,184,213,.18);border-radius:8px;background:#101b2a;color:#aebfd3;font-weight:800;cursor:pointer}
+.world-map-tabs button.is-active{border-color:rgba(229,193,111,.65);background:linear-gradient(135deg,rgba(126,91,33,.35),rgba(35,31,23,.8));color:#f3d58e;box-shadow:inset 0 0 0 1px rgba(229,193,111,.12)}
+.world-map-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;color:#d9c28d;font-size:12px;font-weight:800}
+.world-map-zoom-controls{display:flex;gap:5px}
+.world-map-zoom-controls button{min-width:34px;height:31px;border:1px solid rgba(160,184,213,.2);border-radius:7px;background:#0d1826;color:#e8edf5;cursor:pointer}
+.world-map-zoom-controls button:nth-child(2){min-width:60px;color:#d8c28f;font-size:10px}
+.world-map-viewport{width:100%;max-height: min(72vh,760px);overflow:auto;border:1px solid rgba(177,155,106,.3);border-radius:10px;background:#050a11;cursor:grab;overscroll-behavior:contain;scrollbar-color:#6b5835 #101722}
+.world-map-viewport:active{cursor:grabbing}
+.world-map-stage{position:relative;width:966px;height:732px;flex:none;transform:none;transform-origin:top left}
+.world-map-background{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:fill;user-select:none;pointer-events:none}
+.world-map-markers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.world-map-marker{position:absolute;z-index:2;display:grid;place-items:center;width:19px;height:19px;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;filter:drop-shadow(0 1px 2px #000)}
+.world-map-marker img{display:block;width:18px;height:18px;max-width:none;object-fit:contain}
+.world-map-marker.is-group img{width:22px;height:22px}
+.world-map-marker.is-instance img{width:20px;height:20px}
+.world-map-marker:hover,.world-map-marker:focus-visible{z-index:5;transform:translate(-50%,-50%) scale(1.55);outline:1px solid #f4d78d;border-radius:50%}
+.world-map-legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:12px 2px;color:#aebfd3;font-size:10px}
+.world-map-legend span{display:inline-flex;align-items:center;gap:6px}
+.world-map-legend img{width:17px;height:17px;object-fit:contain}
+.world-map-map-note{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.world-map-selection{display:flex;gap:12px;align-items:flex-start;min-height:62px;margin-top:12px;padding:13px;border:1px solid rgba(225,190,105,.2);border-radius:10px;background:linear-gradient(110deg,rgba(31,39,49,.85),rgba(10,18,29,.9));color:#eaf0f7}
+.world-map-selection-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(225,190,105,.3);border-radius:9px;color:#e5c675;font-size:21px}
+.world-map-selection>div{min-width:0;flex:1}
+.world-map-selection strong{display:block;color:#f1d17b;font-size:12px}
+.world-map-selection p{margin:4px 0 0;color:#aebfd3;font-size:10px}
+.world-map-selection-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.world-map-selection-player{display:grid;gap:3px;padding:8px;border:1px solid rgba(160,184,213,.12);border-radius:7px;background:rgba(0,0,0,.18);color:#eaf0f7}
+.world-map-selection-player strong{overflow:hidden;color:#f0d18a;text-overflow:ellipsis;white-space:nowrap}
+.world-map-selection-player small{color:#aebfd3;font-size:9px}
+.world-map-empty{display:grid;justify-items:center;padding:30px 12px;text-align:center}
+.world-map-empty>span{color:#e4c16f;font-size:36px}
+.world-map-empty h2{margin:8px 0 4px}
+.world-map-empty p,.world-map-empty-text{color:var(--muted);font-size:11px}
+.world-map-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.world-map-directory-heading h2{margin:4px 0 0;font-size:20px}
+.world-map-directory-heading>span{color:#f1d17b;font-size:11px}
+.world-map-zone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.world-zone-card{overflow:hidden;border:1px solid rgba(160,184,213,.15);border-radius:12px;background:rgba(7,14,24,.55)}
+.world-zone-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:13px;border:0;background:linear-gradient(110deg,rgba(27,43,62,.9),rgba(12,22,36,.9));color:#eef3fa;text-align:left;cursor:pointer}
+.world-zone-pin{display:grid;width:32px;height:32px;place-items:center;border:1px solid rgba(225,190,105,.25);border-radius:9px;color:#e5c675;font-size:20px}
+.world-zone-title{display:grid;gap:3px;flex:1;min-width:0}
+.world-zone-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.world-zone-title small{color:var(--muted);font-size:10px}
+.world-zone-count{display:grid;min-width:28px;height:27px;place-items:center;padding:0 7px;border-radius:8px;background:rgba(222,184,91,.12);color:#f1d17b;font-weight:900}
+.world-zone-chevron{color:#9db0c5}
+.world-zone-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px}
+.world-map-player{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border-radius:8px;color:#e5edf6}
+.world-map-player:hover{background:rgba(255,255,255,.05);color:#f1d17b}
+.world-map-player[hidden]{display:none!important}
+.world-map-avatar{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(170,190,215,.2);border-radius:8px;object-fit:cover}
+.world-map-player-info{display:grid;gap:3px;flex:1;min-width:0}
+.world-map-player-info strong{overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.world-map-player-info small{color:var(--muted);font-size:9px}
+.world-zone-card.is-collapsed .world-zone-players{display:none}
+.world-zone-card.is-hidden{display:none}
+@media(max-width:900px){.world-map-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.world-map-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-search{grid-column:span 2}}
+@media(max-width:600px){.world-map-title-row{align-items:flex-start;flex-direction:column}.world-map-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-stat-total{grid-column:span 2}.world-map-explorer,.world-map-directory{padding:12px}.world-map-zone-grid{grid-template-columns:1fr}.world-zone-players{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-map-toolbar{align-items:flex-start;flex-direction:column}.world-map-selection-players{grid-template-columns:1fr}.world-map-faction-summary .world-map-visible-count{margin-left:0}}
+@media(max-width:380px){.world-map-toolbar{grid-template-columns:1fr}.world-map-search{grid-column:auto}.world-zone-players{grid-template-columns:1fr}}
