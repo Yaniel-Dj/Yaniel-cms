@@ -25,6 +25,21 @@ final class ArmoryCollectionMetadata
         202 => 'Ingeniería', 185 => 'Cocina', 356 => 'Pesca', 333 => 'Encantamiento',
     ];
 
+    private const REPUTATION_NAMES = [
+        47 => 'Forjaz', 69 => 'Darnassus', 72 => 'Ventormenta', 76 => 'Orgrimmar',
+        530 => 'Lanza Negra', 930 => 'El Exodar', 932 => 'Los Aldor',
+        933 => 'El Consorcio', 934 => 'Los Arúspices', 935 => "Los Sha'tar",
+        941 => "Los Mag'har", 942 => 'Expedición Cenarion', 1037 => 'Vanguardia de la Alianza',
+        1050 => 'Expedición de Denuedo', 1052 => 'Expedición de la Horda',
+        1073 => "Los Kalu'ak", 1090 => 'Kirin Tor',
+        1091 => 'Acuerdo del Reposo del Dragón', 1094 => 'Pacto de Plata',
+        1098 => 'Caballeros de la Espada de Ébano', 1106 => 'Cruzada Argenta',
+        1156 => 'Veredicto Cinéreo',
+    ];
+
+    private const RAID_MAPS = [533, 615, 616, 603, 624, 631, 649];
+    private const DUNGEON_MAPS = [574, 575, 576, 578, 595, 599, 600, 601, 602, 604, 608, 619, 632, 650, 658];
+
     private const MAP_NAMES = [
         0 => 'Reinos del Este', 1 => 'Kalimdor', 530 => 'Terrallende',
         571 => 'Rasganorte', 533 => 'Naxxramas', 574 => 'Fortaleza de Utgarde',
@@ -198,7 +213,7 @@ final class ArmoryCollectionMetadata
 
     private static function loadSources(PDO $world, array $itemIds): array
     {
-        $out = ['vendor' => [], 'loot' => [], 'gameobject' => [], 'quest' => [], 'npc_locations' => [], 'object_locations' => []];
+        $out = ['vendor' => [], 'loot' => [], 'gameobject' => [], 'quest' => [], 'npc_locations' => [], 'object_locations' => [], 'npc_map_ids' => [], 'object_map_ids' => []];
         if (!$itemIds) return $out;
 
         foreach (array_chunk($itemIds, 350) as $chunk) {
@@ -266,12 +281,13 @@ final class ArmoryCollectionMetadata
         foreach (array_chunk(array_values($npcIds), 350) as $chunk) {
             $marks = implode(',', array_fill(0, count($chunk), '?'));
             try {
-                $stmt = $world->prepare("SELECT id,map,zoneId,areaId FROM creature WHERE id IN ({$marks})");
+                $stmt = $world->prepare("SELECT id,map,zoneId,areaId,position_x,position_y FROM creature WHERE id IN ({$marks})");
                 $stmt->execute($chunk);
                 foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $spawn) {
                     $id = (int) ($spawn['id'] ?? 0);
                     $location = self::formatLocation((int) ($spawn['map'] ?? 0), (int) ($spawn['zoneId'] ?? 0), (int) ($spawn['areaId'] ?? 0));
                     if ($id > 0 && $location !== '') $out['npc_locations'][$id][$location] = $location;
+                    if ($id > 0) $out['npc_map_ids'][$id][(int) ($spawn['map'] ?? 0)] = (int) ($spawn['map'] ?? 0);
                 }
             } catch (Throwable $exception) {
                 // Spawn table or calculated zone columns may be missing on custom cores.
@@ -286,12 +302,13 @@ final class ArmoryCollectionMetadata
         foreach (array_chunk(array_values($objectIds), 350) as $chunk) {
             $marks = implode(',', array_fill(0, count($chunk), '?'));
             try {
-                $stmt = $world->prepare("SELECT id,map,zoneId,areaId FROM gameobject WHERE id IN ({$marks})");
+                $stmt = $world->prepare("SELECT id,map,zoneId,areaId,position_x,position_y FROM gameobject WHERE id IN ({$marks})");
                 $stmt->execute($chunk);
                 foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $spawn) {
                     $id = (int) ($spawn['id'] ?? 0);
                     $location = self::formatLocation((int) ($spawn['map'] ?? 0), (int) ($spawn['zoneId'] ?? 0), (int) ($spawn['areaId'] ?? 0));
                     if ($id > 0 && $location !== '') $out['object_locations'][$id][$location] = $location;
+                    if ($id > 0) $out['object_map_ids'][$id][(int) ($spawn['map'] ?? 0)] = (int) ($spawn['map'] ?? 0);
                 }
             } catch (Throwable $exception) {
                 // Optional on stripped world databases.
@@ -339,7 +356,8 @@ final class ArmoryCollectionMetadata
         $repRank = (int) ($first['RequiredReputationRank'] ?? 0);
         if ($repFaction > 0 && empty($entry['reputation'])) {
             $ranks = ['Odiado','Hostil','Inamistoso','Neutral','Amistoso','Honorable','Reverenciado','Exaltado'];
-            $entry['reputation'] = 'Facción #' . $repFaction . ($ranks[$repRank] ?? '');
+            $repName = self::REPUTATION_NAMES[$repFaction] ?? ('Facción #' . $repFaction);
+            $entry['reputation'] = $repName . ' · ' . ($ranks[$repRank] ?? 'Rango #' . $repRank);
         }
 
         if (empty($entry['class'])) {
@@ -354,17 +372,19 @@ final class ArmoryCollectionMetadata
         }
 
         if (empty($entry['faction'])) {
-            // AllowableRace is a race bitmask; do not confuse it with item FlagsExtra.
-            $raceMask = (int) ($first['AllowableRace'] ?? -1);
-            if ($raceMask > 0) {
-                $allianceMask = 1 | 4 | 8 | 64 | 1024;
-                $hordeMask = 2 | 16 | 32 | 128 | 512;
-                $hasAlliance = ($raceMask & $allianceMask) !== 0;
-                $hasHorde = ($raceMask & $hordeMask) !== 0;
-                if ($hasAlliance && !$hasHorde) $entry['faction'] = 'alliance';
-                elseif ($hasHorde && !$hasAlliance) $entry['faction'] = 'horde';
-                elseif ($hasAlliance && $hasHorde) $entry['faction'] = 'both';
-            }
+            // TrinityCore 3.3.5 FlagsExtra bit 1 = Horde and bit 2 = Alliance.
+            $flags = (int) ($first['FlagsExtra'] ?? 0);
+            if (($flags & 1) === 1 && ($flags & 2) !== 2) $entry['faction'] = 'horde';
+            elseif (($flags & 2) === 2 && ($flags & 1) !== 1) $entry['faction'] = 'alliance';
+            elseif (($flags & 3) === 3) $entry['faction'] = 'both';
+        }
+
+        if (empty($entry['required_level']) && !empty($entry['riding_skill'])) {
+            $rank = (int) $entry['riding_skill'];
+            if ($rank >= 300) $entry['required_level'] = 70;
+            elseif ($rank >= 225) $entry['required_level'] = 60;
+            elseif ($rank >= 150) $entry['required_level'] = 40;
+            elseif ($rank >= 75) $entry['required_level'] = 20;
         }
 
         if (empty($entry['speed_percent']) && isset($entry['type']) && !empty($entry['riding_skill'])) {
@@ -385,10 +405,13 @@ final class ArmoryCollectionMetadata
         $questNames = [];
         $chanceValues = [];
         $locations = [];
+        $sourceMapIds = [];
         foreach (array_values($itemIds) as $itemId) {
             foreach ($sources['vendor'][$itemId] ?? [] as $source) {
                 $vendorNames[(string) $source['npc_name']] = (string) $source['npc_name'];
-                $locations = array_merge($locations, array_values($sources['npc_locations'][(int) $source['npc_id']] ?? []));
+                $npcId = (int) $source['npc_id'];
+                $locations = array_merge($locations, array_values($sources['npc_locations'][$npcId] ?? []));
+                $sourceMapIds = array_merge($sourceMapIds, array_values($sources['npc_map_ids'][$npcId] ?? []));
             }
             foreach ($sources['loot'][$itemId] ?? [] as $source) {
                 $lootNames[(string) $source['npc_name']] = (string) $source['npc_name'];
@@ -400,7 +423,9 @@ final class ArmoryCollectionMetadata
             }
             foreach ($sources['gameobject'][$itemId] ?? [] as $source) {
                 $gameObjectNames[(string) $source['object_name']] = (string) $source['object_name'];
-                $locations = array_merge($locations, array_values($sources['object_locations'][(int) $source['object_id']] ?? []));
+                $objectId = (int) $source['object_id'];
+                $locations = array_merge($locations, array_values($sources['object_locations'][$objectId] ?? []));
+                $sourceMapIds = array_merge($sourceMapIds, array_values($sources['object_map_ids'][$objectId] ?? []));
                 if ((int) ($source['reference_id'] ?? 0) === 0 && (int) ($source['group_id'] ?? 0) === 0) {
                     $chance = (float) ($source['chance'] ?? 0);
                     if ($chance > 0) $chanceValues[number_format($chance, 2, '.', '')] = number_format($chance, 2, '.', '') . '%';
@@ -414,6 +439,8 @@ final class ArmoryCollectionMetadata
 
         if (empty($entry['source_type'])) {
             if ($vendorNames) $entry['source_type'] = 'vendor';
+            elseif (array_intersect(self::RAID_MAPS, array_map('intval', $sourceMapIds))) $entry['source_type'] = 'raid';
+            elseif (array_intersect(self::DUNGEON_MAPS, array_map('intval', $sourceMapIds))) $entry['source_type'] = 'dungeon';
             elseif ($lootNames) $entry['source_type'] = 'rare';
             elseif ($gameObjectNames) $entry['source_type'] = 'container';
             elseif ($questNames) $entry['source_type'] = 'quest';
