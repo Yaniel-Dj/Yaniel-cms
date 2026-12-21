@@ -13,7 +13,7 @@ $checks = [
  'map_uses_existing_location_resolver' => str_contains($controller, 'CharacterLocation::enrich'),
  'map_groups_players_by_zone' => str_contains($controller, "'zone' => $zoneName") && str_contains($controller, "'players' => []"),
  'armory_links_are_guid_based' => str_contains($view, '/armeria?guid='),
- 'filters_and_zone_collapse_exist' => str_contains($js, 'data-map-faction') === false && str_contains($js, 'world-zone-toggle'),
+ 'filters_and_zone_collapse_exist' => str_contains($js, 'data-map-faction') && str_contains($js, 'world-zone-toggle'),
  'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
