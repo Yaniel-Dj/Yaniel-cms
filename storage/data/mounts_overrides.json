@@ -1,0 +1,38 @@
+{
+  "acherusdeathcharger": {
+    "name_es": "Destrero de la muerte de Acherus",
+    "image": "IMG_3831.webp"
+  },
+  "albinodrake": {
+    "name_es": "Draco albino",
+    "image": "IMG_3832.webp"
+  },
+  "fierywarhorse": {
+    "name_es": "Caballo de guerra ígneo",
+    "image": "IMG_3843.webp"
+  },
+  "headlesshorseman_smount": {
+    "name_es": "Montura del Jinete decapitado",
+    "image": "IMG_3844.webp"
+  },
+  "blackdrake": {
+    "name_es": "Draco negro",
+    "image": "IMG_3845.webp"
+  },
+  "reddrake": {
+    "name_es": "Draco rojo",
+    "image": "IMG_3846.webp"
+  },
+  "azuredrake": {
+    "name_es": "Draco azur",
+    "image": "IMG_3848.webp"
+  },
+  "flyingmachine": {
+    "name_es": "Máquina voladora",
+    "image": "IMG_3853.webp"
+  },
+  "woolymammoth": {
+    "name_es": "Mamut lanudo",
+    "image": "IMG_3856.webp"
+  }
+}
