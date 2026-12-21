@@ -254,13 +254,22 @@ final class PublicPageController
             530 => 'Terrallende',
             571 => 'Rasganorte',
         ];
+        // Instance IDs use the same continent layers and fixed icon coordinates as Dustin's map.
+        $outlandInstances = [540, 542, 543, 544, 545, 546, 547, 548, 550, 552, 553, 554, 555, 556, 557, 558, 559, 562, 564, 565];
+        $northrendInstances = [533, 574, 575, 576, 578, 599, 600, 601, 602, 603, 604, 608, 615, 616, 617, 619, 624, 631, 632, 649, 650, 658, 668, 724];
         $layers = [
             0 => 'azeroth',
-            1 => 'outland',
+            1 => 'azeroth',
             530 => 'outland',
             571 => 'northrend',
             609 => 'azeroth',
         ];
+        foreach ($outlandInstances as $instanceId) {
+            $layers[$instanceId] = 'outland';
+        }
+        foreach ($northrendInstances as $instanceId) {
+            $layers[$instanceId] = 'northrend';
+        }
         $zones = [];
         $mapPlayers = [];
         $factionCounts = ['alliance' => 0, 'horde' => 0];
