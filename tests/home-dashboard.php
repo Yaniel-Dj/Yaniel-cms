@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);
+$repository=(string)file_get_contents($root.'/app/Models/CharacterRepository.php');
+$controller=(string)file_get_contents($root.'/app/Controllers/HomeController.php');
+$rankingController=(string)file_get_contents($root.'/app/Controllers/PublicPageController.php');
+$home=(string)file_get_contents($root.'/app/Views/home/index.php');
+$ranking=(string)file_get_contents($root.'/app/Views/ranking/index.php');
+$css=(string)file_get_contents($root.'/assets/css/home-dashboard.css');
+$checks=[
+ 'all_wotlk_classes_in_population_stats'=>str_contains($repository,'[1,2,3,4,5,6,7,8,9,11]'),
+ 'class_population_returns_percentages'=>str_contains($repository,"'percentage'=>")&&str_contains($home,'home-class-track')&&str_contains($home,'aria-valuenow='),
+ 'newest_characters_include_creation_date'=>str_contains($repository,'creation_date')&&str_contains($home,'Creado el'),
+ 'guilds_include_leader_and_faction_composition'=>str_contains($repository,'leader_name')&&str_contains($repository,'alliance_members')&&str_contains($home,'Maestro:')&&str_contains($home,'online_members'),
+ 'all_three_arena_brackets_loaded'=>str_contains($controller,'topArenaBracket($slot,5)')&&str_contains($controller,'topArenaTeams($bracket,3)')&&str_contains($home,'Mejores jugadores')&&str_contains($home,'Top equipos'),
+ 'individual_arena_rankings_use_wotlk_slots'=>str_contains($repository,"'arena2'=>0")&&str_contains($repository,"'arena3'=>1")&&str_contains($repository,"'arena5'=>2"),
+ 'arena_teams_include_season_and_week_stats'=>str_contains($repository,'seasonGames')&&str_contains($repository,'weekGames')&&str_contains($home,'Temporada:'),
+ 'pvp_kills_have_home_summary_and_top'=>str_contains($repository,'SUM(totalKills)')&&str_contains($controller,"rankings('pvp',5)")&&str_contains($home,'Más bajas JcJ'),
+ 'ranking_page_exposes_pvp_and_arena'=>str_contains($rankingController,"'arena2' =>")&&str_contains($rankingController,"'arena3' =>")&&str_contains($rankingController,"'arena5' =>")&&str_contains($ranking,'Máximo histórico:'),
+ 'dashboard_css_loaded_and_responsive'=>str_contains($controller,'home-dashboard.css')&&str_contains($css,'@media(max-width:760px)'),
+];
+$failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));
+foreach($checks as $name=>$passed)echo($passed?'[OK] ':'[FAIL] ').$name.PHP_EOL;
+if($failed!==[]){echo'Failed checks: '.implode(', ',$failed).PHP_EOL;exit(1);}
+echo"OK: homepage dashboard and PvP ranking checks passed.".PHP_EOL;

@@ -1,0 +1,92 @@
+/* Dashboard público: clases, hermandades, personajes recientes y JcJ. */
+.home-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.home-stats-grid .stat-card{min-width:0}
+.home-pvp-stat-card strong{color:#e7bd54}
+.home-level-table{min-width:760px}
+.home-level-table th{white-space:nowrap}
+.home-rank-position{width:44px;color:#e7bd54;font-weight:900}
+.home-character-link{color:var(--class-color,#dce6f5);font-weight:850}
+.home-character-link:hover{color:#ffe4a1}
+.home-identity-cell{white-space:nowrap}
+.home-identity-cell>span:last-child{margin-left:6px;color:#c7d5e8;font-size:11px}
+.home-online-state{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;white-space:nowrap}
+.home-online-state:before{content:"";width:6px;height:6px;border-radius:50%;background:#77869a}
+.home-online-state.is-online{color:#69d38a}
+.home-online-state.is-online:before{background:#56c77a;box-shadow:0 0 8px rgba(86,199,122,.5)}
+.home-online-state.is-offline{color:#8190a4}
+.home-table-empty,.home-inline-empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+.home-community-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px;align-items:start}
+.home-community-grid>.panel{min-width:0;padding:20px}
+.home-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.home-panel-heading h2,.home-panel-heading h3{margin:3px 0 0;color:#eef3fa;font-size:19px;line-height:1.25}
+.home-panel-heading h3{font-size:16px}
+.home-panel-emblem{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border:1px solid rgba(212,175,55,.24);border-radius:11px;background:rgba(212,175,55,.08);color:#e7bd54;font-size:20px}
+.home-panel-description{margin:-6px 0 16px;color:#8fa2bb;font-size:11px}
+.home-guild-list{display:grid;gap:0}
+.home-guild-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid rgba(143,171,210,.1)}
+.home-guild-row:first-child{border-top:0}
+.home-guild-rank{display:grid;place-items:center;width:26px;height:26px;border:1px solid rgba(212,175,55,.2);border-radius:8px;background:rgba(212,175,55,.07);color:#e7bd54;font-size:11px;font-weight:900}
+.home-guild-main{min-width:0;display:grid;gap:4px}
+.home-guild-main>strong{overflow:hidden;color:#f1f4f9;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.home-guild-main>small,.home-guild-numbers small,.home-guild-level small{color:#8497af;font-size:9px}
+.home-guild-faction{display:flex;align-items:center;gap:10px;color:#a9bad0;font-size:10px}
+.home-guild-faction>span{display:inline-flex;align-items:center;gap:4px}
+.home-guild-faction .character-icon{width:15px;height:15px}
+.home-guild-faction .character-icon-img{width:100%;height:100%;object-fit:contain}
+.home-guild-numbers,.home-guild-level{display:grid;justify-items:end;gap:2px;white-space:nowrap}
+.home-guild-numbers>strong{color:#e7bd54;font-size:19px;line-height:1}
+.home-guild-numbers>span,.home-guild-level>span{color:#9bacc1;font-size:9px}
+.home-guild-level>strong{color:#d8e4f4;font-size:15px;line-height:1}
+.home-class-list{display:grid;gap:13px}
+.home-class-stat{min-width:0}
+.home-class-stat-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:6px}
+.home-class-name{display:flex;align-items:center;gap:7px;min-width:0;color:var(--class-color);font-size:11px;font-weight:800}
+.home-class-name .character-icon{width:20px;height:20px;flex:0 0 20px}
+.home-class-name .character-icon-img{width:100%;height:100%;object-fit:contain}
+.home-class-stat-heading>strong{color:#dce5f2;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.home-class-stat-heading>strong small{margin-left:5px;color:#8fa2bb;font-size:10px;font-weight:700}
+.home-class-track{height:8px;overflow:hidden;border:1px solid rgba(143,171,210,.12);border-radius:999px;background:#091321;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+.home-class-track>span{display:block;width:0;height:100%;border-radius:inherit;background:var(--class-color);box-shadow:0 0 12px color-mix(in srgb,var(--class-color) 35%,transparent);transition:width .35s ease}
+.home-pvp-section{margin-top:34px}
+.home-pvp-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.home-pvp-summary>div{display:grid;gap:5px;padding:13px 15px;border:1px solid rgba(212,175,55,.16);border-radius:11px;background:linear-gradient(145deg,rgba(18,31,49,.88),rgba(7,14,24,.92))}
+.home-pvp-summary span{color:#91a5bf;font-size:9px;font-weight:750;letter-spacing:.5px;text-transform:uppercase}
+.home-pvp-summary strong{color:#edcc7b;font-size:21px;font-variant-numeric:tabular-nums}
+.home-pvp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.home-pvp-card{min-width:0;padding:18px}
+.home-pvp-list,.home-team-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.home-pvp-list>li,.home-team-list>li{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(143,171,210,.1)}
+.home-pvp-list>li:first-child,.home-team-list>li:first-child{border-top:0}
+.home-pvp-position{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(212,175,55,.09);color:#e7bd54;font-size:10px;font-weight:900}
+.home-pvp-player{display:grid;gap:4px;min-width:0}
+.home-pvp-player>a{overflow:hidden;color:var(--class-color,#dce6f5);font-size:12px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+.home-pvp-player>small{color:#899db6;font-size:9px}
+.home-pvp-value{color:#efcf80;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.home-pvp-value small,.home-team-rating small{color:#8b9bb0;font-size:9px;font-weight:700}
+.home-pvp-more{display:inline-flex;margin-top:11px;color:#d9b65b;font-size:10px;font-weight:800}
+.home-pvp-more:hover{color:#ffe29a}
+.home-arena-teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.home-arena-team-panel{min-width:0;padding:17px}
+.home-arena-team-panel .home-panel-heading{margin-bottom:8px}
+.home-team-list>li{grid-template-columns:24px minmax(0,1fr) auto;align-items:start}
+.home-team-main{display:grid;gap:5px;min-width:0}
+.home-team-main>strong{overflow:hidden;color:#f0d28a;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.home-team-main>small{color:#91a4bc;font-size:9px;line-height:1.45}
+.home-team-rating{color:#e7bd54;font-size:14px;white-space:nowrap}
+.home-newest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.home-new-character{min-width:0;padding:0;overflow:hidden;border-color:rgba(123,154,194,.18);background:linear-gradient(145deg,rgba(16,30,49,.95),rgba(6,13,23,.97));transition:transform .2s,border-color .2s,box-shadow .2s}
+.home-new-character:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--class-color) 50%,transparent);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.home-new-character-link{position:relative;display:flex;align-items:center;gap:11px;min-height:104px;padding:15px;color:inherit}
+.home-new-character-avatar{display:grid;place-items:center;flex:0 0 49px;width:49px;height:49px;overflow:hidden;border:1px solid color-mix(in srgb,var(--class-color) 50%,transparent);border-radius:12px;background:rgba(0,0,0,.28)}
+.home-new-avatar{width:100%;height:100%;object-fit:cover}
+.home-new-character-info{display:grid;gap:5px;min-width:0}
+.home-new-character-info>strong{overflow:hidden;color:var(--class-color);font-size:13px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+.home-new-character-info>span,.home-new-character-info>small{display:flex;align-items:center;gap:5px;overflow:hidden;color:#b0bfd2;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.home-new-character-info .character-icon{width:15px;height:15px;flex:0 0 15px}
+.home-new-character-info .character-icon-img{width:100%;height:100%;object-fit:contain}
+.home-new-character-info .home-new-created{color:#7389a4;font-size:8px}
+.home-new-level{position:absolute;top:10px;right:11px;color:#e7bd54;font-size:9px;font-weight:900}
+.ranking-value-note{display:block;margin-top:4px;color:#8fa2bb;font-size:9px;font-weight:650}
+@media(max-width:1050px){.home-community-grid{grid-template-columns:1fr}.home-newest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-arena-teams{grid-template-columns:1fr}}
+@media(max-width:760px){.home-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-pvp-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.home-pvp-grid{grid-template-columns:1fr}.home-guild-row{grid-template-columns:27px minmax(0,1fr) auto}.home-guild-level{display:none}}
+@media(max-width:480px){.home-newest-grid{grid-template-columns:1fr}.home-new-character-link{min-height:92px}.home-pvp-summary>div{padding:11px}.home-pvp-summary strong{font-size:18px}.home-guild-row{gap:8px}.home-guild-main>strong{font-size:11px}.home-guild-numbers>strong{font-size:16px}.home-class-stat-heading>strong{font-size:10px}}

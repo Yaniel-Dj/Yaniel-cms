@@ -41,34 +41,13 @@ final class PublicPageController
         // La definición de pestañas conserva los cuatro rankings, sus iconos,
         // columnas de orden y formatos; la consulta SQL vive en el repositorio.
         $rankings = [
-            'nivel' => [
-                'title' => 'Nivel',
-                'icon' => '★',
-                'metric' => 'level',
-                'valueField' => 'level',
-                'format' => fn($value): string => (string) (int) $value,
-            ],
-            'oro' => [
-                'title' => 'Oro',
-                'icon' => '◈',
-                'metric' => 'gold',
-                'valueField' => 'money',
-                'format' => fn($value): string => number_format(intdiv(max(0, (int) $value), 10000)) . ' oro',
-            ],
-            'tiempo' => [
-                'title' => 'Tiempo jugado',
-                'icon' => '◷',
-                'metric' => 'time',
-                'valueField' => 'totaltime',
-                'format' => fn($value): string => (string) intdiv(max(0, (int) $value), 3600) . ' h',
-            ],
-            'pvp' => [
-                'title' => 'Bajas JcJ',
-                'icon' => '⚔',
-                'metric' => 'pvp',
-                'valueField' => 'totalKills',
-                'format' => fn($value): string => number_format(max(0, (int) $value)),
-            ],
+            'nivel' => ['title'=>'Nivel','icon'=>'★','metric'=>'level','valueField'=>'level','format'=>fn($value): string => (string)(int)$value],
+            'oro' => ['title'=>'Oro','icon'=>'◈','metric'=>'gold','valueField'=>'money','format'=>fn($value): string => number_format(intdiv(max(0,(int)$value),10000)).' oro'],
+            'tiempo' => ['title'=>'Tiempo jugado','icon'=>'◷','metric'=>'time','valueField'=>'totaltime','format'=>fn($value): string => (string)intdiv(max(0,(int)$value),3600).' h'],
+            'pvp' => ['title'=>'Bajas JcJ','icon'=>'⚔','metric'=>'pvp','valueField'=>'totalKills','format'=>fn($value): string => number_format(max(0,(int)$value))],
+            'arena2' => ['title'=>'Arena 2v2','icon'=>'⚔','metric'=>'arena2','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
+            'arena3' => ['title'=>'Arena 3v3','icon'=>'⚔','metric'=>'arena3','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
+            'arena5' => ['title'=>'Arena 5v5','icon'=>'⚔','metric'=>'arena5','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
         ];
 
         $metric = (string) ($_GET['tipo'] ?? 'nivel');
@@ -89,6 +68,14 @@ final class PublicPageController
             'race_names' => [1=>'Humano',2=>'Orco',3=>'Enano',4=>'Elfo de la Noche',5=>'No-Muerto',6=>'Tauren',7=>'Gnomo',8=>'Trol',10=>'Elfo de Sangre',11=>'Draenei'],
             'class_names' => [1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida'],
         ];
+
+        $labels['subtitle'] = match ($metric) {
+            'pvp' => 'Los personajes con más bajas JcJ acumuladas en el reino.',
+            'arena2' => 'Clasificación individual de rating en arenas 2v2.',
+            'arena3' => 'Clasificación individual de rating en arenas 3v3.',
+            'arena5' => 'Clasificación individual de rating en arenas 5v5.',
+            default => 'Los 50 mejores personajes del reino.',
+        };
 
         $rows = [];
         $databaseError = false;

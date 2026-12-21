@@ -93,7 +93,12 @@ $raceNames = $labels['race_names'] ?? [];
                 <?= \Yaniel\Support\CharacterIcons::classOnly($classId) ?>
                 <span style="color: <?= Http::escape($color) ?>"><?= Http::escape($className) ?></span>
               </td>
-              <td class="ranking-value"><?= Http::escape($row['ranking_value'] ?? '') ?></td>
+              <td class="ranking-value">
+                <?= Http::escape($row['ranking_value'] ?? '') ?>
+                <?php if (in_array($metric, ['arena2','arena3','arena5'], true) && isset($row['maxMMR'])): ?>
+                  <small class="ranking-value-note">Máximo histórico: <?= number_format((int) $row['maxMMR']) ?> MMR</small>
+                <?php endif; ?>
+              </td>
             </tr>
           <?php endforeach; ?>
         </tbody>
