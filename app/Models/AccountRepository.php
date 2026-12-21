@@ -129,7 +129,8 @@ final class AccountRepository
 
         $where = $search !== '' ? 'WHERE (a.username LIKE ? OR CAST(a.id AS CHAR) LIKE ?)' : '';
         $sql = 'SELECT a.id,a.username,a.locked,a.last_login,COALESCE(ac.gmlevel,0) AS gmlevel,'
-            . 'COALESCE(ab.banned,0) AS banned FROM account a '
+            . 'COALESCE(ab.banned,0) AS banned,COALESCE(a.mutetime,0) AS mutetime,'
+            . "COALESCE(a.mutereason,'') AS mutereason,COALESCE(a.muteby,'') AS muteby FROM account a "
             . $accessJoin . $banJoin . ' ' . $where
             . ' ORDER BY a.id DESC LIMIT ' . max(1, min(100, $limit))
             . ' OFFSET ' . max(0, $offset);
