@@ -91,7 +91,15 @@ final class CharacterIcons
         $name = self::CLASS_NAMES[$class] ?? null;
         if ($name === null) return '';
 
-        $relative = 'Img/armeria/clases/' . $class . '.png';
+        $classImages = [
+            1=>'warrior', 2=>'paladin', 3=>'hunter', 4=>'rogue', 5=>'priest',
+            6=>'deathknight', 7=>'shaman', 8=>'mage', 9=>'warlock', 11=>'druid',
+        ];
+        $imageKey = $classImages[$class] ?? null;
+        if ($imageKey === null) return '';
+
+        // Use the same local PNG artwork as the talent calculator (includes Rogue).
+        $relative = 'assets/img/calculador-talentos/class-images/' . $imageKey . '.png';
         $found = self::existingImage($relative);
         if ($found === null) return '';
 
