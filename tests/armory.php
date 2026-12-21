@@ -10,7 +10,7 @@ use Yaniel\Support\CharacterIcons;
 
 $testRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'yaniel-armory-test-' . bin2hex(random_bytes(5));
 $paths = [
-    'Img/armeria/clases',
+    'assets/img/calculador-talentos/class-images',
     'Img/armeria/avatares',
     'Img/armeria/facciones',
     'Img/armeria/slots',
@@ -19,7 +19,7 @@ foreach ($paths as $path) {
     mkdir($testRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path), 0777, true);
 }
 foreach ([
-    'Img/armeria/clases/3.png',
+    'assets/img/calculador-talentos/class-images/hunter.png',
     'Img/armeria/avatares/7-1.png',
     'Img/armeria/facciones/1 2.png',
     'Img/armeria/slots/head.gif',
@@ -29,8 +29,8 @@ foreach ([
 $_SERVER['DOCUMENT_ROOT'] = $testRoot;
 
 $checks = [];
-$checks['hunter_uses_exact_class_id_3'] = str_contains(CharacterIcons::classOnly(3), '/Img/armeria/clases/3.png');
-$checks['missing_class_does_not_substitute_warrior_icon'] = CharacterIcons::classOnly(1) === '';
+$checks['hunter_uses_local_talent_calculator_class_icon'] = str_contains(CharacterIcons::classOnly(3), '/assets/img/calculador-talentos/class-images/hunter.png');
+$checks['unknown_class_does_not_get_a_substitute_icon'] = CharacterIcons::classOnly(12) === '';
 $checks['race_avatar_uses_race_gender_path'] = str_contains(CharacterIcons::raceOnly(7, 1), '/Img/armeria/avatares/7-1.png');
 $checks['slot_uses_original_gif_artwork'] = str_contains(CharacterIcons::slot(0), '/Img/armeria/slots/head.gif');
 $checks['hunter_model_path_is_correct'] = ArmoryPresenter::modelPath(7, 1) === '/Img/armeria/3dmodels/character/Gnome/Female/gnome.gltf';
@@ -119,7 +119,7 @@ View::render('armory/index', [
     'pageScripts'=>['/js/three.min.js','/js/GLTFLoader.js','/js/OrbitControls.js','/assets/js/armory-viewer.js'],
 ]);
 $html = (string) ob_get_clean();
-$checks['detail_view_renders_class_icon_from_class_id'] = str_contains($html, '/Img/armeria/clases/3.png');
+$checks['detail_view_renders_class_icon_from_class_id'] = str_contains($html, '/assets/img/calculador-talentos/class-images/hunter.png');
 $checks['detail_view_renders_race_gender_avatar'] = str_contains($html, '/Img/armeria/avatares/7-1.png');
 $checks['detail_view_renders_original_equipment_slots'] = str_contains($html, 'Test Helm') && str_contains($html, 'contenedor-3d');
 $checks['layout_loads_armory_stylesheet'] = str_contains($html, '/assets/css/armory.css');
@@ -132,7 +132,7 @@ View::render('armory/index', [
     'search'=>'TestHunter','characterGuid'=>0,'tab'=>'equipo','error'=>'','pageTitle'=>'Armería',
 ], '');
 $listHtml = (string) ob_get_clean();
-$checks['results_list_shows_class_icon_with_name'] = str_contains($listHtml, '/Img/armeria/clases/3.png') && str_contains($listHtml, 'TestHunter');
+$checks['results_list_shows_class_icon_with_name'] = str_contains($listHtml, '/assets/img/calculador-talentos/class-images/hunter.png') && str_contains($listHtml, 'TestHunter');
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) {
