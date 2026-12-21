@@ -36,6 +36,19 @@ $endPage = min($totalPages, $page + 2);
       </div>
     </div>
 
+    <?php
+      $createdAt = (int) ($guild['created_at'] ?? 0);
+      $guildInfo = trim((string) ($guild['guild_info'] ?? ''));
+      $guildMotd = trim((string) ($guild['guild_motd'] ?? ''));
+    ?>
+    <?php if ($guildMotd !== '' || $guildInfo !== '' || $createdAt > 0): ?>
+      <section class="guild-profile-details" aria-label="Información de la hermandad">
+        <?php if ($guildMotd !== ''): ?><article><span class="eyebrow">MENSAJE DEL DÍA</span><p><?= Http::escape($guildMotd) ?></p></article><?php endif; ?>
+        <?php if ($guildInfo !== ''): ?><article><span class="eyebrow">INFORMACIÓN</span><p><?= nl2br(Http::escape($guildInfo)) ?></p></article><?php endif; ?>
+        <?php if ($createdAt > 0): ?><div class="guild-created-date">Fundada el <strong><?= date('d/m/Y', $createdAt) ?></strong></div><?php endif; ?>
+      </section>
+    <?php endif; ?>
+
     <?php if (!empty($databaseError)): ?>
       <div class="empty guild-empty" role="alert">No se pudo cargar la lista de participantes.</div>
     <?php elseif ($members === []): ?>
@@ -47,7 +60,7 @@ $endPage = min($totalPages, $page + 2);
       </div>
       <div class="table-wrap guild-members-table-wrap">
         <table class="guild-members-table">
-          <thead><tr><th>Personaje</th><th>Nivel</th><th>Raza / clase</th><th>Estado</th></tr></thead>
+          <thead><tr><th>Personaje</th><th>Rango</th><th>Nivel</th><th>Raza / clase</th><th>Estado</th></tr></thead>
           <tbody>
             <?php foreach ($members as $member): ?>
               <?php
@@ -63,6 +76,7 @@ $endPage = min($totalPages, $page + 2);
                   <?= CharacterIcons::avatar($race, $gender, 'guild-member-avatar') ?>
                   <span><a href="/armeria?guid=<?= $guid ?>"><?= Http::escape($member['name'] ?? '') ?></a><?php if ($isLeader): ?><small class="guild-leader-tag">Maestro</small><?php endif; ?></span>
                 </td>
+                <td class="guild-member-rank"><?= Http::escape($member['guild_rank_name'] ?? 'Miembro') ?></td>
                 <td class="guild-member-level"><?= (int) ($member['level'] ?? 0) ?></td>
                 <td class="guild-member-identity"><?= CharacterIcons::identity($race, $gender, $class) ?></td>
                 <td><span class="guild-member-status <?= $isOnline ? 'is-online' : 'is-offline' ?>"><?= $isOnline ? 'En línea' : 'Desconectado' ?></span></td>
