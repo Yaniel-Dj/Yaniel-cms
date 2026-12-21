@@ -198,7 +198,7 @@
 
     treesEl.querySelectorAll('[data-talent-grid]').forEach((grid) => {
       const treeIndex = Number(grid.dataset.treeIndex);
-      const treeTalents = classData().talents.filter((talent) => talent.tree === treeIndex && talent.requires !== null);
+      const treeTalents = classData().talents.filter((talent) => talent.tree === treeIndex && talent.requires !== null && talent.requires !== undefined);
       if (!treeTalents.length) return;
 
       const rect = grid.getBoundingClientRect();
