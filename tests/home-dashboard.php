@@ -13,7 +13,7 @@ $checks=[
  'newest_characters_include_creation_date'=>str_contains($repository,'creation_date')&&str_contains($home,'Creado el'),
  'guilds_include_leader_and_faction_composition'=>str_contains($repository,'leader_name')&&str_contains($repository,'alliance_members')&&str_contains($home,'Maestro:')&&str_contains($home,'online_members'),
  'all_three_arena_brackets_loaded'=>str_contains($controller,'topArenaBracket($slot,5)')&&str_contains($controller,'topArenaTeams($bracket,3)')&&str_contains($home,'Mejores jugadores')&&str_contains($home,'Top equipos'),
- 'individual_arena_rankings_use_wotlk_slots'=>str_contains($repository,"'arena2'=>0")&&str_contains($repository,"'arena3'=>1")&&str_contains($repository,"'arena5'=>2"),
+ 'individual_arena_rankings_use_wotlk_slots'=>str_contains($repository,"'arena2' => 0")&&str_contains($repository,"'arena3' => 1")&&str_contains($repository,"'arena5' => 2"),
  'arena_teams_include_season_and_week_stats'=>str_contains($repository,'seasonGames')&&str_contains($repository,'weekGames')&&str_contains($home,'Temporada:'),
  'pvp_kills_have_home_summary_and_top'=>str_contains($repository,'SUM(totalKills)')&&str_contains($controller,"rankings('pvp',5)")&&str_contains($home,'Más bajas JcJ'),
  'ranking_page_exposes_pvp_and_arena'=>str_contains($rankingController,"'arena2' =>")&&str_contains($rankingController,"'arena3' =>")&&str_contains($rankingController,"'arena5' =>")&&str_contains($ranking,'Máximo histórico:'),
