@@ -4,6 +4,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 use Yaniel\Core\View;
+use Yaniel\Models\ArmoryRepository;
 use Yaniel\Support\ArmoryPresenter;
 use Yaniel\Support\CharacterIcons;
 
@@ -56,10 +57,10 @@ $checks['negative_reputation_progress_uses_correct_hostile_bracket'] =
     ArmoryPresenter::reputationProgress(-4500)['rank'] === 'Hostil'
     && ArmoryPresenter::reputationProgress(-4500)['current'] === 1500
     && ArmoryPresenter::reputationProgress(-4500)['required'] === 3000;
-$checks['wotlk_faction_1050_is_valiance_expedition'] = Yaniel\\Models\\ArmoryRepository::factionName(1050) === 'Expedición de Denuedo';
-$checks['wotlk_faction_1045_remains_vrykul'] = Yaniel\\Models\\ArmoryRepository::factionName(1045) === 'Vrykul';
-$checks['wotlk_faction_taunka_is_present'] = Yaniel\\Models\\ArmoryRepository::factionName(1064) === 'Los Taunka';
-$checks['wotlk_faction_frostborn_is_present'] = Yaniel\\Models\\ArmoryRepository::factionName(1126) === 'Los Natoescarcha';
+$checks['wotlk_faction_1050_is_valiance_expedition'] = ArmoryRepository::factionName(1050) === 'Expedición de Denuedo';
+$checks['wotlk_faction_1045_remains_vrykul'] = ArmoryRepository::factionName(1045) === 'Vrykul';
+$checks['wotlk_faction_taunka_is_present'] = ArmoryRepository::factionName(1064) === 'Los Taunka';
+$checks['wotlk_faction_frostborn_is_present'] = ArmoryRepository::factionName(1126) === 'Los Natoescarcha';
 
 $character = [
     'guid'=>123,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,
