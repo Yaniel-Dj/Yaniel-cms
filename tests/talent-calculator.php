@@ -31,6 +31,11 @@ $checks = [
     'css_uses_circular_class_images' => preg_match('~\\.talent-class img\\{[^}]*border-radius:50%~', $css) === 1,
     'css_uses_circular_class_placeholders' => preg_match('~\\.talent-class-placeholder\\{[^}]*border-radius:50%~', $css) === 1,
     'javascript_uses_spanish_talent_labels_when_available' => str_contains($js, 'i18n.name(talent.name)') && str_contains($js, 'i18n.description(cleanDescription)'),
+    'view_has_floating_talent_tooltip' => str_contains($view, 'id="talent-tooltip"') && str_contains($view, 'class="talent-tooltip"'),
+    'javascript_shows_tooltip_on_hover_instead_of_rendering_details_below' => str_contains($js, 'function showTooltip') && str_contains($js, "addEventListener('mouseover'") && str_contains($js, 'positionTooltip(target)'),
+    'javascript_hides_tooltip_when_pointer_leaves_talent' => str_contains($js, 'function hideTooltip') && str_contains($js, "addEventListener('mouseout'"),
+    'javascript_tooltip_uses_localized_rank_descriptions' => str_contains($js, 'localizedDescriptions(talent)') && str_contains($js, 'talentLabel(talent)'),
+    'css_positions_tooltip_as_fixed_overlay' => preg_match('~\\.talent-tooltip\\{[^}]*position:fixed~', $css) === 1 && str_contains($css, '.talent-calculator.has-active-tooltip .talent-detail'),
     'view_points_to_local_wotlk_json' => str_contains($view, '$talentDataUrl ??')
         && str_contains($view, '/assets/data/wotlk-talent-data.json')
         && str_contains($controller, '/assets/data/wotlk-talent-data.json?v='),

@@ -37,6 +37,7 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
 
   <div class="talent-status" id="talent-status" role="status" aria-live="polite">Cargando calculador de talentos…</div>
   <div class="talent-trees" id="talent-trees"></div>
+  <div class="talent-tooltip" id="talent-tooltip" role="tooltip" hidden></div>
   <aside class="talent-detail" id="talent-detail">
     <div class="talent-detail-icon">✦</div>
     <div><strong>Detalles del talento</strong><p>Selecciona un talento para consultar sus rangos y requisitos.</p></div>

@@ -10,12 +10,14 @@
   const treesEl = $('talent-trees');
   const status = $('talent-status');
   const detail = $('talent-detail');
+  const tooltip = $('talent-tooltip');
   const level = $('talent-level');
 
   let data = null;
   let currentClass = 'Warrior';
   let selectedTree = 0;
   let selectedTalentId = null;
+  let tooltipTarget = null;
   const spent = {};
 
   const esc = (value) => String(value).replace(/[&<>"]/g, (character) => ({
@@ -33,6 +35,10 @@
   const i18n = window.YanielTalentI18n || { name: (value) => value, tree: (value) => value, description: (value) => value };
   const talentLabel = (talent) => talent && (talent.nameEs || i18n.name(talent.name));
   const treeLabel = (tree) => tree.nameEs || i18n.tree(tree.name);
+  const localizedDescriptions = (talent) => (talent.descriptionsEs || talent.descriptions || []).map((description) => {
+    const cleanDescription = String(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return talent.descriptionsEs ? cleanDescription : i18n.description(cleanDescription);
+  });
 
   function setStatus(message) {
     status.textContent = message || '';
@@ -114,11 +120,9 @@
 
     const rank = Number(ranks()[talent.id] || 0);
     const requirement = talent.requires === null || talent.requires === undefined ? null : byId(talent.requires);
-    const descriptions = (talent.descriptionsEs || talent.descriptions || []).map((description, index) => {
-      const cleanDescription = String(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-      const localizedDescription = talent.descriptionsEs ? cleanDescription : i18n.description(cleanDescription);
-      return '<span><b>Rango ' + (index + 1) + ':</b> ' + esc(localizedDescription) + '</span>';
-    }).join('');
+    const descriptions = localizedDescriptions(talent).map((description, index) =>
+      '<span><b>Rango ' + (index + 1) + ':</b> ' + esc(description) + '</span>'
+    ).join('');
     const requiredPoints = (Number(talent.row) - 1) * 5;
 
     detail.innerHTML = '<div class="talent-detail-icon">'
@@ -137,6 +141,84 @@
       + ' aria-label="Añadir un punto">+</button></div></div>';
 
     bindImageFallbacks(detail);
+  }
+
+  function positionTooltip(target) {
+    if (!tooltip || tooltip.hidden || !target || !target.isConnected) return;
+
+    const anchor = target.getBoundingClientRect();
+    const box = tooltip.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+    const margin = 12;
+    const gap = 13;
+
+    let left = anchor.right + gap;
+    if (left + box.width > viewportWidth - margin) left = anchor.left - box.width - gap;
+    left = Math.max(margin, Math.min(left, viewportWidth - box.width - margin));
+
+    let top = anchor.top + (anchor.height - box.height) / 2;
+    top = Math.max(margin, Math.min(top, viewportHeight - box.height - margin));
+
+    tooltip.style.left = Math.round(left) + 'px';
+    tooltip.style.top = Math.round(top) + 'px';
+  }
+
+  function hideTooltip() {
+    if (!tooltip) return;
+    if (tooltipTarget) tooltipTarget.removeAttribute('aria-describedby');
+    tooltipTarget = null;
+    tooltip.hidden = true;
+    root.classList.remove('has-active-tooltip');
+  }
+
+  function showTooltip(talent, target) {
+    if (!tooltip || !talent || !target) return;
+
+    if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) {
+      selectedTalentId = talent.id;
+      renderDetail(talent);
+      return;
+    }
+
+    const rank = Number(ranks()[talent.id] || 0);
+    const maxRank = Number(talent.max);
+    const requiredTalent = talent.requires === null || talent.requires === undefined
+      ? null
+      : byId(talent.requires);
+    const requiredPoints = (Number(talent.row) - 1) * 5;
+    const requirementLines = [];
+
+    if (requiredTalent) {
+      requirementLines.push('Requiere ' + talentLabel(requiredTalent) + ' rango ' + Number(talent.requiresRank || 1) + '.');
+    }
+    if (requiredPoints > 0) {
+      requirementLines.push('Requiere ' + requiredPoints + ' puntos en ' + treeLabel(classData().trees[talent.tree]) + '.');
+    }
+
+    const descriptions = localizedDescriptions(talent).map((description, index) =>
+      '<div class="talent-tooltip-rank' + (index + 1 === Math.max(1, rank) ? ' current' : '') + '">'
+      + '<b>Rango ' + (index + 1) + ':</b> ' + esc(description) + '</div>'
+    ).join('');
+
+    const hint = rank >= maxRank
+      ? 'Talento completado.'
+      : unlocked(talent)
+        ? 'Haz clic para aprender o mejorar este talento. Clic derecho para quitar un punto.'
+        : 'Talento bloqueado: cumple los requisitos para aprenderlo.';
+
+    tooltip.innerHTML = '<strong class="talent-tooltip-title">' + esc(talentLabel(talent)) + '</strong>'
+      + '<div class="talent-tooltip-rankline">Rango ' + rank + '/' + maxRank + '</div>'
+      + '<div class="talent-tooltip-descriptions">' + (descriptions || '<span>Sin descripción disponible.</span>') + '</div>'
+      + (requirementLines.length ? '<div class="talent-tooltip-requirements">' + requirementLines.map(esc).join('<br>') + '</div>' : '')
+      + '<div class="talent-tooltip-hint">' + esc(hint) + '</div>';
+
+    if (tooltipTarget && tooltipTarget !== target) tooltipTarget.removeAttribute('aria-describedby');
+    tooltipTarget = target;
+    target.setAttribute('aria-describedby', 'talent-tooltip');
+    tooltip.hidden = false;
+    root.classList.add('has-active-tooltip');
+    window.requestAnimationFrame(() => positionTooltip(target));
   }
 
   function updateSummary() {
@@ -170,8 +252,7 @@
           slots.push('<div class="talent-cell" style="grid-column:' + col + ';grid-row:' + row + '">'
             + '<button type="button" class="talent-icon ' + state + (selected ? ' selected' : '')
             + '" data-id="' + talent.id + '" aria-label="' + esc(talentLabel(talent)) + ', rango ' + rank + ' de '
-            + Number(talent.max) + '" aria-pressed="' + (rank > 0 ? 'true' : 'false') + '" title="'
-            + esc(talentLabel(talent)) + '">'
+            + Number(talent.max) + '" aria-pressed="' + (rank > 0 ? 'true' : 'false') + '">'
             + '<span class="talent-icon-placeholder" aria-hidden="true">✦</span>'
             + '<img data-fallback-image class="talent-icon-image" loading="lazy" src="' + iconPath(talent, rank === 0)
             + '" alt="">'
@@ -275,6 +356,8 @@
     const talent = byId(id);
     if (!talent) return;
 
+    const refreshTooltip = tooltipTarget && Number(tooltipTarget.dataset.id) === Number(id);
+    hideTooltip();
     selectedTalentId = talent.id;
     selectedTree = talent.tree;
     const currentRank = Number(ranks()[talent.id] || 0);
@@ -313,6 +396,11 @@
     setStatus('');
     render();
     renderDetail(talent);
+
+    if (refreshTooltip) {
+      const refreshedButton = treesEl.querySelector('[data-id="' + talent.id + '"]');
+      if (refreshedButton) showTooltip(talent, refreshedButton);
+    }
   }
 
   function resetTree(treeIndex) {
@@ -438,24 +526,40 @@
 
   treesEl.addEventListener('mouseover', (event) => {
     const button = event.target.closest('[data-id]');
-    if (!button) return;
+    if (!button || !treesEl.contains(button)) return;
+    if (event.relatedTarget && button.contains(event.relatedTarget)) return;
+
     const talent = byId(button.dataset.id);
     if (!talent) return;
     selectedTree = talent.tree;
-    selectedTalentId = talent.id;
-    renderDetail(talent);
-    treesEl.querySelectorAll('.talent-icon.selected').forEach((node) => node.classList.remove('selected'));
-    button.classList.add('selected');
+    treesEl.querySelectorAll('.talent-icon.hovered').forEach((node) => node.classList.remove('hovered'));
+    button.classList.add('hovered');
+    showTooltip(talent, button);
   });
+
+  treesEl.addEventListener('mouseout', (event) => {
+    const button = event.target.closest('[data-id]');
+    if (!button || (event.relatedTarget && button.contains(event.relatedTarget))) return;
+    button.classList.remove('hovered');
+    if (tooltipTarget === button) hideTooltip();
+  });
+
+  treesEl.addEventListener('mouseleave', hideTooltip);
 
   treesEl.addEventListener('focusin', (event) => {
     const button = event.target.closest('[data-id]');
-    if (!button) return;
+    if (!button || !treesEl.contains(button)) return;
     const talent = byId(button.dataset.id);
     if (!talent) return;
     selectedTree = talent.tree;
     selectedTalentId = talent.id;
-    renderDetail(talent);
+    showTooltip(talent, button);
+  });
+
+  treesEl.addEventListener('focusout', (event) => {
+    const button = event.target.closest('[data-id]');
+    if (!button || (event.relatedTarget && button.contains(event.relatedTarget))) return;
+    if (tooltipTarget === button) hideTooltip();
   });
 
   detail.addEventListener('click', (event) => {
@@ -478,8 +582,10 @@
   });
 
   window.addEventListener('resize', () => {
+    hideTooltip();
     window.requestAnimationFrame(drawPrerequisiteArrows);
   });
+  window.addEventListener('scroll', hideTooltip, true);
 
   fetch(root.dataset.dataUrl, { cache: 'no-cache' })
     .then((response) => {
