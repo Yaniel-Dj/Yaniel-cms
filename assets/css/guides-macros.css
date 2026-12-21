@@ -1,0 +1,34 @@
+/* Biblioteca de macros universales WotLK para la sección Guías. */
+.guides-macros{margin-top:34px;scroll-margin-top:100px}
+.guides-macros-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.guides-macros-heading h2{margin:4px 0;font-size:clamp(24px,4vw,32px)}
+.guides-macros-heading p{margin:0;color:var(--muted);max-width:680px}
+.macro-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:12px;margin:18px 0}
+.macro-search{width:100%;min-width:0;padding:12px 14px;border:1px solid rgba(160,180,210,.22);border-radius:10px;background:#081321;color:var(--text);font:inherit}
+.macro-search:focus{outline:2px solid rgba(231,189,84,.35);border-color:var(--gold)}
+.macro-filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.macro-filter{border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:rgba(0,0,0,.18);color:#c4cede;font:700 11px inherit;cursor:pointer}
+.macro-filter[aria-pressed=true],.macro-filter:hover{border-color:var(--gold);background:rgba(231,189,84,.13);color:var(--gold)}
+.macro-count{color:var(--muted);font-size:12px;margin:0 0 12px}
+.macro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.macro-card{min-width:0;padding:17px;border:1px solid rgba(231,189,84,.2);border-radius:14px;background:linear-gradient(145deg,rgba(17,32,52,.94),rgba(8,15,25,.94));box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.macro-card[hidden]{display:none}
+.macro-card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.macro-card h3{margin:0 0 5px;font-size:16px;color:#f2d27b}
+.macro-card p{margin:0;color:#c2cede;font-size:13px}
+.macro-tag{display:inline-flex;flex:0 0 auto;padding:4px 8px;border:1px solid rgba(231,189,84,.22);border-radius:20px;color:var(--gold);font-size:10px;font-weight:800}
+.macro-tags{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0}
+.macro-code-wrap{position:relative;margin-top:12px}
+.macro-code{display:block;max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 12px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#050b13;color:#dce7f5;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;user-select:text}
+.macro-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.macro-copy{border:1px solid #a77c29;border-radius:8px;padding:8px 12px;background:linear-gradient(135deg,#e7bd54,#a77c29);color:#171208;font-weight:900;font-size:11px;cursor:pointer}
+.macro-copy:hover{filter:brightness(1.12)}
+.macro-copy:focus-visible,.macro-filter:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.macro-details{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.macro-details summary{cursor:pointer;color:#f0d27b;font-size:12px;font-weight:800}
+.macro-detail-body{display:grid;gap:9px;padding-top:10px}
+.macro-detail-body h4{margin:0 0 2px;color:var(--gold);font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+.macro-detail-body p{font-size:12px;color:#c4cede}
+.macro-empty{grid-column:1/-1;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.macro-copy-status{min-height:18px;color:var(--green);font-size:11px}
+@media(max-width:760px){.macro-toolbar{grid-template-columns:1fr}.macro-grid{grid-template-columns:1fr}.guides-macros-heading{align-items:flex-start;flex-direction:column}}
