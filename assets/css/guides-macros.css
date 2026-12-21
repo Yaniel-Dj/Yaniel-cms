@@ -7,7 +7,7 @@
 .macro-search{width:100%;min-width:0;padding:12px 14px;border:1px solid rgba(160,180,210,.22);border-radius:10px;background:#081321;color:var(--text);font:inherit}
 .macro-search:focus{outline:2px solid rgba(231,189,84,.35);border-color:var(--gold)}
 .macro-filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.macro-filter{border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:rgba(0,0,0,.18);color:#c4cede;font:700 11px inherit;cursor:pointer}
+.macro-filter{border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:rgba(0,0,0,.18);color:#c4cede;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .macro-filter[aria-pressed=true],.macro-filter:hover{border-color:var(--gold);background:rgba(231,189,84,.13);color:var(--gold)}
 .macro-count{color:var(--muted);font-size:12px;margin:0 0 12px}
 .macro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
