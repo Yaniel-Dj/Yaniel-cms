@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth,Flash,Guard,Translator,View,Database};
-use Yaniel\Models\{CharacterRepository,ContentRepository,GuideRepository,MacroRepository};
+use Yaniel\Models\{CharacterRepository,ContentRepository,GuideRepository,MacroRepository,BattlegroundRepository};
 use Yaniel\Core\Env;
 
 final class PublicPageController
@@ -23,19 +23,22 @@ final class PublicPageController
     {
         $guides = [];
         $macros = [];
+        $battlegrounds = [];
         try {
             $guides = (new GuideRepository())->all();
             $macros = (new MacroRepository())->all();
+            $battlegrounds = (new BattlegroundRepository())->all();
         } catch (Throwable $error) {
             error_log('[guides] ' . $error->getMessage());
         }
 
         View::render('guides/index', [
             'pageTitle' => 'Guías y macros',
-            'pageStylesheets' => ['/assets/css/guides-macros.css'],
+            'pageStylesheets' => ['/assets/css/guides-macros.css', '/assets/css/guides-battlegrounds.css'],
             'pageScripts' => ['/assets/js/guides-macros.js'],
             'guides' => $guides,
             'macros' => $macros,
+            'battlegrounds' => $battlegrounds,
         ]);
     }
 
