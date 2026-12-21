@@ -102,6 +102,95 @@ final class PublicPageController
         ]);
     }
 
+    /** Public directory of all guilds with pagination and name search. */
+    public function guilds(): void
+    {
+        $repo = new CharacterRepository();
+        $search = trim((string) ($_GET['buscar'] ?? ''));
+        if (function_exists('mb_substr')) $search = mb_substr($search, 0, 80);
+        else $search = substr($search, 0, 80);
+
+        $perPage = 24;
+        $page = max(1, (int) ($_GET['pagina'] ?? 1));
+        $guilds = [];
+        $total = 0;
+        $totalPages = 1;
+        $databaseError = false;
+
+        try {
+            $total = $repo->guildDirectoryCount($search);
+            $totalPages = max(1, (int) ceil($total / $perPage));
+            $page = min($page, $totalPages);
+            $guilds = $repo->guildDirectory($search, ($page - 1) * $perPage, $perPage);
+        } catch (Throwable $error) {
+            $databaseError = true;
+            error_log('[guild-directory] ' . $error->getMessage());
+        }
+
+        View::render('guilds/index', [
+            'pageTitle' => 'Hermandades',
+            'pageStylesheets' => ['/assets/css/guilds.css'],
+            'guilds' => $guilds,
+            'search' => $search,
+            'page' => $page,
+            'perPage' => $perPage,
+            'total' => $total,
+            'totalPages' => $totalPages,
+            'databaseError' => $databaseError,
+        ]);
+    }
+
+    /** Public detail page with every participant in the selected guild. */
+    public function guild(): void
+    {
+        $guildId = (int) ($_GET['id'] ?? 0);
+        if ($guildId <= 0) {
+            http_response_code(404);
+            View::render('errors/404', ['pageTitle' => 'Hermandad no encontrada']);
+            return;
+        }
+
+        $repo = new CharacterRepository();
+        $guild = null;
+        $members = [];
+        $memberTotal = 0;
+        $perPage = 50;
+        $page = max(1, (int) ($_GET['pagina'] ?? 1));
+        $totalPages = 1;
+        $databaseError = false;
+
+        try {
+            $guild = $repo->guildById($guildId);
+            if ($guild !== null) {
+                $memberTotal = $repo->guildMemberCount($guildId);
+                $totalPages = max(1, (int) ceil($memberTotal / $perPage));
+                $page = min($page, $totalPages);
+                $members = $repo->guildMembers($guildId, ($page - 1) * $perPage, $perPage);
+            }
+        } catch (Throwable $error) {
+            $databaseError = true;
+            error_log('[guild-detail] ' . $error->getMessage());
+        }
+
+        if ($guild === null && !$databaseError) {
+            http_response_code(404);
+            View::render('errors/404', ['pageTitle' => 'Hermandad no encontrada']);
+            return;
+        }
+
+        View::render('guilds/show', [
+            'pageTitle' => $guild !== null ? (string) $guild['guild_name'] : 'Hermandad',
+            'pageStylesheets' => ['/assets/css/guilds.css'],
+            'guild' => $guild,
+            'members' => $members,
+            'memberTotal' => $memberTotal,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => $totalPages,
+            'databaseError' => $databaseError,
+        ]);
+    }
+
     public function sanctions(): void
     {
         $rows=[];
