@@ -18,7 +18,7 @@ $classNames = [
 <section class="world-map-page" data-world-map
          data-players="<?= Http::escape($playerJson) ?>"
          data-image-base="/assets/images/world-map/"
-         data-refresh-seconds="60">
+         data-refresh-seconds="5">
   <header class="page-heading world-map-heading">
     <div class="eyebrow">ATLAS DEL REINO · WRATH OF THE LICH KING</div>
     <div class="world-map-title-row">
