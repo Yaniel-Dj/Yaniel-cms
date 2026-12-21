@@ -33,7 +33,11 @@
   },
   "azuredrake": {
     "name_es": "Draco azur",
-    "image": "IMG_3848.webp"
+    "image": "IMG_3848.webp",
+    "images": [
+      "IMG_3848.webp",
+      "IMG_3854.webp"
+    ]
   },
   "flyingmachine": {
     "name_es": "Máquina voladora",
