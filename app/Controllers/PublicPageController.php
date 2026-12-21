@@ -218,6 +218,66 @@ final class PublicPageController
         View::render('content/sanctions',['pageTitle'=>'Sanciones','rows'=>$rows,'page'=>$page,'totalPages'=>$totalPages,'totalRows'=>$totalRows]);
     }
 
+
+    /** Interactive realm atlas: groups connected characters by their current WotLK zone. */
+    public function worldMap(): void
+    {
+        $characters = [];
+        $databaseError = false;
+        try {
+            $db = Database::connection('characters');
+            $characters = $db->query(
+                "SELECT c.guid, c.name, c.race, c.class, c.gender, c.level,
+                        c.zone AS zone_id, c.map AS map_id,
+                        c.position_x, c.position_y,
+                        COALESCE(g.name, '') AS guild_name
+                 FROM characters c
+                 LEFT JOIN guild_member gm ON gm.guid = c.guid
+                 LEFT JOIN guild g ON g.guildid = gm.guildid
+                 WHERE c.online = 1
+                 ORDER BY c.name ASC
+                 LIMIT 500"
+            )->fetchAll();
+            $characters = CharacterLocation::enrich($characters);
+        } catch (Throwable $error) {
+            $databaseError = true;
+            error_log('[world-map] ' . $error->getMessage());
+        }
+
+        $continents = [
+            0 => 'Reinos del Este',
+            1 => 'Kalimdor',
+            530 => 'Terrallende',
+            571 => 'Rasganorte',
+        ];
+        $zones = [];
+        foreach ($characters as $character) {
+            $mapId = (int) ($character['map_id'] ?? -1);
+            $continent = $continents[$mapId] ?? 'Otras zonas';
+            $zoneName = trim((string) ($character['location_name'] ?? 'Ubicación no disponible'));
+            $key = $mapId . ':' . $zoneName;
+            if (!isset($zones[$key])) {
+                $zones[$key] = [
+                    'key' => $key, 'map_id' => $mapId, 'continent' => $continent,
+                    'zone' => $zoneName, 'count' => 0, 'players' => [],
+                ];
+            }
+            $zones[$key]['count']++;
+            $zones[$key]['players'][] = $character;
+        }
+        uasort($zones, static fn(array $a, array $b): int => $b['count'] <=> $a['count']);
+
+        View::render('world-map/index', [
+            'pageTitle' => 'Mapa del reino',
+            'pageStylesheets' => ['/assets/css/world-map.css'],
+            'pageScripts' => ['/assets/js/world-map.js'],
+            'worldMapZones' => array_values($zones),
+            'worldMapCharacters' => $characters,
+            'worldMapTotal' => count($characters),
+            'worldMapDatabaseError' => $databaseError,
+        ]);
+    }
+
     public function profile(): void
     {
         // The original perfil.php accepted ?guid= and displayed a public character sheet.
