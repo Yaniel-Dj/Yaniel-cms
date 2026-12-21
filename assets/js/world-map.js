@@ -337,7 +337,8 @@
         return;
       }
       // Rebuild the map only after a previously failed data source recovers.
-      if (root.querySelector('.world-map-refresh-error')) {
+      if (root.querySelector('.world-map-refresh-error')
+          || (!root.querySelector('.world-map-explorer') && root.querySelector('.alert.error'))) {
         window.location.reload();
         return;
       }
