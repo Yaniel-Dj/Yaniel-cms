@@ -238,7 +238,7 @@ final class PublicPageController
                  ORDER BY c.name ASC
                  LIMIT 500"
             )->fetchAll();
-            $characters = CharacterLocation::enrich($characters);
+            $characters = \\Yaniel\\Support\\CharacterLocation::enrich($characters);
         } catch (Throwable $error) {
             $databaseError = true;
             error_log('[world-map] ' . $error->getMessage());
