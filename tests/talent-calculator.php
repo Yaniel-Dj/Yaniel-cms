@@ -6,11 +6,13 @@ $dataPath = $root . '/assets/data/wotlk-talent-data.json';
 $jsPath = $root . '/assets/js/talent-calculator.js';
 $cssPath = $root . '/assets/css/talent-calculator.css';
 $viewPath = $root . '/app/Views/talents/index.php';
+$controllerPath = $root . '/app/Controllers/TalentCalculatorController.php';
 
 $data = json_decode((string) file_get_contents($dataPath), true);
 $js = (string) file_get_contents($jsPath);
 $css = (string) file_get_contents($cssPath);
 $view = (string) file_get_contents($viewPath);
+$controller = (string) file_get_contents($controllerPath);
 
 $checks = [
     'data_is_wotlk_3_3_5a' => is_array($data) && ($data['version'] ?? '') === '3.3.5a',
@@ -24,7 +26,8 @@ $checks = [
     'javascript_has_local_data_loader' => str_contains($js, 'root.dataset.dataUrl') && !preg_match('~https?://~i', str_replace('http://www.w3.org/2000/svg', '', $js)),
     'css_styles_empty_talent_slots' => str_contains($css, '.talent-cell-empty'),
     'css_styles_missing_talent_icons' => str_contains($css, '.talent-icon-placeholder') && str_contains($css, '.talent-class-placeholder'),
-    'view_points_to_local_wotlk_json' => str_contains($view, 'data-data-url="/assets/data/wotlk-talent-data.json"'),
+    'view_points_to_local_wotlk_json' => str_contains($view, "$talentDataUrl ?? '/assets/data/wotlk-talent-data.json'")
+        && str_contains($controller, "'talentDataUrl' => '/assets/data/wotlk-talent-data.json?v='"),
 ];
 
 $allClassTreesValid = true;
