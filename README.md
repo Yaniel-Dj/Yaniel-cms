@@ -52,11 +52,9 @@ El paquete se extrae en la raíz del sitio web, por ejemplo `public_html`. Los a
 
 1. Haz una copia de seguridad de los archivos y de todas las bases de datos.
 2. Sube y extrae el paquete en la raíz del dominio.
-3. Abre `/install.php`.
-4. Selecciona AzerothCore o TrinityCore LK.
-5. Configura las conexiones MySQL de `auth`, `characters`, `world` y la base propia del CMS (`shop`), además de los datos de conexión del servidor y SOAP.
-6. Ejecuta las comprobaciones de conexión MySQL y SOAP.
-7. En una actualización, conserva `.env`, `storage/content/`, `uploads/tienda/` y `uploads/perfiles/`; reemplaza el código y utiliza la opción **Actualizar tablas del CMS** del instalador.
+3. Abre `/install.php` y completa el asistente: requisitos PHP, conexión MySQL (usuario/contraseña y cuatro bases), emulador y datos del servidor/SOAP, y confirmación final.
+4. En el último paso se verifican `auth`, `characters` y `world`. Yaniel CMS crea o migra únicamente su propia base `shop`.
+5. En actualizaciones, conserva `.env`, `storage/content/`, `uploads/tienda/` y `uploads/perfiles/`; reemplaza el código y utiliza **Verificar y aplicar migraciones** en `install.php`.
 
 ### Protección de las bases del emulador
 
