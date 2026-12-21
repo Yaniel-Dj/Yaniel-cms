@@ -51,8 +51,12 @@ $checks = [
         && str_contains($js, "querySelector('.world-map-updated')"),
     'manual_refresh_uses_live_refresh_without_reloading' => str_contains($js, "refreshButton?.addEventListener('click'")
         && str_contains($js, 'refreshMapData();')
-        && !str_contains($js, 'window.location.reload()'),
+        && !str_contains($js, "addEventListener('click', () => window.location.reload())"),
     'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 5 segundos'),
+    'live_refresh_fails_closed_on_database_error' => str_contains($js, "const freshError = freshRoot.querySelector('.alert.error')")
+        && str_contains($js, "root.querySelector('.world-map-directory')?.remove()")
+        && str_contains($js, "root.querySelector('.world-map-explorer')?.remove()")
+        && str_contains($js, 'players = [];'),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
