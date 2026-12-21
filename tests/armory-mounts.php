@@ -46,7 +46,7 @@ $checks = [
     'catalog_contains_all_115_yaniel_custom_mounts' => count($customMounts) === 115,
     'custom_mounts_include_exact_learned_spell_range' => in_array(123456, $spellIds, true) && in_array(150054, $spellIds, true) && in_array(150167, $spellIds, true),
     'custom_mount_item_entries_are_unique_and_complete' => count($customItemEntries) === 115 && count(array_unique($customItemEntries)) === 115 && min($customItemEntries) === 445081 && max($customItemEntries) === 445195,
-    'custom_mounts_preserve_confirmed_requirements_without_inventing_speed' => count(array_filter($customMounts, static fn(array $m): bool => $m['type'] === 'flying' && $m['required_level'] === 70 && $m['riding_skill'] === 300 && $m['speed_percent'] === null)) === 115 && str_contains($metadata, "empty($entry['custom'])"),
+    'custom_mounts_preserve_confirmed_requirements_without_inventing_speed' => count(array_filter($customMounts, static fn(array $m): bool => $m['type'] === 'flying' && $m['required_level'] === 70 && $m['riding_skill'] === 300 && $m['speed_percent'] === null)) === 115 && str_contains($metadata, "empty(\$entry['custom'])"),
     'custom_mounts_are_available_to_local_image_admin' => str_contains($mountAdminSource, 'MountCatalog::all()') && str_contains($adminMountView, 'mount_update'),
     'catalog_has_spanish_names_for_mounts' => count(array_filter($mounts, static fn(array $m): bool => trim((string) ($m['name_es'] ?? '')) !== '')) >= 200,
     'catalog_does_not_expose_english_mount_names' => count(array_filter($mounts, static fn(array $m): bool => array_key_exists('name_en', $m))) === 0,
