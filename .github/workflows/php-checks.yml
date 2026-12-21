@@ -25,3 +25,5 @@ jobs:
         run: php tests/online-players.php
       - name: Verify homepage dashboard and PvP rankings
         run: php tests/home-dashboard.php
+      - name: Verify public guild directory and rosters
+        run: php tests/guild-directory.php
