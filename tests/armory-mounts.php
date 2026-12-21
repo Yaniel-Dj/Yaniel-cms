@@ -43,7 +43,7 @@ $checks = [
     'view_has_advanced_wiki_filters' => str_contains($mountView, 'id="mount-source"') && str_contains($mountView, 'id="mount-faction"') && str_contains($mountView, 'id="mount-speed"') && str_contains($mountView, 'id="mount-reputation"'),
     'view_has_mount_detail_dialog_and_acquisition_fields' => str_contains($mountView, 'mount-detail-dialog') && str_contains($mountView, 'Probabilidad de botín') && str_contains($mountView, 'Vendedor / jefe / NPC'),
     'filters_support_search_status_and_type' => str_contains($mountView, 'id="mount-search"') && str_contains($mountView, 'id="mount-status"') && str_contains($mountView, 'id="mount-type"'),
-    'javascript_applies_advanced_filters_and_detail_dialog' => str_contains($js, 'mount-source') && str_contains($js, 'mount-reputation') && str_contains($js, 'showModal') && str_contains($js, 'applyFilters'),
+    'javascript_applies_advanced_filters_and_detail_dialog' => str_contains($js, "'source'") && str_contains($js, "'reputation'") && str_contains($js, 'showModal') && str_contains($js, 'applyFilters'),
     'css_includes_responsive_cards_and_detail_dialog' => str_contains($css, '@media(max-width:520px)') && str_contains($css, '.mount-collection-card[hidden]') && str_contains($css, '.mount-detail-dialog'),
     'local_artwork_files_exist' => is_file($root . '/assets/images/mounts/ground.svg') && is_file($root . '/assets/images/mounts/flying.svg') && is_file($root . '/assets/images/mounts/aquatic.svg'),
 ];
