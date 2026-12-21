@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Models;
+namespace Yaniel\Models;
 
 /** Local WotLK 3.3.5a catalogue of non-combat companion pets. */
 final class PetCatalog
