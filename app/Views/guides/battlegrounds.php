@@ -16,8 +16,8 @@
     <article class="battleground-card">
       <a class="battleground-card-link" href="#campo-<?= Http::escape($bg['slug']) ?>">
         <div class="battleground-card-art">
-          <?php if (!empty($bg['existing_map']) && is_file(dirname(__DIR__, 3) . '/assets/img/guias/pvp/' . $bg['existing_map'])): ?>
-            <img src="/assets/img/guias/pvp/<?= Http::escape($bg['existing_map']) ?>" alt="Mapa de <?= Http::escape($bg['name']) ?>" loading="lazy">
+          <?php if (!empty($bg['existing_detail']) && is_file(dirname(__DIR__, 3) . '/assets/img/guias/pvp/' . $bg['existing_detail'])): ?>
+            <img src="/assets/img/guias/pvp/<?= Http::escape($bg['existing_detail']) ?>" alt="Mapa de <?= Http::escape($bg['name']) ?>" loading="lazy">
           <?php else: ?><span>CAMPO DE BATALLA</span><?php endif; ?>
         </div>
         <div class="battleground-card-body"><h3><?= Http::escape($bg['name']) ?></h3><p><?= Http::escape($bg['level']) ?> · <?= Http::escape($bg['teams']) ?></p><span>Ver guía completa →</span></div>
@@ -36,7 +36,7 @@
       </div>
       <div class="battleground-images">
         <?php if (!empty($bg['existing_detail']) && is_file(dirname(__DIR__, 3) . '/assets/img/guias/pvp/' . $bg['existing_detail'])): ?>
-          <figure><img src="/assets/img/guias/pvp/<?= Http::escape($bg['existing_detail']) ?>" alt="Detalle del mapa de <?= Http::escape($bg['name']) ?>"><figcaption>Detalle del mapa disponible</figcaption></figure>
+          <figure><img src="/assets/img/guias/pvp/<?= Http::escape($bg['existing_detail']) ?>" alt="Detalle del mapa de <?= Http::escape($bg['name']) ?>"><figcaption>Imagen de referencia de la zona</figcaption></figure>
         <?php endif; ?>
         <?php if (!empty($bg['existing_map']) && is_file(dirname(__DIR__, 3) . '/assets/img/guias/pvp/' . $bg['existing_map'])): ?>
           <figure><img src="/assets/img/guias/pvp/<?= Http::escape($bg['existing_map']) ?>" alt="Mapa de <?= Http::escape($bg['name']) ?>"><figcaption>Mapa del campo de batalla</figcaption></figure>
