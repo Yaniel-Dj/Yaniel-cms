@@ -534,6 +534,7 @@
 .mvc-armory .rep-rango { font-size: 11px; font-weight: 600; white-space: nowrap; }
 .mvc-armory .rep-barra-fondo { height: 8px; overflow: hidden; background: #1f2937; border-radius: 4px; }
 .mvc-armory .rep-barra-relleno { height: 100%; border-radius: 4px; transition: width .5s; }
+.mvc-armory .rep-progreso-texto { margin-top: 4px; color: #8797ad; font-size: 11px; line-height: 1.35; text-align: right; }
 .mvc-armory .vacio-msg { padding: 18px; color: #999; text-align: center; background: rgba(21, 26, 36, .65); border: 1px solid #2a3142; border-radius: 6px; }
 
 @media (max-width: 760px) {
