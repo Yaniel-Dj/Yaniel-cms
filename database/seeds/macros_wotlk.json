@@ -526,5 +526,2504 @@
     "requirements": "Guerrero. Debes tener el arma y el escudo en las bolsas y conocer Actitud defensiva.",
     "limitations": "No se puede cambiar armadura durante el combate; el cambio de armas puede estar permitido según las reglas del servidor. Puede requerir otra pulsación para completar el cambio de postura.",
     "source": "https://wowcalc.net/en/wotlk/wiki/macros/warrior/sword-and-board"
+  },
+  {
+    "id": "paladin-mouseover-flash-of-light",
+    "name": "Mouseover Flash of Light",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:alt,@player][@mouseover,help,nodead][] Flash of Light",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-divine-favor-holy-light",
+    "name": "Divine Favor Holy Light",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "general",
+    "tags": [
+      "Paladín",
+      "Utilidad"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Holy Light\n/cast Divine Favor\n/cast [@mouseover,help,nodead][] Holy Light",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-mouseover-cleanse",
+    "name": "Mouseover Cleanse",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift,@mouseover,help,nodead][mod:shift] Abolish Disease; [@mouseover,help,nodead][] Dispel Magic",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-hand-of-protection-or-freedom",
+    "name": "Hand of Protection or Freedom",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "general",
+    "tags": [
+      "Paladín",
+      "Utilidad"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift,@mouseover,help,nodead][mod:shift] Hand of Freedom; [@mouseover,help,nodead][] Hand of Protection",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-divine-shield-on-and-off",
+    "name": "Divine Shield On and Off",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Divine Shield\n/cancelaura [mod:shift] Divine Shield\n/cast Divine Shield",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-focus-hammer-of-justice",
+    "name": "Focus Hammer of Justice",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pvp",
+    "tags": [
+      "Paladín",
+      "JcJ"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Hammer of Justice\n/cast [@focus,harm,nodead][] Hammer of Justice",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-mouseover-righteous-defense",
+    "name": "Mouseover Righteous Defense",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Righteous Defense\n/cast [@mouseover,help,nodead][@targettarget,help,nodead][help] Righteous Defense",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-mouseover-hand-of-reckoning",
+    "name": "Mouseover Hand of Reckoning",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Hand of Reckoning\n/cast [@mouseover,harm,nodead][] Hand of Reckoning",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-blessing-or-greater-blessing",
+    "name": "Blessing or Greater Blessing",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "general",
+    "tags": [
+      "Paladín",
+      "Utilidad"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Greater Blessing of Might; [@mouseover,help,nodead][] Blessing of Might",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-lay-on-hands",
+    "name": "Lay on Hands",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Lay on Hands\n/cast [@mouseover,help,nodead][help][@player] Lay on Hands",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-smart-holy-shock",
+    "name": "Smart Holy Shock",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "general",
+    "tags": [
+      "Paladín",
+      "Utilidad"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Holy Shock\n/cast [@mouseover,exists,nodead][] Holy Shock",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-beacon-of-light-on-the-tank",
+    "name": "Beacon of Light on the Tank",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Beacon of Light\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Beacon of Light",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-mouseover-redemption",
+    "name": "Mouseover Redemption",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Redemption\n/cast [@mouseover,help,dead][] Redemption",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-righteous-fury-on-or-off",
+    "name": "Righteous Fury On or Off",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "general",
+    "tags": [
+      "Paladín",
+      "Utilidad"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Righteous Fury\n/cancelaura [mod:shift] Righteous Fury\n/stopmacro [mod:shift]\n/cast Righteous Fury",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-avenging-wrath-and-trinket",
+    "name": "Avenging Wrath and Trinket",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "general",
+    "tags": [
+      "Paladín",
+      "Utilidad"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Avenging Wrath\n/cast Avenging Wrath\n/use 13",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "paladin-sacred-shield-on-the-tank",
+    "name": "Sacred Shield on the Tank",
+    "class": "paladin",
+    "className": "Paladín",
+    "category": "pve",
+    "tags": [
+      "Paladín",
+      "JcE"
+    ],
+    "summary": "Macro de paladín para combinar hechizos, curación, bendiciones, protección o utilidad según el objetivo y el modificador. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Sacred Shield\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Sacred Shield",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/paladin"
+  },
+  {
+    "id": "hunter-pet-attack-and-auto-shot",
+    "name": "Pet Attack and Auto Shot",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/petattack\n/cast !Auto Shot",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-pet-attack-or-follow",
+    "name": "Pet Attack or Follow",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/petattack [@target,harm,nodead]\n/petfollow [@target,noexists]",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-call-revive-or-mend-pet",
+    "name": "Call, Revive or Mend Pet",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [@pet,dead] Revive Pet; [nopet] Call Pet; [@pet,exists] Mend Pet",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-misdirection-on-the-tank",
+    "name": "Misdirection on the Tank",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Misdirection\n/cast [@focus,help,nodead][@pet,exists,nodead] Misdirection",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-feign-death",
+    "name": "Feign Death",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Feign Death\n/stopattack\n/cast Feign Death",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-focus-scatter-shot",
+    "name": "Focus Scatter Shot",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "pvp",
+    "tags": [
+      "Cazador",
+      "JcJ"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Scatter Shot\n/cast [@focus,harm,nodead][] Scatter Shot",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-focus-silencing-shot",
+    "name": "Focus Silencing Shot",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "pvp",
+    "tags": [
+      "Cazador",
+      "JcJ"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Silencing Shot\n/cast [@focus,harm,nodead][] Silencing Shot",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-hawk-in-combat-cheetah-outside",
+    "name": "Hawk in Combat, Cheetah Outside",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [combat] Aspect of the Hawk; Aspect of the Cheetah",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-dragonhawk-or-viper",
+    "name": "Dragonhawk or Viper",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Aspect of the Viper; Aspect of the Dragonhawk",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-growl-autocast-on-or-off",
+    "name": "Growl Autocast On or Off",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Growl\n/cast [@pet] Growl",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-kill-command-and-steady-shot",
+    "name": "Kill Command and Steady Shot",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Steady Shot\n/cast Kill Command\n/cast Steady Shot",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-raptor-strike-and-mongoose-bite",
+    "name": "Raptor Strike and Mongoose Bite",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast Raptor Strike\n/cast Mongoose Bite",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-hunter-s-mark-and-send-pet",
+    "name": "Hunter's Mark and Send Pet",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Hunter's Mark\n/cast Hunter's Mark\n/petattack",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-focus-tranquilizing-shot",
+    "name": "Focus Tranquilizing Shot",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "pvp",
+    "tags": [
+      "Cazador",
+      "JcJ"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Tranquilizing Shot\n/cast [@focus,harm,nodead][] Tranquilizing Shot",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-master-s-call",
+    "name": "Master's Call",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Master's Call\n/cast [@mouseover,help,nodead][@player] Master's Call",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-rapid-fire-and-trinket",
+    "name": "Rapid Fire and Trinket",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Rapid Fire\n/cast Rapid Fire\n/use 13",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-bestial-wrath-and-trinket",
+    "name": "Bestial Wrath and Trinket",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Bestial Wrath\n/cast Bestial Wrath\n/use 13",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-pet-defensive-or-passive",
+    "name": "Pet Defensive or Passive",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/petdefensive [pet]\n/petpassive [pet,mod:shift]",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "hunter-feed-pet",
+    "name": "Feed Pet",
+    "class": "hunter",
+    "className": "Cazador",
+    "category": "general",
+    "tags": [
+      "Cazador",
+      "Utilidad"
+    ],
+    "summary": "Macro de cazador para controlar la mascota, aspectos, disparos, trampas o utilidades de grupo. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Feed Pet\n/cast Feed Pet\n/use [pet] <Pet food>",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/hunter"
+  },
+  {
+    "id": "rogue-stealth-opener",
+    "name": "Stealth Opener",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [nostealth,nocombat] Stealth; [stealth,mod:shift] Garrote; [stealth] Cheap Shot; Sinister Strike",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-ambush-or-backstab",
+    "name": "Ambush or Backstab",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [stealth] Ambush; Backstab",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-ambush-or-mutilate",
+    "name": "Ambush or Mutilate",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [stealth] Ambush; Mutilate",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-focus-kick",
+    "name": "Focus Kick",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "pvp",
+    "tags": [
+      "Pícaro",
+      "JcJ"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Kick\n/stopcasting\n/cast [@focus,harm,nodead][] Kick",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-mouseover-sap",
+    "name": "Mouseover Sap",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "pvp",
+    "tags": [
+      "Pícaro",
+      "JcJ"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Sap\n/cast [@mouseover,harm,nodead][] Sap",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-focus-blind",
+    "name": "Focus Blind",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "pvp",
+    "tags": [
+      "Pícaro",
+      "JcJ"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Blind\n/cast [@focus,harm,nodead][] Blind",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-gouge-without-breaking-it",
+    "name": "Gouge Without Breaking It",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Gouge\n/cast Gouge",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-cheap-shot-or-kidney-shot",
+    "name": "Cheap Shot or Kidney Shot",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [stealth,mod:shift] Kidney Shot; [stealth] Cheap Shot; Kidney Shot",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-cold-blood-eviscerate",
+    "name": "Cold Blood Eviscerate",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Eviscerate\n/cast Cold Blood\n/cast Eviscerate",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-apply-poison",
+    "name": "Apply Poison",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/use [nomod] <Main-hand poison>\n/use [mod:shift] <Off-hand poison>",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-tricks-of-the-trade",
+    "name": "Tricks of the Trade",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Tricks of the Trade\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Tricks of the Trade",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-mouseover-pick-pocket",
+    "name": "Mouseover Pick Pocket",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "pve",
+    "tags": [
+      "Pícaro",
+      "JcE"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Pick Pocket\n/cast Pick Pocket",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-eviscerate-or-slice-and-dice",
+    "name": "Eviscerate or Slice and Dice",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Slice and Dice; Eviscerate",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-riposte-else-sinister-strike",
+    "name": "Riposte, Else Sinister Strike",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [combat] Riposte; Sinister Strike",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-stealth-or-vanish",
+    "name": "Stealth or Vanish",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [nostealth,nocombat] Stealth; Vanish",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "rogue-adrenaline-rush-and-trinket",
+    "name": "Adrenaline Rush and Trinket",
+    "class": "rogue",
+    "className": "Pícaro",
+    "category": "general",
+    "tags": [
+      "Pícaro",
+      "Utilidad"
+    ],
+    "summary": "Macro de pícaro para administrar sigilo, aperturas, control, venenos y habilidades de combate. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Adrenaline Rush\n/cast Adrenaline Rush\n/use 13",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/rogue"
+  },
+  {
+    "id": "priest-mouseover-flash-heal",
+    "name": "Mouseover Flash Heal",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:alt,@player][@mouseover,help,nodead][] Flash Heal",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-shield-or-renew",
+    "name": "Shield or Renew",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift,@mouseover,help,nodead][mod:shift] Renew; [@mouseover,help,nodead][] Power Word: Shield",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-mouseover-dispel",
+    "name": "Mouseover Dispel",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift,@mouseover,help,nodead][mod:shift] Abolish Disease; [@mouseover,help,nodead][] Dispel Magic",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-focus-shackle-undead",
+    "name": "Focus Shackle Undead",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pvp",
+    "tags": [
+      "Sacerdote",
+      "JcJ"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Shackle Undead\n/cast [@focus,harm,nodead][] Shackle Undead",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-focus-silence",
+    "name": "Focus Silence",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pvp",
+    "tags": [
+      "Sacerdote",
+      "JcJ"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Silence\n/cast [@focus,harm,nodead][] Silence",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-fade-while-casting",
+    "name": "Fade While Casting",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "general",
+    "tags": [
+      "Sacerdote",
+      "Utilidad"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Fade\n/stopcasting\n/cast Fade",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-inner-focus-greater-heal",
+    "name": "Inner Focus Greater Heal",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pvp",
+    "tags": [
+      "Sacerdote",
+      "JcJ"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Greater Heal\n/cast Inner Focus\n/cast [@mouseover,help,nodead][] Greater Heal",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-power-infusion",
+    "name": "Power Infusion",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "general",
+    "tags": [
+      "Sacerdote",
+      "Utilidad"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Power Infusion\n/cast [@focus,help,nodead][@mouseover,help,nodead][help] Power Infusion",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-fortitude-buff",
+    "name": "Fortitude Buff",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "general",
+    "tags": [
+      "Sacerdote",
+      "Utilidad"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Power Word: Fortitude\n/cast [@mouseover,help,nodead][] Power Word: Fortitude",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-leave-shadowform-and-heal",
+    "name": "Leave Shadowform and Heal",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Flash Heal\n/cancelform\n/cast [@mouseover,help,nodead][] Flash Heal",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-mouseover-shadow-word-pain",
+    "name": "Mouseover Shadow Word: Pain",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Shadow Word: Pain\n/cast [@mouseover,harm,nodead][] Shadow Word: Pain",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-pain-suppression",
+    "name": "Pain Suppression",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "general",
+    "tags": [
+      "Sacerdote",
+      "Utilidad"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Pain Suppression\n/cast [@focus,help,nodead][@mouseover,help,nodead][@player] Pain Suppression",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-fear-ward-the-tank",
+    "name": "Fear Ward the Tank",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pvp",
+    "tags": [
+      "Sacerdote",
+      "JcJ"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Fear Ward\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Fear Ward",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-prayer-of-mending-on-the-tank",
+    "name": "Prayer of Mending on the Tank",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Prayer of Mending\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Prayer of Mending",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-smart-penance",
+    "name": "Smart Penance",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Penance\n/cast [@mouseover,exists,nodead][] Penance",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-levitate",
+    "name": "Levitate",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "general",
+    "tags": [
+      "Sacerdote",
+      "Utilidad"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Levitate\n/cast [@mouseover,help,nodead][@player] Levitate",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-mouseover-resurrection",
+    "name": "Mouseover Resurrection",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Resurrection\n/cast [@mouseover,help,dead][] Resurrection",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-psychic-scream-while-casting",
+    "name": "Psychic Scream While Casting",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pvp",
+    "tags": [
+      "Sacerdote",
+      "JcJ"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Psychic Scream\n/stopcasting\n/cast Psychic Scream",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "priest-guardian-spirit",
+    "name": "Guardian Spirit",
+    "class": "priest",
+    "className": "Sacerdote",
+    "category": "pve",
+    "tags": [
+      "Sacerdote",
+      "JcE"
+    ],
+    "summary": "Macro de sacerdote para curar por mouseover, disipar, proteger aliados o controlar enemigos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Guardian Spirit\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Guardian Spirit",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/priest"
+  },
+  {
+    "id": "deathknight-mind-freeze-or-strangulate",
+    "name": "Mind Freeze or Strangulate",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "general",
+    "tags": [
+      "Caballero de la Muerte",
+      "Utilidad"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift,@focus,harm,nodead][mod:shift] Strangulate; [@focus,harm,nodead][] Mind Freeze",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-focus-death-grip",
+    "name": "Focus Death Grip",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "pvp",
+    "tags": [
+      "Caballero de la Muerte",
+      "JcJ"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Death Grip\n/cast [@focus,harm,nodead][] Death Grip",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-mouseover-dark-command",
+    "name": "Mouseover Dark Command",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "pve",
+    "tags": [
+      "Caballero de la Muerte",
+      "JcE"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Dark Command\n/cast [@mouseover,harm,nodead][] Dark Command",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-ghoul-gnaw-on-focus",
+    "name": "Ghoul Gnaw on Focus",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "pvp",
+    "tags": [
+      "Caballero de la Muerte",
+      "JcJ"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Gnaw\n/cast [@focus,harm,nodead][] Gnaw",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-ghoul-attack-and-leap",
+    "name": "Ghoul Attack and Leap",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "general",
+    "tags": [
+      "Caballero de la Muerte",
+      "Utilidad"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/petattack\n/cast Leap",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-raise-dead-then-death-pact",
+    "name": "Raise Dead, Then Death Pact",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "general",
+    "tags": [
+      "Caballero de la Muerte",
+      "Utilidad"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [nopet] Raise Dead; Death Pact",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-lichborne-self-heal",
+    "name": "Lichborne Self-Heal",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "pve",
+    "tags": [
+      "Caballero de la Muerte",
+      "JcE"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Death Coil\n/cast Lichborne\n/cast [@player] Death Coil",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-blood-or-frost-presence",
+    "name": "Blood or Frost Presence",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "general",
+    "tags": [
+      "Caballero de la Muerte",
+      "Utilidad"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [stance:1] Frost Presence; Blood Presence",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-mouseover-raise-ally",
+    "name": "Mouseover Raise Ally",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "pve",
+    "tags": [
+      "Caballero de la Muerte",
+      "JcE"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Raise Ally\n/cast [@mouseover,help,dead][] Raise Ally",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-icebound-fortitude-or-anti-magic-shell",
+    "name": "Icebound Fortitude or Anti-Magic Shell",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "general",
+    "tags": [
+      "Caballero de la Muerte",
+      "Utilidad"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Anti-Magic Shell; Icebound Fortitude",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-unholy-frenzy-on-a-melee-ally",
+    "name": "Unholy Frenzy on a Melee Ally",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "general",
+    "tags": [
+      "Caballero de la Muerte",
+      "Utilidad"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Unholy Frenzy\n/cast [@mouseover,help,nodead][@focus,help,nodead][help][@player] Unholy Frenzy",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "deathknight-focus-chains-of-ice",
+    "name": "Focus Chains of Ice",
+    "class": "deathknight",
+    "className": "Caballero de la Muerte",
+    "category": "pvp",
+    "tags": [
+      "Caballero de la Muerte",
+      "JcJ"
+    ],
+    "summary": "Macro de caballero de la muerte para gestionar presencia, mascota, interrupciones, agarres y defensivos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Chains of Ice\n/cast [@focus,harm,nodead][] Chains of Ice",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/deathknight"
+  },
+  {
+    "id": "shaman-mouseover-lesser-healing-wave",
+    "name": "Mouseover Lesser Healing Wave",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pve",
+    "tags": [
+      "Chamán",
+      "JcE"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:alt,@player][@mouseover,help,nodead][] Lesser Healing Wave",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-nature-s-swiftness-healing-wave",
+    "name": "Nature's Swiftness Healing Wave",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pve",
+    "tags": [
+      "Chamán",
+      "JcE"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Healing Wave\n/cast Nature's Swiftness\n/cast [@mouseover,help,nodead][] Healing Wave",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-focus-wind-shear",
+    "name": "Focus Wind Shear",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pvp",
+    "tags": [
+      "Chamán",
+      "JcJ"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Wind Shear\n/stopcasting\n/cast [@focus,harm,nodead][] Wind Shear",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-mouseover-purge",
+    "name": "Mouseover Purge",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pve",
+    "tags": [
+      "Chamán",
+      "JcE"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Purge\n/cast [@mouseover,harm,nodead][] Purge",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-mouseover-cure-toxins",
+    "name": "Mouseover Cure Toxins",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pve",
+    "tags": [
+      "Chamán",
+      "JcE"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Cure Toxins\n/cast [@mouseover,help,nodead][] Cure Toxins",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-call-or-recall-totems",
+    "name": "Call or Recall Totems",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "general",
+    "tags": [
+      "Chamán",
+      "Utilidad"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] <Totem recall spell>; <Totem call spell>",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-flame-or-frost-shock",
+    "name": "Flame or Frost Shock",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "general",
+    "tags": [
+      "Chamán",
+      "Utilidad"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Frost Shock; Flame Shock",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-grounding-totem-while-casting",
+    "name": "Grounding Totem While Casting",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "general",
+    "tags": [
+      "Chamán",
+      "Utilidad"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Grounding Totem\n/stopcasting\n/cast Grounding Totem",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-mouseover-ancestral-spirit",
+    "name": "Mouseover Ancestral Spirit",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pve",
+    "tags": [
+      "Chamán",
+      "JcE"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Ancestral Spirit\n/cast [@mouseover,help,dead][] Ancestral Spirit",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-earth-shield-on-the-tank",
+    "name": "Earth Shield on the Tank",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pve",
+    "tags": [
+      "Chamán",
+      "JcE"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Earth Shield\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Earth Shield",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-heroism-or-bloodlust",
+    "name": "Heroism or Bloodlust",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "general",
+    "tags": [
+      "Chamán",
+      "Utilidad"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Bloodlust\n/cast Bloodlust",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-focus-hex",
+    "name": "Focus Hex",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pvp",
+    "tags": [
+      "Chamán",
+      "JcJ"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Hex\n/cast [@focus,harm,nodead][] Hex",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-water-or-lightning-shield",
+    "name": "Water or Lightning Shield",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "pve",
+    "tags": [
+      "Chamán",
+      "JcE"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Lightning Shield; Water Shield",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-ghost-wolf-without-toggling",
+    "name": "Ghost Wolf Without Toggling",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "general",
+    "tags": [
+      "Chamán",
+      "Utilidad"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Ghost Wolf\n/cast !Ghost Wolf",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-tremor-totem-while-casting",
+    "name": "Tremor Totem While Casting",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "general",
+    "tags": [
+      "Chamán",
+      "Utilidad"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Tremor Totem\n/stopcasting\n/cast Tremor Totem",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "shaman-elemental-mastery-chain-lightning",
+    "name": "Elemental Mastery Chain Lightning",
+    "class": "shaman",
+    "className": "Chamán",
+    "category": "general",
+    "tags": [
+      "Chamán",
+      "Utilidad"
+    ],
+    "summary": "Macro de chamán para curar por mouseover, controlar tótems, interrumpir o gestionar escudos y choques. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Chain Lightning\n/cast Elemental Mastery\n/cast Chain Lightning",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/shaman"
+  },
+  {
+    "id": "mage-focus-polymorph",
+    "name": "Focus Polymorph",
+    "class": "mage",
+    "className": "Mago",
+    "category": "pvp",
+    "tags": [
+      "Mago",
+      "JcJ"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Polymorph\n/cast [@focus,harm,nodead][] Polymorph",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-focus-counterspell",
+    "name": "Focus Counterspell",
+    "class": "mage",
+    "className": "Mago",
+    "category": "pvp",
+    "tags": [
+      "Mago",
+      "JcJ"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Counterspell\n/stopcasting\n/cast [@focus,harm,nodead][] Counterspell",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-ice-block-on-and-off",
+    "name": "Ice Block On and Off",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Ice Block\n/cancelaura Ice Block\n/cast Ice Block",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-presence-of-mind-pyroblast",
+    "name": "Presence of Mind Pyroblast",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Pyroblast\n/cast Presence of Mind\n/cast Pyroblast",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-arcane-power-and-trinket",
+    "name": "Arcane Power and Trinket",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Arcane Power\n/cast Arcane Power\n/use 13",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-combustion-and-trinket",
+    "name": "Combustion and Trinket",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Combustion\n/cast Combustion\n/use 13",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-icy-veins-and-trinket",
+    "name": "Icy Veins and Trinket",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Icy Veins\n/cast Icy Veins\n/use 13",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-blink-while-casting",
+    "name": "Blink While Casting",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Blink\n/stopcasting\n/cast Blink",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-conjure-water-or-food",
+    "name": "Conjure Water or Food",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Conjure Food; Conjure Water",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-mouseover-decurse",
+    "name": "Mouseover Decurse",
+    "class": "mage",
+    "className": "Mago",
+    "category": "pve",
+    "tags": [
+      "Mago",
+      "JcE"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Remove Curse\n/cast [@mouseover,help,nodead][] Remove Curse",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-arcane-intellect-or-brilliance",
+    "name": "Arcane Intellect or Brilliance",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Arcane Brilliance; [@mouseover,help,nodead][] Arcane Intellect",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-slow-fall",
+    "name": "Slow Fall",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Slow Fall\n/cast [@mouseover,help,nodead][@player] Slow Fall",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-focus-spellsteal",
+    "name": "Focus Spellsteal",
+    "class": "mage",
+    "className": "Mago",
+    "category": "pvp",
+    "tags": [
+      "Mago",
+      "JcJ"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Spellsteal\n/cast [@focus,harm,nodead][] Spellsteal",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-frostbolt-with-your-elemental",
+    "name": "Frostbolt With Your Elemental",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Frostbolt\n/petattack\n/cast Frostbolt",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-instant-polymorph",
+    "name": "Instant Polymorph",
+    "class": "mage",
+    "className": "Mago",
+    "category": "pvp",
+    "tags": [
+      "Mago",
+      "JcJ"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Polymorph\n/cast [mod:shift,@focus,harm,nodead][@focus,harm,nodead][] Polymorph",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "mage-fire-blast-while-casting",
+    "name": "Fire Blast While Casting",
+    "class": "mage",
+    "className": "Mago",
+    "category": "general",
+    "tags": [
+      "Mago",
+      "Utilidad"
+    ],
+    "summary": "Macro de mago para controlar objetivos, interrumpir, conjurar, escapar y combinar enfriamientos. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Fire Blast\n/stopcasting\n/cast Fire Blast",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/mage"
+  },
+  {
+    "id": "warlock-pet-attack-and-shadow-bolt",
+    "name": "Pet Attack and Shadow Bolt",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "general",
+    "tags": [
+      "Brujo",
+      "Utilidad"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Shadow Bolt\n/petattack\n/cast Shadow Bolt",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-focus-spell-lock",
+    "name": "Focus Spell Lock",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pvp",
+    "tags": [
+      "Brujo",
+      "JcJ"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Spell Lock\n/cast [@focus,harm,nodead][] Spell Lock",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-focus-seduction",
+    "name": "Focus Seduction",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pvp",
+    "tags": [
+      "Brujo",
+      "JcJ"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Seduction\n/cast [@focus,harm,nodead][] Seduction",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-mouseover-devour-magic",
+    "name": "Mouseover Devour Magic",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pve",
+    "tags": [
+      "Brujo",
+      "JcE"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Devour Magic\n/cast [@mouseover,help,nodead][] Devour Magic",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-voidwalker-torment-or-sacrifice",
+    "name": "Voidwalker: Torment or Sacrifice",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "general",
+    "tags": [
+      "Brujo",
+      "Utilidad"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Sacrifice; Torment",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-focus-fear",
+    "name": "Focus Fear",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pvp",
+    "tags": [
+      "Brujo",
+      "JcJ"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Fear\n/cast [@focus,harm,nodead][] Fear",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-focus-banish",
+    "name": "Focus Banish",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pvp",
+    "tags": [
+      "Brujo",
+      "JcJ"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Banish\n/cast [@focus,harm,nodead][] Banish",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-mouseover-corruption",
+    "name": "Mouseover Corruption",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pve",
+    "tags": [
+      "Brujo",
+      "JcE"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Corruption\n/cast [@mouseover,harm,nodead][] Corruption",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-mouseover-curse",
+    "name": "Mouseover Curse",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pve",
+    "tags": [
+      "Brujo",
+      "JcE"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Curse of Tongues; [@mouseover,harm,nodead][] Curse of Agony",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-fast-summon",
+    "name": "Fast Summon",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "general",
+    "tags": [
+      "Brujo",
+      "Utilidad"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Summon Felhunter\n/stopcasting\n/cast Summon Felhunter",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-demonic-circle",
+    "name": "Demonic Circle",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "general",
+    "tags": [
+      "Brujo",
+      "Utilidad"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Demonic Circle: Teleport\n/cast Demonic Circle: Teleport",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-soulstone-the-healer",
+    "name": "Soulstone the Healer",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "pve",
+    "tags": [
+      "Brujo",
+      "JcE"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Soulstone\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Soulstone",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "warlock-howl-of-terror-while-casting",
+    "name": "Howl of Terror While Casting",
+    "class": "warlock",
+    "className": "Brujo",
+    "category": "general",
+    "tags": [
+      "Brujo",
+      "Utilidad"
+    ],
+    "summary": "Macro de brujo para ordenar la mascota, controlar enemigos y aplicar maldiciones o utilidades. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Howl of Terror\n/stopcasting\n/cast Howl of Terror",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/warlock"
+  },
+  {
+    "id": "druid-mouseover-rejuvenation",
+    "name": "Mouseover Rejuvenation",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pve",
+    "tags": [
+      "Druida",
+      "JcE"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:alt,@player][@mouseover,help,nodead][] Rejuvenation",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-nature-s-swiftness-healing-touch",
+    "name": "Nature's Swiftness Healing Touch",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pve",
+    "tags": [
+      "Druida",
+      "JcE"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Healing Touch\n/cast Nature's Swiftness\n/cast [@mouseover,help,nodead][] Healing Touch",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-innervate",
+    "name": "Innervate",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pve",
+    "tags": [
+      "Druida",
+      "JcE"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Innervate\n/cast [@focus,help,nodead][@mouseover,help,nodead][help][@player] Innervate",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-rebirth-in-combat-revive-outside",
+    "name": "Rebirth in Combat, Revive Outside",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [combat,@mouseover,help,dead][combat] Rebirth; [@mouseover,help,dead][] Revive",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-feral-charge-in-bear-or-cat",
+    "name": "Feral Charge in Bear or Cat",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Feral Charge\n/cast [stance:1] Feral Charge (Bear); [stance:3] Feral Charge (Cat)",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-prowl-opener",
+    "name": "Prowl Opener",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Prowl\n/cast Prowl",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-faerie-fire-in-any-form",
+    "name": "Faerie Fire in Any Form",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Faerie Fire\n/cast Faerie Fire (Feral)",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-mouseover-growl",
+    "name": "Mouseover Growl",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pve",
+    "tags": [
+      "Druida",
+      "JcE"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Growl\n/cast [@mouseover,harm,nodead][] Growl",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-maul-or-swipe",
+    "name": "Maul or Swipe",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Swipe; Maul",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-travel-aquatic-or-cat-form",
+    "name": "Travel, Aquatic or Cat Form",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [swimming] Aquatic Form; [flyable] Flight Form; [outdoors] Travel Form; Cat Form",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-flight-form-where-you-can-fly",
+    "name": "Flight Form Where You Can Fly",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Flight Form\n/cast [flyable] Flight Form; Travel Form",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-mouseover-moonfire",
+    "name": "Mouseover Moonfire",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pve",
+    "tags": [
+      "Druida",
+      "JcE"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Moonfire\n/cast [@mouseover,harm,nodead][] Moonfire",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-focus-entangling-roots",
+    "name": "Focus Entangling Roots",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pvp",
+    "tags": [
+      "Druida",
+      "JcJ"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Entangling Roots\n/cast [@focus,harm,nodead][] Entangling Roots",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-focus-cyclone",
+    "name": "Focus Cyclone",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pvp",
+    "tags": [
+      "Druida",
+      "JcJ"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Cyclone\n/cast [@focus,harm,nodead][] Cyclone",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-mark-or-gift-of-the-wild",
+    "name": "Mark or Gift of the Wild",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip\n/cast [mod:shift] Gift of the Wild; Mark of the Wild",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-mouseover-decurse",
+    "name": "Mouseover Decurse",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pve",
+    "tags": [
+      "Druida",
+      "JcE"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Remove Corruption\n/cast [@mouseover,help,nodead][] Remove Corruption",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-lifebloom-on-the-tank",
+    "name": "Lifebloom on the Tank",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Lifebloom\n/cast [@focus,help,nodead][@mouseover,help,nodead][] Lifebloom",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-bear-form-and-bash",
+    "name": "Bear Form and Bash",
+    "class": "druid",
+    "className": "Druida",
+    "category": "general",
+    "tags": [
+      "Druida",
+      "Utilidad"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Bash\n/cast [nostance:1] Dire Bear Form; Bash",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-focus-hibernate",
+    "name": "Focus Hibernate",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pvp",
+    "tags": [
+      "Druida",
+      "JcJ"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Hibernate\n/cast [@focus,harm,nodead][] Hibernate",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
+  },
+  {
+    "id": "druid-leave-form-and-heal",
+    "name": "Leave Form and Heal",
+    "class": "druid",
+    "className": "Druida",
+    "category": "pve",
+    "tags": [
+      "Druida",
+      "JcE"
+    ],
+    "summary": "Macro de druida para curar por mouseover, cambiar de forma, controlar enemigos y usar habilidades de cada forma. Consulta la explicación para conocer modificadores y condiciones.",
+    "code": "#showtooltip Healing Touch\n/cancelform\n/cast [@mouseover,help,nodead][] Healing Touch",
+    "how": "Copia el bloque y asígnalo a una tecla. Si usa @mouseover, coloca el cursor sobre la unidad; si usa @focus, establece antes el foco. Los modificadores se mantienen pulsados al activar la macro.",
+    "requirements": "Requiere el hechizo, talento, mascota u objeto indicado y estar en una situación donde el juego permita utilizarlo. Los nombres de hechizos están en inglés, como en la referencia Wowcalc; cámbialos por los nombres exactos del cliente si tu cliente está localizado.",
+    "limitations": "Las macros de WoW no pueden ejecutar varias habilidades con tiempo de reutilización global en una sola pulsación. Puede ser necesario pulsar más de una vez y los requisitos de alcance, postura, forma, equipo y enfriamiento siguen aplicándose.",
+    "source": "https://wowcalc.net/en/wotlk/wiki/macros/druid"
   }
 ]
