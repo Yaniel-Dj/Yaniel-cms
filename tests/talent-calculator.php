@@ -17,6 +17,29 @@ $controller = (string) file_get_contents($controllerPath);
 $checks = [
     'data_is_wotlk_3_3_5a' => is_array($data) && ($data['version'] ?? '') === '3.3.5a',
     'data_has_all_ten_classes' => is_array($data['classes'] ?? null) && count($data['classes']) === 10,
+    'all_talent_records_have_explicit_spanish_names' => (static function () use ($data): bool {
+        $count = 0;
+        foreach (($data['classes'] ?? []) as $classInfo) foreach (($classInfo['talents'] ?? []) as $talent) {
+            if (!is_string($talent['nameEs'] ?? null) || trim($talent['nameEs']) === '') return false;
+            $count++;
+        }
+        return $count === 829;
+    })(),
+    'all_talent_trees_have_explicit_spanish_names' => (static function () use ($data): bool {
+        $count = 0;
+        foreach (($data['classes'] ?? []) as $classInfo) foreach (($classInfo['trees'] ?? []) as $tree) {
+            if (!is_string($tree['nameEs'] ?? null) || trim($tree['nameEs']) === '') return false;
+            $count++;
+        }
+        return $count === 30;
+    })(),
+    'talent_ids_icons_requirements_and_descriptions_remain_available' => (static function () use ($data): bool {
+        foreach (($data['classes'] ?? []) as $classInfo) foreach (($classInfo['talents'] ?? []) as $talent) {
+            if (!array_key_exists('id', $talent) || !array_key_exists('icon', $talent)
+                || !array_key_exists('requires', $talent) || !is_array($talent['descriptions'] ?? null)) return false;
+        }
+        return true;
+    })(),
     'javascript_has_no_literal_backslash_newline_syntax_error' => !str_contains($js, '\\nfunction canRemove'),
     'javascript_renders_all_eleven_rows_and_four_columns' => str_contains($js, 'row <= 11') && str_contains($js, 'col <= 4'),
     'javascript_keeps_empty_talent_slots' => str_contains($js, 'talent-cell-empty') && str_contains($js, 'data-empty-slot'),
