@@ -29,6 +29,8 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title><?= Http::escape($pageTitle??'Yaniel CMS') ?> · <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?></title>
   <link rel="stylesheet" href="/assets/css/site.css">
+  <?php $adminCssFile = dirname(__DIR__,3).'/assets/css/admin-panel.css'; $adminCssVersion = is_file($adminCssFile) ? (string) filemtime($adminCssFile) : '1'; ?>
+  <link rel="stylesheet" href="/assets/css/admin-panel.css?v=<?= Http::escape($adminCssVersion) ?>">
   <link rel="stylesheet" href="/assets/css/nav-icons.css">
   <?php $userMenuCssFile = dirname(__DIR__,3).'/assets/css/user-menu.css'; $userMenuCssVersion = is_file($userMenuCssFile) ? (string) filemtime($userMenuCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/user-menu.css?v=<?= Http::escape($userMenuCssVersion) ?>">
