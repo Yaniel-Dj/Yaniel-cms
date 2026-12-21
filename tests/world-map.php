@@ -39,7 +39,7 @@ $checks = [
     'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="5"')
         && str_contains($js, 'setInterval(refreshMapData')
         && str_contains($js, 'new DOMParser()')
-        && !str_contains($js, 'window.setTimeout(() => window.location.reload()');
+        && !str_contains($js, 'window.setTimeout(() => window.location.reload()'));
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
