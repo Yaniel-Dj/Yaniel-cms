@@ -276,7 +276,8 @@
     const collapsed = card.classList.toggle('is-collapsed');
     button.setAttribute('aria-expanded', String(!collapsed));
   });
-  root.querySelector('[data-map-refresh]')?.addEventListener('click', () => window.location.reload());
+  const refreshButton = root.querySelector('[data-map-refresh]');
+  refreshButton?.addEventListener('click', () => refreshMapData());
   root.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => setZoom(zoom + 0.2));
   root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
   root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => { setZoom(1); viewport.scrollTo({left:0,top:0,behavior:'smooth'}); });
@@ -322,19 +323,48 @@
       const freshPlayers = JSON.parse(freshRoot.dataset.players || '[]');
       players = Array.isArray(freshPlayers) ? freshPlayers : [];
       root.dataset.players = freshRoot.dataset.players || '[]';
-      const freshZones = freshRoot.querySelector('[data-map-zones]');
-      const currentZones = root.querySelector('[data-map-zones]');
-      if (freshZones && currentZones) currentZones.innerHTML = freshZones.innerHTML;
+      // Refresh every server-rendered statistic and the directory, not only markers.
+      // Replacing these data regions keeps the active map, zoom and filter controls intact.
+      const freshStats = freshRoot.querySelector('.world-map-stats');
+      const currentStats = root.querySelector('.world-map-stats');
+      if (freshStats && currentStats) currentStats.innerHTML = freshStats.innerHTML;
+
+      const freshFactionSummary = freshRoot.querySelector('.world-map-faction-summary');
+      const currentFactionSummary = root.querySelector('.world-map-faction-summary');
+      if (freshFactionSummary && currentFactionSummary) {
+        currentFactionSummary.innerHTML = freshFactionSummary.innerHTML;
+      }
+
+      const freshDirectory = freshRoot.querySelector('.world-map-directory');
+      const currentDirectory = root.querySelector('.world-map-directory');
+      if (freshDirectory && currentDirectory) currentDirectory.innerHTML = freshDirectory.innerHTML;
+
+      const freshExplorer = freshRoot.querySelector('.world-map-explorer');
+      const currentExplorer = root.querySelector('.world-map-explorer');
+      const freshEmpty = freshExplorer?.querySelector('.world-map-empty');
+      const currentEmpty = currentExplorer?.querySelector('.world-map-empty');
+      if (freshEmpty && !currentEmpty && currentExplorer) {
+        currentExplorer.appendChild(freshEmpty.cloneNode(true));
+      } else if (!freshEmpty && currentEmpty) {
+        currentEmpty.remove();
+      }
+
+      const freshUpdated = freshRoot.querySelector('.world-map-updated');
+      const currentUpdated = root.querySelector('.world-map-updated');
+      if (freshUpdated && currentUpdated) currentUpdated.textContent = freshUpdated.textContent;
+
       applyFilters();
-      const totalLabel = root.querySelector('.world-map-stat-total strong');
-      if (totalLabel) totalLabel.textContent = String(players.length);
-      const directoryTotal = root.querySelector('.world-map-directory-heading > span');
-      if (directoryTotal) directoryTotal.textContent = players.length.toLocaleString() + ' en línea';
     } catch (_) {
       // A temporary network hiccup must not interrupt map interaction.
     } finally {
       refreshInProgress = false;
+      if (refreshButton) refreshButton.disabled = false;
     }
   };
+  refreshButton?.addEventListener('click', () => {
+    if (refreshButton.disabled) return;
+    refreshButton.disabled = true;
+    refreshMapData();
+  });
   if (refreshSeconds) window.setInterval(refreshMapData, refreshSeconds * 1000);
 })();
