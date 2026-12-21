@@ -35,7 +35,7 @@ final class MountCatalog
                 'key'=>$key,
                 'name_es'=>trim((string)($override['name_es'] ?? '')) !== '' ? trim((string)$override['name_es']) : $name,
                 'image'=>(string)($override['image'] ?? ''),
-                'images'=>array_values(array_unique(array_filter(array_map(static fn($image): string => basename((string)$image), (array)($override['images'] ?? [$override['image'] ?? ''])), static fn(string $image): bool => $image !== '' && $image === basename($image))),
+                'images'=>array_values(array_unique(array_filter(array_map(static fn($image): string => basename((string)$image), (array)($override['images'] ?? [$override['image'] ?? ''])), static fn(string $image): bool => $image !== '' && $image === basename($image)))),
                 'spell_ids'=>$spellIds,'type'=>$type,
                 'source_type'=>(string)($fact['source_type'] ?? ''),
                 'faction'=>(string)($fact['faction'] ?? ''),
