@@ -57,6 +57,22 @@
         61773
       ],
       "category": "seasonal"
+    },
+    {
+      "key": "azure_whelpling",
+      "name_es": "Vástago azur",
+      "spell_ids": [
+        10696
+      ],
+      "category": "dragon"
+    },
+    {
+      "key": "emerald_whelpling",
+      "name_es": "Vástago esmeralda",
+      "spell_ids": [
+        10698
+      ],
+      "category": "dragon"
     }
   ]
 }
