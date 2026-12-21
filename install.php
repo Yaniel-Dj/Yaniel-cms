@@ -364,6 +364,16 @@ $lockFile = $root . '/storage/.installed';
 $envFile = $root . '/.env';
 $alreadyInstalled = is_file($lockFile) || is_file($envFile);
 $requirements = phpChecks();
+$directoryRequirements = [
+    'Permisos de storage/' => $root . '/storage',
+    'Permisos de storage/logs/' => $root . '/storage/logs',
+    'Permisos de storage/cache/' => $root . '/storage/cache',
+    'Permisos de storage/content/' => $root . '/storage/content',
+    'Permisos de uploads/tienda/' => $root . '/uploads/tienda',
+];
+foreach ($directoryRequirements as $label => $directory) {
+    $requirements[$label] = is_dir($directory) && is_writable($directory);
+}
 $errors = [];
 $dbResults = [];
 $installed = false;
@@ -468,6 +478,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
         $postedStep = (int) ($_POST['wizard_step'] ?? $wizardStep);
 
         try {
+            if ($postedStep < 1 || $postedStep > $availableWizardStep) {
+                throw new RuntimeException('Completa los pasos anteriores antes de continuar.');
+            }
             if ($action === 'next' && $postedStep === 1) {
                 if (in_array(false, $requirements, true)) {
                     throw new RuntimeException('Antes de continuar, corrige los requisitos PHP y los permisos indicados.');
@@ -557,6 +570,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
                 $values = array_replace($defaults, (array) ($_SESSION['yaniel_install_values'] ?? []));
                 if ((int) ($_SESSION['yaniel_install_step'] ?? 1) < 4) {
                     throw new RuntimeException('Completa primero los pasos de configuración.');
+                }
+                foreach (['DB_HOST','DB_PORT','DB_USERNAME','DB_PASSWORD','DB_AUTH_DATABASE','DB_CHARACTERS_DATABASE','DB_WORLD_DATABASE','DB_SHOP_DATABASE','GAME_HOST','GAME_PORT','SOAP_HOST','SOAP_PORT','SOAP_URI','SOAP_USERNAME','SOAP_PASSWORD','SERVER_NAME','APP_TIMEZONE'] as $key) {
+                    if (!isset($values[$key]) || trim((string) $values[$key]) === '') {
+                        throw new RuntimeException('Falta el dato obligatorio ' . $key . '. Vuelve al paso correspondiente y complétalo.');
+                    }
+                }
+                foreach (['DB_AUTH_DATABASE','DB_CHARACTERS_DATABASE','DB_WORLD_DATABASE','DB_SHOP_DATABASE'] as $key) {
+                    if (!validIdentifier((string) $values[$key])) {
+                        throw new RuntimeException('El nombre de base de datos ' . $key . ' no es válido.');
+                    }
+                }
+                if (!ctype_digit((string) $values['DB_PORT']) || (int) $values['DB_PORT'] < 1 || (int) $values['DB_PORT'] > 65535) {
+                    throw new RuntimeException('El puerto MySQL no es válido.');
+                }
+                if (!in_array($values['GAME_CORE'], ['azerothcore','trinitycore'], true)) {
+                    throw new RuntimeException('Selecciona un emulador válido.');
+                }
+                if (!in_array($values['APP_TIMEZONE'], timezone_identifiers_list(), true)) {
+                    throw new RuntimeException('Selecciona una zona horaria válida.');
                 }
                 if (in_array(false, $requirements, true)) {
                     throw new RuntimeException('El servidor no tiene todos los requisitos PHP y permisos obligatorios.');
