@@ -87,10 +87,6 @@ $macroCategoryLabels = [
     <button class="macro-filter" type="button" data-macro-class-filter="all" aria-pressed="true">Todas las clases</button>
     <button class="macro-filter" type="button" data-macro-class-filter="warrior" aria-pressed="false">Guerrero</button>
   </div>
-  <div class="macro-toolbar" style="grid-template-columns:1fr">
-
-  </div>
-
   <p class="macro-count" data-macro-count><?= count($macros ?? []) ?> macros disponibles</p>
   <div class="macro-grid">
     <?php foreach (($macros ?? []) as $macro): ?>
