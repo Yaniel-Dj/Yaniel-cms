@@ -238,5 +238,12 @@
     "images": [
       "IMG_3856.webp"
     ]
+  },
+  "rivendare_sdeathcharger": {
+    "name_es": "Corcel de la Muerte de Rivendare",
+    "image": "IMG_3842.webp",
+    "images": [
+      "IMG_3842.webp"
+    ]
   }
 }
