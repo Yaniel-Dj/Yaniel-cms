@@ -1,4 +1,4 @@
-<?php use Yaniel\Core\Http; ?>
+<?php use Yaniel\\Core\\Http; ?>
 <?php
 // Iconos locales de las profesiones. Las profesiones sin icono confirmado
 // conservan el símbolo que ya trae el catálogo, sin mostrar imágenes incorrectas.
@@ -9,8 +9,10 @@ $guideProfessionIcons = [
     'ingenieria' => 'IMG_3902.webp',
     'herboristeria' => 'IMG_3903.webp',
     'mineria' => 'IMG_3904.webp',
-    'peleteria' => 'IMG_3911.jpeg',
+    'sastreria' => 'IMG_3906.webp',
     'joyeria' => 'IMG_3905.webp',
+    'encantamiento' => 'IMG_3908.webp',
+    'peleteria' => 'IMG_3911.jpeg',
     'desuello' => 'IMG_3912.jpeg',
     'cocina' => 'IMG_3907.webp',
     'pesca' => 'IMG_3909.webp',
