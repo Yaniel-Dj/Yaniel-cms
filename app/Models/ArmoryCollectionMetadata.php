@@ -241,6 +241,23 @@ final class ArmoryCollectionMetadata
                 // Keep any vendor/quest results if this core does not expose the standard loot schema.
             }
 
+            // Resolve items stored in shared creature loot pools (Reference > 0).
+            // Their final drop probability depends on both the outer row and the
+            // reference group, so we deliberately do not report a guessed percentage.
+            try {
+                $sql = "SELECT rl.Item AS item_id,ct.entry AS npc_id,ct.name AS npc_name,"
+                    . "cl.Reference AS reference_id,rl.GroupId AS group_id,rl.Chance AS chance "
+                    . "FROM creature_loot_template cl "
+                    . "JOIN creature_template ct ON ct.entry = cl.Entry "
+                    . "JOIN reference_loot_template rl ON rl.Entry = cl.Reference "
+                    . "WHERE cl.Reference > 0 AND rl.Item IN ({$marks}) ORDER BY ct.name";
+                $stmt = $world->prepare($sql);
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $out['loot'][(int) $row['item_id']][] = $row;
+            } catch (Throwable $exception) {
+                // reference_loot_template is optional on trimmed/private world DBs.
+            }
+
             try {
                 $sql = "SELECT gl.Item AS item_id,gt.entry AS object_id,gt.name AS object_name,gl.Chance AS chance,"
                     . "gl.Reference AS reference_id,gl.GroupId AS group_id "
@@ -253,20 +270,60 @@ final class ArmoryCollectionMetadata
                 // Optional: some custom cores omit gameobject loot data.
             }
 
+            // Resolve items inside reference pools attached to gameobjects too.
             try {
-                $sql = "SELECT entry AS quest_id,Title AS quest_name,RewardItem1,RewardItem2,RewardItem3,RewardItem4 "
-                    . "FROM quest_template WHERE RewardItem1 IN ({$marks}) OR RewardItem2 IN ({$marks}) "
-                    . "OR RewardItem3 IN ({$marks}) OR RewardItem4 IN ({$marks})";
+                $sql = "SELECT rl.Item AS item_id,gt.entry AS object_id,gt.name AS object_name,"
+                    . "gl.Reference AS reference_id,rl.GroupId AS group_id,rl.Chance AS chance "
+                    . "FROM gameobject_loot_template gl "
+                    . "JOIN gameobject_template gt ON gt.entry = gl.Entry "
+                    . "JOIN reference_loot_template rl ON rl.Entry = gl.Reference "
+                    . "WHERE gl.Reference > 0 AND rl.Item IN ({$marks}) ORDER BY gt.name";
                 $stmt = $world->prepare($sql);
-                $stmt->execute(array_merge($chunk, $chunk, $chunk, $chunk));
+                $stmt->execute($chunk);
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) $out['gameobject'][(int) $row['item_id']][] = $row;
+            } catch (Throwable $exception) {
+                // Optional on private cores that do not use shared loot references.
+            }
+
+            try {
+                $choiceColumns = [];
+                for ($i = 1; $i <= 6; $i++) $choiceColumns[] = "RewardChoiceItemID{$i}";
+                $sql = "SELECT entry AS quest_id,Title AS quest_name,RewardItem1,RewardItem2,RewardItem3,RewardItem4,"
+                    . implode(',', $choiceColumns)
+                    . " FROM quest_template WHERE RewardItem1 IN ({$marks}) OR RewardItem2 IN ({$marks}) "
+                    . "OR RewardItem3 IN ({$marks}) OR RewardItem4 IN ({$marks})";
+                foreach ($choiceColumns as $column) $sql .= " OR {$column} IN ({$marks})";
+                $stmt = $world->prepare($sql);
+                $params = [];
+                for ($i = 0; $i < 10; $i++) $params = array_merge($params, $chunk);
+                $stmt->execute($params);
                 foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
                     for ($i = 1; $i <= 4; $i++) {
                         $id = (int) ($row["RewardItem{$i}"] ?? 0);
                         if ($id > 0) $out['quest'][$id][] = $row;
                     }
+                    for ($i = 1; $i <= 6; $i++) {
+                        $id = (int) ($row["RewardChoiceItemID{$i}"] ?? 0);
+                        if ($id > 0) $out['quest'][$id][] = $row;
+                    }
                 }
             } catch (Throwable $exception) {
-                // Quest schema differs slightly between some database releases.
+                // Quest schemas without choice rewards still have direct reward matching below only.
+                try {
+                    $sql = "SELECT entry AS quest_id,Title AS quest_name,RewardItem1,RewardItem2,RewardItem3,RewardItem4 "
+                        . "FROM quest_template WHERE RewardItem1 IN ({$marks}) OR RewardItem2 IN ({$marks}) "
+                        . "OR RewardItem3 IN ({$marks}) OR RewardItem4 IN ({$marks})";
+                    $stmt = $world->prepare($sql);
+                    $stmt->execute(array_merge($chunk, $chunk, $chunk, $chunk));
+                    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                        for ($i = 1; $i <= 4; $i++) {
+                            $id = (int) ($row["RewardItem{$i}"] ?? 0);
+                            if ($id > 0) $out['quest'][$id][] = $row;
+                        }
+                    }
+                } catch (Throwable $fallbackException) {
+                    // Some TrinityCore forks use a different quest reward schema.
+                }
             }
         }
 
