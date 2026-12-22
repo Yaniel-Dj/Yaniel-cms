@@ -110,8 +110,8 @@ $checks = [
         && !str_contains($controller, 'extra_flags'),
     'map_exposes_players_and_faction_totals' => str_contains($controller, "'worldMapPlayers' => \$mapPlayers")
         && str_contains($controller, "'worldMapFactionCounts' => \$factionCounts"),
-    'instance_layer_mapping_is_enabled' => str_contains($controller, '\$outlandInstances')
-        && str_contains($controller, '\$northrendInstances')
+    'instance_layer_mapping_is_enabled' => str_contains($controller, '$outlandInstances')
+        && str_contains($controller, '$northrendInstances')
         && str_contains($js, 'return player.layer ||'),
     'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId)')
         && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140')
