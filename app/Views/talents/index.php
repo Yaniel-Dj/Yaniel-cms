@@ -45,6 +45,20 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
     </div>
   </div>
 
+  <section class="talent-benefits" id="talent-benefits" aria-labelledby="talent-benefits-title" aria-live="polite">
+    <header class="talent-benefits-head">
+      <div>
+        <span class="talent-benefits-eyebrow">RESUMEN DE TU CONFIGURACIÓN</span>
+        <h2 id="talent-benefits-title">Qué gana tu personaje</h2>
+        <p>Consulta las habilidades, mejoras y bonificaciones de cada talento según el rango que has elegido.</p>
+      </div>
+      <strong class="talent-benefits-count" id="talent-benefits-count">0 talentos · 0 puntos</strong>
+    </header>
+    <div class="talent-benefits-content" id="talent-benefits-content">
+      <p class="talent-benefits-empty">Todavía no has asignado puntos. Al elegir talentos, aquí aparecerán sus beneficios.</p>
+    </div>
+  </section>
+
   <div class="talent-status" id="talent-status" role="status" aria-live="polite">Cargando calculador de talentos…</div>
   <div class="talent-trees" id="talent-trees"></div>
   <div class="talent-tooltip" id="talent-tooltip" role="tooltip" hidden></div>
