@@ -72,6 +72,18 @@ $checks = [
     'view_points_to_local_wotlk_json' => str_contains($view, '$talentDataUrl ??')
         && str_contains($view, '/assets/data/wotlk-talent-data.json')
         && str_contains($controller, '/assets/data/wotlk-talent-data.json?v='),
+    'view_has_live_character_benefits_summary' => str_contains($view, 'id="talent-benefits"')
+        && str_contains($view, 'id="talent-benefits-content"')
+        && str_contains($view, 'Qué gana tu personaje'),
+    'javascript_summarizes_selected_talents_by_tree_and_rank' => str_contains($js, 'function renderBenefits()')
+        && str_contains($js, 'selectedTalents')
+        && str_contains($js, 'localizedDescriptions(talent)')
+        && str_contains($js, 'Rango '),
+    'javascript_refreshes_benefits_after_each_build_change' => str_contains($js, 'renderBenefits();')
+        && str_contains($js, 'function updateSummary()'),
+    'css_styles_responsive_character_benefits_summary' => str_contains($css, '.talent-benefits-grid')
+        && str_contains($css, '.talent-benefit-item')
+        && str_contains($css, '@media(max-width:900px)'),
 ];
 
 $allClassTreesValid = true;
