@@ -31,7 +31,7 @@ $checks = [
         && str_contains($js, 'switchMap(activeMap);'),
     'draenei_starting_area_is_classified_as_azeroth' => str_contains($controller, '$positionY < -7000 && $positionX < 0')
         && str_contains($controller, "? 'Kalimdor'")
-        && str_contains($controller, "$isDraeneiIsles ? 'azeroth'")
+        && str_contains($controller, '$layer = $isDraeneiIsles ? \'azeroth\' :')
         && str_contains($js, 'py < -7000 && px < 0')
         && str_contains($view, 'Ammen Vale / Azuremyst')
         && str_contains($view, 'se dibujan en Azeroth'),
