@@ -309,9 +309,17 @@ final class PublicPageController
         foreach ($characters as $character) {
             $mapId = (int) ($character['map_id'] ?? -1);
             $race = (int) ($character['race'] ?? 0);
+            $positionX = (float) ($character['position_x'] ?? 0);
+            $positionY = (float) ($character['position_y'] ?? 0);
+            // AzerothCore/TrinityCore report the Draenei starting islands as map 530,
+            // but the original Playermap projection places those coordinates on Azeroth.
+            $isDraeneiIsles = $mapId === 530 && $positionY < -7000 && $positionX < 0;
             $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
             $factionCounts[$faction]++;
-            $continent = $continentNames[$mapId] ?? 'Instancias y otras zonas';
+            $continent = $isDraeneiIsles
+                ? 'Kalimdor'
+                : ($continentNames[$mapId] ?? 'Instancias y otras zonas');
+            $layer = $isDraeneiIsles ? 'azeroth' : ($layers[$mapId] ?? '');
             $zoneName = trim((string) ($character['location_name'] ?? 'Ubicación no disponible'));
             $key = $mapId . ':' . $zoneName;
 
@@ -339,12 +347,12 @@ final class PublicPageController
                 'zone_id' => (int) ($character['zone_id'] ?? 0),
                 'zone' => $zoneName,
                 'map_name' => (string) ($character['location_map_name'] ?? ''),
-                'position_x' => (float) ($character['position_x'] ?? 0),
-                'position_y' => (float) ($character['position_y'] ?? 0),
+                'position_x' => $positionX,
+                'position_y' => $positionY,
                 'guild' => (string) ($character['guild_name'] ?? ''),
                 'faction' => $faction,
                 'continent' => $continent,
-                'layer' => $layers[$mapId] ?? '',
+                'layer' => $layer,
             ];
         }
 
