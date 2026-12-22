@@ -94,12 +94,12 @@ $checks = [
         }
         return $count === 829;
     })(),
-    'effect_category_examples_are_classified_consistently' => ($findTalent('Deathknight', 'Transfusión de runa') !== null
-        && $talentCategory($findTalent('Deathknight', 'Transfusión de runa')) === 'learn')
-        && ($findTalent('Deathknight', 'Golpe de la Muerte mejorado') !== null
-        && $talentCategory($findTalent('Deathknight', 'Golpe de la Muerte mejorado')) === 'improve')
-        && ($findTalent('Deathknight', 'Barrera de cuchillas') !== null
-        && $talentCategory($findTalent('Deathknight', 'Barrera de cuchillas')) === 'bonus'),
+    'classifies_new_active_skill_as_learned' => ($findTalent('Deathknight', 'Transfusión de runa') !== null)
+        && $talentCategory($findTalent('Deathknight', 'Transfusión de runa')) === 'learn',
+    'classifies_existing_ability_upgrade_as_improvement' => ($findTalent('Deathknight', 'Golpe de la Muerte mejorado') !== null)
+        && $talentCategory($findTalent('Deathknight', 'Golpe de la Muerte mejorado')) === 'improve',
+    'classifies_passive_stat_talent_as_bonus' => ($findTalent('Deathknight', 'Veterano de la Tercera Guerra') !== null)
+        && $talentCategory($findTalent('Deathknight', 'Veterano de la Tercera Guerra')) === 'bonus',
 
     'javascript_renders_all_eleven_rows_and_four_columns' => str_contains($js, 'row <= 11') && str_contains($js, 'col <= 4'),
     'javascript_keeps_empty_talent_slots' => str_contains($js, 'talent-cell-empty') && str_contains($js, 'data-empty-slot'),
