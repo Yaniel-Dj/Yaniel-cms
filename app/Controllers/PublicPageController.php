@@ -289,13 +289,18 @@ final class PublicPageController
         // Instance IDs use the same continent layers and fixed icon coordinates as Dustin's map.
         $outlandInstances = [540, 542, 543, 544, 545, 546, 547, 548, 550, 552, 553, 554, 555, 556, 557, 558, 559, 562, 564, 565];
         $northrendInstances = [533, 574, 575, 576, 578, 599, 600, 601, 602, 603, 604, 608, 615, 616, 617, 619, 624, 631, 632, 649, 650, 658, 668, 724];
+        // These map IDs have fixed Azeroth marker coordinates in the adapted original map.
+        // Keep this list in sync with instanceX[0]/instanceY[0] in assets/js/world-map.js.
+        $azerothInstances = [2, 13, 17, 30, 33, 34, 35, 36, 37, 43, 44, 47, 48, 70, 90, 109, 129, 150, 169, 189, 209, 229, 230, 249, 269, 289, 309, 329, 349, 369, 389, 409, 429, 449, 450, 451, 469, 489, 509, 529, 531, 532, 534, 560, 568, 572, 580, 585, 595, 618];
         $layers = [
             0 => 'azeroth',
             1 => 'azeroth',
-            530 => 'outland',
             571 => 'northrend',
             609 => 'azeroth',
         ];
+        foreach ($azerothInstances as $instanceId) {
+            $layers[$instanceId] = 'azeroth';
+        }
         foreach ($outlandInstances as $instanceId) {
             $layers[$instanceId] = 'outland';
         }
@@ -311,15 +316,23 @@ final class PublicPageController
             $race = (int) ($character['race'] ?? 0);
             $positionX = (float) ($character['position_x'] ?? 0);
             $positionY = (float) ($character['position_y'] ?? 0);
-            // AzerothCore/TrinityCore report the Draenei starting islands as map 530,
-            // but the original Playermap projection places those coordinates on Azeroth.
+            // Map 530 contains three visually distinct regions in the original WotLK Playermap:
+            // Blood Elf starting isle -> Eastern Kingdoms; Draenei starting isles -> Kalimdor;
+            // the remaining map-530 coordinates -> Outland.
+            $isBloodElfIsles = $mapId === 530
+                && $positionY < -1000 && $positionY > -10000 && $positionX > 5000;
             $isDraeneiIsles = $mapId === 530 && $positionY < -7000 && $positionX < 0;
+            $isAzerothStartingIsles = $isBloodElfIsles || $isDraeneiIsles;
             $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
             $factionCounts[$faction]++;
-            $continent = $isDraeneiIsles
-                ? 'Kalimdor'
-                : ($continentNames[$mapId] ?? 'Instancias y otras zonas');
-            $layer = $isDraeneiIsles ? 'azeroth' : ($layers[$mapId] ?? '');
+            $continent = $isBloodElfIsles
+                ? 'Reinos del Este'
+                : ($isDraeneiIsles
+                    ? 'Kalimdor'
+                    : ($continentNames[$mapId] ?? 'Instancias y otras zonas'));
+            $layer = $isAzerothStartingIsles
+                ? 'azeroth'
+                : ($mapId === 530 ? 'outland' : ($layers[$mapId] ?? ''));
             $zoneName = trim((string) ($character['location_name'] ?? 'Ubicación no disponible'));
             $key = $mapId . ':' . $zoneName;
 
