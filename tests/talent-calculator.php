@@ -94,8 +94,8 @@ $checks = [
         }
         return $count === 829;
     })(),
-    'classifies_new_active_skill_as_learned' => ($findTalent('Deathknight', 'Transfusión de runa') !== null)
-        && $talentCategory($findTalent('Deathknight', 'Transfusión de runa')) === 'learn',
+    'classifies_new_active_skill_as_learned' => ($findTalent('Mage', 'Piroexplosión') !== null)
+        && $talentCategory($findTalent('Mage', 'Piroexplosión')) === 'learn',
     'classifies_existing_ability_upgrade_as_improvement' => ($findTalent('Deathknight', 'Golpe de la Muerte mejorado') !== null)
         && $talentCategory($findTalent('Deathknight', 'Golpe de la Muerte mejorado')) === 'improve',
     'classifies_passive_stat_talent_as_bonus' => ($findTalent('Deathknight', 'Veterano de la Tercera Guerra') !== null)
