@@ -191,7 +191,45 @@
     window.requestAnimationFrame(() => positionTooltip(target));
   }
 
-    function updateSummary() {
+  function renderBenefits() {
+    const content = $('talent-benefits-content');
+    const count = $('talent-benefits-count');
+    if (!content || !count || !data) return;
+
+    const selectedTalents = classData().talents.filter((talent) => Number(ranks()[talent.id] || 0) > 0);
+    const selectedPoints = selectedTalents.reduce((sum, talent) => sum + Number(ranks()[talent.id] || 0), 0);
+    count.textContent = selectedTalents.length + (selectedTalents.length === 1 ? ' talento' : ' talentos')
+      + ' · ' + selectedPoints + (selectedPoints === 1 ? ' punto' : ' puntos');
+
+    if (selectedTalents.length === 0) {
+      content.innerHTML = '<p class="talent-benefits-empty">Todavía no has asignado puntos. Al elegir talentos, aquí aparecerán las habilidades, mejoras y bonificaciones que obtiene tu personaje.</p>';
+      return;
+    }
+
+    const treeSections = classData().trees.map((tree, treeIndex) => {
+      const talents = selectedTalents.filter((talent) => talent.tree === treeIndex);
+      if (talents.length === 0) return '';
+
+      const items = talents.map((talent) => {
+        const rank = Number(ranks()[talent.id] || 0);
+        const descriptions = localizedDescriptions(talent);
+        const effect = descriptions[rank - 1] || 'No hay una descripción disponible para este rango.';
+        return '<li class="talent-benefit-item">'
+          + '<div class="talent-benefit-item-head"><strong>' + esc(talentLabel(talent)) + '</strong>'
+          + '<span>Rango ' + rank + '/' + Number(talent.max) + '</span></div>'
+          + '<p>' + esc(effect) + '</p></li>';
+      }).join('');
+
+      return '<section class="talent-benefit-tree">'
+        + '<header><h3>' + esc(treeLabel(tree)) + '</h3><span>' + talents.length
+        + (talents.length === 1 ? ' talento elegido' : ' talentos elegidos') + '</span></header>'
+        + '<ul>' + items + '</ul></section>';
+    }).join('');
+
+    content.innerHTML = '<div class="talent-benefits-grid">' + treeSections + '</div>';
+  }
+
+  function updateSummary() {
     const spentPoints = total();
     const availablePoints = pointsMax();
     const progressValue = Math.min(spentPoints, availablePoints);
@@ -208,6 +246,8 @@
     progressFill.style.width = progressPercent + '%';
     progressText.textContent = spentPoints + ' de ' + availablePoints + ' puntos asignados · '
       + Math.max(0, availablePoints - spentPoints) + ' disponibles';
+
+    renderBenefits();
   }
 
   function render() {
