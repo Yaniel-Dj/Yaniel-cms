@@ -16,7 +16,7 @@ $controller = (string) file_get_contents($controllerPath);
 
 $talentCategory = static function (array $talent): string {
     $clean = static function (string $value): string {
-        $value = strip_tags($value);
+        $value = (string) preg_replace('/<[^>]*>/', ' ', $value);
         $value = str_ireplace('&nbsp;', ' ', $value);
         return trim((string) preg_replace('/\\s+/', ' ', $value));
     };
