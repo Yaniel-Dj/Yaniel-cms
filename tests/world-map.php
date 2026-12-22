@@ -133,6 +133,7 @@ $checks = [
         && str_contains($view, 'Ammen Vale / Azuremyst')
         && str_contains($view, 'se proyectan sobre Azeroth'),
     'death_knight_start_map_609_is_projected_on_azeroth' => str_contains($controller, "609 => 'azeroth'")
+        && str_contains($controller, "609 => 'Reinos del Este'")
         && str_contains($js, 'else if (mapId === 609)')
         && str_contains($view, 'Bastión de Ébano (mapa 609)'),
     'all_standard_wotlk_race_and_death_knight_starts_project_inside_map_bounds' => $allStartingPositionsProjectCorrectly,
