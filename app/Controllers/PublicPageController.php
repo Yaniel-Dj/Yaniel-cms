@@ -285,6 +285,7 @@ final class PublicPageController
             1 => 'Kalimdor',
             530 => 'Terrallende',
             571 => 'Rasganorte',
+            609 => 'Reinos del Este',
         ];
         // Instance IDs use the same continent layers and fixed icon coordinates as Dustin's map.
         $outlandInstances = [540, 542, 543, 544, 545, 546, 547, 548, 550, 552, 553, 554, 555, 556, 557, 558, 559, 562, 564, 565];
