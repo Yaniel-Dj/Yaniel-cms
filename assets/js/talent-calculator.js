@@ -191,6 +191,48 @@
     window.requestAnimationFrame(() => positionTooltip(target));
   }
 
+  function classifyTalent(talent) {
+    const rawDescriptions = Array.isArray(talent.descriptions) ? talent.descriptions : [];
+    const clean = (value) => String(value || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/\\s+/g, ' ')
+      .trim();
+
+    // Los metadatos del encabezado del tooltip identifican facultades nuevas:
+    // coste, alcance, tipo de lanzamiento, tiempo de reutilización o arma requerida.
+    const header = clean(rawDescriptions[0] || '').slice(0, 200);
+    const hasCost = /\\b\\d+(?:\\.\\d+)?\\s*(?:%?\\s*of base mana|mana|rage|energy|runic power)\\b|\\b[1-2]?\\s*(?:blood|frost|unholy)\\b/i.test(header);
+    const hasRange = /\\b(?:\\d+(?:\\s*-\\s*\\d+)?\\s*yds?\\s*range|melee range|ranged range|enemy:\\s*\\d+\\s*yd range|friendly:\\s*\\d+\\s*yd range)\\b/i.test(header);
+    const hasCast = /\\b(?:instant(?: cast)?|channeled|[\\d.]+\\s*sec(?:ond)? cast)\\b/i.test(header);
+    const hasCooldown = /\\b\\d+(?:\\.\\d+)?\\s*(?:sec|second|min|minute)s?\\s*cooldown\\b/i.test(header);
+    const hasWeapon = /\\brequires (?:melee|ranged|one-handed|two-handed|daggers?|shields?)\\b/i.test(header);
+
+    if ((hasCast && (hasCost || hasRange || hasCooldown || hasWeapon))
+      || (hasRange && (hasCost || hasCooldown))
+      || (hasCost && hasCooldown)) {
+      return 'learn';
+    }
+
+    const description = clean(rawDescriptions.join(' '));
+    const name = String(talent.nameEs || talent.name || '');
+
+    // Se consideran mejoras las que potencian talentos ya conocidos o modifican
+    // directamente el daño, coste, alcance, duración o reutilización de facultades.
+    const isNamedAbility = /\\byour\\s+[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,3}\\s+(?:spell|ability|attacks?|shots?|strikes?|totems?|aura|disease|form|presence)\\b/i.test(description);
+    const isAbilityAction = /\\byour\\s+[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,3}\\s+(?:does|deals|generates|restores|also|has|gains|reduces|increases|causes|grants|consumes|heals|affects)\\b/i.test(description);
+    const isAbilityList = /\\byour\\s+[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,2}(?:\\s*,\\s*[A-Z][A-Za-z'’()-]*)*(?:\\s+and\\s+[A-Z][A-Za-z'’()-]*){0,3}\\s+(?:spells?|abilities|attacks?|shots?|strikes?|totems?)\\b/i.test(description);
+    const modifiesNamedEffect = /(?:[Dd]amage|healing|critical strike chance|critical strike damage|mana cost|energy cost|rage cost|cooldown|cast time|duration|range|effectiveness|attack speed|pushback|cost|health)\\b[^.!?]{0,70}\\b(?:done\\s+by|from|of|for|to|on|by)\\s+(?:your\\s+)?[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,4}\\b/.test(description);
+
+    if (/\\b(mejorad[oa]s?|improved)\\b/i.test(name)
+      || isNamedAbility || isAbilityAction || isAbilityList || modifiesNamedEffect) {
+      return 'improve';
+    }
+
+    // Lo demás se agrupa como bonificación: estadísticas, defensas, procs y auras.
+    return 'bonus';
+  }
+
   function renderBenefits() {
     const content = $('talent-benefits-content');
     const count = $('talent-benefits-count');
@@ -202,31 +244,62 @@
       + ' · ' + selectedPoints + (selectedPoints === 1 ? ' punto' : ' puntos');
 
     if (selectedTalents.length === 0) {
-      content.innerHTML = '<p class="talent-benefits-empty">Todavía no has asignado puntos. Al elegir talentos, aquí aparecerán las habilidades, mejoras y bonificaciones que obtiene tu personaje.</p>';
+      content.innerHTML = '<p class="talent-benefits-empty">Todavía no has asignado puntos. Al elegir talentos, aquí aparecerá qué habilidades aprende tu personaje, cuáles mejora y qué bonificaciones recibe.</p>';
       return;
     }
 
-    const treeSections = classData().trees.map((tree, treeIndex) => {
-      const talents = selectedTalents.filter((talent) => talent.tree === treeIndex);
-      if (talents.length === 0) return '';
+    const categories = [
+      {
+        key: 'learn',
+        title: 'Habilidades que aprende',
+        description: 'Nuevos hechizos y facultades que desbloqueas.',
+        empty: 'Todavía no has desbloqueado habilidades nuevas.'
+      },
+      {
+        key: 'improve',
+        title: 'Habilidades que mejora',
+        description: 'Efectos que potencian facultades que ya conoce.',
+        empty: 'Todavía no has seleccionado mejoras de habilidades.'
+      },
+      {
+        key: 'bonus',
+        title: 'Bonificaciones que recibe',
+        description: 'Estadísticas, efectos pasivos, defensas y beneficios de grupo.',
+        empty: 'Todavía no has seleccionado bonificaciones.'
+      }
+    ];
 
-      const items = talents.map((talent) => {
-        const rank = Number(ranks()[talent.id] || 0);
-        const descriptions = localizedDescriptions(talent);
-        const effect = descriptions[rank - 1] || 'No hay una descripción disponible para este rango.';
-        return '<li class="talent-benefit-item">'
-          + '<div class="talent-benefit-item-head"><strong>' + esc(talentLabel(talent)) + '</strong>'
-          + '<span>Rango ' + rank + '/' + Number(talent.max) + '</span></div>'
-          + '<p>' + esc(effect) + '</p></li>';
+    const categoryMarkup = categories.map((category) => {
+      const talents = selectedTalents.filter((talent) => classifyTalent(talent) === category.key);
+      const points = talents.reduce((sum, talent) => sum + Number(ranks()[talent.id] || 0), 0);
+      const treeMarkup = classData().trees.map((tree, treeIndex) => {
+        const inTree = talents.filter((talent) => talent.tree === treeIndex);
+        if (inTree.length === 0) return '';
+
+        const items = inTree.map((talent) => {
+          const rank = Number(ranks()[talent.id] || 0);
+          const descriptions = localizedDescriptions(talent);
+          const effect = descriptions[rank - 1] || 'No hay una descripción disponible para este rango.';
+          return '<li class="talent-benefit-item">'
+            + '<div class="talent-benefit-item-head"><strong>' + esc(talentLabel(talent)) + '</strong>'
+            + '<span>Rango ' + rank + '/' + Number(talent.max) + '</span></div>'
+            + '<p>' + esc(effect) + '</p></li>';
+        }).join('');
+
+        return '<section class="talent-benefit-tree">'
+          + '<header><h4>' + esc(treeLabel(tree)) + '</h4></header>'
+          + '<ul>' + items + '</ul></section>';
       }).join('');
 
-      return '<section class="talent-benefit-tree">'
-        + '<header><h3>' + esc(treeLabel(tree)) + '</h3><span>' + talents.length
-        + (talents.length === 1 ? ' talento elegido' : ' talentos elegidos') + '</span></header>'
-        + '<ul>' + items + '</ul></section>';
+      return '<section class="talent-benefit-category talent-benefit-category-' + category.key + '">'
+        + '<header class="talent-benefit-category-head"><div><h3>' + category.title + '</h3>'
+        + '<p>' + category.description + '</p></div><strong>' + talents.length + ' talentos · ' + points + ' ptos.</strong></header>'
+        + (talents.length ? '<div class="talent-benefit-category-body">' + treeMarkup + '</div>'
+          : '<p class="talent-benefit-category-empty">' + category.empty + '</p>')
+        + '</section>';
     }).join('');
 
-    content.innerHTML = '<div class="talent-benefits-grid">' + treeSections + '</div>';
+    content.innerHTML = '<div class="talent-benefits-categories">' + categoryMarkup + '</div>';
   }
 
   function updateSummary() {
