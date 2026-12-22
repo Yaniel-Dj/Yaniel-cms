@@ -14,6 +14,46 @@ $css = (string) file_get_contents($cssPath);
 $view = (string) file_get_contents($viewPath);
 $controller = (string) file_get_contents($controllerPath);
 
+$talentCategory = static function (array $talent): string {
+    $clean = static function (string $value): string {
+        $value = strip_tags($value);
+        $value = str_ireplace('&nbsp;', ' ', $value);
+        return trim((string) preg_replace('/\\s+/', ' ', $value));
+    };
+    $descriptions = is_array($talent['descriptions'] ?? null) ? $talent['descriptions'] : [];
+    $header = substr($clean((string) ($descriptions[0] ?? '')), 0, 200);
+    $hasCost = preg_match('/\\b\\d+(?:\\.\\d+)?\\s*(?:%?\\s*of base mana|mana|rage|energy|runic power)\\b|\\b[1-2]?\\s*(?:blood|frost|unholy)\\b/i', $header) === 1;
+    $hasRange = preg_match('/\\b(?:\\d+(?:\\s*-\\s*\\d+)?\\s*yds?\\s*range|melee range|ranged range|enemy:\\s*\\d+\\s*yd range|friendly:\\s*\\d+\\s*yd range)\\b/i', $header) === 1;
+    $hasCast = preg_match('/\\b(?:instant(?: cast)?|channeled|[\\d.]+\\s*sec(?:ond)? cast)\\b/i', $header) === 1;
+    $hasCooldown = preg_match('/\\b\\d+(?:\\.\\d+)?\\s*(?:sec|second|min|minute)s?\\s*cooldown\\b/i', $header) === 1;
+    $hasWeapon = preg_match('/\\brequires (?:melee|ranged|one-handed|two-handed|daggers?|shields?)\\b/i', $header) === 1;
+    if (($hasCast && ($hasCost || $hasRange || $hasCooldown || $hasWeapon))
+        || ($hasRange && ($hasCost || $hasCooldown))
+        || ($hasCost && $hasCooldown)) {
+        return 'learn';
+    }
+
+    $description = $clean(implode(' ', array_map('strval', $descriptions)));
+    $name = (string) ($talent['nameEs'] ?? $talent['name'] ?? '');
+    $namedAbility = preg_match('/\\byour\\s+[A-Z][A-Za-z\\x{2019}’()-]*(?:\\s+[A-Z][A-Za-z\\x{2019}’()-]*){0,3}\\s+(?:spell|ability|attacks?|shots?|strikes?|totems?|aura|disease|form|presence)\\b/iu', $description) === 1;
+    $abilityAction = preg_match('/\\byour\\s+[A-Z][A-Za-z\\x{2019}’()-]*(?:\\s+[A-Z][A-Za-z\\x{2019}’()-]*){0,3}\\s+(?:does|deals|generates|restores|also|has|gains|reduces|increases|causes|grants|consumes|heals|affects)\\b/iu', $description) === 1;
+    $abilityList = preg_match('/\\byour\\s+[A-Z][A-Za-z\\x{2019}’()-]*(?:\\s+[A-Z][A-Za-z\\x{2019}’()-]*){0,2}(?:\\s*,\\s*[A-Z][A-Za-z\\x{2019}’()-]*)*(?:\\s+and\\s+[A-Z][A-Za-z\\x{2019}’()-]*){0,3}\\s+(?:spells?|abilities|attacks?|shots?|strikes?|totems?)\\b/iu', $description) === 1;
+    $namedEffect = preg_match('/(?:[Dd]amage|healing|critical strike chance|critical strike damage|mana cost|energy cost|rage cost|cooldown|cast time|duration|range|effectiveness|attack speed|pushback|cost|health)\\b[^.!?]{0,70}\\b(?:done\\s+by|from|of|for|to|on|by)\\s+(?:your\\s+)?[A-Z][A-Za-z\\x{2019}’()-]*(?:\\s+[A-Z][A-Za-z\\x{2019}’()-]*){0,4}\\b/u', $description) === 1;
+    if (preg_match('/\\b(mejorad[oa]s?|improved)\\b/i', $name) === 1
+        || $namedAbility || $abilityAction || $abilityList || $namedEffect) {
+        return 'improve';
+    }
+
+    return 'bonus';
+};
+
+$findTalent = static function (string $classKey, string $name) use ($data): ?array {
+    foreach (($data['classes'][$classKey]['talents'] ?? []) as $talent) {
+        if (($talent['nameEs'] ?? '') === $name) return $talent;
+    }
+    return null;
+};
+
 $checks = [
     'data_is_wotlk_3_3_5a' => is_array($data) && ($data['version'] ?? '') === '3.3.5a',
     'data_has_all_ten_classes' => is_array($data['classes'] ?? null) && count($data['classes']) === 10,
@@ -41,6 +81,26 @@ $checks = [
         return true;
     })(),
     'javascript_has_no_literal_backslash_newline_syntax_error' => !str_contains($js, '\\nfunction canRemove'),
+    'javascript_separates_learned_improved_and_bonus_effects' => str_contains($js, 'function classifyTalent(talent)')
+        && str_contains($js, "return 'learn';") && str_contains($js, "return 'improve';")
+        && str_contains($js, "return 'bonus';"),
+    'summary_has_three_explanatory_effect_categories' => str_contains($js, 'Habilidades que aprende')
+        && str_contains($js, 'Habilidades que mejora') && str_contains($js, 'Bonificaciones que recibe'),
+    'all_829_talents_receive_one_effect_category' => (static function () use ($data, $talentCategory): bool {
+        $count = 0;
+        foreach (($data['classes'] ?? []) as $classInfo) foreach (($classInfo['talents'] ?? []) as $talent) {
+            if (!in_array($talentCategory($talent), ['learn', 'improve', 'bonus'], true)) return false;
+            $count++;
+        }
+        return $count === 829;
+    })(),
+    'effect_category_examples_are_classified_consistently' => ($findTalent('Deathknight', 'Transfusión de runa') !== null
+        && $talentCategory($findTalent('Deathknight', 'Transfusión de runa')) === 'learn')
+        && ($findTalent('Deathknight', 'Golpe de la Muerte mejorado') !== null
+        && $talentCategory($findTalent('Deathknight', 'Golpe de la Muerte mejorado')) === 'improve')
+        && ($findTalent('Deathknight', 'Barrera de cuchillas') !== null
+        && $talentCategory($findTalent('Deathknight', 'Barrera de cuchillas')) === 'bonus'),
+
     'javascript_renders_all_eleven_rows_and_four_columns' => str_contains($js, 'row <= 11') && str_contains($js, 'col <= 4'),
     'javascript_keeps_empty_talent_slots' => str_contains($js, 'talent-cell-empty') && str_contains($js, 'data-empty-slot'),
     'javascript_positions_empty_slots_at_their_exact_row_and_column' => str_contains($js, "style=\"grid-column:' + col + ';grid-row:' + row"),
@@ -75,15 +135,21 @@ $checks = [
     'view_has_live_character_benefits_summary' => str_contains($view, 'id="talent-benefits"')
         && str_contains($view, 'id="talent-benefits-content"')
         && str_contains($view, 'Qué gana tu personaje'),
-    'javascript_summarizes_selected_talents_by_tree_and_rank' => str_contains($js, 'function renderBenefits()')
+    'javascript_summarizes_selected_talents_by_category_tree_and_rank' => str_contains($js, 'function renderBenefits()')
         && str_contains($js, 'selectedTalents')
         && str_contains($js, 'localizedDescriptions(talent)')
-        && str_contains($js, 'Rango '),
+        && str_contains($js, 'Rango ')
+        && str_contains($js, 'talent-benefit-category-')
+        && str_contains($js, 'classifyTalent(talent)'),
     'javascript_refreshes_benefits_after_each_build_change' => str_contains($js, 'renderBenefits();')
         && str_contains($js, 'function updateSummary()'),
     'css_styles_responsive_character_benefits_summary' => str_contains($css, '.talent-benefits-grid')
         && str_contains($css, '.talent-benefit-item')
         && str_contains($css, '@media(max-width:900px)'),
+    'css_styles_three_distinct_effect_categories' => str_contains($css, '.talent-benefits-categories')
+        && str_contains($css, '.talent-benefit-category-learn')
+        && str_contains($css, '.talent-benefit-category-improve')
+        && str_contains($css, '.talent-benefit-category-bonus'),
 ];
 
 $allClassTreesValid = true;
