@@ -26,11 +26,15 @@ $checks = [
         && str_contains($js, 'return player.layer ||'),
     'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId)')
         && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140'),
-    'initial_map_prefers_the_layer_with_most_online_players' => str_contains($js, 'const initialMapCounts')
+    'initial_map_prefers_azeroth_when_draenei_isles_are_populated' => str_contains($js, "initialMapCounts.azeroth > 0")
+        && str_contains($js, "? 'azeroth'")
         && str_contains($js, 'switchMap(activeMap);'),
-    'draenei_starting_area_is_explained_on_outland_tab' => str_contains($js, 'py < -7000 && px < 0')
+    'draenei_starting_area_is_classified_as_azeroth' => str_contains($controller, '$positionY < -7000 && $positionX < 0')
+        && str_contains($controller, "? 'Kalimdor'")
+        && str_contains($controller, "$isDraeneiIsles ? 'azeroth'")
+        && str_contains($js, 'py < -7000 && px < 0')
         && str_contains($view, 'Ammen Vale / Azuremyst')
-        && str_contains($view, 'pestaña Terrallende'),
+        && str_contains($view, 'se dibujan en Azeroth'),
     'original_map_assets_are_referenced' => str_contains($js, 'azeroth.jpg')
         && str_contains($js, 'outland.jpg') && str_contains($js, 'northrend.jpg')
         && str_contains($js, 'group-icon.gif') && str_contains($js, 'inst-icon.gif'),
