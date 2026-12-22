@@ -196,17 +196,17 @@
     const clean = (value) => String(value || '')
       .replace(/<[^>]*>/g, ' ')
       .replace(/&nbsp;/gi, ' ')
-      .replace(/\\s+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
 
     // Los metadatos del encabezado del tooltip identifican facultades nuevas:
     // coste, alcance, tipo de lanzamiento, tiempo de reutilización o arma requerida.
     const header = clean(rawDescriptions[0] || '').slice(0, 200);
-    const hasCost = /\\b\\d+(?:\\.\\d+)?\\s*(?:%?\\s*of base mana|mana|rage|energy|runic power)\\b|\\b[1-2]?\\s*(?:blood|frost|unholy)\\b/i.test(header);
-    const hasRange = /\\b(?:\\d+(?:\\s*-\\s*\\d+)?\\s*yds?\\s*range|melee range|ranged range|enemy:\\s*\\d+\\s*yd range|friendly:\\s*\\d+\\s*yd range)\\b/i.test(header);
-    const hasCast = /\\b(?:instant(?: cast)?|channeled|[\\d.]+\\s*sec(?:ond)? cast)\\b/i.test(header);
-    const hasCooldown = /\\b\\d+(?:\\.\\d+)?\\s*(?:sec|second|min|minute)s?\\s*cooldown\\b/i.test(header);
-    const hasWeapon = /\\brequires (?:melee|ranged|one-handed|two-handed|daggers?|shields?)\\b/i.test(header);
+    const hasCost = /\b\d+(?:\.\d+)?\s*(?:%?\s*of base mana|mana|rage|energy|runic power)\b|\b[1-2]?\s*(?:blood|frost|unholy)\b/i.test(header);
+    const hasRange = /\b(?:\d+(?:\s*-\s*\d+)?\s*yds?\s*range|melee range|ranged range|enemy:\s*\d+\s*yd range|friendly:\s*\d+\s*yd range)\b/i.test(header);
+    const hasCast = /\b(?:instant(?: cast)?|channeled|[\d.]+\s*sec(?:ond)? cast)\b/i.test(header);
+    const hasCooldown = /\b\d+(?:\.\d+)?\s*(?:sec|second|min|minute)s?\s*cooldown\b/i.test(header);
+    const hasWeapon = /\brequires (?:melee|ranged|one-handed|two-handed|daggers?|shields?)\b/i.test(header);
 
     if ((hasCast && (hasCost || hasRange || hasCooldown || hasWeapon))
       || (hasRange && (hasCost || hasCooldown))
@@ -219,12 +219,12 @@
 
     // Se consideran mejoras las que potencian talentos ya conocidos o modifican
     // directamente el daño, coste, alcance, duración o reutilización de facultades.
-    const isNamedAbility = /\\byour\\s+[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,3}\\s+(?:spell|ability|attacks?|shots?|strikes?|totems?|aura|disease|form|presence)\\b/i.test(description);
-    const isAbilityAction = /\\byour\\s+[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,3}\\s+(?:does|deals|generates|restores|also|has|gains|reduces|increases|causes|grants|consumes|heals|affects)\\b/i.test(description);
-    const isAbilityList = /\\byour\\s+[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,2}(?:\\s*,\\s*[A-Z][A-Za-z'’()-]*)*(?:\\s+and\\s+[A-Z][A-Za-z'’()-]*){0,3}\\s+(?:spells?|abilities|attacks?|shots?|strikes?|totems?)\\b/i.test(description);
-    const modifiesNamedEffect = /(?:[Dd]amage|healing|critical strike chance|critical strike damage|mana cost|energy cost|rage cost|cooldown|cast time|duration|range|effectiveness|attack speed|pushback|cost|health)\\b[^.!?]{0,70}\\b(?:done\\s+by|from|of|for|to|on|by)\\s+(?:your\\s+)?[A-Z][A-Za-z'’()-]*(?:\\s+[A-Z][A-Za-z'’()-]*){0,4}\\b/.test(description);
+    const isNamedAbility = /\byour\s+[A-Z][A-Za-z'’()-]*(?:\s+[A-Z][A-Za-z'’()-]*){0,3}\s+(?:spell|ability|attacks?|shots?|strikes?|totems?|aura|disease|form|presence)\b/i.test(description);
+    const isAbilityAction = /\byour\s+[A-Z][A-Za-z'’()-]*(?:\s+[A-Z][A-Za-z'’()-]*){0,3}\s+(?:does|deals|generates|restores|also|has|gains|reduces|increases|causes|grants|consumes|heals|affects)\b/i.test(description);
+    const isAbilityList = /\byour\s+[A-Z][A-Za-z'’()-]*(?:\s+[A-Z][A-Za-z'’()-]*){0,2}(?:\s*,\s*[A-Z][A-Za-z'’()-]*)*(?:\s+and\s+[A-Z][A-Za-z'’()-]*){0,3}\s+(?:spells?|abilities|attacks?|shots?|strikes?|totems?)\b/i.test(description);
+    const modifiesNamedEffect = /(?:[Dd]amage|healing|critical strike chance|critical strike damage|mana cost|energy cost|rage cost|cooldown|cast time|duration|range|effectiveness|attack speed|pushback|cost|health)\b[^.!?]{0,70}\b(?:done\s+by|from|of|for|to|on|by)\s+(?:your\s+)?[A-Z][A-Za-z'’()-]*(?:\s+[A-Z][A-Za-z'’()-]*){0,4}\b/.test(description);
 
-    if (/\\b(mejorad[oa]s?|improved)\\b/i.test(name)
+    if (/\b(mejorad[oa]s?|improved)\b/i.test(name)
       || isNamedAbility || isAbilityAction || isAbilityList || modifiesNamedEffect) {
       return 'improve';
     }
