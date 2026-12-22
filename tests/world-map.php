@@ -14,7 +14,7 @@ $extractPhpIds = static function (string $variable) use ($controller): array {
     return array_map('intval', $ids[0]);
 };
 $extractJsIds = static function (string $variable, int $layer) use ($js): array {
-    $pattern = '/const\s+' . preg_quote($variable, '/') . '\s*=\s*\{\s*' . $layer . '\s*:\s*\{([^}]*)\}/s';
+    $pattern = '/const\s+' . preg_quote($variable, '/') . '\s*=\s*\{.*?\n\s*' . $layer . '\s*:\s*\{([^}]*)\}/s';
     if (!preg_match($pattern, $js, $matches)) return [];
     preg_match_all('/(?:^|,)\s*(\d+)\s*:/', $matches[1], $ids);
     return array_map('intval', $ids[1]);
