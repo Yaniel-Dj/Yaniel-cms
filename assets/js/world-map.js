@@ -42,10 +42,12 @@
       initialMapCounts[player.layer]++;
     }
   });
-  let activeMap = ['azeroth', 'outland', 'northrend'].reduce(
-    (selected, map) => initialMapCounts[map] > initialMapCounts[selected] ? map : selected,
-    'azeroth'
-  );
+  let activeMap = initialMapCounts.azeroth > 0
+    ? 'azeroth'
+    : ['outland', 'northrend'].reduce(
+      (selected, map) => initialMapCounts[map] > initialMapCounts[selected] ? map : selected,
+      'outland'
+    );
   let zoom = 1;
   let dragging = false;
   let dragStart = null;
