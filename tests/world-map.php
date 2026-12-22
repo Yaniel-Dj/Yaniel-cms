@@ -8,86 +8,7 @@ $js = (string) file_get_contents($root . '/assets/js/world-map.js');
 $index = (string) file_get_contents($root . '/index.php');
 
 $extractPhpIds = static function (string $variable) use ($controller): array {
-    $pattern = '/\
-    'map_route_registered' => str_contains($index, "'/mapa'"),
-    'online_players_query_uses_bound_online_filter' => str_contains($controller, 'WHERE c.online = 1'),
-    'map_reads_zone_map_and_world_coordinates' => str_contains($controller, 'c.zone AS zone_id')
-        && str_contains($controller, 'c.map AS map_id')
-        && str_contains($controller, 'c.position_x')
-        && str_contains($controller, 'c.position_y'),
-    'map_uses_existing_location_resolver' => str_contains($controller, 'CharacterLocation::enrich'),
-    'all_gm_accounts_are_always_hidden_from_public_map' => str_contains($controller, 'account_access')
-        && str_contains($controller, 'gmlevel > 0')
-        && str_contains($controller, '!isset($gmAccountIds[(int) ($character[\'account_id\'] ?? 0)])')
-        && str_contains($controller, 'never risk exposing a GM character')
-        && !str_contains($controller, 'extra_flags'),
-    'map_exposes_players_and_faction_totals' => str_contains($controller, "'worldMapPlayers' => \$mapPlayers")
-        && str_contains($controller, "'worldMapFactionCounts' => \$factionCounts"),
-    'instance_layer_mapping_is_enabled' => str_contains($controller, '$outlandInstances')
-        && str_contains($controller, '$northrendInstances')
-        && str_contains($js, 'return player.layer ||'),
-    'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId)')
-        && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140'),
-    'initial_map_prefers_azeroth_when_starting_isles_are_populated' => str_contains($js, "initialMapCounts.azeroth > 0")
-        && str_contains($js, "? 'azeroth'")
-        && str_contains($js, 'switchMap(activeMap);'),
-    'map_530_separates_blood_elf_draenei_and_outland_coordinates' => str_contains($controller, '$positionY < -1000 && $positionY > -10000 && $positionX > 5000')
-        && str_contains($controller, '$positionY < -7000 && $positionX < 0')
-        && str_contains($controller, '$layer = $isAzerothStartingIsles')
-        && str_contains($js, 'py < -1000 && py > -10000 && px > 5000')
-        && str_contains($js, 'py < -7000 && px < 0'),
-    'starting_isle_continents_are_correctly_named' => str_contains($controller, "? 'Reinos del Este'")
-        && str_contains($controller, "? 'Kalimdor'")
-        && str_contains($view, 'Isla del Caminante del Sol / Eversong')
-        && str_contains($view, 'Ammen Vale / Azuremyst')
-        && str_contains($view, 'se proyectan sobre Azeroth'),
-    'death_knight_start_map_609_is_projected_on_azeroth' => str_contains($controller, "609 => 'azeroth'")
-        && str_contains($js, 'else if (mapId === 609)')
-        && str_contains($view, 'Bastión de Ébano (mapa 609)'),
-    'all_standard_wotlk_race_and_death_knight_starts_project_inside_map_bounds' => $allStartingPositionsProjectCorrectly,
-    'instance_coordinate_x_and_y_keys_match' => $sortedIds($jsAzerothIds) === $sortedIds($extractJsIds('instanceY', 0))
-        && $sortedIds($jsOutlandIds) === $sortedIds($extractJsIds('instanceY', 1))
-        && $sortedIds($jsNorthrendIds) === $sortedIds($extractJsIds('instanceY', 2)),
-    'all_azeroth_instance_markers_have_a_backend_layer' => $sortedIds($jsAzerothIds) === $sortedIds($phpAzerothIds),
-    'all_outland_instance_markers_have_a_backend_layer' => $sortedIds($jsOutlandIds) === $sortedIds($phpOutlandIds),
-    'all_northrend_instance_markers_have_a_backend_layer' => $sortedIds($jsNorthrendIds) === $sortedIds($phpNorthrendIds),
-    'original_map_assets_are_referenced' => str_contains($js, 'azeroth.jpg')
-        && str_contains($js, 'outland.jpg') && str_contains($js, 'northrend.jpg')
-        && str_contains($js, 'group-icon.gif') && str_contains($js, 'inst-icon.gif'),
-    'map_controls_and_marker_interaction_exist' => str_contains($view, 'data-map-tab')
-        && str_contains($view, 'data-map-zoom-in')
-        && str_contains($js, 'showSelection') && str_contains($js, 'pointerdown'),
-    'filters_and_armory_links_exist' => str_contains($view, 'data-map-faction')
-        && str_contains($view, '/armeria?guid='),
-    'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
-    'original_spatial_grouping_is_preserved' => str_contains($js, 'Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3')
-        && str_contains($js, "'group-icon.gif'"),
-    'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="5"')
-        && str_contains($js, 'setInterval(refreshMapData')
-        && str_contains($js, 'new DOMParser()')
-        && !str_contains($js, 'window.setTimeout(() => window.location.reload()'),
-    'continent_counters_use_controller_keys' => str_contains($controller, "'Reinos del Este' => 0")
-        && str_contains($controller, "'Terrallende' => 0")
-        && str_contains($controller, "'Rasganorte' => 0")
-        && str_contains($view, '$counts[$name] ?? 0'),
-    'live_refresh_updates_all_statistics_and_directory' => str_contains($js, "querySelector('.world-map-stats')")
-        && str_contains($js, "querySelector('.world-map-faction-summary')")
-        && str_contains($js, "querySelector('.world-map-directory')")
-        && str_contains($js, "querySelector('.world-map-updated')"),
-    'manual_refresh_uses_live_refresh_without_reloading' => str_contains($js, "refreshButton?.addEventListener('click'")
-        && str_contains($js, 'refreshMapData();')
-        && !str_contains($js, "addEventListener('click', () => window.location.reload())"),
-    'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 5 segundos'),
-    'live_refresh_fails_closed_on_database_error' => str_contains($js, "const freshError = freshRoot.querySelector('.alert.error')")
-        && str_contains($js, "root.querySelector('.world-map-directory')?.remove()")
-        && str_contains($js, "root.querySelector('.world-map-explorer')?.remove()")
-        && str_contains($js, 'players = [];'),
-];
-$failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
-foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
-if ($failed !== []) { fwrite(STDERR, 'Failed: ' . implode(', ', $failed) . PHP_EOL); exit(1); }
-echo "OK: interactive world map integration checks passed." . PHP_EOL;
- . preg_quote($variable, '/') . '\s*=\s*\[([^\]]*)\]/s';
+    $pattern = '/\$' . preg_quote($variable, '/') . '\s*=\s*\[([^\]]*)\]/s';
     if (!preg_match($pattern, $controller, $matches)) return [];
     preg_match_all('/\d+/', $matches[1], $ids);
     return array_map('intval', $ids[0]);
@@ -102,6 +23,9 @@ $sortedIds = static function (array $ids): array {
     sort($ids, SORT_NUMERIC);
     return $ids;
 };
+
+// The fixtures below are taken from AzerothCore WotLK playercreateinfo.sql.
+// Each point is checked against the original Playermap projection and 966x732 map bounds.
 $projectStart = static function (int $mapId, float $x, float $y): array {
     $px = (int) round($x);
     $py = (int) round($y);
@@ -160,9 +84,13 @@ foreach ($wotlkStartingPositions as [$mapId, $x, $y, $expectedX, $expectedY]) {
         break;
     }
 }
-$jsAzerothIds = $extractJsIds('instanceX', 0);
-$jsOutlandIds = $extractJsIds('instanceX', 1);
-$jsNorthrendIds = $extractJsIds('instanceX', 2);
+
+$jsAzerothX = $extractJsIds('instanceX', 0);
+$jsAzerothY = $extractJsIds('instanceY', 0);
+$jsOutlandX = $extractJsIds('instanceX', 1);
+$jsOutlandY = $extractJsIds('instanceY', 1);
+$jsNorthrendX = $extractJsIds('instanceX', 2);
+$jsNorthrendY = $extractJsIds('instanceY', 2);
 $phpAzerothIds = $extractPhpIds('azerothInstances');
 $phpOutlandIds = $extractPhpIds('outlandInstances');
 $phpNorthrendIds = $extractPhpIds('northrendInstances');
@@ -182,20 +110,38 @@ $checks = [
         && !str_contains($controller, 'extra_flags'),
     'map_exposes_players_and_faction_totals' => str_contains($controller, "'worldMapPlayers' => \$mapPlayers")
         && str_contains($controller, "'worldMapFactionCounts' => \$factionCounts"),
-    'instance_layer_mapping_is_enabled' => str_contains($controller, '$outlandInstances')
-        && str_contains($controller, '$northrendInstances')
+    'instance_layer_mapping_is_enabled' => str_contains($controller, '\$outlandInstances')
+        && str_contains($controller, '\$northrendInstances')
         && str_contains($js, 'return player.layer ||'),
     'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId)')
-        && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140'),
-    'initial_map_prefers_azeroth_when_draenei_isles_are_populated' => str_contains($js, "initialMapCounts.azeroth > 0")
+        && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140')
+        && str_contains($js, 'px -= 10349') && str_contains($js, 'py += 6357')
+        && str_contains($js, 'px += 3961') && str_contains($js, 'py += 13931')
+        && str_contains($js, 'px -= 3070') && str_contains($js, 'py -= 1265')
+        && str_contains($js, 'px -= 2355') && str_contains($js, 'py += 5662'),
+    'initial_map_prefers_azeroth_when_starting_isles_are_populated' => str_contains($js, 'initialMapCounts.azeroth > 0')
         && str_contains($js, "? 'azeroth'")
         && str_contains($js, 'switchMap(activeMap);'),
-    'draenei_starting_area_is_classified_as_azeroth' => str_contains($controller, '$positionY < -7000 && $positionX < 0')
+    'map_530_separates_blood_elf_draenei_and_outland_coordinates' => str_contains($controller, '$positionY < -1000 && $positionY > -10000 && $positionX > 5000')
+        && str_contains($controller, '$positionY < -7000 && $positionX < 0')
+        && str_contains($controller, '$layer = $isAzerothStartingIsles')
+        && str_contains($js, 'py < -1000 && py > -10000 && px > 5000')
+        && str_contains($js, 'py < -7000 && px < 0'),
+    'starting_isle_continents_are_correctly_named' => str_contains($controller, "? 'Reinos del Este'")
         && str_contains($controller, "? 'Kalimdor'")
-        && str_contains($controller, '$layer = $isDraeneiIsles ? \'azeroth\' :')
-        && str_contains($js, 'py < -7000 && px < 0')
+        && str_contains($view, 'Isla del Caminante del Sol / Eversong')
         && str_contains($view, 'Ammen Vale / Azuremyst')
-        && str_contains($view, 'se dibujan en Azeroth'),
+        && str_contains($view, 'se proyectan sobre Azeroth'),
+    'death_knight_start_map_609_is_projected_on_azeroth' => str_contains($controller, "609 => 'azeroth'")
+        && str_contains($js, 'else if (mapId === 609)')
+        && str_contains($view, 'Bastión de Ébano (mapa 609)'),
+    'all_standard_wotlk_race_and_death_knight_starts_project_inside_map_bounds' => $allStartingPositionsProjectCorrectly,
+    'instance_coordinate_x_and_y_keys_match' => $sortedIds($jsAzerothX) === $sortedIds($jsAzerothY)
+        && $sortedIds($jsOutlandX) === $sortedIds($jsOutlandY)
+        && $sortedIds($jsNorthrendX) === $sortedIds($jsNorthrendY),
+    'all_azeroth_instance_markers_have_a_backend_layer' => $sortedIds($jsAzerothX) === $sortedIds($phpAzerothIds),
+    'all_outland_instance_markers_have_a_backend_layer' => $sortedIds($jsOutlandX) === $sortedIds($phpOutlandIds),
+    'all_northrend_instance_markers_have_a_backend_layer' => $sortedIds($jsNorthrendX) === $sortedIds($phpNorthrendIds),
     'original_map_assets_are_referenced' => str_contains($js, 'azeroth.jpg')
         && str_contains($js, 'outland.jpg') && str_contains($js, 'northrend.jpg')
         && str_contains($js, 'group-icon.gif') && str_contains($js, 'inst-icon.gif'),
