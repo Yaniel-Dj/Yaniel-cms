@@ -94,7 +94,8 @@ $checks = [
         }
         return $count === 829;
     })(),
-    'classifies_new_active_skill_as_learned' => ($findTalent('Mage', 'Piroexplosión') !== null)
+    'active_skill_fixture_exists' => $findTalent('Mage', 'Piroexplosión') !== null,
+    'classifies_new_active_skill_as_learned' => $findTalent('Mage', 'Piroexplosión') !== null
         && $talentCategory($findTalent('Mage', 'Piroexplosión')) === 'learn',
     'classifies_existing_ability_upgrade_as_improvement' => ($findTalent('Deathknight', 'Golpe de la Muerte mejorado') !== null)
         && $talentCategory($findTalent('Deathknight', 'Golpe de la Muerte mejorado')) === 'improve',
