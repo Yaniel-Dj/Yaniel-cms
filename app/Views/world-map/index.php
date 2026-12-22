@@ -104,7 +104,7 @@ $classNames = [
         <span><img src="/assets/images/world-map/group-icon.gif" alt=""> Grupo de jugadores</span>
         <span><img src="/assets/images/world-map/inst-icon.gif" alt=""> Mazmorra / banda</span>
       </div>
-      <p class="world-map-map-note" data-map-note>Los puntos se proyectan con la conversión de coordenadas del mapa original de Dustin Hendrickson. Las zonas iniciales de Draenei (Ammen Vale / Azuremyst) y Elfos de sangre también pertenecen al mapa 530 y aparecen en la pestaña Terrallende. Las ubicaciones de mazmorras se representan con sus posiciones originales.</p>
+      <p class="world-map-map-note" data-map-note>Los puntos se proyectan con la conversión de coordenadas del mapa original de Dustin Hendrickson. Las islas iniciales de los Draenei (Ammen Vale / Azuremyst y Bloodmyst) se dibujan en Azeroth, dentro de Kalimdor, aunque el servidor las reporte con el mapa técnico 530. Terrallende conserva sus propios personajes. Las ubicaciones de mazmorras se representan con sus posiciones originales.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
         <span class="world-map-selection-icon">⌖</span>
