@@ -92,3 +92,25 @@
   .talent-benefits-head{align-items:flex-start;flex-direction:column;gap:9px}
   .talent-benefits-count{align-self:flex-start}
 }
+
+
+/* Clasificación del resumen: aprende, mejora o recibe bonificaciones. */
+.talent-benefits-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.talent-benefit-category{min-width:0;overflow:hidden;background:rgba(7,13,22,.58);border:1px solid #344257;border-radius:10px}
+.talent-benefit-category-head{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;padding:12px;background:rgba(255,255,255,.025);border-bottom:1px solid rgba(126,145,169,.2)}
+.talent-benefit-category-head h3{margin:0;color:#f0d59b;font-size:13px;line-height:1.35}
+.talent-benefit-category-head p{margin:4px 0 0;color:#9eacbd;font-size:10px;line-height:1.4}
+.talent-benefit-category-head>strong{flex:0 0 auto;padding:4px 6px;color:#f4d78c;background:#0b121d;border:1px solid #596984;border-radius:5px;font-size:9px;text-align:center;white-space:nowrap}
+.talent-benefits-categories .talent-benefit-category-learn{border-top:2px solid #79c994}
+.talent-benefits-categories .talent-benefit-category-improve{border-top:2px solid #d8b46a}
+.talent-benefits-categories .talent-benefit-category-bonus{border-top:2px solid #8ba9d2}
+.talent-benefit-category-body{display:grid;gap:8px;padding:9px}
+.talent-benefit-category .talent-benefit-tree{padding:8px;background:rgba(18,28,42,.72);border:1px solid rgba(126,145,169,.18);border-radius:7px}
+.talent-benefit-category .talent-benefit-tree>header{padding:0 0 6px;border-bottom:1px solid rgba(126,145,169,.2)}
+.talent-benefit-category .talent-benefit-tree h4{margin:0;color:#e8d5a6;font-size:11px}
+.talent-benefit-category .talent-benefit-item{padding:8px 0}
+.talent-benefit-category .talent-benefit-item-head strong{font-size:10px}
+.talent-benefit-category .talent-benefit-item p{font-size:10px;line-height:1.45}
+.talent-benefit-category-empty{margin:0;padding:15px;color:#8291a4;font-size:10px;line-height:1.5}
+@media(max-width:1050px){.talent-benefits-categories{grid-template-columns:1fr}}
+@media(max-width:560px){.talent-benefit-category-head{padding:10px}.talent-benefit-category-body{padding:7px}}
