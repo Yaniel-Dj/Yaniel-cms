@@ -36,7 +36,16 @@
   const outlandInstances = new Set([540,542,543,544,545,546,547,548,550,552,553,554,555,556,557,558,559,562,564,565]);
   const northrendInstances = new Set([533,574,575,576,578,599,600,601,602,603,604,608,615,616,617,619,624,631,632,649,650,658,668,724]);
   const instanceLayer = id => id === 530 || outlandInstances.has(id) ? 1 : id === 571 || northrendInstances.has(id) ? 2 : 0;
-  let activeMap = 'azeroth';
+  const initialMapCounts = {azeroth:0, outland:0, northrend:0};
+  players.forEach(player => {
+    if (Object.prototype.hasOwnProperty.call(initialMapCounts, player.layer)) {
+      initialMapCounts[player.layer]++;
+    }
+  });
+  let activeMap = ['azeroth', 'outland', 'northrend'].reduce(
+    (selected, map) => initialMapCounts[map] > initialMapCounts[selected] ? map : selected,
+    'azeroth'
+  );
   let zoom = 1;
   let dragging = false;
   let dragStart = null;
@@ -300,6 +309,7 @@
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(type => viewport?.addEventListener(type, () => { dragging = false; dragStart = null; }));
 
+  switchMap(activeMap);
   setZoom(1);
   applyFilters();
   // The original Playermap refreshes its live data every five seconds without
