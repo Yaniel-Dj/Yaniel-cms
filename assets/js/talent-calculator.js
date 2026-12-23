@@ -14,6 +14,7 @@
 
   let data = null;
   let glyphCatalog = null;
+  let glyphClassIcons = null;
   let activeGlyphSlot = null;
   const glyphSpecs = {};
   let currentClass = 'Warrior';
@@ -78,6 +79,14 @@
   function renderGlyphs() {
     if (!$('talent-glyphs') || !data) return;
     $('talent-glyphs-class').textContent = classData().label;
+    const insignia = $('talent-glyph-class-icons');
+    const classIcons = glyphClassIcons && glyphClassIcons[currentClass];
+    if (insignia) {
+      insignia.innerHTML = classIcons
+        ? [classIcons.iconA, classIcons.iconB].map((file) => '<img src="/assets/img/calculador-talentos/shared/global/glyphs/' + esc(file) + '" alt="">').join('')
+        : '';
+      insignia.hidden = !classIcons;
+    }
     const state = currentGlyphs();
     const levels = { major: [15, 30, 80], minor: [15, 50, 70] };
     let count = 0;
@@ -183,7 +192,23 @@
       });
       glyphCatalog = catalog;
       Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey));
-      renderGlyphs();
+      return fetch(root.dataset.glyphClassIconsUrl, { cache: 'no-cache' })
+        .then((response) => {
+          if (!response.ok) throw new Error('No se pudo cargar el manifiesto de iconos de clase.');
+          return response.json();
+        })
+        .then((manifest) => {
+          if (!manifest || manifest.version !== 'wotlk-3.3.5a' || !manifest.classes) return;
+          const validManifest = {};
+          Object.keys(data.classes).forEach((classKey) => {
+            const entry = manifest.classes[classKey];
+            if (!entry || !/^IMG_\\d+\\.webp$/.test(entry.iconA || '') || !/^IMG_\\d+\\.webp$/.test(entry.iconB || '')) return;
+            validManifest[classKey] = entry;
+          });
+          glyphClassIcons = validManifest;
+        })
+        .catch(() => { glyphClassIcons = null; })
+        .then(() => renderGlyphs());
     });
   }
 
