@@ -3,6 +3,7 @@ declare(strict_types=1);
 $root=dirname(__DIR__);
 $repository=(string)file_get_contents($root.'/app/Models/CharacterRepository.php');
 $controller=(string)file_get_contents($root.'/app/Controllers/HomeController.php');
+$adminController=(string)file_get_contents($root.'/app/Controllers/AdminController.php');
 $rankingController=(string)file_get_contents($root.'/app/Controllers/PublicPageController.php');
 $home=(string)file_get_contents($root.'/app/Views/home/index.php');
 $ranking=(string)file_get_contents($root.'/app/Views/ranking/index.php');
@@ -22,7 +23,7 @@ $checks=[
  'homepage_news_support_local_feature_images'=>str_contains($home,'home-news-grid')&&str_contains($home,'uploads/noticias/')&&str_contains($home,'home-news-image')&&str_contains($css,'home-news-card'),
  'homepage_guilds_use_highlight_cards'=>str_contains($home,'home-guild-card')&&str_contains($home,'home-guild-card-stats')&&str_contains($css,'.home-guild-card'),
  'homepage_keeps_cinematic_hero_and_organized_sections'=>str_contains($home,'home-hero')&&str_contains($home,'home-shortcuts')&&str_contains($css,'.home-news-section'),
- 'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($controller,'NewsImageUploadService'),
+ 'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($adminController,'NewsImageUploadService'),
 ];
 $failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));
 foreach($checks as $name=>$passed)echo($passed?'[OK] ':'[FAIL] ').$name.PHP_EOL;
