@@ -114,3 +114,12 @@
 .talent-benefit-category-empty{margin:0;padding:15px;color:#8291a4;font-size:10px;line-height:1.5}
 @media(max-width:1050px){.talent-benefits-categories{grid-template-columns:1fr}}
 @media(max-width:560px){.talent-benefit-category-head{padding:10px}.talent-benefit-category-body{padding:7px}}
+
+
+/* Especialización doble y bloqueo de builds. */
+.talent-spec-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;background:#111a27;border:1px solid #344257;border-radius:10px}
+.talent-spec-tabs{display:flex;flex-wrap:wrap;gap:7px}
+.talent-spec-button.active{color:#17130b;background:#d8b46a;border-color:#e7c779}
+.talent-lock-button.is-locked{color:#fff0cf;background:#5a342b;border-color:#d18b62}
+.talent-spec-controls button{min-height:36px}
+@media(max-width:600px){.talent-spec-controls{align-items:stretch;flex-direction:column}.talent-spec-tabs{display:grid;grid-template-columns:1fr 1fr}.talent-spec-tabs .talent-btn{padding:8px 6px;font-size:10px}.talent-lock-button{width:100%}}
