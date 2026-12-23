@@ -16,6 +16,12 @@
   let glyphCatalog = null;
   let glyphClassIcons = null;
   const defaultGlyphIcon = '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg';
+  const expectedGlyphCounts = {
+    Warrior: { major: 27, minor: 7 }, Paladin: { major: 28, minor: 6 }, Hunter: { major: 27, minor: 6 },
+    Rogue: { major: 28, minor: 6 }, Priest: { major: 27, minor: 6 }, Deathknight: { major: 27, minor: 6 },
+    Shaman: { major: 28, minor: 7 }, Mage: { major: 29, minor: 7 }, Warlock: { major: 29, minor: 6 },
+    Druid: { major: 31, minor: 7 }
+  };
   let activeGlyphSlot = null;
   const glyphSpecs = {};
   let currentClass = 'Warrior';
@@ -176,7 +182,11 @@
       }
       Object.keys(data.classes).forEach((classKey) => {
         const groups = catalog.classes[classKey];
-        if (!groups || !Array.isArray(groups.major) || !Array.isArray(groups.minor)) throw new Error('Faltan glifos de ' + classKey + '.');
+        const expected = expectedGlyphCounts[classKey];
+        if (!groups || !Array.isArray(groups.major) || !Array.isArray(groups.minor) || !expected) throw new Error('Faltan glifos de ' + classKey + '.');
+        if (groups.major.length !== expected.major || groups.minor.length !== expected.minor) {
+          throw new Error('Catálogo incompleto para ' + classKey + ': se esperaban ' + expected.major + ' sublimes y ' + expected.minor + ' menores.');
+        }
         const seen = new Set();
         ['major', 'minor'].forEach((type) => {
           groups[type].forEach((glyph) => {
