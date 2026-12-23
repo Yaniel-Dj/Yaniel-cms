@@ -989,7 +989,7 @@
           "spellId": "56849",
           "propertyId": "367",
           "nameEs": "Glifo de Trampa con culebras",
-          "effectEs": "Las serpientes de tu Trampa de serpiente reciben un 90% menos de daño de los hechizos de área.",
+          "effectEs": "Las serpientes de Trampa con culebras reciben un 90% menos de daño de los hechizos de área.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3124
@@ -1112,7 +1112,7 @@
           "spellId": "57902",
           "propertyId": "442",
           "nameEs": "Glifo de Asustar bestia",
-          "effectEs": "Reduce un 75% el retroceso sufrido por ataques dañinos mientras lanzas Ahuyentar bestia.",
+          "effectEs": "Reduce un 75% la interrupción sufrida por ataques dañinos mientras lanzas Asustar bestia.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3120
@@ -1292,7 +1292,7 @@
           "spellId": "56809",
           "propertyId": "403",
           "nameEs": "Glifo de Gubia",
-          "effectEs": "Reduce en 15 puntos el coste de energía de Golpe bajo.",
+          "effectEs": "Reduce en 15 puntos el coste de energía de Gubia.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3110
@@ -1459,7 +1459,7 @@
           "spellId": "58032",
           "propertyId": "464",
           "nameEs": "Glifo de Distraer",
-          "effectEs": "Aumenta 5 m el alcance de Distracción.",
+          "effectEs": "Aumenta 5 m el alcance de Distraer.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3113
@@ -1470,7 +1470,7 @@
           "spellId": "58027",
           "propertyId": "465",
           "nameEs": "Glifo de Forzar cerradura",
-          "effectEs": "Reduce un 100% el tiempo de lanzamiento de Abrir cerraduras.",
+          "effectEs": "Reduce un 100% el tiempo de lanzamiento de Forzar cerradura.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3127
@@ -1503,7 +1503,7 @@
           "spellId": "58038",
           "propertyId": "469",
           "nameEs": "Glifo de Esfumarse",
-          "effectEs": "Aumenta un 30% tu velocidad de movimiento mientras el efecto de Desvanecerse está activo.",
+          "effectEs": "Aumenta un 30% tu velocidad de movimiento mientras Esfumarse está activo.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3116
@@ -1986,7 +1986,7 @@
           "spellId": "59336",
           "propertyId": "558",
           "nameEs": "Glifo de Golpe letal",
-          "effectEs": "Aumenta un 1% el daño de Golpe de la muerte por cada punto de poder rúnico que tengas, hasta un máximo del 25%. Este efecto no consume poder rúnico.",
+          "effectEs": "Aumenta un 1% el daño de Golpe letal por cada punto de poder rúnico que tengas, hasta un máximo del 25%. Este efecto no consume poder rúnico.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3128
@@ -2197,7 +2197,7 @@
           "spellId": "59307",
           "propertyId": "554",
           "nameEs": "Glifo de Deflagración de cadáver",
-          "effectEs": "Aumenta 5 m el radio de efecto de Explosión de cadáver.",
+          "effectEs": "Aumenta 5 m el radio de efecto de Deflagración de cadáver.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3128
@@ -2669,7 +2669,7 @@
           "spellId": "56360",
           "propertyId": "311",
           "nameEs": "Glifo de Deflagración Arcana",
-          "effectEs": "Reduce un 10% el coste de maná de Explosión Arcana.",
+          "effectEs": "Reduce un 10% el coste de maná de Deflagración Arcana.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3113
@@ -2790,7 +2790,7 @@
           "spellId": "61205",
           "propertyId": "591",
           "nameEs": "Glifo de Pirofrío",
-          "effectEs": "Aumenta un 2% el daño inicial de Fogonazo de Escarcha y un 2% su probabilidad de golpe crítico.",
+          "effectEs": "Aumenta un 2% el daño inicial de Pirofrío y un 2% su probabilidad de golpe crítico.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3125
@@ -2900,7 +2900,7 @@
           "spellId": "63093",
           "propertyId": "699",
           "nameEs": "Glifo de Reflejo exacto",
-          "effectEs": "Tu hechizo Imagen reflejada ahora crea una cuarta copia.",
+          "effectEs": "Reflejo exacto crea ahora una cuarta copia.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3125
@@ -3451,7 +3451,7 @@
           "spellId": "62969",
           "propertyId": "671",
           "nameEs": "Glifo de Rabia",
-          "effectEs": "Aumenta 5 s la duración de Berserk.",
+          "effectEs": "Aumenta 5 s la duración de Rabia.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3110
@@ -3462,7 +3462,7 @@
           "spellId": "67598",
           "propertyId": "831",
           "nameEs": "Glifo de Zarpa",
-          "effectEs": "Reduce en 5 puntos el coste de energía de tu facultad Zarpazo.",
+          "effectEs": "Reduce en 5 puntos el coste de energía de Zarpa.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3122
@@ -3506,7 +3506,7 @@
           "spellId": "54812",
           "propertyId": "163",
           "nameEs": "Glifo de Bramido",
-          "effectEs": "Aumenta un 8% la probabilidad de que tu facultad Gruñido tenga éxito.",
+          "effectEs": "Aumenta un 8% la probabilidad de que Bramido tenga éxito.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3312
