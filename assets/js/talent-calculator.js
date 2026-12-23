@@ -202,7 +202,7 @@
           const validManifest = {};
           Object.keys(data.classes).forEach((classKey) => {
             const entry = manifest.classes[classKey];
-            if (!entry || !/^IMG_\\d+\\.webp$/.test(entry.iconA || '') || !/^IMG_\\d+\\.webp$/.test(entry.iconB || '')) return;
+            if (!entry || !/^IMG_\d+\.webp$/.test(entry.iconA || '') || !/^IMG_\d+\.webp$/.test(entry.iconB || '')) return;
             validManifest[classKey] = entry;
           });
           glyphClassIcons = validManifest;
