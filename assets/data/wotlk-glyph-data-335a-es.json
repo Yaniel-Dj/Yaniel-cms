@@ -1482,7 +1482,7 @@
           "itemId": "42403",
           "spellId": "55673",
           "propertyId": "258",
-          "nameEs": "Glifo de Pozo de luz",
+          "nameEs": "Glifo de Pozo de Luz",
           "effectEs": "Aumenta un 20% la cantidad de sanación de Pozo de luz.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -1602,7 +1602,7 @@
           "itemId": "42407",
           "spellId": "55689",
           "propertyId": "262",
-          "nameEs": "Glifo de las Sombras",
+          "nameEs": "Glifo de sombra",
           "effectEs": "Mientras estás en Forma de las Sombras, los golpes críticos de hechizos no periódicos aumentan tu poder con hechizos un 30% de tu Espíritu durante 10 s.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -1704,7 +1704,7 @@
           "itemId": "43374",
           "spellId": "58228",
           "propertyId": "463",
-          "nameEs": "Glifo de Maligno de las Sombras",
+          "nameEs": "Glifo de maligno de las Sombras",
           "effectEs": "Recibes un 5% de tu maná máximo si tu Maligno de las Sombras muere por daño.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2670,7 +2670,7 @@
           "itemId": "42753",
           "spellId": "56364",
           "propertyId": "330",
-          "nameEs": "Glifo de Quitar maldición",
+          "nameEs": "Glifo de Eliminar maldición",
           "effectEs": "Quitar maldición también vuelve al objetivo inmune a todas las maldiciones durante 4 s.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -3108,7 +3108,7 @@
           "itemId": "43394",
           "spellId": "58094",
           "propertyId": "482",
-          "nameEs": "Glifo de Almas",
+          "nameEs": "Glifo de almas",
           "effectEs": "Reduce un 70% el coste de maná de Ritual de almas.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
