@@ -135,6 +135,8 @@ $checks = [
         && str_contains($js, 'if (trigger && !trigger.disabled) trigger.focus();'),
     'css_styles_glyph_slots_and_responsive_picker' => str_contains($css, '.talent-glyph-slot')
         && str_contains($css, '.talent-glyph-picker-dialog') && str_contains($css, '.talent-glyph-options'),
+    'glyph_controls_have_visible_keyboard_focus' => str_contains($css, '.talent-glyph-option:focus-visible')
+        && str_contains($css, '.talent-glyph-slot-button:focus-visible'),
     'css_styles_spec_switcher_and_locked_state' => str_contains($css, '.talent-spec-controls') && str_contains($css, '.talent-lock-button.is-locked'),
 
     'data_is_wotlk_3_3_5a' => is_array($data) && ($data['version'] ?? '') === '3.3.5a',
