@@ -129,6 +129,8 @@ $checks = [
                 foreach ($glyphs as $glyph) {
                     if (($glyph['type'] ?? '') !== $type || empty($glyph['id']) || empty($glyph['itemId'])
                         || empty($glyph['spellId']) || empty($glyph['propertyId']) || !is_numeric($glyph['iconId'] ?? null)
+                        || !is_numeric($glyph['itemId']) || !is_numeric($glyph['spellId'])
+                        || (int) $glyph['propertyId'] > 911 || (int) $glyph['itemId'] > 100000 || (int) $glyph['spellId'] > 100000
                         || (string) $glyph['id'] !== (string) $glyph['propertyId'] || empty($glyph['nameEs'])
                         || empty($glyph['effectEs']) || ($glyph['icon'] ?? '') !== '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg'
                         || !is_file($root . $glyph['icon'])) return false;
