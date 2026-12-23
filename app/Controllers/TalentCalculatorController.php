@@ -25,6 +25,7 @@ final class TalentCalculatorController
                 '/assets/js/talent-calculator.js?v=' . rawurlencode($assetVersion('assets/js/talent-calculator.js')),
             ],
             'talentDataUrl' => '/assets/data/wotlk-talent-data.json?v=' . rawurlencode($assetVersion('assets/data/wotlk-talent-data.json')),
+            'glyphDataUrl' => '/assets/data/wotlk-glyph-data-335a-es.json?v=' . rawurlencode($assetVersion('assets/data/wotlk-glyph-data-335a-es.json')),
         ]);
     }
 }
