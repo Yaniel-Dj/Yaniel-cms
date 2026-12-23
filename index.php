@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController};
+use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController};
 
 $router = new Router();
 $home = new HomeController();
@@ -23,6 +23,7 @@ $talentCalculator = new TalentCalculatorController();
 $talentBuilds = new TalentBuildController();
 $xpCalculator = new XpCalculatorController();
 $zonesByLevel = new ZonesByLevelController();
+$transportRoutes = new TransportRoutesController();
 $admin = new AdminController();
 
 $router->get('/', [$home, 'index']);
@@ -59,6 +60,7 @@ $router->post('/admin/builds/guardar', [$talentBuilds, 'save']);
 $router->post('/admin/builds/eliminar', [$talentBuilds, 'delete']);
 $router->get('/calculador-xp', [$xpCalculator, 'index']);
 $router->get('/zonas-por-nivel', [$zonesByLevel, 'index']);
+$router->get('/barcos-zepelines-portales', [$transportRoutes, 'index']);
 $router->get('/profesiones', [$professions, 'index']);
 $router->get('/teletransporte', [$teleport, 'index']);
 $router->post('/teletransporte/comprar', [$teleport, 'purchase']);
