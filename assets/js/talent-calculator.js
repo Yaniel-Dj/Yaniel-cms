@@ -15,6 +15,7 @@
   let data = null;
   let glyphCatalog = null;
   let glyphClassIcons = null;
+  const defaultGlyphIcon = '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg';
   let activeGlyphSlot = null;
   const glyphSpecs = {};
   let currentClass = 'Warrior';
@@ -97,7 +98,7 @@
         const requiredLevel = levels[type][index];
         const locked = Number(level.value) < requiredLevel;
         if (glyph) count += 1;
-        const icon = glyph && glyph.icon ? '<img src="' + esc(glyph.icon) + '" alt="">' : '<span class="talent-glyph-placeholder">✦</span>';
+        const icon = '<img src="' + esc(glyph && glyph.icon ? glyph.icon : defaultGlyphIcon) + '" alt="">';
         const label = glyph ? esc(glyph.nameEs) : (locked ? 'Ranura bloqueada' : 'Elegir glifo');
         const detail = glyph ? esc(glyph.effectEs) : (locked ? 'Disponible al nivel ' + requiredLevel : 'Disponible · Nivel ' + requiredLevel);
         return '<article class="talent-glyph-slot' + (locked ? ' is-locked' : '') + (glyph ? ' has-glyph' : '') + '">'
@@ -129,7 +130,7 @@
     });
     $('talent-glyph-options').innerHTML = filtered.length ? filtered.map((glyph) =>
       '<button type="button" class="talent-glyph-option" data-glyph-choice="' + esc(glyph.id) + '">'
-      + (glyph.icon ? '<img src="' + esc(glyph.icon) + '" alt="">' : '<span class="talent-glyph-placeholder">✦</span>')
+      + '<img src="' + esc(glyph.icon || defaultGlyphIcon) + '" alt="">'
       + '<span><strong>' + esc(glyph.nameEs) + '</strong><small>' + esc(glyph.effectEs) + '</small></span></button>'
     ).join('') : '<p class="talent-glyph-empty">No hay glifos que coincidan con la búsqueda.</p>';
   }
@@ -180,7 +181,7 @@
         ['major', 'minor'].forEach((type) => {
           groups[type].forEach((glyph) => {
             if (!glyph || glyph.id === undefined || glyph.id === null || !glyph.nameEs || !glyph.effectEs
-              || glyph.type !== type || !glyph.icon || typeof glyph.icon !== 'string' || !glyph.icon.startsWith('/assets/')) {
+              || glyph.type !== type || (glyph.icon && (typeof glyph.icon !== 'string' || !glyph.icon.startsWith('/assets/')))) {
               throw new Error('Registro de glifo incompleto o de tipo incorrecto en ' + classKey + '.');
             }
             const id = String(glyph.id);
