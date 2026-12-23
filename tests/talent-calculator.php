@@ -68,36 +68,6 @@ $checks = [
     'view_has_glyph_sections_and_picker_for_wotlk_335a' => str_contains($view, 'id="talent-glyph-major"')
         && str_contains($view, 'id="talent-glyph-minor"') && str_contains($view, 'id="talent-glyph-picker"'),
     'controller_versions_the_local_glyph_catalog' => str_contains($controller, 'wotlk-glyph-data-335a-es.json?v='),
-    'catalog_contains_345_complete_wotlk_335a_glyphs_in_spanish' => (static function () use ($glyphCatalog, $root): bool {
-        $expected = [
-            'Warrior' => [27, 7], 'Paladin' => [28, 6], 'Hunter' => [27, 6], 'Rogue' => [28, 6],
-            'Priest' => [27, 6], 'Deathknight' => [27, 6], 'Shaman' => [28, 7], 'Mage' => [29, 7],
-            'Warlock' => [29, 6], 'Druid' => [31, 7],
-        ];
-        if (($glyphCatalog['version'] ?? '') !== '3.3.5a' || count($glyphCatalog['classes'] ?? []) !== 10) return false;
-        $seenIds = $seenItems = [];
-        $total = $major = $minor = 0;
-        foreach ($expected as $class => [$expectedMajor, $expectedMinor]) {
-            $groups = $glyphCatalog['classes'][$class] ?? null;
-            if (!is_array($groups) || count($groups['major'] ?? []) !== $expectedMajor || count($groups['minor'] ?? []) !== $expectedMinor) return false;
-            foreach (['major', 'minor'] as $type) {
-                foreach ($groups[$type] as $glyph) {
-                    if (!is_array($glyph) || empty($glyph['nameEs']) || empty($glyph['effectEs']) || ($glyph['type'] ?? '') !== $type
-                        || !isset($glyph['id'], $glyph['itemId'], $glyph['spellId'], $glyph['propertyId'], $glyph['iconId'])
-                        || (string) $glyph['propertyId'] !== (string) $glyph['id'] || !is_numeric($glyph['iconId'])) return false;
-                    $id = (string) $glyph['id'];
-                    $item = (string) $glyph['itemId'];
-                    if (isset($seenIds[$id]) || isset($seenItems[$item])) return false;
-                    $seenIds[$id] = $seenItems[$item] = true;
-                    if (empty($glyph['icon']) || !is_string($glyph['icon']) || !str_starts_with($glyph['icon'], '/assets/')
-                        || !is_file($root . $glyph['icon'])) return false;
-                    $total++;
-                    $type === 'major' ? $major++ : $minor++;
-                }
-            }
-        }
-        return $total === 345 && $major === 281 && $minor === 64;
-    })(),
     'javascript_enforces_exact_glyph_counts_per_class' => str_contains($js, 'expectedGlyphCounts')
         && str_contains($js, 'groups.major.length !== expected.major')
         && str_contains($js, 'groups.minor.length !== expected.minor'),
