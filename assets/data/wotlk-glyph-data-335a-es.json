@@ -1912,8 +1912,290 @@
       ]
     },
     "Shaman": {
-      "major": [],
-      "minor": []
+      "major": [
+        {
+          "id": 212,
+          "itemId": 41517,
+          "spellId": 55437,
+          "nameEs": "Glifo de Sanación en cadena",
+          "effectEs": "Sanación en cadena sana a 1 objetivo adicional.",
+          "type": "major"
+        },
+        {
+          "id": 213,
+          "itemId": 41518,
+          "spellId": 55449,
+          "nameEs": "Glifo de Cadena de relámpagos",
+          "effectEs": "Cadena de relámpagos golpea a 1 objetivo adicional.",
+          "type": "major"
+        },
+        {
+          "id": 751,
+          "itemId": 45775,
+          "spellId": 63279,
+          "nameEs": "Glifo de Escudo de tierra",
+          "effectEs": "Aumenta un 20% la cantidad sanada por Escudo de tierra.",
+          "type": "major"
+        },
+        {
+          "id": 216,
+          "itemId": 41527,
+          "spellId": 55439,
+          "nameEs": "Glifo de Arma de Vida terrestre",
+          "effectEs": "Aumenta un 5% la probabilidad de que Arma de Vida terrestre se active.",
+          "type": "major"
+        },
+        {
+          "id": 230,
+          "itemId": 41552,
+          "spellId": 55452,
+          "nameEs": "Glifo de Maestría elemental",
+          "effectEs": "Reduce 30 s el tiempo de reutilización de Maestría elemental.",
+          "type": "major"
+        },
+        {
+          "id": 736,
+          "itemId": 45771,
+          "spellId": 63271,
+          "nameEs": "Glifo de Espíritu feral",
+          "effectEs": "Tus lobos espirituales obtienen un 30% adicional de tu poder de ataque.",
+          "type": "major"
+        },
+        {
+          "id": 217,
+          "itemId": 41529,
+          "spellId": 55455,
+          "nameEs": "Glifo de Tótem Elemental de Fuego",
+          "effectEs": "Reduce 5 min el tiempo de reutilización de Tótem Elemental de Fuego.",
+          "type": "major"
+        },
+        {
+          "id": 218,
+          "itemId": 41530,
+          "spellId": 55450,
+          "nameEs": "Glifo de Nova de Fuego",
+          "effectEs": "Reduce 3 s el tiempo de reutilización de Nova de Fuego.",
+          "type": "major"
+        },
+        {
+          "id": 219,
+          "itemId": 41531,
+          "spellId": 55447,
+          "nameEs": "Glifo de Choque de llamas",
+          "effectEs": "Aumenta un 60% la bonificación de daño crítico del daño de Choque de llamas.",
+          "type": "major"
+        },
+        {
+          "id": 220,
+          "itemId": 41532,
+          "spellId": 55451,
+          "nameEs": "Glifo de Arma Lengua de Fuego",
+          "effectEs": "Aumenta un 2% la probabilidad de golpe crítico con hechizos de cada arma que tenga activa Arma Lengua de Fuego.",
+          "type": "major"
+        },
+        {
+          "id": 221,
+          "itemId": 41547,
+          "spellId": 55443,
+          "nameEs": "Glifo de Choque de Escarcha",
+          "effectEs": "Aumenta 2 s la duración de Choque de Escarcha.",
+          "type": "major"
+        },
+        {
+          "id": 222,
+          "itemId": 41533,
+          "spellId": 55456,
+          "nameEs": "Glifo de Tótem Corriente de sanación",
+          "effectEs": "Tótem Corriente de sanación sana un 20% adicional.",
+          "type": "major"
+        },
+        {
+          "id": 223,
+          "itemId": 41534,
+          "spellId": 55440,
+          "nameEs": "Glifo de Ola de sanación",
+          "effectEs": "Ola de sanación también te sana un 20% de la cantidad cuando sanas a otro objetivo.",
+          "type": "major"
+        },
+        {
+          "id": 753,
+          "itemId": 45777,
+          "spellId": 63291,
+          "nameEs": "Glifo de Maleficio",
+          "effectEs": "Aumenta un 20% el daño que puede recibir el objetivo de Maleficio antes de que se rompa el efecto.",
+          "type": "major"
+        },
+        {
+          "id": 214,
+          "itemId": 41524,
+          "spellId": 55454,
+          "nameEs": "Glifo de Lava",
+          "effectEs": "Explosión de lava obtiene un 10% adicional de tu poder con hechizos.",
+          "type": "major"
+        },
+        {
+          "id": 229,
+          "itemId": 41540,
+          "spellId": 55444,
+          "nameEs": "Glifo de Latigazo de lava",
+          "effectEs": "Aumenta un 10% adicional el daño de Latigazo de lava si tu arma está encantada con Arma Lengua de Fuego.",
+          "type": "major"
+        },
+        {
+          "id": 224,
+          "itemId": 41535,
+          "spellId": 55438,
+          "nameEs": "Glifo de Ola de sanación inferior",
+          "effectEs": "Ola de sanación inferior sana un 20% más si el objetivo también está afectado por Escudo de tierra.",
+          "type": "major"
+        },
+        {
+          "id": 226,
+          "itemId": 41536,
+          "spellId": 55453,
+          "nameEs": "Glifo de Descarga de relámpagos",
+          "effectEs": "Aumenta un 4% el daño de Descarga de relámpagos.",
+          "type": "major"
+        },
+        {
+          "id": 225,
+          "itemId": 41537,
+          "spellId": 55448,
+          "nameEs": "Glifo de Escudo de relámpagos",
+          "effectEs": "Aumenta un 20% el daño de Escudo de relámpagos.",
+          "type": "major"
+        },
+        {
+          "id": 227,
+          "itemId": 41538,
+          "spellId": 55441,
+          "nameEs": "Glifo de Tótem Marea de maná",
+          "effectEs": "Tótem Marea de maná otorga un 1% adicional del maná máximo de cada objetivo cada vez que pulsa.",
+          "type": "major"
+        },
+        {
+          "id": 737,
+          "itemId": 45772,
+          "spellId": 63273,
+          "nameEs": "Glifo de Mareas Vivas",
+          "effectEs": "Aumenta 6 s la duración de Mareas vivas.",
+          "type": "major"
+        },
+        {
+          "id": 215,
+          "itemId": 41526,
+          "spellId": 55442,
+          "nameEs": "Glifo de Choque",
+          "effectEs": "Reduce 0,5 s el tiempo de reutilización global al lanzar hechizos de Choque.",
+          "type": "major"
+        },
+        {
+          "id": 754,
+          "itemId": 45778,
+          "spellId": 63298,
+          "nameEs": "Glifo de Tótem Garra de piedra",
+          "effectEs": "Tótem Garra de piedra también te coloca un escudo de absorción equivalente a 4 veces la fuerza del escudo que aplica a tus tótems.",
+          "type": "major"
+        },
+        {
+          "id": 228,
+          "itemId": 41539,
+          "spellId": 55446,
+          "nameEs": "Glifo de Golpe de tormenta",
+          "effectEs": "Aumenta un 8% adicional la bonificación de daño de Naturaleza de Golpe de tormenta.",
+          "type": "major"
+        },
+        {
+          "id": 735,
+          "itemId": 45770,
+          "spellId": 63270,
+          "nameEs": "Glifo de Trueno",
+          "effectEs": "Reduce 10 s el tiempo de reutilización de Tormenta de truenos.",
+          "type": "major"
+        },
+        {
+          "id": 752,
+          "itemId": 45776,
+          "spellId": 63280,
+          "nameEs": "Glifo de Tótem de cólera",
+          "effectEs": "Al lanzar Tótem de cólera, obtienes durante 5 min un 30% del poder con hechizos adicional que otorga el tótem.",
+          "type": "major"
+        },
+        {
+          "id": 211,
+          "itemId": 41541,
+          "spellId": 55436,
+          "nameEs": "Glifo de Maestría en Agua",
+          "effectEs": "Aumenta un 30% la regeneración pasiva de maná de Escudo de agua.",
+          "type": "major"
+        },
+        {
+          "id": 231,
+          "itemId": 41542,
+          "spellId": 55445,
+          "nameEs": "Glifo de Arma Viento Furioso",
+          "effectEs": "Aumenta un 2% la probabilidad de que Arma Viento Furioso se active con cada golpe.",
+          "type": "major"
+        }
+      ],
+      "minor": [
+        {
+          "id": 470,
+          "itemId": 43381,
+          "spellId": 58058,
+          "nameEs": "Glifo de Regreso astral",
+          "effectEs": "Reduce 7,5 min el tiempo de reutilización de Regreso astral.",
+          "type": "minor"
+        },
+        {
+          "id": 552,
+          "itemId": 43725,
+          "spellId": 59289,
+          "nameEs": "Glifo de Lobo fantasmal",
+          "effectEs": "En forma de Lobo fantasmal regeneras un 1% adicional de tu salud máxima cada 5 s.",
+          "type": "minor"
+        },
+        {
+          "id": 473,
+          "itemId": 43385,
+          "spellId": 58059,
+          "nameEs": "Glifo de vida renovada",
+          "effectEs": "Reencarnación ya no requiere un componente.",
+          "type": "minor"
+        },
+        {
+          "id": 612,
+          "itemId": 44923,
+          "spellId": 62132,
+          "nameEs": "Glifo de Tormenta de truenos",
+          "effectEs": "Aumenta un 2% el maná que recibes de Tormenta de truenos, pero ya no repele a los enemigos.",
+          "type": "minor"
+        },
+        {
+          "id": 474,
+          "itemId": 43344,
+          "spellId": 58055,
+          "nameEs": "Glifo de Respiración acuática",
+          "effectEs": "Respiración acuática ya no requiere un componente.",
+          "type": "minor"
+        },
+        {
+          "id": 475,
+          "itemId": 43386,
+          "spellId": 58063,
+          "nameEs": "Glifo de Escudo de agua",
+          "effectEs": "Aumenta en 1 las cargas de Escudo de agua.",
+          "type": "minor"
+        },
+        {
+          "id": 476,
+          "itemId": 43388,
+          "spellId": 58057,
+          "nameEs": "Glifo de Caminar sobre el agua",
+          "effectEs": "Caminar sobre el agua ya no requiere un componente.",
+          "type": "minor"
+        }
+      ]
     },
     "Mage": {
       "major": [],
