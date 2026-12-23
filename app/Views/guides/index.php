@@ -18,12 +18,13 @@ $guideProfessionIcons = [
     'pesca' => 'IMG_3909.webp',
 ];
 ?>
-<section class="page-heading"><div class="eyebrow">CENTRO DE GUÍAS · WOTLK 3.3.5a</div><h1>Guías de Azeroth</h1><p>Accede rápidamente a macros, profesiones y campos de batalla. Todo el contenido organizado en un solo lugar.</p></section>
+<section class="page-heading"><div class="eyebrow">CENTRO DE GUÍAS · WOTLK 3.3.5a</div><h1>Guías de Azeroth</h1><p>Accede rápidamente a macros, profesiones, campos de batalla y herramientas de progresión. Todo el contenido organizado en un solo lugar.</p></section>
 <nav class="guides-quick-nav" aria-label="Categorías principales de guías">
   <a class="guides-quick-link" href="#macros"><span aria-hidden="true">⌘</span><strong>Macros</strong><small>Comandos y configuraciones</small></a>
   <a class="guides-quick-link" href="#profesiones"><span aria-hidden="true">⚒</span><strong>Profesiones</strong><small>Guías de nivel 1–450</small></a>
   <a class="guides-quick-link" href="#campos-batalla"><span aria-hidden="true">⚔</span><strong>Campos de batalla</strong><small>Mapas y estrategias PvP</small></a>
   <a class="guides-quick-link" href="/calculador-xp"><span aria-hidden="true">✦</span><strong>Calculador de XP</strong><small>Experiencia necesaria hasta nivel 80</small></a>
+  <a class="guides-quick-link" href="/zonas-por-nivel"><span aria-hidden="true">⌖</span><strong>Zonas por nivel</strong><small>Dónde subir con Alianza y Horda</small></a>
 </nav>
 <nav class="guide-nav" aria-label="Profesiones">
 <?php foreach ($guides as $guide): ?>
