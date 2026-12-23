@@ -1,7 +1,7 @@
 <?php use Yaniel\Core\{Csrf,Http}; ?>
 <section class="page-heading"><div class="eyebrow">GESTIÓN DEL REINO</div><h1>Administrar builds de talentos</h1><p>Publica configuraciones verificadas para que aparezcan en la biblioteca pública.</p><a class="button" href="/admin">← Panel GM</a> <a class="button" href="/talentos-populares">Ver biblioteca</a></section>
 <?php if(!empty($flash)): ?><div class="alert <?= ($flash['type']??'')==='error'?'error':'success' ?>"><?= Http::escape($flash['message']??'') ?></div><?php endif; ?>
-<section class="panel admin-panel"><h2><?= $selected ? 'Editar build' : 'Crear build' ?></h2><p class="muted">Primero crea la configuración en el calculador y pulsa «Copiar build». Pega aquí el enlace completo. Se importan los talentos y los glifos de la especialización activa, validados contra los datos WotLK locales.</p>
+<section class="panel admin-panel"><h2><?= $selected ? 'Editar build' : 'Crear build' ?></h2><p class="muted">Primero crea la configuración en el calculador y pulsa «Copiar build». Pega aquí el enlace completo. Se importan los talentos y los glifos de la especialización activa, validados contra los datos WotLK locales. Cada ficha pública representa una especialización; para publicar la secundaria, crea otra ficha desde esa pestaña.</p>
 <form method="post" action="/admin/builds/guardar" class="form admin-form"><?= Csrf::field() ?>
 <label>ID de build<input name="id" maxlength="100" value="<?= Http::escape($selected['id'] ?? '') ?>" readonly></label>
 <label>Nombre de la build<input name="title" maxlength="100" required value="<?= Http::escape($selected['title'] ?? '') ?>"></label>
