@@ -173,6 +173,9 @@ $checks = [
     'javascript_allows_glyph_removal_and_persists_changes' => str_contains($js, 'data-glyph-remove')
         && str_contains($js, 'persistSpecs();') && str_contains($js, 'function chooseGlyph(id)'),
     'glyph_picker_closes_with_escape_key' => str_contains($js, "event.key === 'Escape'") && str_contains($js, 'closeGlyphPicker();'),
+    'glyph_picker_traps_tab_focus_inside_dialog' => str_contains($js, "event.key === 'Tab'")
+        && str_contains($js, 'document.activeElement === first') && str_contains($js, 'document.activeElement === last'),
+
     'glyph_picker_sorts_options_in_spanish' => str_contains($js, "filtered.sort((a, b) => a.nameEs.localeCompare(b.nameEs, 'es'))"),
     'glyph_search_ignores_spanish_accent_marks' => str_contains($js, "normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')"),
     'glyph_selector_prevents_duplicate_glyphs_across_slots' => str_contains($js, 'const used = [...state.major, ...state.minor]')
