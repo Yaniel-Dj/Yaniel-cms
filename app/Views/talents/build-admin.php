@@ -11,6 +11,7 @@
 <label>Función<input name="role" maxlength="80" placeholder="DPS, Tanque, Sanador" value="<?= Http::escape($selected['role'] ?? '') ?>"></label>
 <label>Descripción<textarea name="summary" rows="3" maxlength="1200"><?= Http::escape($selected['summary'] ?? '') ?></textarea></label>
 <label>Enlace compartido del calculador<input name="build_url" type="url" maxlength="2000" required value="<?= Http::escape($buildUrl ?? '') ?>" placeholder="https://tudominio/calculador-talentos?build=..."></label>
+<small class="talent-build-import-note">Solo se importan builds WotLK 3.3.5a verificadas. Los enlaces de WowCalc con cliente 3.4.5 se rechazan; no se convierten automáticamente.</small>
 <label>Glifos manuales (solo para builds antiguas; los del enlace se importan automáticamente)<textarea name="glyphs" rows="4"><?= Http::escape(implode("\n", $selected['glyphs'] ?? [])) ?></textarea></label>
 <label>Talentos clave (uno por línea)<textarea name="key_talents" rows="3"><?= Http::escape(implode("\n", $selected['key_talents'] ?? [])) ?></textarea></label><label>Orden de talentos (un paso por línea)<textarea name="talent_order" rows="4"><?= Http::escape(implode("\n", $selected['talent_order'] ?? [])) ?></textarea></label><label>Ruta de leveo (un paso por línea)<textarea name="leveling_path" rows="4"><?= Http::escape(implode("\n", $selected['leveling_path'] ?? [])) ?></textarea></label>
 <label class="admin-check"><input type="checkbox" name="published" value="1" <?= !$selected || !empty($selected['published']) ? 'checked' : '' ?>> Publicar en la biblioteca</label>
