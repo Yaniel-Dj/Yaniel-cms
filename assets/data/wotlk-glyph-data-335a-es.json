@@ -896,278 +896,346 @@
     "Rogue": {
       "major": [
         {
-          "id": 391,
-          "itemId": 42954,
-          "spellId": 56808,
+          "id": "391",
+          "itemId": "42954",
+          "spellId": "56808",
+          "propertyId": "391",
           "nameEs": "Glifo de Subidón de adrenalina",
           "effectEs": "Aumenta 5 s la duración de Subidón de adrenalina.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 392,
-          "itemId": 42955,
-          "spellId": 56813,
+          "id": "392",
+          "itemId": "42955",
+          "spellId": "56813",
+          "propertyId": "392",
           "nameEs": "Glifo de Emboscada",
           "effectEs": "Aumenta 5 m el alcance de Emboscada.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 393,
-          "itemId": 42956,
-          "spellId": 56800,
+          "id": "393",
+          "itemId": "42956",
+          "spellId": "56800",
+          "propertyId": "393",
           "nameEs": "Glifo de Puñalada",
-          "effectEs": "Puñalada aumenta 2 s la duración de Ruptura sobre el objetivo, hasta un máximo de 6 s adicionales.",
-          "type": "major"
+          "effectEs": "Puñalada aumenta 2 s la duración de tu efecto de Ruptura sobre el objetivo, hasta un máximo de 6 s adicionales.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 394,
-          "itemId": 42957,
-          "spellId": 56818,
+          "id": "394",
+          "itemId": "42957",
+          "spellId": "56818",
+          "propertyId": "394",
           "nameEs": "Glifo de Aluvión de acero",
           "effectEs": "Reduce un 100% el coste de energía de Aluvión de acero.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 734,
-          "itemId": 45769,
-          "spellId": 63269,
-          "nameEs": "Glifo de Capa de las Sombras",
-          "effectEs": "Mientras Capa de las Sombras está activa, recibes un 40% menos de daño físico.",
-          "type": "major"
+          "id": "734",
+          "itemId": "45769",
+          "spellId": "63269",
+          "propertyId": "734",
+          "nameEs": "Glifo de Capa de las sombras",
+          "effectEs": "Mientras Capa de las sombras está activa, recibes un 40% menos de daño físico.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 395,
-          "itemId": 42958,
-          "spellId": 56820,
+          "id": "395",
+          "itemId": "42958",
+          "spellId": "56820",
+          "propertyId": "395",
           "nameEs": "Glifo de Veneno entorpecedor",
           "effectEs": "Aumenta un 20% adicional la probabilidad de aplicar Veneno entorpecedor al objetivo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 396,
-          "itemId": 42959,
-          "spellId": 56806,
+          "id": "396",
+          "itemId": "42959",
+          "spellId": "56806",
+          "propertyId": "396",
           "nameEs": "Glifo de Lanzamiento mortal",
           "effectEs": "Aumenta un 20% el efecto de ralentización de Lanzamiento mortal.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 397,
-          "itemId": 42960,
-          "spellId": 56799,
+          "id": "397",
+          "itemId": "42960",
+          "spellId": "56799",
+          "propertyId": "397",
           "nameEs": "Glifo de Evasión",
           "effectEs": "Aumenta 5 s la duración de Evasión.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 398,
-          "itemId": 42961,
-          "spellId": 56802,
+          "id": "398",
+          "itemId": "42961",
+          "spellId": "56802",
+          "propertyId": "398",
           "nameEs": "Glifo de Eviscerar",
           "effectEs": "Aumenta un 10% la probabilidad de golpe crítico de Eviscerar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 399,
-          "itemId": 42962,
-          "spellId": 56803,
+          "id": "399",
+          "itemId": "42962",
+          "spellId": "56803",
+          "propertyId": "399",
           "nameEs": "Glifo de Exponer armadura",
           "effectEs": "Aumenta 12 s la duración de Exponer armadura.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 731,
-          "itemId": 45766,
-          "spellId": 63254,
+          "id": "731",
+          "itemId": "45766",
+          "spellId": "63254",
+          "propertyId": "731",
           "nameEs": "Glifo de Abanico de cuchillos",
           "effectEs": "Aumenta un 20% el daño de Abanico de cuchillos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 400,
-          "itemId": 42963,
-          "spellId": 56804,
+          "id": "400",
+          "itemId": "42963",
+          "spellId": "56804",
+          "propertyId": "400",
           "nameEs": "Glifo de Amago",
-          "effectEs": "Reduce en 20 puntos de energía el coste de Amago.",
-          "type": "major"
+          "effectEs": "Reduce en 20 puntos el coste de energía de Amago.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 401,
-          "itemId": 42964,
-          "spellId": 56812,
+          "id": "401",
+          "itemId": "42964",
+          "spellId": "56812",
+          "propertyId": "401",
           "nameEs": "Glifo de Garrote",
           "effectEs": "Reduce 3 s la duración de Garrote y aumenta un 20% el daño total que inflige.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 402,
-          "itemId": 42965,
-          "spellId": 56814,
+          "id": "402",
+          "itemId": "42965",
+          "spellId": "56814",
+          "propertyId": "402",
           "nameEs": "Glifo de Golpe fantasmal",
           "effectEs": "Aumenta un 40% el daño de Golpe fantasmal y 4 s la duración de su efecto, pero aumenta 10 s su tiempo de reutilización.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 403,
-          "itemId": 42966,
-          "spellId": 56809,
-          "nameEs": "Glifo de Gubia",
-          "effectEs": "Reduce en 15 puntos de energía el coste de Gubia.",
-          "type": "major"
+          "id": "403",
+          "itemId": "42966",
+          "spellId": "56809",
+          "propertyId": "403",
+          "nameEs": "Glifo de Golpe bajo",
+          "effectEs": "Reduce en 15 puntos el coste de energía de Golpe bajo.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 404,
-          "itemId": 42967,
-          "spellId": 56807,
+          "id": "404",
+          "itemId": "42967",
+          "spellId": "56807",
+          "propertyId": "404",
           "nameEs": "Glifo de Hemorragia",
-          "effectEs": "Aumenta un 40% la bonificación de daño contra objetivos afectados por Hemorragia.",
-          "type": "major"
+          "effectEs": "Aumenta un 40% el bonus de daño contra objetivos afectados por Hemorragia.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 714,
-          "itemId": 45761,
-          "spellId": 63249,
+          "id": "714",
+          "itemId": "45761",
+          "spellId": "63249",
+          "propertyId": "714",
           "nameEs": "Glifo de Hambre de sangre",
-          "effectEs": "Aumenta un 3% el daño adicional de Hambre de sangre.",
-          "type": "major"
+          "effectEs": "Aumenta un 3% el bonus de daño de Hambre de sangre.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 715,
-          "itemId": 45762,
-          "spellId": 63252,
-          "nameEs": "Glifo de Asesinato múltiple",
-          "effectEs": "Reduce 45 s el tiempo de reutilización de Asesinato múltiple.",
-          "type": "major"
+          "id": "715",
+          "itemId": "45762",
+          "spellId": "63252",
+          "propertyId": "715",
+          "nameEs": "Glifo de Matanza múltiple",
+          "effectEs": "Reduce 45 s el tiempo de reutilización de Matanza múltiple.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 733,
-          "itemId": 45768,
-          "spellId": 63268,
+          "id": "733",
+          "itemId": "45768",
+          "spellId": "63268",
+          "propertyId": "733",
           "nameEs": "Glifo de Mutilar",
-          "effectEs": "Reduce en 5 puntos de energía el coste de Mutilar.",
-          "type": "major"
+          "effectEs": "Reduce en 5 puntos el coste de energía de Mutilar.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 405,
-          "itemId": 42968,
-          "spellId": 56819,
+          "id": "405",
+          "itemId": "42968",
+          "spellId": "56819",
+          "propertyId": "405",
           "nameEs": "Glifo de Preparación",
           "effectEs": "Preparación también reinicia al instante el tiempo de reutilización de Aluvión de acero, Desarmar y Patada.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 406,
-          "itemId": 42969,
-          "spellId": 56801,
+          "id": "406",
+          "itemId": "42969",
+          "spellId": "56801",
+          "propertyId": "406",
           "nameEs": "Glifo de Ruptura",
           "effectEs": "Aumenta 4 s la duración de Ruptura.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 407,
-          "itemId": 42970,
-          "spellId": 56798,
+          "id": "407",
+          "itemId": "42970",
+          "spellId": "56798",
+          "propertyId": "407",
           "nameEs": "Glifo de Porrazo",
           "effectEs": "Aumenta 20 s la duración de Porrazo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 716,
-          "itemId": 45764,
-          "spellId": 63253,
-          "nameEs": "Glifo de Danza de las Sombras",
-          "effectEs": "Aumenta 2 s la duración de Danza de las Sombras.",
-          "type": "major"
+          "id": "716",
+          "itemId": "45764",
+          "spellId": "63253",
+          "propertyId": "716",
+          "nameEs": "Glifo de Danza de las sombras",
+          "effectEs": "Aumenta 2 s la duración de Danza de las sombras.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 409,
-          "itemId": 42972,
-          "spellId": 56821,
+          "id": "409",
+          "itemId": "42972",
+          "spellId": "56821",
+          "propertyId": "409",
           "nameEs": "Glifo de Golpe siniestro",
           "effectEs": "Los golpes críticos de Golpe siniestro tienen un 50% de probabilidad de añadir un punto de combo adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 410,
-          "itemId": 42973,
-          "spellId": 56810,
+          "id": "410",
+          "itemId": "42973",
+          "spellId": "56810",
+          "propertyId": "410",
           "nameEs": "Glifo de Hacer picadillo",
           "effectEs": "Aumenta 3 s la duración de Hacer picadillo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 411,
-          "itemId": 42974,
-          "spellId": 56811,
+          "id": "411",
+          "itemId": "42974",
+          "spellId": "56811",
+          "propertyId": "411",
           "nameEs": "Glifo de Sprint",
-          "effectEs": "Aumenta un 30% adicional la velocidad de movimiento otorgada por Sprint.",
-          "type": "major"
+          "effectEs": "Aumenta un 30% adicional la velocidad de movimiento de Sprint.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 732,
-          "itemId": 45767,
-          "spellId": 63256,
+          "id": "732",
+          "itemId": "45767",
+          "spellId": "63256",
+          "propertyId": "732",
           "nameEs": "Glifo de Secretos del oficio",
-          "effectEs": "La bonificación de daño y la redirección de amenaza de Secretos del oficio duran 4 s adicionales.",
-          "type": "major"
+          "effectEs": "El daño adicional y la transferencia de amenaza de Secretos del oficio duran 4 s más.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 408,
-          "itemId": 42971,
-          "spellId": 56805,
+          "id": "408",
+          "itemId": "42971",
+          "spellId": "56805",
+          "propertyId": "408",
           "nameEs": "Glifo de Vigor",
           "effectEs": "Vigor otorga 10 puntos adicionales de energía máxima.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
         {
-          "id": 468,
-          "itemId": 43379,
-          "spellId": 58039,
+          "id": "468",
+          "itemId": "43379",
+          "spellId": "58039",
+          "propertyId": "468",
           "nameEs": "Glifo de Velocidad borrosa",
           "effectEs": "Te permite caminar sobre el agua mientras Sprint está activo.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 464,
-          "itemId": 43376,
-          "spellId": 58032,
-          "nameEs": "Glifo de Distraer",
-          "effectEs": "Aumenta 5 m el alcance de Distraer.",
-          "type": "minor"
+          "id": "464",
+          "itemId": "43376",
+          "spellId": "58032",
+          "propertyId": "464",
+          "nameEs": "Glifo de Distracción",
+          "effectEs": "Aumenta 5 m el alcance de Distracción.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 465,
-          "itemId": 43377,
-          "spellId": 58027,
-          "nameEs": "Glifo de Forzar cerradura",
-          "effectEs": "Reduce un 100% el tiempo de lanzamiento de Forzar cerradura.",
-          "type": "minor"
+          "id": "465",
+          "itemId": "43377",
+          "spellId": "58027",
+          "propertyId": "465",
+          "nameEs": "Glifo de Ganzúa",
+          "effectEs": "Reduce un 100% el tiempo de lanzamiento de Abrir cerraduras.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 466,
-          "itemId": 43343,
-          "spellId": 58017,
-          "nameEs": "Glifo de Robar",
+          "id": "466",
+          "itemId": "43343",
+          "spellId": "58017",
+          "propertyId": "466",
+          "nameEs": "Glifo de Carterista",
           "effectEs": "Aumenta 5 m el alcance de Robar.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 467,
-          "itemId": 43378,
-          "spellId": 58033,
+          "id": "467",
+          "itemId": "43378",
+          "spellId": "58033",
+          "propertyId": "467",
           "nameEs": "Glifo de Caída segura",
           "effectEs": "Aumenta la distancia desde la que puedes caer sin recibir daño gracias a Caída segura.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 469,
-          "itemId": 43380,
-          "spellId": 58038,
-          "nameEs": "Glifo de Esfumarse",
-          "effectEs": "Aumenta un 30% tu velocidad de movimiento mientras Esfumarse está activo.",
-          "type": "minor"
+          "id": "469",
+          "itemId": "43380",
+          "spellId": "58038",
+          "propertyId": "469",
+          "nameEs": "Glifo de Desvanecerse",
+          "effectEs": "Aumenta un 30% tu velocidad de movimiento mientras el efecto de Desvanecerse está activo.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     },
