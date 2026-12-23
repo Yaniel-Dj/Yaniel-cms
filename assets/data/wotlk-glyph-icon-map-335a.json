@@ -1,0 +1,91 @@
+{
+  "version": "3.3.5a",
+  "source": "SpellIcon.dbc + GlyphProperties.dbc",
+  "note": "Rutas internas del cliente WoW 3.3.5a. Se conservan como referencia para extraer los recursos locales; no son URL web.",
+  "icons": [
+    {
+      "id": 3098,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-11"
+    },
+    {
+      "id": 3110,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-1"
+    },
+    {
+      "id": 3112,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-10"
+    },
+    {
+      "id": 3113,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-12"
+    },
+    {
+      "id": 3114,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-13"
+    },
+    {
+      "id": 3115,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-14"
+    },
+    {
+      "id": 3116,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-15"
+    },
+    {
+      "id": 3117,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-16"
+    },
+    {
+      "id": 3118,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-17"
+    },
+    {
+      "id": 3119,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-18"
+    },
+    {
+      "id": 3120,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-19"
+    },
+    {
+      "id": 3121,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-20"
+    },
+    {
+      "id": 3122,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-2"
+    },
+    {
+      "id": 3123,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-3"
+    },
+    {
+      "id": 3124,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-4"
+    },
+    {
+      "id": 3125,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-5"
+    },
+    {
+      "id": 3126,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-6"
+    },
+    {
+      "id": 3127,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-7"
+    },
+    {
+      "id": 3128,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-8"
+    },
+    {
+      "id": 3129,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune1"
+    },
+    {
+      "id": 3312,
+      "clientPath": "Interface\\Spellbook\\UI-Glyph-Rune-9"
+    }
+  ]
+}
