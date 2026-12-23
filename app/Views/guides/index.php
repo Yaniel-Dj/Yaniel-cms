@@ -23,6 +23,7 @@ $guideProfessionIcons = [
   <a class="guides-quick-link" href="#macros"><span aria-hidden="true">⌘</span><strong>Macros</strong><small>Comandos y configuraciones</small></a>
   <a class="guides-quick-link" href="#profesiones"><span aria-hidden="true">⚒</span><strong>Profesiones</strong><small>Guías de nivel 1–450</small></a>
   <a class="guides-quick-link" href="#campos-batalla"><span aria-hidden="true">⚔</span><strong>Campos de batalla</strong><small>Mapas y estrategias PvP</small></a>
+  <a class="guides-quick-link" href="/calculador-xp"><span aria-hidden="true">✦</span><strong>Calculador de XP</strong><small>Experiencia necesaria hasta nivel 80</small></a>
 </nav>
 <nav class="guide-nav" aria-label="Profesiones">
 <?php foreach ($guides as $guide): ?>
