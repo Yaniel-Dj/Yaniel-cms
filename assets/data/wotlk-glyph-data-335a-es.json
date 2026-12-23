@@ -1325,7 +1325,7 @@
           "spellId": "63252",
           "propertyId": "715",
           "nameEs": "Glifo de Asesinato múltiple",
-          "effectEs": "Reduce 45 s el tiempo de reutilización de Matanza múltiple.",
+          "effectEs": "Reduce 45 s el tiempo de reutilización de Asesinato múltiple.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3120
