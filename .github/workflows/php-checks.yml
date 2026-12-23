@@ -38,6 +38,7 @@ jobs:
       - name: Verify WotLK talent calculator layout and data
         run: |
           php tests/talent-calculator.php
+          php tests/talent-builds.php
           node --check assets/js/talent-calculator-i18n-es.js
           node --check assets/js/talent-calculator.js
       - name: Verify WotLK XP calculator data and behavior
