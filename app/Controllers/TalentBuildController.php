@@ -52,7 +52,7 @@ final class TalentBuildController
         View::render('talents/build-admin', [
             'pageTitle' => 'Administrar builds',
             'pageStylesheets' => ['/assets/css/talent-builds.css'],
-            'builds' => $this->repository()->all(false),
+            'builds' => $builds, 'selected' => $selected, 'buildUrl' => $buildUrl,
             'flash' => Flash::take(),
         ]);
     }
@@ -89,6 +89,8 @@ final class TalentBuildController
             if (array_sum($ranks) > 71) throw new RuntimeException('Una build WotLK no puede superar 71 puntos.');
             $glyphs = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', (string)($_POST['glyphs'] ?? '')) ?: [])));
             $order = array_values(array_filter(array_map('trim', preg_split('/[\r\n]+/', (string)($_POST['talent_order'] ?? '')) ?: [])));
+            $levelingPath = array_values(array_filter(array_map('trim', preg_split('/[\r\n]+/', (string)($_POST['leveling_path'] ?? '')) ?: [])));
+            $keyTalents = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', (string)($_POST['key_talents'] ?? '')) ?: [])));
             $repo = $this->repository();
             $id = trim((string)($_POST['id'] ?? ''));
             $repo->save([
@@ -97,7 +99,7 @@ final class TalentBuildController
                 'specialization'=>trim((string)($_POST['specialization'] ?? '')),
                 'category'=>$category, 'role'=>$role, 'summary'=>$summary,
                 'level'=>max(10,min(80,(int)($payload['l'] ?? 80))),
-                'ranks'=>$ranks, 'glyphs'=>$glyphs, 'talent_order'=>$order,
+                'ranks'=>$ranks, 'glyphs'=>$glyphs, 'talent_order'=>$order, 'leveling_path'=>$levelingPath, 'key_talents'=>$keyTalents,
                 'published'=>isset($_POST['published']),
             ]);
             Flash::set('success', 'La build se guardó correctamente.');
