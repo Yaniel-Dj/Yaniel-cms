@@ -98,7 +98,7 @@ $checks = [
         && str_contains($js, 'glyphSpecs[currentClass][activeSpec]'),
     'javascript_saves_glyphs_in_local_storage_and_shared_builds' => str_contains($js, 'glyphSpecs,')
         && str_contains($js, 'g: glyphSpecs[currentClass] || []'),
-    'glyph_ui_discloses_local_fallback_for_unverified_individual_icons' => str_contains($js, 'Los iconos individuales siguen usando el recurso local de respaldo'),
+    'glyph_ui_discloses_local_fallback_for_unverified_individual_icons' => str_contains($js, 'Los iconos individuales usan un recurso genérico local hasta que se suban los 21 iconos'),
     'javascript_clears_glyphs_when_loading_legacy_build_without_glyph_data' => str_contains($js, 'glyphSpecs[currentClass] = Array.isArray(build.g) ? build.g : [')
         && str_contains($js, 'major: [null, null, null], minor: [null, null, null]'),
     'javascript_validates_glyph_type_ids_and_local_icons' => str_contains($js, 'glyph.type !== type')
