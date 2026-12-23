@@ -1,4 +1,11 @@
-<?php use Yaniel\Core\{Auth,Csrf,Http}; ?>
+<?php
+use Yaniel\Core\{Auth,Csrf,Http};
+$serverUptimeSeconds=max(0,(int)($uptime??0));
+$serverUptimeDays=intdiv($serverUptimeSeconds,86400);
+$serverUptimeHours=intdiv($serverUptimeSeconds%86400,3600);
+$serverUptimeMinutes=intdiv($serverUptimeSeconds%3600,60);
+$serverUptimeRemainder=$serverUptimeSeconds%60;
+?>
 <div class="home-page">
 <section class="hero auth-hero home-hero">
   <?php if (!Auth::check()): ?>
@@ -19,10 +26,17 @@
         <div><span aria-hidden="true">✦</span><strong>Una comunidad de jugadores</strong></div>
         <div><span aria-hidden="true">♛</span><strong>Tu leyenda comienza aquí</strong></div>
       </div>
-      <div class="status home-hero-status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>">
-        <i></i>
-        <?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?>
-        <small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small>
+<div class="home-server-uptime <?= !empty($serverOnline) ? 'is-online' : 'is-offline' ?>" data-server-uptime="<?= $serverUptimeSeconds ?>" aria-label="Estado y tiempo activo del servidor">
+        <div class="home-server-uptime-state">
+          <span class="home-server-uptime-indicator" aria-hidden="true"></span>
+          <div><strong><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?></strong><small>Tiempo activo del servidor</small></div>
+        </div>
+        <div class="home-server-uptime-clock" role="group" aria-label="Tiempo activo">
+          <span class="home-server-time-unit"><strong data-uptime-days><?= $serverUptimeDays ?></strong><small>Días</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-hours><?= str_pad((string)$serverUptimeHours,2,'0',STR_PAD_LEFT) ?></strong><small>Horas</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-minutes><?= str_pad((string)$serverUptimeMinutes,2,'0',STR_PAD_LEFT) ?></strong><small>Min</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-seconds><?= str_pad((string)$serverUptimeRemainder,2,'0',STR_PAD_LEFT) ?></strong><small>Seg</small></span>
+        </div>
       </div>
     </div>
 
@@ -78,7 +92,18 @@
         <a class="button button-gold" href="/cuenta">Ir a mi cuenta</a>
         <a class="home-hero-secondary" href="/armeria">Explorar personajes <span aria-hidden="true">→</span></a>
       </div>
-      <div class="status home-hero-status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small></div>
+<div class="home-server-uptime <?= !empty($serverOnline) ? 'is-online' : 'is-offline' ?>" data-server-uptime="<?= $serverUptimeSeconds ?>" aria-label="Estado y tiempo activo del servidor">
+        <div class="home-server-uptime-state">
+          <span class="home-server-uptime-indicator" aria-hidden="true"></span>
+          <div><strong><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?></strong><small>Tiempo activo del servidor</small></div>
+        </div>
+        <div class="home-server-uptime-clock" role="group" aria-label="Tiempo activo">
+          <span class="home-server-time-unit"><strong data-uptime-days><?= $serverUptimeDays ?></strong><small>Días</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-hours><?= str_pad((string)$serverUptimeHours,2,'0',STR_PAD_LEFT) ?></strong><small>Horas</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-minutes><?= str_pad((string)$serverUptimeMinutes,2,'0',STR_PAD_LEFT) ?></strong><small>Min</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-seconds><?= str_pad((string)$serverUptimeRemainder,2,'0',STR_PAD_LEFT) ?></strong><small>Seg</small></span>
+        </div>
+      </div>
     </div>
     <div class="panel welcome-card home-welcome-card"><div class="eyebrow">CUENTA CONECTADA</div><h2>Bienvenido, <?= Http::escape(Auth::username()) ?></h2><p>Gestiona tus personajes, compras, recompensas y actividad del reino.</p><div class="home-welcome-actions"><a class="button button-gold" href="/cuenta">Abrir mi cuenta</a><a href="/guias">Consultar guías →</a></div></div>
   <?php endif; ?>

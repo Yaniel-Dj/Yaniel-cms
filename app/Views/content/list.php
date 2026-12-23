@@ -11,7 +11,7 @@
         $contentImagePath=YANIEL_ROOT.'/uploads/noticias/'.$contentImage;
         $contentImageExists=$contentTitle==='Noticias' && $contentImage!=='' && is_file($contentImagePath);
       ?>
-      <article class="panel content-card public-content-card">
+      <article class="panel content-card public-content-card<?= $contentImageExists ? ' has-feature-image' : '' ?>">
         <?php if($contentImageExists): ?><img class="content-feature-image" src="/uploads/noticias/<?= rawurlencode($contentImage) ?>" alt="Imagen de <?= Http::escape($row['titulo']??'noticia') ?>" loading="lazy" decoding="async"><?php endif; ?>
         <div class="eyebrow"><?= Http::escape($row['fecha']??'') ?> · <?= Http::escape($row['autor']??'') ?></div>
         <h2><?= Http::escape($row['titulo']??'') ?></h2>

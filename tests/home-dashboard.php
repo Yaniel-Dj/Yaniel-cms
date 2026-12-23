@@ -6,6 +6,9 @@ $controller=(string)file_get_contents($root.'/app/Controllers/HomeController.php
 $adminController=(string)file_get_contents($root.'/app/Controllers/AdminController.php');
 $rankingController=(string)file_get_contents($root.'/app/Controllers/PublicPageController.php');
 $home=(string)file_get_contents($root.'/app/Views/home/index.php');
+$contentList=(string)file_get_contents($root.'/app/Views/content/list.php');
+$siteCss=(string)file_get_contents($root.'/assets/css/site.css');
+$siteJs=(string)file_get_contents($root.'/assets/js/site.js');
 $layout=(string)file_get_contents($root.'/app/Views/layouts/main.php');
 $ranking=(string)file_get_contents($root.'/app/Views/ranking/index.php');
 $css=(string)file_get_contents($root.'/assets/css/home-dashboard.css');
@@ -26,6 +29,11 @@ $checks=[
  'homepage_keeps_cinematic_hero_and_organized_sections'=>str_contains($home,'home-hero')&&!str_contains($home,'home-shortcuts')&&str_contains($css,'.home-news-section'),
  'homepage_primary_navigation_replaces_duplicate_shortcuts'=>str_contains($layout,'href="/armeria"')&&str_contains($layout,'href="/calculador-talentos"')&&str_contains($layout,'href="/guias"')&&str_contains($layout,'href="/mapa"')&&!str_contains($home,'Descubrir todas las guías'),
  'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($adminController,'NewsImageUploadService'),
+ 'homepage_news_uses_compact_blizzcms_style_horizontal_thumbnails'=>str_contains($css,'grid-template-columns:minmax(210px,30%) minmax(0,1fr)')&&str_contains($css,'aspect-ratio:2/1')&&str_contains($css,'.home-news-card.is-featured{grid-column:auto}'),
+ 'public_news_uses_compact_left_thumbnails'=>str_contains($contentList,'has-feature-image')&&str_contains($siteCss,'.public-content-card.has-feature-image')&&str_contains($siteCss,'max-height:190px'),
+ 'homepage_server_uptime_is_separate_from_actions'=>substr_count($home,'data-server-uptime=')===2&&str_contains($css,'.home-page .home-server-uptime')&&str_contains($css,'margin:27px 0 0'),
+ 'server_uptime_shows_and_updates_all_four_time_units'=>str_contains($home,'data-uptime-days')&&str_contains($home,'data-uptime-hours')&&str_contains($home,'data-uptime-minutes')&&str_contains($home,'data-uptime-seconds')&&str_contains($siteJs,"querySelectorAll('[data-server-uptime]')"),
+
 ];
 $failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));
 foreach($checks as $name=>$passed)echo($passed?'[OK] ':'[FAIL] ').$name.PHP_EOL;
