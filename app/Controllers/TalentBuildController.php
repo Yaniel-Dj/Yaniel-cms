@@ -225,29 +225,6 @@ final class TalentBuildController
         return ['ids' => $ids, 'entries' => $entries, 'labels' => $labels];
     }
 
-    private function resolveSavedGlyphEntries(array $glyphIds, string $class, array $catalog): array
-    {
-        $groups = $catalog['classes'][$class] ?? [];
-        $entries = [];
-        foreach (['major', 'minor'] as $type) {
-            $ids = is_array($glyphIds[$type] ?? null) ? $glyphIds[$type] : [];
-            foreach ($ids as $slot => $id) {
-                if ($id === null || $id === '') continue;
-                foreach (($groups[$type] ?? []) as $glyph) {
-                    if ((string)($glyph['id'] ?? '') !== (string)$id) continue;
-                    $entries[] = [
-                        'type' => $type, 'slot' => (int)$slot,
-                        'nameEs' => (string)($glyph['nameEs'] ?? ''),
-                        'effectEs' => (string)($glyph['effectEs'] ?? ''),
-                        'iconId' => (int)($glyph['iconId'] ?? 0),
-                    ];
-                    break;
-                }
-            }
-        }
-        return $entries;
-    }
-
     private function calculatorToken(string $class, int $level, array $ranks, int $specIndex, array $glyphIds): string
     {
         $specs = [$this->emptyGlyphSpec(), $this->emptyGlyphSpec()];
