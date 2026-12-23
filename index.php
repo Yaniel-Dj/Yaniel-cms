@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, XpCalculatorController};
+use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController};
 
 $router = new Router();
 $home = new HomeController();
@@ -20,6 +20,7 @@ $armory = new ArmoryController();
 $professions = new ProfessionsController();
 $teleport = new TeleportController();
 $talentCalculator = new TalentCalculatorController();
+$talentBuilds = new TalentBuildController();
 $xpCalculator = new XpCalculatorController();
 $admin = new AdminController();
 
@@ -50,6 +51,11 @@ $router->get('/sanciones', [$pages, 'sanctions']);
 $router->get('/perfil', [$pages, 'profile']);
 $router->get('/armeria', [$armory, 'index']);
 $router->get('/calculador-talentos', [$talentCalculator, 'index']);
+$router->get('/talentos-populares', [$talentBuilds, 'index']);
+$router->get('/talentos-populares/build', [$talentBuilds, 'detail']);
+$router->get('/admin/builds', [$talentBuilds, 'admin']);
+$router->post('/admin/builds/guardar', [$talentBuilds, 'save']);
+$router->post('/admin/builds/eliminar', [$talentBuilds, 'delete']);
 $router->get('/calculador-xp', [$xpCalculator, 'index']);
 $router->get('/profesiones', [$professions, 'index']);
 $router->get('/teletransporte', [$teleport, 'index']);
