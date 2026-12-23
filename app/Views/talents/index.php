@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid","druid","Druida"],["Hunter","hunter","Cazador"],["Mage","mage","Mago"],["Paladin","paladin","Paladín"],["Priest","priest","Sacerdote"],["Rogue","rogue","Pícaro"],["Shaman","shaman","Chamán"],["Warlock","warlock","Brujo"],["Warrior","warrior","Guerrero"]];
 ?>
-<section class="talent-calculator" id="yaniel-talent-calculator" data-data-url="<?= \Yaniel\Core\Http::escape($talentDataUrl ?? '/assets/data/wotlk-talent-data.json') ?>">
+<section class="talent-calculator" id="yaniel-talent-calculator" data-data-url="<?= \Yaniel\Core\Http::escape($talentDataUrl ?? '/assets/data/wotlk-talent-data.json') ?>" data-glyph-data-url="<?= \Yaniel\Core\Http::escape($glyphDataUrl ?? '/assets/data/wotlk-glyph-data-335a-es.json') ?>">
   <header class="talent-hero">
     <div>
       <span class="talent-eyebrow">YANIEL CMS · WRATH OF THE LICH KING</span>
@@ -54,6 +54,25 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
 
   <div class="talent-status" id="talent-status" role="status" aria-live="polite">Cargando calculador de talentos…</div>
   <div class="talent-trees" id="talent-trees"></div>
+  <section class="talent-glyphs" id="talent-glyphs" aria-labelledby="talent-glyphs-title">
+    <header class="talent-glyphs-head"><div><span class="talent-benefits-eyebrow">GLIFOS · WOTLK 3.3.5a</span>
+      <h2 id="talent-glyphs-title">Glifos de <span id="talent-glyphs-class">Guerrero</span></h2>
+      <p>Selecciona hasta tres glifos sublimes y tres menores. Las ranuras se desbloquean según el nivel.</p></div>
+      <span class="talent-glyphs-count" id="talent-glyphs-count">0 / 6</span></header>
+    <div class="talent-glyph-group"><h3>Glifos sublimes <small>15 · 30 · 80</small></h3><div class="talent-glyph-slots" id="talent-glyph-major"></div></div>
+    <div class="talent-glyph-group"><h3>Glifos menores <small>15 · 50 · 70</small></h3><div class="talent-glyph-slots" id="talent-glyph-minor"></div></div>
+    <p class="talent-glyph-note" id="talent-glyph-note" role="status" aria-live="polite">Cargando catálogo de glifos…</p>
+  </section>
+  <div class="talent-glyph-picker" id="talent-glyph-picker" hidden>
+    <div class="talent-glyph-picker-backdrop" data-glyph-close></div>
+    <section class="talent-glyph-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="talent-glyph-picker-title">
+      <header><div><span class="talent-benefits-eyebrow">CATÁLOGO 3.3.5a</span><h2 id="talent-glyph-picker-title">Seleccionar glifo</h2></div>
+        <button type="button" class="talent-glyph-close" data-glyph-close aria-label="Cerrar">×</button></header>
+      <label class="talent-glyph-search-label" for="talent-glyph-search">Buscar glifo</label>
+      <input id="talent-glyph-search" type="search" placeholder="Escribe el nombre del glifo…">
+      <div class="talent-glyph-options" id="talent-glyph-options"></div>
+    </section>
+  </div>
 
   <section class="talent-benefits" id="talent-benefits" aria-labelledby="talent-benefits-title" aria-live="polite">
     <header class="talent-benefits-head">
