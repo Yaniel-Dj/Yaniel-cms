@@ -120,6 +120,15 @@ final class TalentBuildController
             $query = [];
             $urlQuery = parse_url($source, PHP_URL_QUERY);
             if (is_string($urlQuery)) parse_str($urlQuery, $query);
+            $sourceHost = strtolower((string)(parse_url($source, PHP_URL_HOST) ?? ''));
+            $sourceGameBuild = trim((string)($query['gamebuild'] ?? ''));
+            $isWowcalcSource = $sourceHost === 'wowcalc.net' || str_ends_with($sourceHost, '.wowcalc.net');
+            if ($sourceGameBuild !== '' && !str_starts_with($sourceGameBuild, '3.3.5')) {
+                throw new RuntimeException('El enlace pertenece al cliente ' . $sourceGameBuild . ', no a WotLK 3.3.5a. No se importó para evitar talentos incompatibles.');
+            }
+            if ($isWowcalcSource && $sourceGameBuild === '') {
+                throw new RuntimeException('No se pudo verificar la versión del enlace de WowCalc. Solo se admiten fuentes WotLK 3.3.5a verificadas.');
+            }
             $encoded = (string)($query['build'] ?? $source);
             $encoded = strtr($encoded, '-_', '+/');
             $encoded .= str_repeat('=', (4 - strlen($encoded) % 4) % 4);
