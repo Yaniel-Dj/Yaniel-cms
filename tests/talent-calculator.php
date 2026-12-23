@@ -10,6 +10,7 @@ $controllerPath = $root . '/app/Controllers/TalentCalculatorController.php';
 
 $data = json_decode((string) file_get_contents($dataPath), true);
 $glyphClassIcons = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-class-icons.json'), true);
+$glyphData = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-data-335a-es.json'), true);
 $js = (string) file_get_contents($jsPath);
 $css = (string) file_get_contents($cssPath);
 $view = (string) file_get_contents($viewPath);
@@ -89,13 +90,31 @@ $checks = [
     'javascript_clears_glyphs_when_loading_legacy_build_without_glyph_data' => str_contains($js, 'Array.isArray(build.g)')
         && str_contains($js, 'major: [null, null, null], minor: [null, null, null]'),
     'javascript_validates_glyph_type_ids_and_local_icons' => str_contains($js, 'glyph.type !== type')
-        && str_contains($js, 'seen.has(id)') && str_contains($js, "glyph.icon.startsWith('/assets/')"),
+        && str_contains($js, 'seen.has(id)') && str_contains($js, "glyph.icon.startsWith('/assets/')")
+        && str_contains($js, 'Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey))'),
     'generic_glyph_icon_fallback_is_local_and_available' => is_file($root . '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg')
         && str_contains($js, 'defaultGlyphIcon = \'/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg\''),
     'javascript_allows_missing_individual_icons_without_remote_dependencies' => str_contains($js, 'glyph.icon || defaultGlyphIcon')
         && str_contains($js, 'glyph.icon && (typeof glyph.icon'),
 
-    'javascript_sanitizes_glyphs_for_each_class_after_catalog_load' => str_contains($js, 'Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey))'),
+    'glyph_catalog_contains_345_wotlk_records_in_all_ten_classes' => (static function () use ($glyphData, $root): bool {
+        if (($glyphData['version'] ?? '') !== '3.3.5a' || count($glyphData['classes'] ?? []) !== 10) return false;
+        $total = 0;
+        foreach ($glyphData['classes'] as $classInfo) {
+            if (!is_array($classInfo['major'] ?? null) || !is_array($classInfo['minor'] ?? null)
+                || count($classInfo['major']) === 0 || count($classInfo['minor']) === 0) return false;
+            foreach (['major' => $classInfo['major'], 'minor' => $classInfo['minor']] as $type => $glyphs) {
+                foreach ($glyphs as $glyph) {
+                    if (($glyph['type'] ?? '') !== $type || empty($glyph['id']) || empty($glyph['itemId'])
+                        || empty($glyph['spellId']) || empty($glyph['propertyId']) || empty($glyph['nameEs'])
+                        || empty($glyph['effectEs']) || ($glyph['icon'] ?? '') !== '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg'
+                        || !is_file($root . $glyph['icon'])) return false;
+                    $total++;
+                }
+            }
+        }
+        return $total === 345;
+    })(),
     'javascript_respects_level_unlocks_and_build_lock_for_glyph_slots' => str_contains($js, 'const levels = { major: [15, 30, 80], minor: [15, 50, 70] }')
         && str_contains($js, 'locked || !glyphCatalog || isBuildLocked()'),
     'javascript_allows_glyph_removal_and_persists_changes' => str_contains($js, 'data-glyph-remove')
