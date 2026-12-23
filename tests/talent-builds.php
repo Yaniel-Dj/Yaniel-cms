@@ -30,6 +30,9 @@ $checks = [
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'q' => \$secondRanks")
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'glyph_spec_index'"),
     'gm_build_manager_explains_automatic_glyph_import' => str_contains((string)file_get_contents($root . '/app/Views/talents/build-admin.php'), 'los glifos de la especialización activa'),
+    'gm_build_share_url_uses_current_http_scheme' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$_SERVER['HTTPS']")
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$scheme . '://'"),
+
     'gm_build_import_validates_glyph_class_duplicates_and_unlock_levels' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), '$level < $unlocks[$type][$slot]')
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'isset($seen[$id])')
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'La build contiene un glifo duplicado'),
