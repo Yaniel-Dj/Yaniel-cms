@@ -7,6 +7,7 @@
 <a class="chip <?= $tab===$key?'active':'' ?>" href="/admin?tab=<?= $key ?>" <?= $tab===$key?'aria-current="page"':'' ?>><span class="admin-tab-icon" aria-hidden="true"><?= $adminTabIcons[$key] ?></span><span><?= $label ?></span></a>
 <?php endforeach; ?>
 </nav>
+<p class="admin-builds-link"><a class="chip" href="/admin/builds">✦ Administrar builds de talentos</a></p>
 <?php if(!empty($loadError)): ?><div class="alert error"><?= Http::escape($loadError) ?></div><?php endif; ?>
 
 <?php if($tab==='items'): ?>
