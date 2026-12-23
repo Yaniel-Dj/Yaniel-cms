@@ -656,14 +656,16 @@
         build.q && typeof build.q === 'object' ? build.q : {}
       ];
       activeSpec = Number(build.s) === 1 ? 1 : 0;
-      const activeSaved = activeSpec === 1 ? specs[currentClass][1] : specs[currentClass][0];
-      const sanitized = {};
-      classData().talents.forEach((talent) => {
-        const saved = Math.trunc(Number(activeSaved[talent.id] || 0));
-        if (saved > 0) sanitized[talent.id] = Math.min(Number(talent.max), saved);
+      [0, 1].forEach((specIndex) => {
+        const source = specs[currentClass][specIndex];
+        const cleanRanks = {};
+        classData().talents.forEach((talent) => {
+          const saved = Math.trunc(Number(source[talent.id] || 0));
+          if (saved > 0) cleanRanks[talent.id] = Math.min(Number(talent.max), saved);
+        });
+        specs[currentClass][specIndex] = cleanRanks;
       });
-      specs[currentClass][activeSpec] = sanitized;
-      spent[currentClass] = sanitized;
+      spent[currentClass] = specs[currentClass][activeSpec];
       updateSpecControls();
       setStatus(total() > pointsMax()
         ? 'Build cargada; supera los puntos permitidos para el nivel seleccionado.'
