@@ -1,0 +1,319 @@
+{
+  "version": "3.3.5a",
+  "classes": {
+    "Warrior": {
+      "major": [
+        {
+          "id": 498,
+          "itemId": 43420,
+          "spellId": 58365,
+          "nameEs": "Glifo de insultos barbáricos",
+          "effectEs": "Tu Golpe provocador genera un 100% más de amenaza.",
+          "type": "major"
+        },
+        {
+          "id": 762,
+          "itemId": 45790,
+          "spellId": 63324,
+          "nameEs": "Glifo de Filotormenta",
+          "effectEs": "Reduce 15 s el tiempo de reutilización de Filotormenta.",
+          "type": "major"
+        },
+        {
+          "id": 502,
+          "itemId": 43425,
+          "spellId": 58375,
+          "nameEs": "Glifo de Bloqueo",
+          "effectEs": "Aumenta un 10% tu valor de bloqueo durante 10 s después de usar Embate con escudo.",
+          "type": "major"
+        },
+        {
+          "id": 490,
+          "itemId": 43412,
+          "spellId": 58369,
+          "nameEs": "Glifo de Sed de sangre",
+          "effectEs": "Aumenta un 100% la sanación que recibes de Sed de sangre.",
+          "type": "major"
+        },
+        {
+          "id": 492,
+          "itemId": 43414,
+          "spellId": 58366,
+          "nameEs": "Glifo de Rajar",
+          "effectEs": "Aumenta en 1 el número de objetivos que golpea Rajar.",
+          "type": "major"
+        },
+        {
+          "id": 493,
+          "itemId": 43415,
+          "spellId": 58388,
+          "nameEs": "Glifo de Devastar",
+          "effectEs": "Devastar aplica ahora dos acumulaciones de Hender armadura.",
+          "type": "major"
+        },
+        {
+          "id": 765,
+          "itemId": 45794,
+          "spellId": 63327,
+          "nameEs": "Glifo de Regeneración iracunda",
+          "effectEs": "Regeneración iracunda te sana un 10% adicional de tu salud durante su duración.",
+          "type": "major"
+        },
+        {
+          "id": 494,
+          "itemId": 43416,
+          "spellId": 58367,
+          "nameEs": "Glifo de Ejecutar",
+          "effectEs": "Ejecutar inflige daño como si tuvieras 10 puntos de ira adicionales.",
+          "type": "major"
+        },
+        {
+          "id": 495,
+          "itemId": 43417,
+          "spellId": 58372,
+          "nameEs": "Glifo de Seccionar",
+          "effectEs": "Seccionar tiene un 10% de probabilidad de inmovilizar al objetivo durante 5 s.",
+          "type": "major"
+        },
+        {
+          "id": 496,
+          "itemId": 43418,
+          "spellId": 58357,
+          "nameEs": "Glifo de Golpe heroico",
+          "effectEs": "Obtienes 10 puntos de ira al asestar un golpe crítico con Golpe heroico.",
+          "type": "major"
+        },
+        {
+          "id": 497,
+          "itemId": 43419,
+          "spellId": 58377,
+          "nameEs": "Glifo de Intervenir",
+          "effectEs": "Aumenta en 1 el número de ataques que interceptas por tu objetivo de Intervenir.",
+          "type": "major"
+        },
+        {
+          "id": 503,
+          "itemId": 43426,
+          "spellId": 58376,
+          "nameEs": "Glifo de Última carga",
+          "effectEs": "Reduce 1 min el tiempo de reutilización de Última carga.",
+          "type": "major"
+        },
+        {
+          "id": 489,
+          "itemId": 43421,
+          "spellId": 58368,
+          "nameEs": "Glifo de Golpe mortal",
+          "effectEs": "Aumenta un 10% el daño de Golpe mortal.",
+          "type": "major"
+        },
+        {
+          "id": 499,
+          "itemId": 43422,
+          "spellId": 58386,
+          "nameEs": "Glifo de Abrumar",
+          "effectEs": "Tus ataques parados activan Abrumar con un 100% de probabilidad.",
+          "type": "major"
+        },
+        {
+          "id": 491,
+          "itemId": 43413,
+          "spellId": 58355,
+          "nameEs": "Glifo de carga rápida",
+          "effectEs": "Reduce un 7% el tiempo de reutilización de Cargar.",
+          "type": "major"
+        },
+        {
+          "id": 500,
+          "itemId": 43423,
+          "spellId": 58385,
+          "nameEs": "Glifo de Desgarrar",
+          "effectEs": "Aumenta 6 s la duración de Desgarrar.",
+          "type": "major"
+        },
+        {
+          "id": 507,
+          "itemId": 43430,
+          "spellId": 58356,
+          "nameEs": "Glifo de poder resonante",
+          "effectEs": "Reduce en 5 puntos el coste de ira de Atronar.",
+          "type": "major"
+        },
+        {
+          "id": 501,
+          "itemId": 43424,
+          "spellId": 58364,
+          "nameEs": "Glifo de Revancha",
+          "effectEs": "Después de usar Revancha, tu siguiente Golpe heroico no cuesta ira.",
+          "type": "major"
+        },
+        {
+          "id": 767,
+          "itemId": 45797,
+          "spellId": 63329,
+          "nameEs": "Glifo de Muro de escudo",
+          "effectEs": "Reduce 2 min el tiempo de reutilización de Muro de escudo, pero ahora solo reduce el daño recibido un 40%.",
+          "type": "major"
+        },
+        {
+          "id": 763,
+          "itemId": 45792,
+          "spellId": 63325,
+          "nameEs": "Glifo de Ola de choque",
+          "effectEs": "Reduce 3 s el tiempo de reutilización de Ola de choque.",
+          "type": "major"
+        },
+        {
+          "id": 766,
+          "itemId": 45795,
+          "spellId": 63328,
+          "nameEs": "Glifo de Reflejo de hechizos",
+          "effectEs": "Reduce 1 s el tiempo de reutilización de Reflejo de hechizos.",
+          "type": "major"
+        },
+        {
+          "id": 504,
+          "itemId": 43427,
+          "spellId": 58387,
+          "nameEs": "Glifo de Hender armadura",
+          "effectEs": "Hender armadura afecta a un segundo objetivo cercano.",
+          "type": "major"
+        },
+        {
+          "id": 505,
+          "itemId": 43428,
+          "spellId": 58384,
+          "nameEs": "Glifo de Golpes de barrido",
+          "effectEs": "Reduce un 100% el coste de ira de Golpes de barrido.",
+          "type": "major"
+        },
+        {
+          "id": 506,
+          "itemId": 43429,
+          "spellId": 58353,
+          "nameEs": "Glifo de Provocar",
+          "effectEs": "Aumenta un 8% la probabilidad de que Provocar tenga éxito.",
+          "type": "major"
+        },
+        {
+          "id": 508,
+          "itemId": 43431,
+          "spellId": 58382,
+          "nameEs": "Glifo de Ataque de la victoria",
+          "effectEs": "Ataque de la victoria tiene un 30% más de probabilidad de golpe crítico.",
+          "type": "major"
+        },
+        {
+          "id": 764,
+          "itemId": 45793,
+          "spellId": 63326,
+          "nameEs": "Glifo de Vigilancia",
+          "effectEs": "Vigilancia transfiere un 5% adicional de la amenaza del objetivo hacia ti.",
+          "type": "major"
+        },
+        {
+          "id": 509,
+          "itemId": 43432,
+          "spellId": 58370,
+          "nameEs": "Glifo de Torbellino",
+          "effectEs": "Reduce 2 s el tiempo de reutilización de Torbellino.",
+          "type": "major"
+        }
+      ],
+      "minor": [
+        {
+          "id": 486,
+          "itemId": 43398,
+          "spellId": 58099,
+          "nameEs": "Glifo de Falsa arremetida",
+          "effectEs": "Aumenta un 25% el daño de Golpe provocador.",
+          "type": "minor"
+        },
+        {
+          "id": 483,
+          "itemId": 43395,
+          "spellId": 58095,
+          "nameEs": "Glifo de Batalla",
+          "effectEs": "Aumenta 2 min la duración de Grito de batalla.",
+          "type": "minor"
+        },
+        {
+          "id": 484,
+          "itemId": 43396,
+          "spellId": 58096,
+          "nameEs": "Glifo de Ira sangrienta",
+          "effectEs": "Reduce un 100% el coste de salud de Ira sangrienta.",
+          "type": "minor"
+        },
+        {
+          "id": 485,
+          "itemId": 43397,
+          "spellId": 58097,
+          "nameEs": "Glifo de Cargar",
+          "effectEs": "Aumenta 5 m el alcance de Cargar.",
+          "type": "minor"
+        },
+        {
+          "id": 851,
+          "itemId": 49084,
+          "spellId": 68164,
+          "nameEs": "Glifo de orden",
+          "effectEs": "Aumenta 2 min la duración de Grito de orden.",
+          "type": "minor"
+        },
+        {
+          "id": 488,
+          "itemId": 43400,
+          "spellId": 58104,
+          "nameEs": "Glifo de victoria duradera",
+          "effectEs": "Aumenta 5 s el tiempo durante el que puedes usar Ataque de la victoria.",
+          "type": "minor"
+        },
+        {
+          "id": 487,
+          "itemId": 43399,
+          "spellId": 58098,
+          "nameEs": "Glifo de Atronar",
+          "effectEs": "Aumenta 2 m el radio de Atronar.",
+          "type": "minor"
+        }
+      ]
+    },
+    "Paladin": {
+      "major": [],
+      "minor": []
+    },
+    "Hunter": {
+      "major": [],
+      "minor": []
+    },
+    "Rogue": {
+      "major": [],
+      "minor": []
+    },
+    "Priest": {
+      "major": [],
+      "minor": []
+    },
+    "Deathknight": {
+      "major": [],
+      "minor": []
+    },
+    "Shaman": {
+      "major": [],
+      "minor": []
+    },
+    "Mage": {
+      "major": [],
+      "minor": []
+    },
+    "Warlock": {
+      "major": [],
+      "minor": []
+    },
+    "Druid": {
+      "major": [],
+      "minor": []
+    }
+  }
+}
