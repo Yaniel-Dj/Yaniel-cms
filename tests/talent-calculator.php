@@ -153,6 +153,7 @@ $checks = [
         && str_contains($js, 'locked || !glyphCatalog || isBuildLocked()'),
     'javascript_allows_glyph_removal_and_persists_changes' => str_contains($js, 'data-glyph-remove')
         && str_contains($js, 'persistSpecs();') && str_contains($js, 'function chooseGlyph(id)'),
+    'glyph_picker_closes_with_escape_key' => str_contains($js, "event.key === 'Escape'") && str_contains($js, 'closeGlyphPicker();'),
     'css_styles_glyph_slots_and_responsive_picker' => str_contains($css, '.talent-glyph-slot')
         && str_contains($css, '.talent-glyph-picker-dialog') && str_contains($css, '.talent-glyph-options'),
     'css_styles_spec_switcher_and_locked_state' => str_contains($css, '.talent-spec-controls') && str_contains($css, '.talent-lock-button.is-locked'),
