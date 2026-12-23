@@ -15,6 +15,16 @@ $checks = [
         && str_contains((string)file_get_contents($root . '/index.php'), "'/admin/builds/guardar'"),
     'build_detail_has_glyphs_and_talent_order' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Glifos')
         && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Orden de talentos'),
+    'gm_build_manager_imports_glyphs_from_shared_calculator_url' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$payload['g']")
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'glyph_ids'")
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'normalizeGlyphSpec'),
+    'public_build_detail_renders_glyph_icon_name_and_effect' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), '$glyphEntries')
+        && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'effectEs')
+        && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'client-runes'),
+    'public_build_calculator_link_preserves_glyphs' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'calculatorToken')
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'g' => \$specs"),
+    'gm_build_manager_explains_automatic_glyph_import' => str_contains((string)file_get_contents($root . '/app/Views/talents/build-admin.php'), 'los glifos de la especialización activa'),
+
     'calculator_has_link_to_build_library' => str_contains((string)file_get_contents($root . '/app/Views/talents/index.php'), 'href="/talentos-populares"'),
     'filter_script_is_valid_local_javascript' => is_file($root . '/assets/js/talent-builds.js')
         && !preg_match('~https?://~i', (string)file_get_contents($root . '/assets/js/talent-builds.js')),
