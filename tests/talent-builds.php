@@ -15,7 +15,7 @@ $checks = [
         && str_contains((string)file_get_contents($root . '/index.php'), "'/admin/builds/guardar'"),
     'build_detail_has_glyphs_and_talent_order' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Glifos')
         && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Orden de talentos'),
-    'gm_build_import_rejects_non_335a_client_versions' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), '$sourceGameBuild !== \\'\\' && !str_starts_with($sourceGameBuild, \\'3.3.5\\')')
+    'gm_build_import_rejects_non_335a_client_versions' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$sourceGameBuild !== '' && !str_starts_with(\$sourceGameBuild, '3.3.5')")
         && str_contains((string)file_get_contents($root . '/app/Views/talents/build-admin.php'), 'Solo se importan builds WotLK 3.3.5a verificadas'),
     'gm_build_manager_imports_glyphs_from_shared_calculator_url' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$payload['g']")
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'glyph_ids'")
