@@ -2270,294 +2270,366 @@
     "Mage": {
       "major": [
         {
-          "id": 698,
-          "itemId": 45738,
-          "spellId": 63092,
+          "id": "698",
+          "itemId": "45738",
+          "spellId": "63092",
+          "propertyId": "698",
           "nameEs": "Glifo de Tromba Arcana",
           "effectEs": "Reduce un 20% el coste de maná de Tromba Arcana.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 651,
-          "itemId": 44955,
-          "spellId": 62210,
+          "id": "651",
+          "itemId": "44955",
+          "spellId": "62210",
+          "propertyId": "651",
           "nameEs": "Glifo de Explosión Arcana",
-          "effectEs": "Aumenta un 3% el daño de la bonificación de Explosión Arcana.",
-          "type": "major"
+          "effectEs": "Aumenta un 3% el daño adicional de tu beneficio de Explosión Arcana.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 311,
-          "itemId": 42734,
-          "spellId": 56360,
-          "nameEs": "Glifo de Deflagración Arcana",
-          "effectEs": "Reduce un 10% el coste de maná de Deflagración Arcana.",
-          "type": "major"
+          "id": "311",
+          "itemId": "42734",
+          "spellId": "56360",
+          "propertyId": "311",
+          "nameEs": "Glifo de Explosión Arcana",
+          "effectEs": "Reduce un 10% el coste de maná de Explosión Arcana.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 312,
-          "itemId": 42735,
-          "spellId": 56363,
+          "id": "312",
+          "itemId": "42735",
+          "spellId": "56363",
+          "propertyId": "312",
           "nameEs": "Glifo de Misiles Arcanos",
-          "effectEs": "Aumenta un 25% la bonificación de daño de golpe crítico de Misiles Arcanos.",
-          "type": "major"
+          "effectEs": "Aumenta un 25% el bonus de daño de golpe crítico de Misiles Arcanos.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 313,
-          "itemId": 42736,
-          "spellId": 56381,
+          "id": "313",
+          "itemId": "42736",
+          "spellId": "56381",
+          "propertyId": "313",
           "nameEs": "Glifo de Poder Arcano",
           "effectEs": "Aumenta 3 s la duración de Poder Arcano.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 314,
-          "itemId": 42737,
-          "spellId": 56365,
+          "id": "314",
+          "itemId": "42737",
+          "spellId": "56365",
+          "propertyId": "314",
           "nameEs": "Glifo de Traslación",
-          "effectEs": "Aumenta 5 m la distancia recorrida con Traslación.",
-          "type": "major"
+          "effectEs": "Aumenta 5 m la distancia recorrida con el hechizo Traslación.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 696,
-          "itemId": 45736,
-          "spellId": 63090,
+          "id": "696",
+          "itemId": "45736",
+          "spellId": "63090",
+          "propertyId": "696",
           "nameEs": "Glifo de Congelación profunda",
           "effectEs": "Aumenta 10 m el alcance de Congelación profunda.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 871,
-          "itemId": 50045,
-          "spellId": 70937,
+          "id": "871",
+          "itemId": "50045",
+          "spellId": "70937",
+          "propertyId": "871",
           "nameEs": "Glifo de Agua eterna",
-          "effectEs": "Invocar elemental de agua dura indefinidamente, pero tu elemental de agua ya no puede lanzar Congelar.",
-          "type": "major"
+          "effectEs": "Invocar elemental de agua ahora dura indefinidamente, pero tu elemental de agua ya no puede lanzar Congelar.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 315,
-          "itemId": 42738,
-          "spellId": 56380,
+          "id": "315",
+          "itemId": "42738",
+          "spellId": "56380",
+          "propertyId": "315",
           "nameEs": "Glifo de Evocación",
-          "effectEs": "Evocación también te restaura un 60% de salud durante su duración.",
-          "type": "major"
+          "effectEs": "Tu facultad Evocación también te restaura un 60% de salud durante su duración.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 317,
-          "itemId": 42740,
-          "spellId": 56369,
+          "id": "317",
+          "itemId": "42740",
+          "spellId": "56369",
+          "propertyId": "317",
           "nameEs": "Glifo de Explosión de Fuego",
           "effectEs": "Aumenta un 50% la probabilidad de golpe crítico de Explosión de Fuego cuando el objetivo está aturdido o incapacitado.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 316,
-          "itemId": 42739,
-          "spellId": 56368,
+          "id": "316",
+          "itemId": "42739",
+          "spellId": "56368",
+          "propertyId": "316",
           "nameEs": "Glifo de Bola de Fuego",
           "effectEs": "Reduce 0,15 s el tiempo de lanzamiento de Bola de Fuego, pero elimina su efecto de daño periódico.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 318,
-          "itemId": 42741,
-          "spellId": 56376,
+          "id": "318",
+          "itemId": "42741",
+          "spellId": "56376",
+          "propertyId": "318",
           "nameEs": "Glifo de Nova de Escarcha",
-          "effectEs": "Los objetivos de Nova de Escarcha pueden recibir un 20% más de daño antes de que el efecto se rompa automáticamente.",
-          "type": "major"
+          "effectEs": "Los objetivos de tu Nova de Escarcha pueden recibir un 20% más de daño antes de que el efecto se rompa automáticamente.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 319,
-          "itemId": 42742,
-          "spellId": 56370,
+          "id": "319",
+          "itemId": "42742",
+          "spellId": "56370",
+          "propertyId": "319",
           "nameEs": "Glifo de Descarga de Escarcha",
           "effectEs": "Aumenta un 5% el daño de Descarga de Escarcha, pero elimina su efecto de ralentización.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 591,
-          "itemId": 44684,
-          "spellId": 61205,
-          "nameEs": "Glifo de Pirofrío",
-          "effectEs": "Aumenta un 2% el daño inicial de Pirofrío y un 2% su probabilidad de golpe crítico.",
-          "type": "major"
+          "id": "591",
+          "itemId": "44684",
+          "spellId": "61205",
+          "propertyId": "591",
+          "nameEs": "Glifo de Fogonazo de Escarcha",
+          "effectEs": "Aumenta un 2% el daño inicial de Fogonazo de Escarcha y un 2% su probabilidad de golpe crítico.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 320,
-          "itemId": 42743,
-          "spellId": 56384,
+          "id": "320",
+          "itemId": "42743",
+          "spellId": "56384",
+          "propertyId": "320",
           "nameEs": "Glifo de Armadura de hielo",
-          "effectEs": "Armadura de hielo y Armadura de Escarcha otorgan un 50% adicional de armadura y resistencia.",
-          "type": "major"
+          "effectEs": "Tus hechizos Armadura de hielo y Armadura de escarcha otorgan un 50% adicional de armadura y resistencia.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 700,
-          "itemId": 45740,
-          "spellId": 63095,
+          "id": "700",
+          "itemId": "45740",
+          "spellId": "63095",
+          "propertyId": "700",
           "nameEs": "Glifo de Barrera de hielo",
-          "effectEs": "Aumenta un 30% el daño absorbido por Barrera de hielo.",
-          "type": "major"
+          "effectEs": "Aumenta un 30% la cantidad de daño absorbido por Barrera de hielo.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 321,
-          "itemId": 42744,
-          "spellId": 56372,
+          "id": "321",
+          "itemId": "42744",
+          "spellId": "56372",
+          "propertyId": "321",
           "nameEs": "Glifo de Bloque de hielo",
           "effectEs": "El tiempo de reutilización de Nova de Escarcha se reinicia cada vez que usas Bloque de hielo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 322,
-          "itemId": 42745,
-          "spellId": 56377,
+          "id": "322",
+          "itemId": "42745",
+          "spellId": "56377",
+          "propertyId": "322",
           "nameEs": "Glifo de Lanza de hielo",
-          "effectEs": "Lanza de hielo inflige cuatro veces más daño a objetivos congelados de nivel superior al tuyo, en lugar del triple.",
-          "type": "major"
+          "effectEs": "Lanza de hielo inflige cuatro veces más daño a objetivos congelados de nivel superior al tuyo, en lugar del triple habitual.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 323,
-          "itemId": 42746,
-          "spellId": 56374,
+          "id": "323",
+          "itemId": "42746",
+          "spellId": "56374",
+          "propertyId": "323",
           "nameEs": "Glifo de Venas heladas",
-          "effectEs": "Venas heladas también elimina todos los efectos que reducen la velocidad de movimiento o el tiempo de lanzamiento.",
-          "type": "major"
+          "effectEs": "Venas heladas también elimina todos los efectos que ralentizan el movimiento o el lanzamiento de hechizos.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 325,
-          "itemId": 42748,
-          "spellId": 56366,
+          "id": "325",
+          "itemId": "42748",
+          "spellId": "56366",
+          "propertyId": "325",
           "nameEs": "Glifo de Invisibilidad",
           "effectEs": "Aumenta 10 s la duración del efecto de Invisibilidad.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 697,
-          "itemId": 45737,
-          "spellId": 63091,
+          "id": "697",
+          "itemId": "45737",
+          "spellId": "63091",
+          "propertyId": "697",
           "nameEs": "Glifo de Bomba viva",
           "effectEs": "El daño periódico de Bomba viva ahora puede asestar golpes críticos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 326,
-          "itemId": 42749,
-          "spellId": 56383,
+          "id": "326",
+          "itemId": "42749",
+          "spellId": "56383",
+          "propertyId": "326",
           "nameEs": "Glifo de Armadura de mago",
           "effectEs": "Armadura de mago otorga un 20% adicional de regeneración de maná mientras lanzas hechizos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 327,
-          "itemId": 42750,
-          "spellId": 56367,
-          "nameEs": "Glifo de gema de maná",
+          "id": "327",
+          "itemId": "42750",
+          "spellId": "56367",
+          "propertyId": "327",
+          "nameEs": "Glifo de Gema de maná",
           "effectEs": "Aumenta un 40% el maná recibido al usar una gema de maná.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 699,
-          "itemId": 45739,
-          "spellId": 63093,
-          "nameEs": "Glifo de Imagen especular",
-          "effectEs": "Imagen especular crea ahora una cuarta copia.",
-          "type": "major"
+          "id": "699",
+          "itemId": "45739",
+          "spellId": "63093",
+          "propertyId": "699",
+          "nameEs": "Glifo de Imagen reflejada",
+          "effectEs": "Tu hechizo Imagen reflejada ahora crea una cuarta copia.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 328,
-          "itemId": 42751,
-          "spellId": 56382,
+          "id": "328",
+          "itemId": "42751",
+          "spellId": "56382",
+          "propertyId": "328",
           "nameEs": "Glifo de Armadura de arrabio",
-          "effectEs": "Armadura de arrabio te otorga un 20% adicional de tu Espíritu como índice de golpe crítico.",
-          "type": "major"
+          "effectEs": "Armadura de arrabio otorga un 20% adicional de tu Espíritu como índice de golpe crítico.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 329,
-          "itemId": 42752,
-          "spellId": 56375,
+          "id": "329",
+          "itemId": "42752",
+          "spellId": "56375",
+          "propertyId": "329",
           "nameEs": "Glifo de Polimorfia",
           "effectEs": "Polimorfia también elimina todos los efectos de daño periódico del objetivo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 330,
-          "itemId": 42753,
-          "spellId": 56364,
+          "id": "330",
+          "itemId": "42753",
+          "spellId": "56364",
+          "propertyId": "330",
           "nameEs": "Glifo de Quitar maldición",
           "effectEs": "Quitar maldición también vuelve al objetivo inmune a todas las maldiciones durante 4 s.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 324,
-          "itemId": 42747,
-          "spellId": 56371,
+          "id": "324",
+          "itemId": "42747",
+          "spellId": "56371",
+          "propertyId": "324",
           "nameEs": "Glifo de Agostar",
           "effectEs": "Aumenta un 20% el daño de Agostar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 331,
-          "itemId": 42754,
-          "spellId": 56373,
+          "id": "331",
+          "itemId": "42754",
+          "spellId": "56373",
+          "propertyId": "331",
           "nameEs": "Glifo de Elemental de agua",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Invocar elemental de agua.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
         {
-          "id": 445,
-          "itemId": 43339,
-          "spellId": 57924,
+          "id": "445",
+          "itemId": "43339",
+          "spellId": "57924",
+          "propertyId": "445",
           "nameEs": "Glifo de Intelecto Arcano",
           "effectEs": "Reduce un 50% el coste de maná de Intelecto Arcano y Luminosidad Arcana.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 611,
-          "itemId": 44920,
-          "spellId": 62126,
+          "id": "611",
+          "itemId": "44920",
+          "spellId": "62126",
+          "propertyId": "611",
           "nameEs": "Glifo de Ola explosiva",
-          "effectEs": "Reduce un 15% el coste de maná de Ola explosiva, pero elimina el efecto de retroceso.",
-          "type": "minor"
+          "effectEs": "Reduce un 15% el coste de maná de Ola explosiva, pero ya no repele a los enemigos.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 446,
-          "itemId": 43357,
-          "spellId": 57926,
-          "nameEs": "Glifo de Resguardo contra el Fuego",
-          "effectEs": "Aumenta un 5% la probabilidad de reflejar hechizos de Fuego mientras Resguardo contra el Fuego está activo.",
-          "type": "minor"
+          "id": "446",
+          "itemId": "43357",
+          "spellId": "57926",
+          "propertyId": "446",
+          "nameEs": "Glifo de Resguardo contra el fuego",
+          "effectEs": "Tienes un 5% adicional de probabilidad de reflejar hechizos de Fuego mientras Resguardo contra el fuego está activo.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 448,
-          "itemId": 43359,
-          "spellId": 57928,
-          "nameEs": "Glifo de Armadura de Escarcha",
-          "effectEs": "Aumenta 30 min la duración de Armadura de Escarcha y Armadura de hielo.",
-          "type": "minor"
+          "id": "448",
+          "itemId": "43359",
+          "spellId": "57928",
+          "propertyId": "448",
+          "nameEs": "Glifo de Armadura de escarcha",
+          "effectEs": "Aumenta 30 min la duración de Armadura de escarcha y Armadura de hielo.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 447,
-          "itemId": 43360,
-          "spellId": 57927,
+          "id": "447",
+          "itemId": "43360",
+          "spellId": "57927",
+          "propertyId": "447",
           "nameEs": "Glifo de Resguardo contra la Escarcha",
-          "effectEs": "Aumenta un 5% la probabilidad de reflejar hechizos de Escarcha mientras Resguardo contra la Escarcha está activo.",
-          "type": "minor"
+          "effectEs": "Tienes un 5% adicional de probabilidad de reflejar hechizos de Escarcha mientras Resguardo contra la Escarcha está activo.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 451,
-          "itemId": 43364,
-          "spellId": 57925,
+          "id": "451",
+          "itemId": "43364",
+          "spellId": "57925",
+          "propertyId": "451",
           "nameEs": "Glifo de Caída lenta",
-          "effectEs": "Caída lenta ya no requiere un componente.",
-          "type": "minor"
+          "effectEs": "Tu hechizo Caída lenta ya no requiere un componente.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 450,
-          "itemId": 43361,
-          "spellId": 52648,
+          "id": "450",
+          "itemId": "43361",
+          "spellId": "52648",
+          "propertyId": "450",
           "nameEs": "Glifo del pingüino",
-          "effectEs": "Polimorfia: oveja transforma al objetivo en un pingüino.",
-          "type": "minor"
+          "effectEs": "Tu hechizo Polimorfia: oveja transforma al objetivo en un pingüino.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     },
