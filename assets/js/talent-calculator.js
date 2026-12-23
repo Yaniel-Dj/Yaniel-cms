@@ -98,7 +98,7 @@
         const requiredLevel = levels[type][index];
         const locked = Number(level.value) < requiredLevel;
         if (glyph) count += 1;
-        const icon = '<img src="' + esc(glyph && glyph.icon ? glyph.icon : defaultGlyphIcon) + '" alt="">';
+        const icon = glyph ? '<img src="' + esc(glyph.icon || defaultGlyphIcon) + '" alt="">' : '<span class="talent-glyph-placeholder">✦</span>';
         const label = glyph ? esc(glyph.nameEs) : (locked ? 'Ranura bloqueada' : 'Elegir glifo');
         const detail = glyph ? esc(glyph.effectEs) : (locked ? 'Disponible al nivel ' + requiredLevel : 'Disponible · Nivel ' + requiredLevel);
         return '<article class="talent-glyph-slot' + (locked ? ' is-locked' : '') + (glyph ? ' has-glyph' : '') + '">'
