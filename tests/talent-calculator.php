@@ -90,6 +90,11 @@ $checks = [
         && str_contains($js, 'major: [null, null, null], minor: [null, null, null]'),
     'javascript_validates_glyph_type_ids_and_local_icons' => str_contains($js, 'glyph.type !== type')
         && str_contains($js, 'seen.has(id)') && str_contains($js, "glyph.icon.startsWith('/assets/')"),
+    'generic_glyph_icon_fallback_is_local_and_available' => is_file($root . '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg')
+        && str_contains($js, 'defaultGlyphIcon = \'/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg\''),
+    'javascript_allows_missing_individual_icons_without_remote_dependencies' => str_contains($js, 'glyph.icon || defaultGlyphIcon')
+        && str_contains($js, 'glyph.icon && (typeof glyph.icon'),
+
     'javascript_sanitizes_glyphs_for_each_class_after_catalog_load' => str_contains($js, 'Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey))'),
     'javascript_respects_level_unlocks_and_build_lock_for_glyph_slots' => str_contains($js, 'const levels = { major: [15, 30, 80], minor: [15, 50, 70] }')
         && str_contains($js, 'locked || !glyphCatalog || isBuildLocked()'),
