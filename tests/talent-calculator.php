@@ -83,12 +83,14 @@ $checks = [
             foreach (['major', 'minor'] as $type) {
                 foreach ($groups[$type] as $glyph) {
                     if (!is_array($glyph) || empty($glyph['nameEs']) || empty($glyph['effectEs']) || ($glyph['type'] ?? '') !== $type
-                        || !isset($glyph['id'], $glyph['itemId'], $glyph['spellId'])) return false;
+                        || !isset($glyph['id'], $glyph['itemId'], $glyph['spellId'], $glyph['propertyId'], $glyph['iconId'])
+                        || (string) $glyph['propertyId'] !== (string) $glyph['id'] || !is_numeric($glyph['iconId'])) return false;
                     $id = (string) $glyph['id'];
                     $item = (string) $glyph['itemId'];
                     if (isset($seenIds[$id]) || isset($seenItems[$item])) return false;
                     $seenIds[$id] = $seenItems[$item] = true;
-                    if (!empty($glyph['icon']) && (!is_string($glyph['icon']) || !str_starts_with($glyph['icon'], '/assets/'))) return false;
+                    if (empty($glyph['icon']) || !is_string($glyph['icon']) || !str_starts_with($glyph['icon'], '/assets/')
+                        || !is_file($root . $glyph['icon'])) return false;
                     $total++;
                     $type === 'major' ? $major++ : $minor++;
                 }
