@@ -1,4 +1,4 @@
-<?php use Yaniel\\Core\\Http; ?>
+<?php use Yaniel\Core\Http; ?>
 <section class="page-heading zones-heading">
   <div class="eyebrow">CENTRO DE GUÍAS · WOTLK 3.3.5a</div>
   <h1>Dónde subir de nivel</h1>
