@@ -4,9 +4,9 @@
     "Warrior": {
       "major": [
         {
-          "id": 498,
-          "itemId": 43420,
-          "spellId": 58365,
+          "id": "498",
+          "itemId": "43420",
+          "spellId": "58365",
           "nameEs": "Glifo de insultos barbáricos",
           "effectEs": "Tu Golpe provocador genera un 100% más de amenaza.",
           "type": "major",
@@ -15,9 +15,9 @@
           "iconId": 3127
         },
         {
-          "id": 762,
-          "itemId": 45790,
-          "spellId": 63324,
+          "id": "762",
+          "itemId": "45790",
+          "spellId": "63324",
           "nameEs": "Glifo de Filotormenta",
           "effectEs": "Reduce 15 s el tiempo de reutilización de Filotormenta.",
           "type": "major",
@@ -26,9 +26,9 @@
           "iconId": 3119
         },
         {
-          "id": 502,
-          "itemId": 43425,
-          "spellId": 58375,
+          "id": "502",
+          "itemId": "43425",
+          "spellId": "58375",
           "nameEs": "Glifo de Bloqueo",
           "effectEs": "Aumenta un 10% tu valor de bloqueo durante 10 s después de usar Embate con escudo.",
           "type": "major",
@@ -37,9 +37,9 @@
           "iconId": 3121
         },
         {
-          "id": 490,
-          "itemId": 43412,
-          "spellId": 58369,
+          "id": "490",
+          "itemId": "43412",
+          "spellId": "58369",
           "nameEs": "Glifo de Sed de sangre",
           "effectEs": "Aumenta un 100% la sanación que recibes de Sed de sangre.",
           "type": "major",
@@ -48,9 +48,9 @@
           "iconId": 3114
         },
         {
-          "id": 492,
-          "itemId": 43414,
-          "spellId": 58366,
+          "id": "492",
+          "itemId": "43414",
+          "spellId": "58366",
           "nameEs": "Glifo de Rajar",
           "effectEs": "Aumenta en 1 el número de objetivos que golpea Rajar.",
           "type": "major",
@@ -59,9 +59,9 @@
           "iconId": 3112
         },
         {
-          "id": 493,
-          "itemId": 43415,
-          "spellId": 58388,
+          "id": "493",
+          "itemId": "43415",
+          "spellId": "58388",
           "nameEs": "Glifo de Devastar",
           "effectEs": "Devastar aplica ahora dos acumulaciones de Hender armadura.",
           "type": "major",
@@ -70,9 +70,9 @@
           "iconId": 3124
         },
         {
-          "id": 765,
-          "itemId": 45794,
-          "spellId": 63327,
+          "id": "765",
+          "itemId": "45794",
+          "spellId": "63327",
           "nameEs": "Glifo de Regeneración iracunda",
           "effectEs": "Regeneración iracunda te sana un 10% adicional de tu salud durante su duración.",
           "type": "major",
@@ -81,9 +81,9 @@
           "iconId": 3121
         },
         {
-          "id": 494,
-          "itemId": 43416,
-          "spellId": 58367,
+          "id": "494",
+          "itemId": "43416",
+          "spellId": "58367",
           "nameEs": "Glifo de Ejecutar",
           "effectEs": "Ejecutar inflige daño como si tuvieras 10 puntos de ira adicionales.",
           "type": "major",
@@ -92,9 +92,9 @@
           "iconId": 3117
         },
         {
-          "id": 495,
-          "itemId": 43417,
-          "spellId": 58372,
+          "id": "495",
+          "itemId": "43417",
+          "spellId": "58372",
           "nameEs": "Glifo de Seccionar",
           "effectEs": "Seccionar tiene un 10% de probabilidad de inmovilizar al objetivo durante 5 s.",
           "type": "major",
@@ -103,9 +103,9 @@
           "iconId": 3115
         },
         {
-          "id": 496,
-          "itemId": 43418,
-          "spellId": 58357,
+          "id": "496",
+          "itemId": "43418",
+          "spellId": "58357",
           "nameEs": "Glifo de Golpe heroico",
           "effectEs": "Obtienes 10 puntos de ira al asestar un golpe crítico con Golpe heroico.",
           "type": "major",
@@ -114,9 +114,9 @@
           "iconId": 3126
         },
         {
-          "id": 497,
-          "itemId": 43419,
-          "spellId": 58377,
+          "id": "497",
+          "itemId": "43419",
+          "spellId": "58377",
           "nameEs": "Glifo de Intervenir",
           "effectEs": "Aumenta en 1 el número de ataques que interceptas por tu objetivo de Intervenir.",
           "type": "major",
@@ -125,9 +125,9 @@
           "iconId": 3312
         },
         {
-          "id": 503,
-          "itemId": 43426,
-          "spellId": 58376,
+          "id": "503",
+          "itemId": "43426",
+          "spellId": "58376",
           "nameEs": "Glifo de Última carga",
           "effectEs": "Reduce 1 min el tiempo de reutilización de Última carga.",
           "type": "major",
@@ -136,9 +136,9 @@
           "iconId": 3098
         },
         {
-          "id": 489,
-          "itemId": 43421,
-          "spellId": 58368,
+          "id": "489",
+          "itemId": "43421",
+          "spellId": "58368",
           "nameEs": "Glifo de Golpe mortal",
           "effectEs": "Aumenta un 10% el daño de Golpe mortal.",
           "type": "major",
@@ -147,9 +147,9 @@
           "iconId": 3118
         },
         {
-          "id": 499,
-          "itemId": 43422,
-          "spellId": 58386,
+          "id": "499",
+          "itemId": "43422",
+          "spellId": "58386",
           "nameEs": "Glifo de Abrumar",
           "effectEs": "Tus ataques parados activan Abrumar con un 100% de probabilidad.",
           "type": "major",
@@ -158,9 +158,9 @@
           "iconId": 3110
         },
         {
-          "id": 491,
-          "itemId": 43413,
-          "spellId": 58355,
+          "id": "491",
+          "itemId": "43413",
+          "spellId": "58355",
           "nameEs": "Glifo de carga rápida",
           "effectEs": "Reduce un 7% el tiempo de reutilización de Cargar.",
           "type": "major",
@@ -169,9 +169,9 @@
           "iconId": 3125
         },
         {
-          "id": 500,
-          "itemId": 43423,
-          "spellId": 58385,
+          "id": "500",
+          "itemId": "43423",
+          "spellId": "58385",
           "nameEs": "Glifo de Desgarrar",
           "effectEs": "Aumenta 6 s la duración de Desgarrar.",
           "type": "major",
@@ -180,9 +180,9 @@
           "iconId": 3113
         },
         {
-          "id": 507,
-          "itemId": 43430,
-          "spellId": 58356,
+          "id": "507",
+          "itemId": "43430",
+          "spellId": "58356",
           "nameEs": "Glifo de poder resonante",
           "effectEs": "Reduce en 5 puntos el coste de ira de Atronar.",
           "type": "major",
@@ -191,9 +191,9 @@
           "iconId": 3120
         },
         {
-          "id": 501,
-          "itemId": 43424,
-          "spellId": 58364,
+          "id": "501",
+          "itemId": "43424",
+          "spellId": "58364",
           "nameEs": "Glifo de Revancha",
           "effectEs": "Después de usar Revancha, tu siguiente Golpe heroico no cuesta ira.",
           "type": "major",
@@ -202,9 +202,9 @@
           "iconId": 3122
         },
         {
-          "id": 767,
-          "itemId": 45797,
-          "spellId": 63329,
+          "id": "767",
+          "itemId": "45797",
+          "spellId": "63329",
           "nameEs": "Glifo de Muro de escudo",
           "effectEs": "Reduce 2 min el tiempo de reutilización de Muro de escudo, pero ahora solo reduce el daño recibido un 40%.",
           "type": "major",
@@ -213,9 +213,9 @@
           "iconId": 3124
         },
         {
-          "id": 763,
-          "itemId": 45792,
-          "spellId": 63325,
+          "id": "763",
+          "itemId": "45792",
+          "spellId": "63325",
           "nameEs": "Glifo de Ola de choque",
           "effectEs": "Reduce 3 s el tiempo de reutilización de Ola de choque.",
           "type": "major",
@@ -224,9 +224,9 @@
           "iconId": 3120
         },
         {
-          "id": 766,
-          "itemId": 45795,
-          "spellId": 63328,
+          "id": "766",
+          "itemId": "45795",
+          "spellId": "63328",
           "nameEs": "Glifo de Reflejo de hechizos",
           "effectEs": "Reduce 1 s el tiempo de reutilización de Reflejo de hechizos.",
           "type": "major",
@@ -235,9 +235,9 @@
           "iconId": 3123
         },
         {
-          "id": 504,
-          "itemId": 43427,
-          "spellId": 58387,
+          "id": "504",
+          "itemId": "43427",
+          "spellId": "58387",
           "nameEs": "Glifo de Hender armadura",
           "effectEs": "Hender armadura afecta a un segundo objetivo cercano.",
           "type": "major",
@@ -246,9 +246,9 @@
           "iconId": 3119
         },
         {
-          "id": 505,
-          "itemId": 43428,
-          "spellId": 58384,
+          "id": "505",
+          "itemId": "43428",
+          "spellId": "58384",
           "nameEs": "Glifo de Golpes de barrido",
           "effectEs": "Reduce un 100% el coste de ira de Golpes de barrido.",
           "type": "major",
@@ -257,9 +257,9 @@
           "iconId": 3129
         },
         {
-          "id": 506,
-          "itemId": 43429,
-          "spellId": 58353,
+          "id": "506",
+          "itemId": "43429",
+          "spellId": "58353",
           "nameEs": "Glifo de Provocar",
           "effectEs": "Aumenta un 8% la probabilidad de que Provocar tenga éxito.",
           "type": "major",
@@ -268,9 +268,9 @@
           "iconId": 3116
         },
         {
-          "id": 508,
-          "itemId": 43431,
-          "spellId": 58382,
+          "id": "508",
+          "itemId": "43431",
+          "spellId": "58382",
           "nameEs": "Glifo de Ataque de la victoria",
           "effectEs": "Ataque de la victoria tiene un 30% más de probabilidad de golpe crítico.",
           "type": "major",
@@ -279,9 +279,9 @@
           "iconId": 3123
         },
         {
-          "id": 764,
-          "itemId": 45793,
-          "spellId": 63326,
+          "id": "764",
+          "itemId": "45793",
+          "spellId": "63326",
           "nameEs": "Glifo de Vigilancia",
           "effectEs": "Vigilancia transfiere un 5% adicional de la amenaza del objetivo hacia ti.",
           "type": "major",
@@ -290,9 +290,9 @@
           "iconId": 3122
         },
         {
-          "id": 509,
-          "itemId": 43432,
-          "spellId": 58370,
+          "id": "509",
+          "itemId": "43432",
+          "spellId": "58370",
           "nameEs": "Glifo de Torbellino",
           "effectEs": "Reduce 2 s el tiempo de reutilización de Torbellino.",
           "type": "major",
@@ -303,9 +303,9 @@
       ],
       "minor": [
         {
-          "id": 486,
-          "itemId": 43398,
-          "spellId": 58099,
+          "id": "486",
+          "itemId": "43398",
+          "spellId": "58099",
           "nameEs": "Glifo de Falsa arremetida",
           "effectEs": "Aumenta un 25% el daño de Golpe provocador.",
           "type": "minor",
@@ -314,9 +314,9 @@
           "iconId": 3126
         },
         {
-          "id": 483,
-          "itemId": 43395,
-          "spellId": 58095,
+          "id": "483",
+          "itemId": "43395",
+          "spellId": "58095",
           "nameEs": "Glifo de Batalla",
           "effectEs": "Aumenta 2 min la duración de Grito de batalla.",
           "type": "minor",
@@ -325,9 +325,9 @@
           "iconId": 3110
         },
         {
-          "id": 484,
-          "itemId": 43396,
-          "spellId": 58096,
+          "id": "484",
+          "itemId": "43396",
+          "spellId": "58096",
           "nameEs": "Glifo de Ira sangrienta",
           "effectEs": "Reduce un 100% el coste de salud de Ira sangrienta.",
           "type": "minor",
@@ -336,9 +336,9 @@
           "iconId": 3124
         },
         {
-          "id": 485,
-          "itemId": 43397,
-          "spellId": 58097,
+          "id": "485",
+          "itemId": "43397",
+          "spellId": "58097",
           "nameEs": "Glifo de Cargar",
           "effectEs": "Aumenta 5 m el alcance de Cargar.",
           "type": "minor",
@@ -347,9 +347,9 @@
           "iconId": 3125
         },
         {
-          "id": 851,
-          "itemId": 49084,
-          "spellId": 68164,
+          "id": "851",
+          "itemId": "49084",
+          "spellId": "68164",
           "nameEs": "Glifo de orden",
           "effectEs": "Aumenta 2 min la duración de Grito de orden.",
           "type": "minor",
@@ -358,9 +358,9 @@
           "iconId": 3118
         },
         {
-          "id": 488,
-          "itemId": 43400,
-          "spellId": 58104,
+          "id": "488",
+          "itemId": "43400",
+          "spellId": "58104",
           "nameEs": "Glifo de victoria duradera",
           "effectEs": "Aumenta 5 s el tiempo durante el que puedes usar Ataque de la victoria.",
           "type": "minor",
@@ -369,9 +369,9 @@
           "iconId": 3117
         },
         {
-          "id": 487,
-          "itemId": 43399,
-          "spellId": 58098,
+          "id": "487",
+          "itemId": "43399",
+          "spellId": "58098",
           "nameEs": "Glifo de Atronar",
           "effectEs": "Aumenta 2 m el radio de Atronar.",
           "type": "minor",
@@ -384,9 +384,9 @@
     "Paladin": {
       "major": [
         {
-          "id": 191,
-          "itemId": 41101,
-          "spellId": 54930,
+          "id": "191",
+          "itemId": "41101",
+          "spellId": "54930",
           "nameEs": "Glifo de Escudo de vengador",
           "effectEs": "El Escudo de vengador golpea a 2 objetivos menos, pero inflige un 100% más de daño.",
           "type": "major",
@@ -395,9 +395,9 @@
           "iconId": 3125
         },
         {
-          "id": 197,
-          "itemId": 41107,
-          "spellId": 54938,
+          "id": "197",
+          "itemId": "41107",
+          "spellId": "54938",
           "nameEs": "Glifo de Cólera vengativa",
           "effectEs": "Reduce un 50% el tiempo de reutilización de Martillo de cólera mientras Cólera vengativa está activa.",
           "type": "major",
@@ -406,9 +406,9 @@
           "iconId": 3113
         },
         {
-          "id": 701,
-          "itemId": 45741,
-          "spellId": 63218,
+          "id": "701",
+          "itemId": "45741",
+          "spellId": "63218",
           "nameEs": "Glifo de Señal de la Luz",
           "effectEs": "Aumenta 30 s la duración de Señal de la Luz.",
           "type": "major",
@@ -417,9 +417,9 @@
           "iconId": 3127
         },
         {
-          "id": 194,
-          "itemId": 41104,
-          "spellId": 54935,
+          "id": "194",
+          "itemId": "41104",
+          "spellId": "54935",
           "nameEs": "Glifo de Limpiar",
           "effectEs": "Reduce un 20% el coste de maná de Limpiar y Purificar.",
           "type": "major",
@@ -428,9 +428,9 @@
           "iconId": 3126
         },
         {
-          "id": 189,
-          "itemId": 41099,
-          "spellId": 54928,
+          "id": "189",
+          "itemId": "41099",
+          "spellId": "54928",
           "nameEs": "Glifo de Consagración",
           "effectEs": "Aumenta 2 s la duración y el tiempo de reutilización de Consagración.",
           "type": "major",
@@ -439,9 +439,9 @@
           "iconId": 3119
         },
         {
-          "id": 188,
-          "itemId": 41098,
-          "spellId": 54927,
+          "id": "188",
+          "itemId": "41098",
+          "spellId": "54927",
           "nameEs": "Glifo de Golpe de cruzado",
           "effectEs": "Reduce un 20% el coste de maná de Golpe de cruzado.",
           "type": "major",
@@ -450,9 +450,9 @@
           "iconId": 3110
         },
         {
-          "id": 705,
-          "itemId": 45745,
-          "spellId": 63223,
+          "id": "705",
+          "itemId": "45745",
+          "spellId": "63223",
           "nameEs": "Glifo de Súplica divina",
           "effectEs": "Mientras Súplica divina está activa, recibes un 3% menos de daño de todas las fuentes.",
           "type": "major",
@@ -461,9 +461,9 @@
           "iconId": 3110
         },
         {
-          "id": 703,
-          "itemId": 45743,
-          "spellId": 63220,
+          "id": "703",
+          "itemId": "45743",
+          "spellId": "63220",
           "nameEs": "Glifo de Tormenta divina",
           "effectEs": "Tormenta divina sana un 15% adicional del daño que inflige.",
           "type": "major",
@@ -472,9 +472,9 @@
           "iconId": 3312
         },
         {
-          "id": 198,
-          "itemId": 41108,
-          "spellId": 54939,
+          "id": "198",
+          "itemId": "41108",
+          "spellId": "54939",
           "nameEs": "Glifo de divinidad",
           "effectEs": "Imposición de manos otorga el doble de maná habitual y también te otorga a ti la misma cantidad que recibe el objetivo.",
           "type": "major",
@@ -483,9 +483,9 @@
           "iconId": 3114
         },
         {
-          "id": 193,
-          "itemId": 41103,
-          "spellId": 54934,
+          "id": "193",
+          "itemId": "41103",
+          "spellId": "54934",
           "nameEs": "Glifo de Exorcismo",
           "effectEs": "Aumenta un 20% el daño de Exorcismo.",
           "type": "major",
@@ -494,9 +494,9 @@
           "iconId": 3122
         },
         {
-          "id": 195,
-          "itemId": 41105,
-          "spellId": 54936,
+          "id": "195",
+          "itemId": "41105",
+          "spellId": "54936",
           "nameEs": "Glifo de Destello de Luz",
           "effectEs": "Destello de Luz tiene un 5% adicional de probabilidad de golpe crítico.",
           "type": "major",
@@ -505,9 +505,9 @@
           "iconId": 3127
         },
         {
-          "id": 185,
-          "itemId": 41095,
-          "spellId": 54923,
+          "id": "185",
+          "itemId": "41095",
+          "spellId": "54923",
           "nameEs": "Glifo de Martillo de justicia",
           "effectEs": "Aumenta 5 m el alcance de Martillo de justicia.",
           "type": "major",
@@ -516,9 +516,9 @@
           "iconId": 3112
         },
         {
-          "id": 702,
-          "itemId": 45742,
-          "spellId": 63219,
+          "id": "702",
+          "itemId": "45742",
+          "spellId": "63219",
           "nameEs": "Glifo de Martillo del honrado",
           "effectEs": "Martillo del honrado golpea a 1 objetivo adicional.",
           "type": "major",
@@ -527,9 +527,9 @@
           "iconId": 3128
         },
         {
-          "id": 187,
-          "itemId": 41097,
-          "spellId": 54926,
+          "id": "187",
+          "itemId": "41097",
+          "spellId": "54926",
           "nameEs": "Glifo de Martillo de cólera",
           "effectEs": "Reduce un 100% el coste de maná de Martillo de cólera.",
           "type": "major",
@@ -538,9 +538,9 @@
           "iconId": 3117
         },
         {
-          "id": 196,
-          "itemId": 41106,
-          "spellId": 54937,
+          "id": "196",
+          "itemId": "41106",
+          "spellId": "54937",
           "nameEs": "Glifo de Luz Sagrada",
           "effectEs": "Luz Sagrada sana un 10% de su cantidad a un máximo de 5 aliados en un radio de 8 m del objetivo inicial.",
           "type": "major",
@@ -549,9 +549,9 @@
           "iconId": 3129
         },
         {
-          "id": 706,
-          "itemId": 45746,
-          "spellId": 63224,
+          "id": "706",
+          "itemId": "45746",
+          "spellId": "63224",
           "nameEs": "Glifo de Choque Sagrado",
           "effectEs": "Reduce 1 s el tiempo de reutilización de Choque Sagrado.",
           "type": "major",
@@ -560,9 +560,9 @@
           "iconId": 3112
         },
         {
-          "id": 559,
-          "itemId": 43867,
-          "spellId": 56420,
+          "id": "559",
+          "itemId": "43867",
+          "spellId": "56420",
           "nameEs": "Glifo de Cólera Sagrada",
           "effectEs": "Reduce 15 s el tiempo de reutilización de Cólera Sagrada.",
           "type": "major",
@@ -571,9 +571,9 @@
           "iconId": 3098
         },
         {
-          "id": 183,
-          "itemId": 41092,
-          "spellId": 54922,
+          "id": "183",
+          "itemId": "41092",
+          "spellId": "54922",
           "nameEs": "Glifo de Sentencia",
           "effectEs": "Aumenta un 10% el daño de tus Sentencias.",
           "type": "major",
@@ -582,9 +582,9 @@
           "iconId": 3128
         },
         {
-          "id": 190,
-          "itemId": 41100,
-          "spellId": 54929,
+          "id": "190",
+          "itemId": "41100",
+          "spellId": "54929",
           "nameEs": "Glifo de Defensa recta",
           "effectEs": "Aumenta un 8% la probabilidad de que Defensa recta y Mano de expiación funcionen correctamente contra cada objetivo.",
           "type": "major",
@@ -593,9 +593,9 @@
           "iconId": 3118
         },
         {
-          "id": 707,
-          "itemId": 45747,
-          "spellId": 63225,
+          "id": "707",
+          "itemId": "45747",
+          "spellId": "63225",
           "nameEs": "Glifo de Salvación",
           "effectEs": "Cuando lanzas Mano de salvación sobre ti mismo, también reduces el daño recibido un 20%.",
           "type": "major",
@@ -604,9 +604,9 @@
           "iconId": 3098
         },
         {
-          "id": 184,
-          "itemId": 41094,
-          "spellId": 54925,
+          "id": "184",
+          "itemId": "41094",
+          "spellId": "54925",
           "nameEs": "Glifo de Sello de orden",
           "effectEs": "Obtienes un 8% de tu maná base cada vez que usas una Sentencia con Sello de orden activo.",
           "type": "major",
@@ -615,9 +615,9 @@
           "iconId": 3121
         },
         {
-          "id": 200,
-          "itemId": 41110,
-          "spellId": 54943,
+          "id": "200",
+          "itemId": "41110",
+          "spellId": "54943",
           "nameEs": "Glifo de Sello de Luz",
           "effectEs": "Mientras Sello de Luz está activo, aumenta un 5% el efecto de tus hechizos de sanación.",
           "type": "major",
@@ -626,9 +626,9 @@
           "iconId": 3123
         },
         {
-          "id": 560,
-          "itemId": 43868,
-          "spellId": 56414,
+          "id": "560",
+          "itemId": "43868",
+          "spellId": "56414",
           "nameEs": "Glifo de Sello de rectitud",
           "effectEs": "Aumenta un 10% el daño infligido por Sello de rectitud.",
           "type": "major",
@@ -637,9 +637,9 @@
           "iconId": 3120
         },
         {
-          "id": 561,
-          "itemId": 43869,
-          "spellId": 56416,
+          "id": "561",
+          "itemId": "43869",
+          "spellId": "56416",
           "nameEs": "Glifo de Sello de venganza",
           "effectEs": "Sello de venganza o Sello de corrupción también te otorgan 10 puntos de pericia mientras están activos.",
           "type": "major",
@@ -648,9 +648,9 @@
           "iconId": 3116
         },
         {
-          "id": 199,
-          "itemId": 41109,
-          "spellId": 54940,
+          "id": "199",
+          "itemId": "41109",
+          "spellId": "54940",
           "nameEs": "Glifo de Sello de sabiduría",
           "effectEs": "Mientras Sello de sabiduría está activo, reduce un 5% el coste de tus hechizos de sanación.",
           "type": "major",
@@ -659,9 +659,9 @@
           "iconId": 3124
         },
         {
-          "id": 704,
-          "itemId": 45744,
-          "spellId": 63222,
+          "id": "704",
+          "itemId": "45744",
+          "spellId": "63222",
           "nameEs": "Glifo de Escudo de rectitud",
           "effectEs": "Reduce un 80% el coste de maná de Escudo de rectitud.",
           "type": "major",
@@ -670,9 +670,9 @@
           "iconId": 3129
         },
         {
-          "id": 186,
-          "itemId": 41096,
-          "spellId": 54924,
+          "id": "186",
+          "itemId": "41096",
+          "spellId": "54924",
           "nameEs": "Glifo de Armonización espiritual",
           "effectEs": "Aumenta un 2% adicional el maná obtenido mediante Armonización espiritual.",
           "type": "major",
@@ -681,9 +681,9 @@
           "iconId": 3115
         },
         {
-          "id": 192,
-          "itemId": 41102,
-          "spellId": 54931,
+          "id": "192",
+          "itemId": "41102",
+          "spellId": "54931",
           "nameEs": "Glifo de Ahuyentar el mal",
           "effectEs": "Reduce un 100% el tiempo de lanzamiento de Ahuyentar el mal, pero aumenta su tiempo de reutilización 8 s.",
           "type": "major",
@@ -694,9 +694,9 @@
       ],
       "minor": [
         {
-          "id": 452,
-          "itemId": 43365,
-          "spellId": 57937,
+          "id": "452",
+          "itemId": "43365",
+          "spellId": "57937",
           "nameEs": "Glifo de Bendición de reyes",
           "effectEs": "Reduce un 50% el coste de maná de Bendición de reyes y Gran bendición de reyes.",
           "type": "minor",
@@ -705,9 +705,9 @@
           "iconId": 3124
         },
         {
-          "id": 453,
-          "itemId": 43340,
-          "spellId": 57958,
+          "id": "453",
+          "itemId": "43340",
+          "spellId": "57958",
           "nameEs": "Glifo de Bendición de poderío",
           "effectEs": "Aumenta 20 min la duración de Bendición de poderío cuando te la lanzas a ti mismo.",
           "type": "minor",
@@ -716,9 +716,9 @@
           "iconId": 3122
         },
         {
-          "id": 454,
-          "itemId": 43366,
-          "spellId": 57979,
+          "id": "454",
+          "itemId": "43366",
+          "spellId": "57979",
           "nameEs": "Glifo de Bendición de sabiduría",
           "effectEs": "Aumenta 20 min la duración de Bendición de sabiduría cuando te la lanzas a ti mismo.",
           "type": "minor",
@@ -727,9 +727,9 @@
           "iconId": 3123
         },
         {
-          "id": 455,
-          "itemId": 43367,
-          "spellId": 57955,
+          "id": "455",
+          "itemId": "43367",
+          "spellId": "57955",
           "nameEs": "Glifo de Imposición de manos",
           "effectEs": "Reduce 5 min el tiempo de reutilización de Imposición de manos.",
           "type": "minor",
@@ -738,9 +738,9 @@
           "iconId": 3098
         },
         {
-          "id": 456,
-          "itemId": 43368,
-          "spellId": 57947,
+          "id": "456",
+          "itemId": "43368",
+          "spellId": "57947",
           "nameEs": "Glifo de Captar no-muertos",
           "effectEs": "Aumenta un 1% el daño contra no-muertos mientras Captar no-muertos está activo.",
           "type": "minor",
@@ -749,9 +749,9 @@
           "iconId": 3312
         },
         {
-          "id": 457,
-          "itemId": 43369,
-          "spellId": 57954,
+          "id": "457",
+          "itemId": "43369",
+          "spellId": "57954",
           "nameEs": "Glifo del Sabio",
           "effectEs": "Reduce un 50% el coste de maná de Sello de sabiduría.",
           "type": "minor",
