@@ -6,6 +6,7 @@ $controller=(string)file_get_contents($root.'/app/Controllers/HomeController.php
 $adminController=(string)file_get_contents($root.'/app/Controllers/AdminController.php');
 $rankingController=(string)file_get_contents($root.'/app/Controllers/PublicPageController.php');
 $home=(string)file_get_contents($root.'/app/Views/home/index.php');
+$layout=(string)file_get_contents($root.'/app/Views/layouts/main.php');
 $ranking=(string)file_get_contents($root.'/app/Views/ranking/index.php');
 $css=(string)file_get_contents($root.'/assets/css/home-dashboard.css');
 $checks=[
@@ -22,7 +23,8 @@ $checks=[
  'dashboard_css_loaded_and_responsive'=>str_contains($controller,'home-dashboard.css')&&str_contains($css,'@media(max-width:760px)'),
  'homepage_news_support_local_feature_images'=>str_contains($home,'home-news-grid')&&str_contains($home,'uploads/noticias/')&&str_contains($home,'home-news-image')&&str_contains($css,'home-news-card'),
  'homepage_guilds_use_highlight_cards'=>str_contains($home,'home-guild-card')&&str_contains($home,'home-guild-card-stats')&&str_contains($css,'.home-guild-card'),
- 'homepage_keeps_cinematic_hero_and_organized_sections'=>str_contains($home,'home-hero')&&str_contains($home,'home-shortcuts')&&str_contains($css,'.home-news-section'),
+ 'homepage_keeps_cinematic_hero_and_organized_sections'=>str_contains($home,'home-hero')&&!str_contains($home,'home-shortcuts')&&str_contains($css,'.home-news-section'),
+ 'homepage_primary_navigation_replaces_duplicate_shortcuts'=>str_contains($layout,'href="/armeria"')&&str_contains($layout,'href="/calculador-talentos"')&&str_contains($layout,'href="/guias"')&&str_contains($layout,'href="/mapa"')&&!str_contains($home,'Descubrir todas las guías'),
  'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($adminController,'NewsImageUploadService'),
 ];
 $failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));

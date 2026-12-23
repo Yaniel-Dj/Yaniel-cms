@@ -84,19 +84,6 @@
   <?php endif; ?>
 </section>
 
-<section class="home-shortcuts" aria-labelledby="home-shortcuts-title">
-  <div class="home-shortcuts-heading">
-    <div><div class="eyebrow">EXPLORA EL REINO</div><h2 id="home-shortcuts-title">Tu aventura, a tu manera</h2><p>Accede directamente a las herramientas y espacios principales de Yaniel.</p></div>
-    <a href="/guias">Descubrir todas las guías <span aria-hidden="true">→</span></a>
-  </div>
-  <div class="home-shortcut-grid">
-    <a class="home-shortcut-card" href="/armeria"><span class="home-shortcut-icon" aria-hidden="true">♙</span><span class="home-shortcut-copy"><strong>Armería</strong><small>Personajes, equipo y progreso</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="home-shortcut-card" href="/calculador-talentos"><span class="home-shortcut-icon" aria-hidden="true">✧</span><span class="home-shortcut-copy"><strong>Talentos</strong><small>Prepara y comparte tu build</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="home-shortcut-card" href="/guias"><span class="home-shortcut-icon" aria-hidden="true">▤</span><span class="home-shortcut-copy"><strong>Guías</strong><small>Aprende y mejora tu personaje</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="home-shortcut-card" href="/mapa"><span class="home-shortcut-icon" aria-hidden="true">⌖</span><span class="home-shortcut-copy"><strong>Mapa del reino</strong><small>Descubre dónde está la comunidad</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
-  </div>
-</section>
-
 <?php
 $wintergraspAvailable = is_array($wintergrasp ?? null) && !empty($wintergrasp['available']);
 $wintergraspInBattle = $wintergraspAvailable && !empty($wintergrasp['inBattle']);
