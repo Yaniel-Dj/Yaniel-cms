@@ -55,23 +55,31 @@
   });
 
   function update() {
-    const level = Math.min(80, Math.max(1, Number.parseInt(levelInput.value, 10) || 1));
+    const requestedLevel = Math.min(80, Math.max(1, Number.parseInt(levelInput.value, 10) || 1));
+    let level = requestedLevel;
+    let currentXp = Math.max(0, Number.parseInt(currentInput.value, 10) || 0);
+
+    // If the entered XP reaches a level threshold, carry the overflow forward.
+    while (level < 80 && currentXp >= xpPerLevel[level - 1]) {
+      currentXp -= xpPerLevel[level - 1];
+      level += 1;
+    }
+    if (level === 80) currentXp = 0;
+
     const target = Math.min(80, Math.max(level, Number.parseInt(targetInput.value, 10) || 80));
-    const currentRaw = Math.max(0, Number.parseInt(currentInput.value, 10) || 0);
     const neededThisLevel = xpPerLevel[level - 1] || 0;
-    const currentXp = level === 80 ? 0 : Math.min(currentRaw, neededThisLevel);
     const totalCurrent = Math.min(totalXpTo80, cumulative[level - 1] + currentXp);
     const xpTo80 = Math.max(0, totalXpTo80 - totalCurrent);
     const xpToTarget = Math.max(0, cumulative[target - 1] - totalCurrent);
     const levelsToTarget = Math.max(0, target - level);
     const totalPercent = totalXpTo80 > 0 ? (totalCurrent / totalXpTo80) * 100 : 100;
     const currentPercent = neededThisLevel > 0 ? (currentXp / neededThisLevel) * 100 : 100;
+    const normalized = level !== requestedLevel || Number.parseInt(currentInput.value, 10) !== currentXp;
 
     levelInput.value = String(level);
     targetInput.value = String(target);
-    currentInput.max = String(neededThisLevel);
-    if (level === 80) currentInput.value = '0';
-    else if (currentRaw !== currentXp) currentInput.value = String(currentXp);
+    currentInput.removeAttribute('max');
+    currentInput.value = String(currentXp);
 
     to80Output.textContent = fmt(xpTo80);
     targetOutput.textContent = fmt(xpToTarget);
@@ -87,8 +95,8 @@
     totalProgressBar.style.width = totalPercent + '%';
     earnedOutput.textContent = fmt(totalCurrent) + ' XP conseguidos';
     remainingOutput.textContent = fmt(xpTo80) + ' XP restantes';
-    errorOutput.textContent = currentRaw > neededThisLevel && level < 80
-      ? 'La XP acumulada no puede superar la necesaria para subir de nivel; se ha ajustado al máximo.'
+    errorOutput.textContent = normalized
+      ? 'La XP introducida supera el nivel seleccionado; se ha ajustado automáticamente al nivel correspondiente.'
       : '';
 
     tableRows.forEach(row => {
