@@ -1,0 +1,56 @@
+{
+  "version": "wotlk-3.3.5a",
+  "note": "Los archivos son dos iconos identificadores por clase para el selector del catálogo de glifos. No representan un glifo individual; los nombres y efectos se deben obtener del catálogo de glifos.",
+  "classes": {
+    "Warrior": {
+      "label": "Guerrero",
+      "majorBadge": "IMG_3939.webp",
+      "minorBadge": "IMG_3940.webp"
+    },
+    "Paladin": {
+      "label": "Paladín",
+      "majorBadge": "IMG_3941.webp",
+      "minorBadge": "IMG_3942.webp"
+    },
+    "Hunter": {
+      "label": "Cazador",
+      "majorBadge": "IMG_3943.webp",
+      "minorBadge": "IMG_3944.webp"
+    },
+    "Rogue": {
+      "label": "Pícaro",
+      "majorBadge": "IMG_3945.webp",
+      "minorBadge": "IMG_3946.webp"
+    },
+    "Priest": {
+      "label": "Sacerdote",
+      "majorBadge": "IMG_3947.webp",
+      "minorBadge": "IMG_3948.webp"
+    },
+    "Deathknight": {
+      "label": "Caballero de la Muerte",
+      "majorBadge": "IMG_3949.webp",
+      "minorBadge": "IMG_3950.webp"
+    },
+    "Shaman": {
+      "label": "Chamán",
+      "majorBadge": "IMG_3951.webp",
+      "minorBadge": "IMG_3952.webp"
+    },
+    "Mage": {
+      "label": "Mago",
+      "majorBadge": "IMG_3953.webp",
+      "minorBadge": "IMG_3954.webp"
+    },
+    "Warlock": {
+      "label": "Brujo",
+      "majorBadge": "IMG_3955.webp",
+      "minorBadge": "IMG_3956.webp"
+    },
+    "Druid": {
+      "label": "Druida",
+      "majorBadge": "IMG_3957.webp",
+      "minorBadge": "IMG_3958.webp"
+    }
+  }
+}
