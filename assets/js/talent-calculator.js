@@ -1016,7 +1016,7 @@
       updateSpecControls();
       renderPicker();
       render();
-      loadGlyphCatalog().catch((error) => { $('talent-glyph-note').textContent = 'No se pudo cargar el catálogo 3.3.5a: ' + error.message; });
+      loadGlyphCatalog().catch((error) => { $('talent-glyph-note').textContent = 'El catálogo local 3.3.5a aún no está disponible. La sección se activará cuando estén verificados todos los glifos.'; $('talent-glyphs').hidden = true; });
       if (selectedTalentId === null && !new URLSearchParams(window.location.search).has('build')) {
         setStatus('Guerrero seleccionado. Elige talentos en cualquiera de sus tres árboles.');
       }
