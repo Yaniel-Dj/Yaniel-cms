@@ -104,7 +104,7 @@ $checks['reputation_tab_marks_factions_near_exalted'] =
 
 $character = [
     'guid'=>123,'name'=>'TestHunter','race'=>7,'class'=>3,'gender'=>1,'level'=>80,
-    'online'=>1,'title_name'=>'','guild'=>['guild_name'=>'Test Guild'],
+    'online'=>1,'title_name'=>'','guild'=>['guildid'=>77,'guild_name'=>'Test Guild'],
     'equipment'=>[
         0=>['name'=>'Test Helm','Quality'=>4,'ItemLevel'=>264,'RequiredLevel'=>80,'armor'=>100,'dmg_min1'=>0,'dmg_max1'=>0,'delay'=>0],
     ],
@@ -121,6 +121,7 @@ View::render('armory/index', [
 $html = (string) ob_get_clean();
 $checks['detail_view_renders_class_icon_from_class_id'] = str_contains($html, '/assets/img/calculador-talentos/class-images/hunter.png');
 $checks['detail_view_renders_race_gender_avatar'] = str_contains($html, '/Img/armeria/avatares/7-1.png');
+$checks['armory_guild_name_links_to_its_guild_detail'] = str_contains($html, 'href="/hermandad?id=77"') && !str_contains($html, 'href="/ranking?tipo=nivel"');
 $checks['detail_view_renders_original_equipment_slots'] = str_contains($html, 'Test Helm') && str_contains($html, 'contenedor-3d');
 $checks['layout_loads_armory_stylesheet'] = str_contains($html, '/assets/css/armory.css');
 $checks['layout_loads_external_3d_libraries_and_viewer'] = str_contains($html, '/js/three.min.js') && str_contains($html, '/assets/js/armory-viewer.js');

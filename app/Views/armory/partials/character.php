@@ -31,7 +31,7 @@ $preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
       <?php endif; ?>
     </div>
     <?php if (!empty($character['guild']['guild_name'])): ?>
-      <a href="/ranking?tipo=nivel" class="char-guild">♜ &lt;<?= Http::escape($character['guild']['guild_name']) ?>&gt;</a>
+      <a href="/hermandad?id=<?= (int) ($character['guild']['guildid'] ?? 0) ?>" class="char-guild">♜ &lt;<?= Http::escape($character['guild']['guild_name']) ?>&gt;</a>
     <?php endif; ?>
   </div>
 
