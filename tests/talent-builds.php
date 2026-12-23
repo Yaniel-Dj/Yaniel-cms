@@ -16,6 +16,7 @@ $checks = [
     'build_detail_has_glyphs_and_talent_order' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Glifos')
         && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Orden de talentos'),
     'gm_build_import_rejects_non_335a_client_versions' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$sourceGameBuild !== '' && !str_starts_with(\$sourceGameBuild, '3.3.5')")
+        && str_contains((string)file_get_contents($root . '/app/Views/talents/build-admin.php'), 'Solo se importan builds WotLK 3.3.5a verificadas'),
         && str_contains((string)file_get_contents($root . '/app/Views/talents/build-admin.php'), 'El gestor acepta enlaces compartidos de YanielCMS 3.3.5a'),
     'gm_build_import_rejects_unknown_external_payload_formats' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'No se reconstruyen talentos de otras calculadoras de forma aproximada.'),
     'gm_build_manager_imports_glyphs_from_shared_calculator_url' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$payload['g']")
