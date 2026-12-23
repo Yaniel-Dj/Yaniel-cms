@@ -111,6 +111,7 @@ $checks = [
         && str_contains($js, 'image.src = defaultGlyphIcon')
         && str_contains($js, "glyph.icon !== defaultGlyphIcon"),
     'glyph_icon_loader_has_no_external_network_dependencies' => preg_match('~https?://~i', str_replace('http://www.w3.org/2000/svg', '', $js)) !== 1,
+    'glyph_calculator_view_and_css_have_no_external_urls' => preg_match('~https?://~i', $view . $css) !== 1,
 
         'glyph_icon_map_contains_all_21_client_rune_paths' => (static function () use ($glyphData, $glyphIconMap): bool {
         if (($glyphIconMap['version'] ?? '') !== '3.3.5a' || count($glyphIconMap['icons'] ?? []) !== 21) return false;
