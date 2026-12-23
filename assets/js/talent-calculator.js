@@ -376,6 +376,7 @@
   }
 
   function render() {
+    updateSpecControls();
     const current = classData();
     const currentRanks = ranks();
     updateSummary();
