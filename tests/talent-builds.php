@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$checks = [
+    'public_build_list_exists' => is_file($root . '/app/Views/talents/popular.php'),
+    'individual_build_page_exists' => is_file($root . '/app/Views/talents/build.php'),
+    'gm_build_manager_exists' => is_file($root . '/app/Views/talents/build-admin.php'),
+    'catalog_starts_empty_without_seed_builds' => !is_file($root . '/storage/talent-builds.json'),
+    'empty_state_is_explicit' => str_contains((string)file_get_contents($root . '/app/Views/talents/popular.php'), 'Todavía no hay builds publicadas'),
+    'class_and_category_filters_exist' => str_contains((string)file_get_contents($root . '/app/Views/talents/popular.php'), 'build-filter-class')
+        && str_contains((string)file_get_contents($root . '/app/Views/talents/popular.php'), 'build-filter-category'),
+    'builds_are_loaded_from_local_storage' => str_contains((string)file_get_contents($root . '/app/Services/TalentBuildRepository.php'), '/storage/talent-builds.json'),
+    'gm_actions_require_admin_and_csrf' => substr_count((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'Guard::admin(); Guard::post();') === 2,
+    'calculator_and_admin_routes_are_registered' => str_contains((string)file_get_contents($root . '/index.php'), "'/talentos-populares'")
+        && str_contains((string)file_get_contents($root . '/index.php'), "'/admin/builds/guardar'"),
+    'build_detail_has_glyphs_and_talent_order' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Glifos')
+        && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'Orden de talentos'),
+    'calculator_has_link_to_build_library' => str_contains((string)file_get_contents($root . '/app/Views/talents/index.php'), 'href="/talentos-populares"'),
+    'filter_script_is_valid_local_javascript' => is_file($root . '/assets/js/talent-builds.js')
+        && !preg_match('~https?://~i', (string)file_get_contents($root . '/assets/js/talent-builds.js')),
+];
+$failed = [];
+foreach ($checks as $name => $ok) {
+    echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
+    if (!$ok) $failed[] = $name;
+}
+if ($failed) {
+    fwrite(STDERR, 'Failed checks: ' . implode(', ', $failed) . PHP_EOL);
+    exit(1);
+}
+echo 'OK: talent build catalog checks passed.' . PHP_EOL;
