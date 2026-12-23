@@ -129,9 +129,9 @@ $checks = [
         }
         return count($propertyIds) === 344 && count($itemIds) === 344;
     })(),
-'glyph_catalog_excludes_penguin_and_removed_envenom_glyphs' => (static function () use ($glyphData): bool {
+'glyph_catalog_excludes_unavailable_penguin_bear_cub_and_removed_envenom_glyphs' => (static function () use ($glyphData): bool {
         foreach (($glyphData['classes'] ?? []) as $classInfo) foreach (['major', 'minor'] as $type) foreach (($classInfo[$type] ?? []) as $glyph) {
-            if (in_array((string) ($glyph['itemId'] ?? ''), ['43361', '45908'], true)) return false;
+            if (in_array((string) ($glyph['itemId'] ?? ''), ['43361', '43362', '45908'], true)) return false;
         }
         return true;
     })(),
