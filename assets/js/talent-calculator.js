@@ -129,7 +129,7 @@
     $('talent-glyph-note').textContent = !glyphCatalog
       ? 'No se pudo cargar el catálogo local de glifos 3.3.5a.'
       : isBuildLocked() ? 'Build bloqueada: desbloquéala para modificar sus glifos.'
-      : 'Los glifos se guardan por especialización y se incluyen al compartir la build.';
+      : 'Los glifos se guardan por especialización y se incluyen al compartir la build. Los iconos individuales siguen usando el recurso local de respaldo hasta verificar cada imagen del cliente.';
   }
 
   function renderGlyphOptions() {
