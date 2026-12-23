@@ -1033,8 +1033,15 @@
 
   root.addEventListener('error', (event) => {
     const image = event.target;
-    if (!image || image.tagName !== 'IMG' || image.dataset.glyphIcon !== '1' || image.dataset.glyphFallback === '1') return;
-    image.dataset.glyphFallback = '1';
+    if (!image || image.tagName !== 'IMG' || image.dataset.glyphIcon !== '1') return;
+    const source = image.getAttribute('src') || '';
+    if (source === defaultGlyphIcon || image.dataset.glyphFallback === 'svg') return;
+    if (source.toLowerCase().endsWith('.webp') && image.dataset.glyphFallback !== 'png') {
+      image.dataset.glyphFallback = 'png';
+      image.src = source.replace(/\.webp$/i, '.png');
+      return;
+    }
+    image.dataset.glyphFallback = 'svg';
     image.src = defaultGlyphIcon;
   }, true);
 
