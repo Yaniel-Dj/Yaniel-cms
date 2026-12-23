@@ -10,6 +10,6 @@ Estas parejas **no se asignan a glifos individuales** porque no existe una corre
 
 ## Icono de cada glifo
 
-Cada registro conserva su `iconId` exacto de `GlyphProperties.dbc` 3.3.5a. Mientras no se disponga de la imagen individual correcta extraída del cliente, la interfaz usa `glyph-placeholder.svg`, que es local y no depende de servicios externos.
+Cada registro conserva su `iconId` exacto de `GlyphProperties.dbc` 3.3.5a. El archivo `assets/data/wotlk-glyph-icon-map-335a.json` relaciona esos 21 identificadores con sus rutas internas de `SpellIcon.dbc`. Mientras no se disponga de la imagen individual correcta extraída del cliente, la interfaz usa `glyph-placeholder.svg`, que es local y no depende de servicios externos.
 
 Cuando se incorporen iconos individuales, deben guardarse aquí y enlazarse por identificador comprobado; no se deben asignar por aproximación.
