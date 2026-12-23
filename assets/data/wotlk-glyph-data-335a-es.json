@@ -840,7 +840,7 @@
           "itemId": "42900",
           "spellId": "56833",
           "propertyId": "354",
-          "nameEs": "Glifo de Aliviar mascota",
+          "nameEs": "Glifo de Aliviar",
           "effectEs": "Aumenta un 40% la sanación de tu facultad Aliviar mascota.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -900,7 +900,7 @@
           "itemId": "42913",
           "spellId": "56849",
           "propertyId": "367",
-          "nameEs": "Glifo de Trampa de serpiente",
+          "nameEs": "Glifo de Trampa con culebras",
           "effectEs": "Las serpientes de tu Trampa de serpiente reciben un 90% menos de daño de los hechizos de área.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -1422,7 +1422,7 @@
           "itemId": "42399",
           "spellId": "55678",
           "propertyId": "254",
-          "nameEs": "Glifo de Resguardo contra el miedo",
+          "nameEs": "Glifo de Resguardo de miedo",
           "effectEs": "Reduce 60 s el tiempo de reutilización y la duración de Resguardo contra el miedo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -1654,7 +1654,7 @@
           "itemId": "43342",
           "spellId": "57985",
           "propertyId": "458",
-          "nameEs": "Glifo de Desvanecimiento",
+          "nameEs": "Glifo de lo desvaído",
           "effectEs": "Reduce un 30% el coste de maná de Desvanecerse.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -1674,7 +1674,7 @@
           "itemId": "43370",
           "spellId": "57987",
           "propertyId": "459",
-          "nameEs": "Glifo de Levitación",
+          "nameEs": "Glifo de Levitar",
           "effectEs": "Tu hechizo Levitación ya no requiere un componente.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2430,7 +2430,7 @@
           "itemId": "42734",
           "spellId": "56360",
           "propertyId": "311",
-          "nameEs": "Glifo de Explosión Arcana",
+          "nameEs": "Glifo de Deflagración Arcana",
           "effectEs": "Reduce un 10% el coste de maná de Explosión Arcana.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2540,7 +2540,7 @@
           "itemId": "44684",
           "spellId": "61205",
           "propertyId": "591",
-          "nameEs": "Glifo de Fogonazo de Escarcha",
+          "nameEs": "Glifo de Pirofrío",
           "effectEs": "Aumenta un 2% el daño inicial de Fogonazo de Escarcha y un 2% su probabilidad de golpe crítico.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2640,7 +2640,7 @@
           "itemId": "45739",
           "spellId": "63093",
           "propertyId": "699",
-          "nameEs": "Glifo de Imagen reflejada",
+          "nameEs": "Glifo de Reflejo exacto",
           "effectEs": "Tu hechizo Imagen reflejada ahora crea una cuarta copia.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2732,7 +2732,7 @@
           "itemId": "43359",
           "spellId": "57928",
           "propertyId": "448",
-          "nameEs": "Glifo de Armadura de escarcha",
+          "nameEs": "Glifo de Armadura de Escarcha",
           "effectEs": "Aumenta 30 min la duración de Armadura de escarcha y Armadura de hielo.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2866,7 +2866,7 @@
           "itemId": "45779",
           "spellId": "63302",
           "propertyId": "755",
-          "nameEs": "Glifo de Embrujo",
+          "nameEs": "Glifo de Poseer",
           "effectEs": "Aumenta un 3% adicional el bonus de daño otorgado por Embrujo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2876,7 +2876,7 @@
           "itemId": "42461",
           "spellId": "56238",
           "propertyId": "280",
-          "nameEs": "Glifo de Canalizar salud",
+          "nameEs": "Glifo de Cauce de salud",
           "effectEs": "Reduce un 100% el retroceso sufrido por ataques dañinos mientras canalizas Canalizar salud.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -2956,7 +2956,7 @@
           "itemId": "50077",
           "spellId": "70947",
           "propertyId": "911",
-          "nameEs": "Glifo de Descomposición rápida",
+          "nameEs": "Glifo de descomposición presurosa",
           "effectEs": "Tu celeridad ahora reduce el intervalo entre los pulsos de daño periódico de Corrupción.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -3088,7 +3088,7 @@
           "itemId": "43393",
           "spellId": "58107",
           "propertyId": "481",
-          "nameEs": "Glifo de Esclavizar demonio",
+          "nameEs": "Glifo de Subyugar demonio",
           "effectEs": "Reduce un 50% el tiempo de lanzamiento de Esclavizar demonio.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -3118,7 +3118,7 @@
           "itemId": "43389",
           "spellId": "58079",
           "propertyId": "477",
-          "nameEs": "Glifo de Respiración inagotable",
+          "nameEs": "Glifo de Aliento inagotable",
           "effectEs": "Aumenta un 20% la velocidad de nado de los objetivos afectados por Respiración inagotable.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -3142,7 +3142,7 @@
           "itemId": "45601",
           "spellId": "62969",
           "propertyId": "671",
-          "nameEs": "Glifo de Berserk",
+          "nameEs": "Glifo de Rabia",
           "effectEs": "Aumenta 5 s la duración de Berserk.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -3152,7 +3152,7 @@
           "itemId": "48720",
           "spellId": "67598",
           "propertyId": "831",
-          "nameEs": "Glifo de Zarpazo",
+          "nameEs": "Glifo de Zarpa",
           "effectEs": "Reduce en 5 puntos el coste de energía de tu facultad Zarpazo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
@@ -3192,7 +3192,7 @@
           "itemId": "40899",
           "spellId": "54812",
           "propertyId": "163",
-          "nameEs": "Glifo de Gruñido",
+          "nameEs": "Glifo de Bramido",
           "effectEs": "Aumenta un 8% la probabilidad de que tu facultad Gruñido tenga éxito.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
