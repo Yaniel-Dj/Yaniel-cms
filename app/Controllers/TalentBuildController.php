@@ -35,7 +35,8 @@ final class TalentBuildController
         $treeTotals = [0, 0, 0];
         if ($class) foreach ($class['talents'] as $talent) {
             $rank = (int)($build['ranks'][(string)$talent['id']] ?? 0);
-            if ($rank > 0) $talent['tree_key'] = (string)($class['trees'][(int)$talent['tree']]['key'] ?? '');
+            if ($rank <= 0) continue;
+            $talent['tree_key'] = (string)($class['trees'][(int)$talent['tree']]['key'] ?? '');
             $treeTotals[(int)$talent['tree']] += min($rank, (int)$talent['max']);
             $selected[] = ['talent' => $talent, 'rank' => min($rank, (int)$talent['max'])];
         }
@@ -51,6 +52,16 @@ final class TalentBuildController
     public function admin(): void
     {
         Guard::admin();
+        $builds = $this->repository()->all(false);
+        $selected = null;
+        foreach ($builds as $row) {
+            if (($row['id'] ?? '') === (string)($_GET['id'] ?? '')) { $selected = $row; break; }
+        }
+        $buildUrl = '';
+        if ($selected) {
+            $token = rtrim(strtr(base64_encode(json_encode(['c'=>$selected['class'],'l'=>$selected['level'],'r'=>$selected['ranks']], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
+            $buildUrl = 'https://' . (string)($_SERVER['HTTP_HOST'] ?? 'localhost') . '/calculador-talentos?build=' . $token;
+        }
         View::render('talents/build-admin', [
             'pageTitle' => 'Administrar builds',
             'pageStylesheets' => ['/assets/css/talent-builds.css'],
