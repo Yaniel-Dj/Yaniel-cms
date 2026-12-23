@@ -40,6 +40,10 @@ jobs:
           php tests/talent-calculator.php
           node --check assets/js/talent-calculator-i18n-es.js
           node --check assets/js/talent-calculator.js
+      - name: Verify WotLK XP calculator data and behavior
+        run: |
+          php tests/xp-calculator.php
+          node --check assets/js/xp-calculator.js
       - name: Verify advanced guild profiles
         run: |
           php tests/guild-directory.php
