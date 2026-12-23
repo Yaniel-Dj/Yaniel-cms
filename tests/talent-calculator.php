@@ -55,6 +55,14 @@ $findTalent = static function (string $classKey, string $name) use ($data): ?arr
 };
 
 $checks = [
+    'view_has_independent_primary_and_secondary_spec_controls' => str_contains($view, 'id="talent-spec-primary"') && str_contains($view, 'id="talent-spec-secondary"'),
+    'view_has_build_lock_control' => str_contains($view, 'id="talent-build-lock"'),
+    'javascript_keeps_two_independent_specs_per_class' => str_contains($js, 'const specs = {};') && str_contains($js, 'function switchSpec(') && str_contains($js, 'specs[currentClass][activeSpec]'),
+    'javascript_blocks_talent_changes_and_resets_when_locked' => str_contains($js, 'function isBuildLocked()') && str_contains($js, 'Esta build está bloqueada'),
+    'javascript_shares_both_specs_in_build_link' => str_contains($js, 'p: specs[currentClass][0]') && str_contains($js, 'q: specs[currentClass][1]'),
+    'javascript_sanitizes_both_shared_specs' => str_contains($js, '[0, 1].forEach((specIndex)'),
+    'css_styles_spec_switcher_and_locked_state' => str_contains($css, '.talent-spec-controls') && str_contains($css, '.talent-lock-button.is-locked'),
+
     'data_is_wotlk_3_3_5a' => is_array($data) && ($data['version'] ?? '') === '3.3.5a',
     'data_has_all_ten_classes' => is_array($data['classes'] ?? null) && count($data['classes']) === 10,
     'all_talent_records_have_explicit_spanish_names' => (static function () use ($data): bool {
