@@ -1,56 +1,56 @@
 {
   "version": "wotlk-3.3.5a",
-  "note": "Los archivos son dos iconos identificadores por clase para el selector del catálogo de glifos. No representan un glifo individual; los nombres y efectos se deben obtener del catálogo de glifos.",
+  "note": "Los 20 archivos forman diez parejas de iconos con el color de clase correspondiente. Se han agrupado por clase según su color. No se presupone que cada imagen represente un glifo concreto ni que una sea sublime y otra menor; se usarán como identificadores visuales de clase hasta tener una correspondencia exacta con los glifos individuales.",
   "classes": {
     "Warrior": {
       "label": "Guerrero",
-      "majorBadge": "IMG_3939.webp",
-      "minorBadge": "IMG_3940.webp"
+      "iconA": "IMG_3939.webp",
+      "iconB": "IMG_3940.webp"
     },
     "Paladin": {
       "label": "Paladín",
-      "majorBadge": "IMG_3941.webp",
-      "minorBadge": "IMG_3942.webp"
+      "iconA": "IMG_3941.webp",
+      "iconB": "IMG_3942.webp"
     },
     "Hunter": {
       "label": "Cazador",
-      "majorBadge": "IMG_3943.webp",
-      "minorBadge": "IMG_3944.webp"
+      "iconA": "IMG_3943.webp",
+      "iconB": "IMG_3944.webp"
     },
     "Rogue": {
       "label": "Pícaro",
-      "majorBadge": "IMG_3945.webp",
-      "minorBadge": "IMG_3946.webp"
+      "iconA": "IMG_3945.webp",
+      "iconB": "IMG_3946.webp"
     },
     "Priest": {
       "label": "Sacerdote",
-      "majorBadge": "IMG_3947.webp",
-      "minorBadge": "IMG_3948.webp"
+      "iconA": "IMG_3947.webp",
+      "iconB": "IMG_3948.webp"
     },
     "Deathknight": {
       "label": "Caballero de la Muerte",
-      "majorBadge": "IMG_3949.webp",
-      "minorBadge": "IMG_3950.webp"
+      "iconA": "IMG_3949.webp",
+      "iconB": "IMG_3950.webp"
     },
     "Shaman": {
       "label": "Chamán",
-      "majorBadge": "IMG_3951.webp",
-      "minorBadge": "IMG_3952.webp"
+      "iconA": "IMG_3951.webp",
+      "iconB": "IMG_3952.webp"
     },
     "Mage": {
       "label": "Mago",
-      "majorBadge": "IMG_3953.webp",
-      "minorBadge": "IMG_3954.webp"
+      "iconA": "IMG_3953.webp",
+      "iconB": "IMG_3954.webp"
     },
     "Warlock": {
       "label": "Brujo",
-      "majorBadge": "IMG_3955.webp",
-      "minorBadge": "IMG_3956.webp"
+      "iconA": "IMG_3955.webp",
+      "iconB": "IMG_3956.webp"
     },
     "Druid": {
       "label": "Druida",
-      "majorBadge": "IMG_3957.webp",
-      "minorBadge": "IMG_3958.webp"
+      "iconA": "IMG_3957.webp",
+      "iconB": "IMG_3958.webp"
     }
   }
 }
