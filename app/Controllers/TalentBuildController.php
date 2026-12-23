@@ -123,6 +123,98 @@ final class TalentBuildController
         Http::redirect('/admin/builds');
     }
 
+    private function loadGlyphCatalog(): array
+    {
+        $path = YANIEL_ROOT . '/assets/data/wotlk-glyph-data-335a-es.json';
+        $catalog = is_file($path) ? json_decode((string)file_get_contents($path), true) : null;
+        if (!is_array($catalog) || ($catalog['version'] ?? '') !== '3.3.5a') {
+            throw new RuntimeException('No está disponible el catálogo local de glifos WotLK 3.3.5a.');
+        }
+        return $catalog;
+    }
+
+    private function emptyGlyphSpec(): array
+    {
+        return ['major' => [null, null, null], 'minor' => [null, null, null]];
+    }
+
+    private function normalizeGlyphSpec(array $raw, string $class, int $level, array $catalog): array
+    {
+        $groups = $catalog['classes'][$class] ?? null;
+        if (!is_array($groups)) throw new RuntimeException('No hay glifos registrados para la clase seleccionada.');
+
+        $ids = $this->emptyGlyphSpec();
+        $entries = [];
+        $labels = [];
+        $seen = [];
+        $unlocks = ['major' => [15, 30, 80], 'minor' => [15, 50, 70]];
+
+        foreach (['major', 'minor'] as $type) {
+            $submitted = $raw[$type] ?? [];
+            if (!is_array($submitted) || count($submitted) > 3) {
+                throw new RuntimeException('La build contiene ranuras de glifos no válidas.');
+            }
+            $available = [];
+            foreach (($groups[$type] ?? []) as $glyph) {
+                if (isset($glyph['id'])) $available[(string)$glyph['id']] = $glyph;
+            }
+            for ($slot = 0; $slot < 3; $slot++) {
+                $value = $submitted[$slot] ?? null;
+                if ($value === null || $value === '') continue;
+                $id = (string)$value;
+                if (!isset($available[$id]) || isset($seen[$id])) {
+                    throw new RuntimeException('La build contiene un glifo duplicado o que no corresponde a la clase.');
+                }
+                if ($level < $unlocks[$type][$slot]) {
+                    throw new RuntimeException('La build contiene un glifo bloqueado para el nivel indicado.');
+                }
+                $seen[$id] = true;
+                $glyph = $available[$id];
+                $ids[$type][$slot] = $id;
+                $entries[] = [
+                    'type' => $type, 'slot' => $slot,
+                    'nameEs' => (string)($glyph['nameEs'] ?? ''),
+                    'effectEs' => (string)($glyph['effectEs'] ?? ''),
+                    'iconId' => (int)($glyph['iconId'] ?? 0),
+                ];
+                $labels[] = ($type === 'major' ? 'Sublime' : 'Menor') . ' — '
+                    . (string)($glyph['nameEs'] ?? '') . ': ' . (string)($glyph['effectEs'] ?? '');
+            }
+        }
+        return ['ids' => $ids, 'entries' => $entries, 'labels' => $labels];
+    }
+
+    private function resolveSavedGlyphEntries(array $glyphIds, string $class, array $catalog): array
+    {
+        $groups = $catalog['classes'][$class] ?? [];
+        $entries = [];
+        foreach (['major', 'minor'] as $type) {
+            $ids = is_array($glyphIds[$type] ?? null) ? $glyphIds[$type] : [];
+            foreach ($ids as $slot => $id) {
+                if ($id === null || $id === '') continue;
+                foreach (($groups[$type] ?? []) as $glyph) {
+                    if ((string)($glyph['id'] ?? '') !== (string)$id) continue;
+                    $entries[] = [
+                        'type' => $type, 'slot' => (int)$slot,
+                        'nameEs' => (string)($glyph['nameEs'] ?? ''),
+                        'effectEs' => (string)($glyph['effectEs'] ?? ''),
+                        'iconId' => (int)($glyph['iconId'] ?? 0),
+                    ];
+                    break;
+                }
+            }
+        }
+        return $entries;
+    }
+
+    private function calculatorToken(string $class, int $level, array $ranks, int $specIndex, array $glyphIds): string
+    {
+        $specs = [$this->emptyGlyphSpec(), $this->emptyGlyphSpec()];
+        $specs[$specIndex] = $glyphIds;
+        $payload = ['c' => $class, 'l' => $level, 's' => $specIndex, 'r' => $ranks, 'g' => $specs];
+        return rtrim(strtr(base64_encode((string)json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)), '+/', '-_'), '=');
+    }
+
     public function delete(): void
     {
         Guard::admin(); Guard::post();
