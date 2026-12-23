@@ -32,16 +32,18 @@ final class TalentBuildController
         $data = json_decode((string)file_get_contents(YANIEL_ROOT . '/assets/data/wotlk-talent-data.json'), true);
         $class = $data['classes'][$build['class']] ?? null;
         $selected = [];
+        $treeTotals = [0, 0, 0];
         if ($class) foreach ($class['talents'] as $talent) {
             $rank = (int)($build['ranks'][(string)$talent['id']] ?? 0);
             if ($rank > 0) $talent['tree_key'] = (string)($class['trees'][(int)$talent['tree']]['key'] ?? '');
+            $treeTotals[(int)$talent['tree']] += min($rank, (int)$talent['max']);
             $selected[] = ['talent' => $talent, 'rank' => min($rank, (int)$talent['max'])];
         }
         $encoded = rtrim(strtr(base64_encode(json_encode(['c'=>$build['class'],'l'=>(int)$build['level'],'r'=>$build['ranks']], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
         View::render('talents/build', [
             'pageTitle' => $build['title'] . ' · Builds de talentos',
             'pageStylesheets' => ['/assets/css/talent-builds.css'],
-            'build' => $build, 'selectedTalents' => $selected,
+            'build' => $build, 'selectedTalents' => $selected, 'talentTrees' => $class['trees'] ?? [], 'treeTotals' => $treeTotals,
             'calculatorUrl' => '/calculador-talentos?build=' . rawurlencode($encoded),
         ]);
     }
