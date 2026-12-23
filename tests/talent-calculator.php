@@ -130,6 +130,8 @@ $checks = [
         && str_contains($js, 'persistSpecs();') && str_contains($js, 'function chooseGlyph(id)'),
     'glyph_picker_closes_with_escape_key' => str_contains($js, "event.key === 'Escape'") && str_contains($js, 'closeGlyphPicker();'),
     'glyph_picker_sorts_options_in_spanish' => str_contains($js, "filtered.sort((a, b) => a.nameEs.localeCompare(b.nameEs, 'es'))"),
+    'glyph_selector_prevents_duplicate_glyphs_across_slots' => str_contains($js, 'const used = [...state.major, ...state.minor]')
+        && str_contains($js, 'some((chosen) => String(chosen) === String(glyph.id))'),
     'glyph_picker_can_keep_the_current_slot_selection' => str_contains($js, 'if (String(currentId) === String(glyph.id)) { closeGlyphPicker(); return; }'),
     'glyph_picker_restores_keyboard_focus_to_the_slot' => str_contains($js, 'function closeGlyphPicker(restoreFocus = true)')
         && str_contains($js, 'if (trigger && !trigger.disabled) trigger.focus();'),
