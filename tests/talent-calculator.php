@@ -99,6 +99,9 @@ $checks = [
     'javascript_enforces_exact_glyph_counts_per_class' => str_contains($js, 'expectedGlyphCounts')
         && str_contains($js, 'groups.major.length !== expected.major')
         && str_contains($js, 'groups.minor.length !== expected.minor'),
+    'javascript_validates_property_and_icon_ids_from_the_335a_dbc' => str_contains($js, 'String(glyph.propertyId) !== String(glyph.id)')
+        && str_contains($js, 'Number.isInteger(Number(glyph.iconId))'),
+
 
     'view_loads_the_local_class_glyph_icon_manifest' => str_contains($view, 'data-glyph-class-icons-url=') 
         && str_contains($controller, 'wotlk-glyph-class-icons.json?v='),
