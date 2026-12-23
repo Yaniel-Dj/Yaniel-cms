@@ -33,11 +33,14 @@
 
 
   function ensureGlyphSpecs(classKey) {
-    if (!glyphSpecs[classKey]) glyphSpecs[classKey] = [0, 1].map(() => ({ major: [null, null, null], minor: [null, null, null] }));
-    glyphSpecs[classKey] = glyphSpecs[classKey].map((spec) => ({
-      major: Array.isArray(spec && spec.major) ? [0, 1, 2].map((i) => spec.major[i] || null) : [null, null, null],
-      minor: Array.isArray(spec && spec.minor) ? [0, 1, 2].map((i) => spec.minor[i] || null) : [null, null, null]
-    }));
+    const saved = Array.isArray(glyphSpecs[classKey]) ? glyphSpecs[classKey] : [];
+    glyphSpecs[classKey] = [0, 1].map((specIndex) => {
+      const spec = saved[specIndex] && typeof saved[specIndex] === 'object' ? saved[specIndex] : {};
+      return {
+        major: Array.isArray(spec.major) ? [0, 1, 2].map((i) => spec.major[i] || null) : [null, null, null],
+        minor: Array.isArray(spec.minor) ? [0, 1, 2].map((i) => spec.minor[i] || null) : [null, null, null]
+      };
+    });
   }
 
   function currentGlyphs() {
