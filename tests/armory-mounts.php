@@ -53,7 +53,7 @@ $checks = [
     'catalog_has_unique_spell_ids' => count($flatSpellIds) === count(array_unique($flatSpellIds)),
     'catalog_uses_only_supported_mount_types' => count(array_filter($mounts, static fn(array $m): bool => !in_array($m['type'], ['ground', 'flying', 'aquatic'], true))) === 0,
     'catalog_contains_sea_turtle_as_aquatic' => count(array_filter($mounts, static fn(array $m): bool => $m['key'] === 'seaturtle' && $m['type'] === 'aquatic')) === 1,
-    'armory_accepts_mount_tab' => str_contains($controller, "'reputacion', 'monturas'"),
+    'armory_accepts_mount_tab' => str_contains($controller, "'reputacion', 'talentos', 'monturas'"),
     'mount_tab_loads_its_own_styles_and_script' => str_contains($controller, '/assets/css/armory-mounts.css') && str_contains($controller, '/assets/js/armory-mounts.js'),
     'mounts_are_read_from_character_spell' => str_contains($repository, 'FROM character_spell') && str_contains($repository, 'specMask > 0'),
     'mount_list_is_scoped_to_character_guid' => str_contains($repository, 'WHERE guid = ? AND specMask > 0'),
