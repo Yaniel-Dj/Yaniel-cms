@@ -120,7 +120,7 @@ final class AccountController
         $accountId = (int) Auth::id();
         $filename = (new AccountProfileRepository())->avatarFor($accountId);
 
-        if (!is_string($filename) || !preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $filename)) {
+        if (!is_string($filename) || !preg_match('/^avatar_[a-f0-9]{32}\\.(?:jpg|gif)$/', $filename)) {
             http_response_code(404);
             exit;
         }
@@ -132,8 +132,9 @@ final class AccountController
             exit;
         }
 
-        header('Content-Type: image/jpeg');
-        header('Content-Disposition: inline; filename="avatar.jpg"');
+        $isGif = str_ends_with($filename, '.gif');
+        header('Content-Type: ' . ($isGif ? 'image/gif' : 'image/jpeg'));
+        header('Content-Disposition: inline; filename="' . ($isGif ? 'avatar.gif' : 'avatar.jpg') . '"');
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: private, max-age=300');
         header('Content-Length: ' . (string) filesize($path));
@@ -187,7 +188,7 @@ final class AccountController
         }
 
         // No mostrar URLs rotas: validar nombre y existencia física del archivo antes de exponerlo.
-        if (is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $avatar)) {
+        if (is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.(?:jpg|gif)$/', $avatar)) {
             $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $avatar;
             if (is_file($avatarPath) && is_readable($avatarPath)) {
                 $avatarUrl = '/cuenta/avatar?v=' . (string) filemtime($avatarPath);

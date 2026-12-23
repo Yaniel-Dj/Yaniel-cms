@@ -10,7 +10,7 @@ if(Auth::check()){
   try{
     $profileRepository=new AccountProfileRepository();
     $avatar=$profileRepository->avatarFor((int)Auth::id());
-    if(is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.jpg$/', $avatar)){
+    if(is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.(?:jpg|gif)$/', $avatar)){
       $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
       if(is_file($avatarPath) && is_readable($avatarPath)){
         $avatarUrl='/cuenta/avatar?v='.(string)filemtime($avatarPath);
