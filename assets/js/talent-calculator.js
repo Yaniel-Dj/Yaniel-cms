@@ -51,9 +51,10 @@
     return [...groups.major, ...groups.minor].find((glyph) => String(glyph.id) === String(id)) || null;
   }
 
-  function sanitizeGlyphSpecs() {
-    ensureGlyphSpecs(currentClass);
-    const groups = glyphCatalog.classes[currentClass];
+  function sanitizeGlyphSpecs(classKey = currentClass) {
+    if (!glyphCatalog || !glyphCatalog.classes[classKey]) return;
+    ensureGlyphSpecs(classKey);
+    const groups = glyphCatalog.classes[classKey];
     [0, 1].forEach((specIndex) => {
       const spec = glyphSpecs[currentClass][specIndex];
       ['major', 'minor'].forEach((type) => {
