@@ -183,3 +183,10 @@
 .guide-title-icon{width:56px;height:56px;padding:5px;border-radius:12px;background:rgba(10,18,29,.72);border:1px solid rgba(201,166,74,.25)}
 .guide-nav-fallback{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px}
 @media(max-width:600px){.guide-title-icon{width:48px;height:48px}.guide-nav a{gap:6px}}
+
+
+/* Imágenes destacadas para el archivo público de noticias. */
+.public-content-list{gap:18px}
+.public-content-card{overflow:hidden}
+.content-feature-image{display:block;width:100%;max-height:430px;aspect-ratio:16/7;object-fit:cover;margin:0 0 17px;border:1px solid rgba(213,174,67,.18);border-radius:12px;background:#071321}
+@media(max-width:600px){.content-feature-image{aspect-ratio:16/9}}

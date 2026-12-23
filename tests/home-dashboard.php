@@ -19,6 +19,10 @@ $checks=[
  'pvp_kills_have_home_summary_and_top'=>str_contains($repository,'SUM(totalKills)')&&str_contains($controller,"rankings('pvp',5)")&&str_contains($home,'Más bajas JcJ'),
  'ranking_page_exposes_pvp_and_arena'=>str_contains($rankingController,"'arena2' =>")&&str_contains($rankingController,"'arena3' =>")&&str_contains($rankingController,"'arena5' =>")&&str_contains($ranking,'Máximo histórico:'),
  'dashboard_css_loaded_and_responsive'=>str_contains($controller,'home-dashboard.css')&&str_contains($css,'@media(max-width:760px)'),
+ 'homepage_news_support_local_feature_images'=>str_contains($home,'home-news-grid')&&str_contains($home,'uploads/noticias/')&&str_contains($home,'home-news-image')&&str_contains($css,'home-news-card'),
+ 'homepage_guilds_use_highlight_cards'=>str_contains($home,'home-guild-card')&&str_contains($home,'home-guild-card-stats')&&str_contains($css,'.home-guild-card'),
+ 'homepage_keeps_cinematic_hero_and_organized_sections'=>str_contains($home,'home-hero')&&str_contains($home,'home-shortcuts')&&str_contains($css,'.home-news-section'),
+ 'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($controller,'NewsImageUploadService'),
 ];
 $failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));
 foreach($checks as $name=>$passed)echo($passed?'[OK] ':'[FAIL] ').$name.PHP_EOL;

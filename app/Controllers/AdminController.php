@@ -86,7 +86,21 @@ final class AdminController
             throw new \RuntimeException('No se encontró la entrada. Actualiza la página e inténtalo de nuevo.');
         }
 
+        $isNews=$name==='noticias';
+        $oldImage=null;
+        if($id!==null) {
+            $oldImage=$isNews && is_string($rows[$id]['imagen']??null) ? $rows[$id]['imagen'] : null;
+        }
+
+        $imageUploads=$isNews ? new \Yaniel\Services\NewsImageUploadService() : null;
+        $newImage=$isNews ? $imageUploads->save($_FILES['news_image']??[]) : null;
+        $removeImage=$isNews && !empty($_POST['remove_image']);
+
         $entry=['titulo'=>$title,'contenido'=>$body,'fecha'=>$date,'autor'=>Auth::username()??'GM'];
+        if($isNews) {
+            $entry['imagen']=$newImage ?? ($removeImage ? null : $oldImage);
+        }
+
         if($id===null) {
             $nextId=1;
             foreach($rows as $row) $nextId=max($nextId,(int)($row['id']??0)+1);
@@ -98,7 +112,17 @@ final class AdminController
             $entry['autor']=$old['autor']??(Auth::username()??'GM');
             $rows[$id]=$entry;
         }
-        $repo->save($name,'es',array_values($rows));
+
+        try {
+            $repo->save($name,'es',array_values($rows));
+        } catch(Throwable $error) {
+            if($newImage!==null) $imageUploads?->delete($newImage);
+            throw $error;
+        }
+
+        if($isNews && ($newImage!==null || $removeImage) && $oldImage!==null) {
+            $imageUploads?->delete($oldImage);
+        }
     }
 
     private function deleteContent(string $name,int $id): void
@@ -107,8 +131,14 @@ final class AdminController
         $repo=new \Yaniel\Models\ContentRepository();
         $rows=$repo->all($name,'es');
         if(!array_key_exists($id,$rows)) return;
+
+        $image=$name==='noticias' && is_string($rows[$id]['imagen']??null) ? $rows[$id]['imagen'] : null;
         unset($rows[$id]);
         $repo->save($name,'es',array_values($rows));
+
+        if($name==='noticias' && $image!==null) {
+            (new \Yaniel\Services\NewsImageUploadService())->delete($image);
+        }
     }
 
     private function createGiftCode(): void

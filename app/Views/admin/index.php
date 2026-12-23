@@ -33,8 +33,99 @@
 <?php if(!empty($item['imagen'])): ?><label class="admin-check"><input type="checkbox" name="remove_image" value="1"> Quitar fotografía actual</label><?php endif; ?><label class="admin-check"><input type="checkbox" name="activo" value="1" <?= (int)$item['activo']===1?'checked':'' ?>> Artículo activo</label><button class="button button-gold">Guardar cambios</button></form></details></div></article><?php endforeach; ?></div><?php endif; ?></section>
 
 <?php elseif($tab==='noticias'||$tab==='reglas'): $isNews=$tab==='noticias'; $createAction=$isNews?'news_create':'rules_create'; $updateAction=$isNews?'news_update':'rules_update'; $deleteAction=$isNews?'news_delete':'rules_delete'; ?>
-<section class="panel admin-panel"><h2><?= $isNews?'Publicar noticia':'Añadir regla' ?></h2><form method="post" action="/admin/accion" class="form"><?= Csrf::field() ?><input type="hidden" name="tab" value="<?= Http::escape($tab) ?>"><input type="hidden" name="action" value="<?= $createAction ?>"><div><label>Título<input name="title_es" maxlength="180" required></label><label>Contenido<textarea name="body_es" rows="7" maxlength="30000" required></textarea></label></div><label>Fecha<input type="date" name="date" value="<?= date('Y-m-d') ?>"></label><button class="button button-gold">Publicar</button></form></section>
-<section class="content-list"><h2>Contenido publicado · <?= count($rowsEs??[]) ?></h2><?php foreach(($rowsEs??[]) as $i=>$row): ?><article class="panel content-card"><div class="section-heading"><div><div class="eyebrow"><?= Http::escape($row['fecha']??'') ?> · ID <?= (int)$i ?></div><h3><?= Http::escape($row['titulo']??'') ?></h3></div><span class="tag"><?= Http::escape($row['autor']??'GM') ?></span></div><p><?= Http::escape(mb_substr((string)($row['contenido']??''),0,220)) ?><?= mb_strlen((string)($row['contenido']??''))>220?'…':'' ?></p><details class="admin-item-edit"><summary>Editar esta entrada</summary><form method="post" action="/admin/accion" class="form"><?= Csrf::field() ?><input type="hidden" name="tab" value="<?= Http::escape($tab) ?>"><input type="hidden" name="action" value="<?= $updateAction ?>"><input type="hidden" name="id" value="<?= (int)$i ?>"><div><label>Título<input name="title_es" maxlength="180" value="<?= Http::escape($row['titulo']??'') ?>" required></label><label>Contenido<textarea name="body_es" rows="7" maxlength="30000" required><?= Http::escape($row['contenido']??'') ?></textarea></label></div><label>Fecha<input type="date" name="date" value="<?= Http::escape($row['fecha']??date('Y-m-d')) ?>"></label><button class="button button-gold">Guardar edición</button></form></details><form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Eliminar esta entrada?')"><?= Csrf::field() ?><input type="hidden" name="tab" value="<?= Http::escape($tab) ?>"><input type="hidden" name="action" value="<?= $deleteAction ?>"><input type="hidden" name="id" value="<?= (int)$i ?>"><button class="button button-small button-danger">Eliminar</button></form></article><?php endforeach; ?><?php if(empty($rowsEs)): ?><div class="empty">Todavía no hay contenido publicado.</div><?php endif; ?></section>
+<section class="panel admin-panel">
+  <h2><?= $isNews?'Publicar noticia':'Añadir regla' ?></h2>
+  <?php if($isNews): ?><p class="muted">Añade una imagen destacada para que la noticia aparezca como tarjeta visual en la portada, al estilo BlizzCMS. Se guarda localmente como JPG de 1200 × 675. Formatos: JPG, PNG y WEBP · Máximo 5 MB.</p><?php endif; ?>
+  <form method="post" enctype="multipart/form-data" action="/admin/accion" class="form">
+    <?= Csrf::field() ?>
+    <input type="hidden" name="tab" value="<?= Http::escape($tab) ?>">
+    <input type="hidden" name="action" value="<?= $createAction ?>">
+    <div>
+      <label>Título<input name="title_es" maxlength="180" required></label>
+      <label>Contenido<textarea name="body_es" rows="7" maxlength="30000" required></textarea></label>
+    </div>
+    <?php if($isNews): ?>
+      <label>Imagen destacada (opcional)<input type="file" name="news_image" accept="image/jpeg,image/png,image/webp" data-news-image-input data-news-preview-target="news-create-preview"></label>
+      <div class="admin-news-preview" id="news-create-preview"><img alt="Vista previa de la noticia" hidden><span>La vista previa de la imagen aparecerá aquí</span></div>
+    <?php endif; ?>
+    <label>Fecha<input type="date" name="date" value="<?= date('Y-m-d') ?>"></label>
+    <button class="button button-gold"><?= $isNews?'Publicar noticia':'Guardar regla' ?></button>
+  </form>
+</section>
+<section class="content-list admin-content-list">
+  <div class="section-heading"><div><h2>Contenido publicado</h2><p class="muted">Gestiona las entradas y sus imágenes destacadas.</p></div><span class="tag"><?= count($rowsEs??[]) ?> entradas</span></div>
+  <?php foreach(($rowsEs??[]) as $i=>$row): ?>
+    <?php
+      $adminNewsImage=(string)($row['imagen']??'');
+      $adminNewsImage=preg_match('/^news_[a-f0-9]{32}\.jpg$/D',$adminNewsImage)?$adminNewsImage:'';
+      $adminNewsImagePath=YANIEL_ROOT.'/uploads/noticias/'.$adminNewsImage;
+      $adminNewsImageExists=$isNews && $adminNewsImage!=='' && is_file($adminNewsImagePath);
+    ?>
+    <article class="panel content-card admin-news-entry">
+      <?php if($adminNewsImageExists): ?><img class="admin-news-entry-image" src="/uploads/noticias/<?= rawurlencode($adminNewsImage) ?>" alt="Imagen de <?= Http::escape($row['titulo']??'noticia') ?>" loading="lazy"><?php endif; ?>
+      <div class="section-heading">
+        <div><div class="eyebrow"><?= Http::escape($row['fecha']??'') ?> · ID <?= (int)$i ?></div><h3><?= Http::escape($row['titulo']??'') ?></h3></div>
+        <span class="tag"><?= Http::escape($row['autor']??'GM') ?></span>
+      </div>
+      <p><?= Http::escape(mb_substr((string)($row['contenido']??''),0,220)) ?><?= mb_strlen((string)($row['contenido']??''))>220?'…':'' ?></p>
+      <details class="admin-item-edit">
+        <summary>Editar esta entrada<?= $adminNewsImageExists?' e imagen':'' ?></summary>
+        <form method="post" enctype="multipart/form-data" action="/admin/accion" class="form">
+          <?= Csrf::field() ?>
+          <input type="hidden" name="tab" value="<?= Http::escape($tab) ?>">
+          <input type="hidden" name="action" value="<?= $updateAction ?>">
+          <input type="hidden" name="id" value="<?= (int)$i ?>">
+          <div>
+            <label>Título<input name="title_es" maxlength="180" value="<?= Http::escape($row['titulo']??'') ?>" required></label>
+            <label>Contenido<textarea name="body_es" rows="7" maxlength="30000" required><?= Http::escape($row['contenido']??'') ?></textarea></label>
+          </div>
+          <?php if($isNews): ?>
+            <label>Cambiar imagen destacada (JPG, PNG o WEBP; máximo 5 MB)<input type="file" name="news_image" accept="image/jpeg,image/png,image/webp" data-news-image-input data-news-preview-target="news-edit-preview-<?= (int)$i ?>"></label>
+            <div class="admin-news-preview" id="news-edit-preview-<?= (int)$i ?>">
+              <?php if($adminNewsImageExists): ?><img src="/uploads/noticias/<?= rawurlencode($adminNewsImage) ?>" alt="Imagen actual de la noticia"><?php else: ?><img alt="Vista previa de la noticia" hidden><span>La noticia todavía no tiene imagen</span><?php endif; ?>
+            </div>
+            <?php if($adminNewsImageExists): ?><label class="admin-check"><input type="checkbox" name="remove_image" value="1"> Quitar imagen actual</label><?php endif; ?>
+          <?php endif; ?>
+          <label>Fecha<input type="date" name="date" value="<?= Http::escape($row['fecha']??date('Y-m-d')) ?>"></label>
+          <button class="button button-gold">Guardar edición</button>
+        </form>
+      </details>
+      <form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Eliminar esta entrada?')">
+        <?= Csrf::field() ?>
+        <input type="hidden" name="tab" value="<?= Http::escape($tab) ?>">
+        <input type="hidden" name="action" value="<?= $deleteAction ?>">
+        <input type="hidden" name="id" value="<?= (int)$i ?>">
+        <button class="button button-small button-danger">Eliminar</button>
+      </form>
+    </article>
+  <?php endforeach; ?>
+  <?php if(empty($rowsEs)): ?><div class="empty">Todavía no hay contenido publicado.</div><?php endif; ?>
+</section>
+<?php if($isNews): ?>
+<script>
+(() => {
+  document.querySelectorAll('[data-news-image-input]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      const target = document.getElementById(input.dataset.newsPreviewTarget || '');
+      if (!target) return;
+      const image = target.querySelector('img');
+      const placeholder = target.querySelector('span');
+      if (!file) return;
+      if (!file.type || !['image/jpeg','image/png','image/webp'].includes(file.type)) {
+        input.value = '';
+        return;
+      }
+      if (image) {
+        image.src = URL.createObjectURL(file);
+        image.hidden = false;
+      }
+      if (placeholder) placeholder.hidden = true;
+    });
+  });
+})();
+</script>
+<?php endif; ?>
 
 <?php elseif($tab==='usuarios'): ?>
 <section class="panel admin-panel"><h2>Buscar cuentas</h2><p class="muted">Los mutes se aplican a toda la cuenta y a todos sus personajes. Si está desconectada, el silenciamiento entra en vigor al volver a iniciar sesión.</p><?php if(empty($accountBanTableAvailable)): ?><div class="alert error">No se encontró account_banned en la base de autenticación. Las sanciones de cuenta no podrán aplicarse hasta revisar el esquema del emulador.</div><?php endif; ?><form method="get" action="/admin" class="admin-search"><input type="hidden" name="tab" value="usuarios"><input name="buscar" value="<?= htmlspecialchars((string)($_GET['buscar']??''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" placeholder="Nombre de cuenta o ID"><button class="button">Buscar</button></form></section>

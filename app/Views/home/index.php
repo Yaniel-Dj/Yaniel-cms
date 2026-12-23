@@ -162,10 +162,38 @@ $arenaTeamsByBracket=$arenaTeamsByBracket??[2=>[],3=>[],5=>[]];
   <div class="stat-card home-pvp-stat-card"><span>Eliminaciones JcJ</span><strong><?= number_format((int)($pvpSummary['totalKills']??0)) ?></strong><small><?= number_format((int)($pvpSummary['fighters']??0)) ?> combatientes</small></div>
 </section>
 
-<section class="section">
+<section class="section home-news-section">
   <div class="section-heading"><div><div class="eyebrow">COMUNIDAD</div><h2>Últimas noticias</h2></div><a href="/noticias">Ver todas →</a></div>
-  <?php if(empty($news)): ?><div class="empty">Todavía no hay noticias publicadas.</div>
-  <?php else: ?><div class="cards-grid"><?php foreach($news as $item): ?><article class="panel content-card"><div class="eyebrow"><?= Http::escape($item['fecha']??'') ?> · <?= Http::escape($item['autor']??'') ?></div><h3><?= Http::escape($item['titulo']??'Noticia') ?></h3><p><?= nl2br(Http::escape($item['contenido']??'')) ?></p></article><?php endforeach; ?></div><?php endif; ?>
+  <?php if(empty($news)): ?>
+    <div class="empty">Todavía no hay noticias publicadas.</div>
+  <?php else: ?>
+    <div class="home-news-grid">
+      <?php foreach($news as $newsIndex=>$item): ?>
+        <?php
+          $newsImage=(string)($item['imagen']??'');
+          $newsImage=preg_match('/^news_[a-f0-9]{32}\.jpg$/D',$newsImage)?$newsImage:'';
+          $newsImagePath=YANIEL_ROOT.'/uploads/noticias/'.$newsImage;
+          $newsImageExists=$newsImage!=='' && is_file($newsImagePath);
+          $newsBody=(string)($item['contenido']??'');
+          $newsExcerpt=mb_substr($newsBody,0,320);
+        ?>
+        <article class="home-news-card<?= $newsIndex===0?' is-featured':'' ?>">
+          <div class="home-news-image">
+            <?php if($newsImageExists): ?>
+              <img src="/uploads/noticias/<?= rawurlencode($newsImage) ?>" alt="Imagen de <?= Http::escape($item['titulo']??'noticia') ?>" loading="lazy" decoding="async">
+            <?php else: ?>
+              <div class="home-news-placeholder"><span aria-hidden="true">✦</span><strong>YANIEL CMS</strong><small>NOTICIAS DEL REINO</small></div>
+            <?php endif; ?>
+          </div>
+          <div class="home-news-copy">
+            <div class="home-news-meta"><span><?= Http::escape($item['fecha']??'') ?></span><span><?= Http::escape($item['autor']??'GM') ?></span></div>
+            <h3><?= Http::escape($item['titulo']??'Noticia') ?></h3>
+            <p><?= nl2br(Http::escape($newsExcerpt)) ?><?= mb_strlen($newsBody)>320?'…':'' ?></p>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
 </section>
 
 <section class="section">
@@ -193,18 +221,32 @@ $arenaTeamsByBracket=$arenaTeamsByBracket??[2=>[],3=>[],5=>[]];
   <article class="panel home-guild-panel">
     <div class="home-panel-heading"><div><div class="eyebrow">COMUNIDAD</div><h2>Top hermandades</h2></div><span class="home-panel-emblem" aria-hidden="true">♜</span></div>
     <?php if(empty($guilds)): ?><div class="home-inline-empty">Todavía no hay hermandades registradas.</div>
-    <?php else: ?><div class="home-guild-list"><?php foreach($guilds as $index=>$guild): ?>
-      <div class="home-guild-row">
-        <span class="home-guild-rank"><?= $index+1 ?></span>
-        <div class="home-guild-main">
-          <strong><?= Http::escape($guild['name']??'Hermandad') ?></strong>
-          <small>Maestro: <?= Http::escape($guild['leader_name']??'No disponible') ?></small>
-          <div class="home-guild-faction"><span><?= \Yaniel\Support\CharacterIcons::faction(1) ?> <?= (int)($guild['alliance_members']??0) ?></span><span><?= \Yaniel\Support\CharacterIcons::faction(2) ?> <?= (int)($guild['horde_members']??0) ?></span></div>
-        </div>
-        <div class="home-guild-numbers"><strong><?= (int)($guild['members']??0) ?></strong><small>miembros</small><span><?= (int)($guild['online_members']??0) ?> conectados</span></div>
-        <div class="home-guild-level"><strong><?= (int)($guild['average_level']??0) ?></strong><small>nivel medio</small><span>Máx. <?= (int)($guild['top_level']??0) ?></span></div>
+    <?php else: ?>
+      <div class="home-guild-list">
+        <?php foreach($guilds as $index=>$guild): ?>
+          <article class="home-guild-card">
+            <div class="home-guild-card-head">
+              <span class="home-guild-rank"><?= $index+1 ?></span>
+              <span class="home-guild-crest" aria-hidden="true">♜</span>
+              <div class="home-guild-main">
+                <strong><?= Http::escape($guild['name']??'Hermandad') ?></strong>
+                <small>Maestro: <?= Http::escape($guild['leader_name']??'No disponible') ?></small>
+              </div>
+            </div>
+            <div class="home-guild-faction">
+              <span><?= \Yaniel\Support\CharacterIcons::faction(1) ?> Alianza <?= (int)($guild['alliance_members']??0) ?></span>
+              <span><?= \Yaniel\Support\CharacterIcons::faction(2) ?> Horda <?= (int)($guild['horde_members']??0) ?></span>
+            </div>
+            <div class="home-guild-card-stats">
+              <div><strong><?= (int)($guild['members']??0) ?></strong><small>Miembros</small></div>
+              <div><strong><?= (int)($guild['online_members']??0) ?></strong><small>Conectados</small></div>
+              <div><strong><?= (int)($guild['average_level']??0) ?></strong><small>Nivel medio</small></div>
+              <div><strong><?= (int)($guild['top_level']??0) ?></strong><small>Nivel máximo</small></div>
+            </div>
+          </article>
+        <?php endforeach; ?>
       </div>
-    <?php endforeach; ?></div><?php endif; ?>
+    <?php endif; ?>
   </article>
 
   <article class="panel home-class-panel">

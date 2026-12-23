@@ -23,8 +23,11 @@ jobs:
         run: php tests/trinitycore.php
       - name: Verify online player locations
         run: php tests/online-players.php
-      - name: Verify homepage dashboard and PvP rankings
-        run: php tests/home-dashboard.php
+      - name: Verify homepage dashboard, news images and guild cards
+        run: |
+          php tests/home-dashboard.php
+          php tests/news-images.php
+          php tests/admin_content.php
       - name: Verify public guild directory and rosters
         run: php tests/guild-directory.php
       - name: Verify interactive realm map
