@@ -7,7 +7,7 @@
 <section class="panel talent-build-detail"><h2>Glifos de la especialización</h2>
 <?php foreach(['major'=>'Sublimes','minor'=>'Menores'] as $glyphType=>$glyphLabel): $groupGlyphs=array_values(array_filter($glyphEntries, static fn($entry)=>($entry['type']??'')===$glyphType)); if(empty($groupGlyphs)) continue; ?>
 <div class="talent-build-glyph-group"><h3>Glifos <?= Http::escape($glyphLabel) ?></h3><div class="talent-build-glyph-grid">
-<?php foreach($groupGlyphs as $glyphEntry): ?><article class="talent-build-glyph-card"><img src="/assets/img/calculador-talentos/shared/global/glyphs/client-runes/<?= (int)($glyphEntry['iconId']??0) ?>.webp" alt="" loading="lazy" onerror="if(!this.dataset.pngTried){this.dataset.pngTried='1';this.src=this.src.replace(/\\.webp$/i,'.png');}else{this.onerror=null;this.src='/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg';}"><div><strong><?= Http::escape($glyphEntry['nameEs']??'') ?></strong><p><?= Http::escape($glyphEntry['effectEs']??'') ?></p></div></article><?php endforeach; ?>
+<?php foreach($groupGlyphs as $glyphEntry): ?><article class="talent-build-glyph-card"><img src="/assets/img/calculador-talentos/shared/global/glyphs/client-runes/<?= (int)($glyphEntry['iconId']??0) ?>.webp" alt="" loading="lazy" onerror="if(!this.dataset.pngTried){this.dataset.pngTried='1';this.src=this.src.replace(/\.webp$/i,'.png');}else{this.onerror=null;this.src='/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg';}"><div><strong><?= Http::escape($glyphEntry['nameEs']??'') ?></strong><p><?= Http::escape($glyphEntry['effectEs']??'') ?></p></div></article><?php endforeach; ?>
 </div></div>
 <?php endforeach; ?>
 </section>
