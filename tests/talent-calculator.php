@@ -72,6 +72,8 @@ $checks = [
     'javascript_enforces_exact_glyph_counts_per_class' => str_contains($js, 'expectedGlyphCounts')
         && str_contains($js, 'groups.major.length !== expected.major')
         && str_contains($js, 'groups.minor.length !== expected.minor'),
+    'glyph_catalog_load_errors_are_visible_in_calculator_status' => str_contains($js, 'No se pudo cargar el catálogo local de glifos 3.3.5a:')
+        && str_contains($js, 'setStatus(message);'),
     'javascript_validates_property_and_icon_ids_from_the_335a_dbc' => str_contains($js, 'String(glyph.propertyId) !== String(glyph.id)')
         && str_contains($js, 'Number.isInteger(Number(glyph.iconId))'),
 
