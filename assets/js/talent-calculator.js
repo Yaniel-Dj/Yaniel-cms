@@ -106,7 +106,7 @@
         if (glyph) count += 1;
         const icon = glyph ? '<img src="' + esc(glyph.icon || defaultGlyphIcon) + '" alt="">' : '<span class="talent-glyph-placeholder">✦</span>';
         const label = glyph ? esc(glyph.nameEs) : (locked ? 'Ranura bloqueada' : 'Elegir glifo');
-        const detail = glyph ? esc(glyph.effectEs) : (locked ? 'Disponible al nivel ' + requiredLevel : 'Disponible · Nivel ' + requiredLevel);
+        const detail = glyph ? esc(glyph.effectEs) + (locked ? ' · Se desbloquea al nivel ' + requiredLevel : '') : (locked ? 'Disponible al nivel ' + requiredLevel : 'Disponible · Nivel ' + requiredLevel);
         return '<article class="talent-glyph-slot' + (locked ? ' is-locked' : '') + (glyph ? ' has-glyph' : '') + '">'
           + '<button type="button" class="talent-glyph-slot-button" data-glyph-slot="' + type + '" data-glyph-index="' + index + '"'
           + (locked || !glyphCatalog || isBuildLocked() ? ' disabled' : '') + '>' + icon
