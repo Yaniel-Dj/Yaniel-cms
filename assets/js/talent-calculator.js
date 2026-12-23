@@ -1040,7 +1040,23 @@
     });
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !$('talent-glyph-picker').hidden) closeGlyphPicker();
+    const picker = $('talent-glyph-picker');
+    if (picker.hidden) return;
+    if (event.key === 'Escape') { closeGlyphPicker(); return; }
+    if (event.key === 'Tab') {
+      const focusable = [...picker.querySelectorAll('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => !element.hidden);
+      if (!focusable.length) { event.preventDefault(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
   });
   $('talent-glyph-picker').addEventListener('click', (event) => {
     if (event.target.closest('[data-glyph-close]')) { closeGlyphPicker(); return; }
