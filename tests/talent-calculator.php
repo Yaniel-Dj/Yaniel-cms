@@ -127,9 +127,15 @@ $checks = [
             if ($propertyId === '' || $itemId === '' || isset($propertyIds[$propertyId]) || isset($itemIds[$itemId])) return false;
             $propertyIds[$propertyId] = $itemIds[$itemId] = true;
         }
-        return count($propertyIds) === 345 && count($itemIds) === 345;
+        return count($propertyIds) === 344 && count($itemIds) === 344;
     })(),
-'glyph_catalog_contains_345_wotlk_records_in_all_ten_classes' => (static function () use ($glyphData, $root): bool {
+'glyph_catalog_excludes_penguin_and_removed_envenom_glyphs' => (static function () use ($glyphData): bool {
+        foreach (($glyphData['classes'] ?? []) as $classInfo) foreach (['major', 'minor'] as $type) foreach (($classInfo[$type] ?? []) as $glyph) {
+            if (in_array((string) ($glyph['itemId'] ?? ''), ['43361', '45908'], true)) return false;
+        }
+        return true;
+    })(),
+    'glyph_catalog_contains_344_wotlk_335a_records_in_all_ten_classes' => (static function () use ($glyphData, $root): bool {
         if (($glyphData['version'] ?? '') !== '3.3.5a' || count($glyphData['classes'] ?? []) !== 10) return false;
         $total = 0;
         foreach ($glyphData['classes'] as $classInfo) {
@@ -148,7 +154,7 @@ $checks = [
                 }
             }
         }
-        return $total === 345;
+        return $total === 344;
     })(),
     'javascript_respects_level_unlocks_and_build_lock_for_glyph_slots' => str_contains($js, 'const levels = { major: [15, 30, 80], minor: [15, 50, 70] }')
         && str_contains($js, 'locked || !glyphCatalog || isBuildLocked()'),
