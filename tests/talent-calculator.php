@@ -140,6 +140,7 @@ $checks = [
     })(),
     'javascript_respects_level_unlocks_and_build_lock_for_glyph_slots' => str_contains($js, 'const levels = { major: [15, 30, 80], minor: [15, 50, 70] }')
         && str_contains($js, 'locked || !glyphCatalog || isBuildLocked()'),
+    'selected_glyph_in_locked_slot_shows_its_unlock_level' => str_contains($js, "Se desbloquea al nivel ' + requiredLevel"),
     'javascript_allows_glyph_removal_and_persists_changes' => str_contains($js, 'data-glyph-remove')
         && str_contains($js, 'persistSpecs();') && str_contains($js, 'function chooseGlyph(id)'),
     'glyph_picker_closes_with_escape_key' => str_contains($js, "event.key === 'Escape'") && str_contains($js, 'closeGlyphPicker();'),
