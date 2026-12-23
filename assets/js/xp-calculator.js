@@ -57,7 +57,9 @@
   function update() {
     const requestedLevel = Math.min(80, Math.max(1, Number.parseInt(levelInput.value, 10) || 1));
     let level = requestedLevel;
-    let currentXp = Math.max(0, Number.parseInt(currentInput.value, 10) || 0);
+    const enteredXp = Number.parseInt(currentInput.value, 10);
+    const requestedXp = Number.isFinite(enteredXp) ? enteredXp : 0;
+    let currentXp = Math.max(0, requestedXp);
 
     // If the entered XP reaches a level threshold, carry the overflow forward.
     while (level < 80 && currentXp >= xpPerLevel[level - 1]) {
@@ -74,7 +76,7 @@
     const levelsToTarget = Math.max(0, target - level);
     const totalPercent = totalXpTo80 > 0 ? (totalCurrent / totalXpTo80) * 100 : 100;
     const currentPercent = neededThisLevel > 0 ? (currentXp / neededThisLevel) * 100 : 100;
-    const normalized = level !== requestedLevel || Number.parseInt(currentInput.value, 10) !== currentXp;
+    const normalized = level !== requestedLevel || requestedXp < 0 || (level === 80 && requestedXp > 0);
 
     levelInput.value = String(level);
     targetInput.value = String(target);
@@ -96,7 +98,7 @@
     earnedOutput.textContent = fmt(totalCurrent) + ' XP conseguidos';
     remainingOutput.textContent = fmt(xpTo80) + ' XP restantes';
     errorOutput.textContent = normalized
-      ? 'La XP introducida supera el nivel seleccionado; se ha ajustado automáticamente al nivel correspondiente.'
+      ? 'La XP introducida se ha ajustado automáticamente al nivel correspondiente.'
       : '';
 
     tableRows.forEach(row => {
