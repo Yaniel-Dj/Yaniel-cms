@@ -119,6 +119,16 @@ $checks = [
         }
         return true;
     })(),
+    'glyph_catalog_has_unique_property_and_item_ids' => (static function () use ($glyphData): bool {
+        $propertyIds = $itemIds = [];
+        foreach (($glyphData['classes'] ?? []) as $classInfo) foreach (['major', 'minor'] as $type) foreach (($classInfo[$type] ?? []) as $glyph) {
+            $propertyId = (string) ($glyph['propertyId'] ?? '');
+            $itemId = (string) ($glyph['itemId'] ?? '');
+            if ($propertyId === '' || $itemId === '' || isset($propertyIds[$propertyId]) || isset($itemIds[$itemId])) return false;
+            $propertyIds[$propertyId] = $itemIds[$itemId] = true;
+        }
+        return count($propertyIds) === 345 && count($itemIds) === 345;
+    })(),
 'glyph_catalog_contains_345_wotlk_records_in_all_ten_classes' => (static function () use ($glyphData, $root): bool {
         if (($glyphData['version'] ?? '') !== '3.3.5a' || count($glyphData['classes'] ?? []) !== 10) return false;
         $total = 0;
