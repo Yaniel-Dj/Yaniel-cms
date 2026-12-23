@@ -16,6 +16,7 @@
   let glyphCatalog = null;
   let glyphClassIcons = null;
   const defaultGlyphIcon = '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg';
+  const glyphRuneIconDir = '/assets/img/calculador-talentos/shared/global/glyphs/client-runes';
   const expectedGlyphCounts = {
     Warrior: { major: 27, minor: 7 }, Paladin: { major: 28, minor: 6 }, Hunter: { major: 27, minor: 6 },
     Rogue: { major: 28, minor: 6 }, Priest: { major: 27, minor: 6 }, Deathknight: { major: 27, minor: 6 },
@@ -54,6 +55,15 @@
   function currentGlyphs() {
     ensureGlyphSpecs(currentClass);
     return glyphSpecs[currentClass][activeSpec];
+  }
+
+  function glyphIconSource(glyph) {
+    if (glyph && glyph.icon && glyph.icon !== defaultGlyphIcon) return glyph.icon;
+    return glyph && glyph.iconId ? glyphRuneIconDir + '/' + Number(glyph.iconId) + '.webp' : defaultGlyphIcon;
+  }
+
+  function glyphIconHtml(glyph) {
+    return '<img data-glyph-icon="1" src="' + esc(glyphIconSource(glyph)) + '" alt="">';
   }
 
   function glyphById(id) {
@@ -104,7 +114,7 @@
         const requiredLevel = levels[type][index];
         const locked = Number(level.value) < requiredLevel;
         if (glyph) count += 1;
-        const icon = glyph ? '<img src="' + esc(glyph.icon || defaultGlyphIcon) + '" alt="">' : '<span class="talent-glyph-placeholder">✦</span>';
+        const icon = glyph ? glyphIconHtml(glyph) : '<span class="talent-glyph-placeholder">✦</span>';
         const label = glyph ? esc(glyph.nameEs) : (locked ? 'Ranura bloqueada' : 'Elegir glifo');
         const detail = glyph ? esc(glyph.effectEs) + (locked ? ' · Se desbloquea al nivel ' + requiredLevel : '') : (locked ? 'Disponible al nivel ' + requiredLevel : 'Disponible · Nivel ' + requiredLevel);
         return '<article class="talent-glyph-slot' + (locked ? ' is-locked' : '') + (glyph ? ' has-glyph' : '') + '">'
@@ -138,7 +148,7 @@
     filtered.sort((a, b) => a.nameEs.localeCompare(b.nameEs, 'es'));
     $('talent-glyph-options').innerHTML = filtered.length ? filtered.map((glyph) =>
       '<button type="button" class="talent-glyph-option" data-glyph-choice="' + esc(glyph.id) + '">'
-      + '<img src="' + esc(glyph.icon || defaultGlyphIcon) + '" alt="">'
+      + glyphIconHtml(glyph)
       + '<span><strong>' + esc(glyph.nameEs) + '</strong><small>' + esc(glyph.effectEs) + '</small></span></button>'
     ).join('') : '<p class="talent-glyph-empty">No hay glifos que coincidan con la búsqueda.</p>';
   }
@@ -1020,6 +1030,13 @@
     setStatus(isBuildLocked() ? 'Build bloqueada: no se pueden cambiar ni reiniciar talentos ni glifos.' : 'Build desbloqueada: ya puedes editar talentos y glifos.');
   });
 
+
+  root.addEventListener('error', (event) => {
+    const image = event.target;
+    if (!image || image.tagName !== 'IMG' || image.dataset.glyphIcon !== '1' || image.dataset.glyphFallback === '1') return;
+    image.dataset.glyphFallback = '1';
+    image.src = defaultGlyphIcon;
+  }, true);
 
   ['talent-glyph-major', 'talent-glyph-minor'].forEach((containerId) => {
     $(containerId).addEventListener('click', (event) => {
