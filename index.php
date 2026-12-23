@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController};
+use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, XpCalculatorController};
 
 $router = new Router();
 $home = new HomeController();
