@@ -1,7 +1,15 @@
 # Iconos de glifos
 
-Esta carpeta está reservada para las imágenes de glifos del Calculador de talentos de YanielCMS (WotLK 3.3.5a).
+Recursos locales del Calculador de talentos de YanielCMS para WotLK 3.3.5a.
 
-Sube aquí las imágenes descargadas. Por ahora conserva los nombres originales de los archivos; después adaptaré el catálogo para enlazar cada icono con su glifo correcto.
+## Imágenes subidas
 
-No se deben subir imágenes de otras funciones del CMS a esta carpeta.
+Los archivos `IMG_3939.webp` a `IMG_3958.webp` forman diez parejas de emblemas visuales con el color de cada clase. El manifiesto `assets/data/wotlk-glyph-class-icons.json` conserva esa agrupación y la interfaz los muestra junto al encabezado de la clase.
+
+Estas parejas **no se asignan a glifos individuales** porque no existe una correspondencia verificada entre cada imagen y los 345 registros del catálogo.
+
+## Icono de cada glifo
+
+Cada registro conserva su `iconId` exacto de `GlyphProperties.dbc` 3.3.5a. Mientras no se disponga de la imagen individual correcta extraída del cliente, la interfaz usa `glyph-placeholder.svg`, que es local y no depende de servicios externos.
+
+Cuando se incorporen iconos individuales, deben guardarse aquí y enlazarse por identificador comprobado; no se deben asignar por aproximación.
