@@ -19,6 +19,7 @@ final class TalentBuildController
         foreach ($builds as $build) $classes[$build['class']] = $build['class_label'];
         View::render('talents/popular', [
             'pageTitle' => 'Builds de talentos · YanielCMS',
+            'pageStylesheets' => ['/assets/css/talent-builds.css'],
             'builds' => $builds, 'classes' => $classes, 'categories' => $categories,
         ]);
     }
@@ -33,11 +34,13 @@ final class TalentBuildController
         $selected = [];
         if ($class) foreach ($class['talents'] as $talent) {
             $rank = (int)($build['ranks'][(string)$talent['id']] ?? 0);
-            if ($rank > 0) $selected[] = ['talent' => $talent, 'rank' => min($rank, (int)$talent['max'])];
+            if ($rank > 0) $talent['tree_key'] = (string)($class['trees'][(int)$talent['tree']]['key'] ?? '');
+            $selected[] = ['talent' => $talent, 'rank' => min($rank, (int)$talent['max'])];
         }
         $encoded = rtrim(strtr(base64_encode(json_encode(['c'=>$build['class'],'l'=>(int)$build['level'],'r'=>$build['ranks']], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
         View::render('talents/build', [
             'pageTitle' => $build['title'] . ' · Builds de talentos',
+            'pageStylesheets' => ['/assets/css/talent-builds.css'],
             'build' => $build, 'selectedTalents' => $selected,
             'calculatorUrl' => '/calculador-talentos?build=' . rawurlencode($encoded),
         ]);
@@ -48,6 +51,7 @@ final class TalentBuildController
         Guard::admin();
         View::render('talents/build-admin', [
             'pageTitle' => 'Administrar builds',
+            'pageStylesheets' => ['/assets/css/talent-builds.css'],
             'builds' => $this->repository()->all(false),
             'flash' => Flash::take(),
         ]);
