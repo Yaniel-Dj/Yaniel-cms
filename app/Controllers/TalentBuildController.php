@@ -133,7 +133,15 @@ final class TalentBuildController
                 $ranks[$talentId] = $rank;
             }
             if (array_sum($ranks) > 71) throw new RuntimeException('Una build WotLK no puede superar 71 puntos.');
-            $glyphs = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', (string)($_POST['glyphs'] ?? '')) ?: [])));
+            $level = max(10, min(80, (int)($payload['l'] ?? 80)));
+            $specIndex = (int)($payload['s'] ?? 0);
+            if (!in_array($specIndex, [0, 1], true)) throw new RuntimeException('La especialización de la build no es válida.');
+            $rawGlyphSpecs = is_array($payload['g'] ?? null) ? $payload['g'] : [];
+            $rawGlyphSpec = is_array($rawGlyphSpecs[$specIndex] ?? null) ? $rawGlyphSpecs[$specIndex] : [];
+            $glyphCatalog = $this->loadGlyphCatalog();
+            $normalizedGlyphs = $this->normalizeGlyphSpec($rawGlyphSpec, $class, $level, $glyphCatalog);
+            $manualGlyphs = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', (string)($_POST['glyphs'] ?? '')) ?: [])));
+            $glyphs = $normalizedGlyphs['labels'] !== [] ? $normalizedGlyphs['labels'] : $manualGlyphs;
             $order = array_values(array_filter(array_map('trim', preg_split('/[\r\n]+/', (string)($_POST['talent_order'] ?? '')) ?: [])));
             $levelingPath = array_values(array_filter(array_map('trim', preg_split('/[\r\n]+/', (string)($_POST['leveling_path'] ?? '')) ?: [])));
             $keyTalents = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', (string)($_POST['key_talents'] ?? '')) ?: [])));
@@ -144,8 +152,8 @@ final class TalentBuildController
                 'class_label'=>(string)$data['classes'][$class]['label'],
                 'specialization'=>trim((string)($_POST['specialization'] ?? '')),
                 'category'=>$category, 'role'=>$role, 'summary'=>$summary,
-                'level'=>max(10,min(80,(int)($payload['l'] ?? 80))),
-                'ranks'=>$ranks, 'glyphs'=>$glyphs, 'talent_order'=>$order, 'leveling_path'=>$levelingPath, 'key_talents'=>$keyTalents,
+                'level'=>$level,
+                'ranks'=>$ranks, 'glyphs'=>$glyphs, 'glyph_ids'=>$normalizedGlyphs['ids'], 'glyph_spec_index'=>$specIndex, 'talent_order'=>$order, 'leveling_path'=>$levelingPath, 'key_talents'=>$keyTalents,
                 'published'=>isset($_POST['published']),
             ]);
             Flash::set('success', 'La build se guardó correctamente.');
