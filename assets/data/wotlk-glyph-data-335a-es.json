@@ -2992,310 +2992,386 @@
     "Druid": {
       "major": [
         {
-          "id": 676,
-          "itemId": 45623,
-          "spellId": 63057,
+          "id": "676",
+          "itemId": "45623",
+          "spellId": "63057",
+          "propertyId": "676",
           "nameEs": "Glifo de Piel de corteza",
           "effectEs": "Reduce un 25% la probabilidad de recibir golpes críticos mientras Piel de corteza está activa.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 671,
-          "itemId": 45601,
-          "spellId": 62969,
-          "nameEs": "Glifo de Enfurecer",
-          "effectEs": "Aumenta 5 s la duración de Enfurecer.",
-          "type": "major"
+          "id": "671",
+          "itemId": "45601",
+          "spellId": "62969",
+          "propertyId": "671",
+          "nameEs": "Glifo de Berserk",
+          "effectEs": "Aumenta 5 s la duración de Berserk.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 831,
-          "itemId": 48720,
-          "spellId": 67598,
-          "nameEs": "Glifo de Zarpa",
-          "effectEs": "Reduce en 5 puntos de energía el coste de Zarpa.",
-          "type": "major"
+          "id": "831",
+          "itemId": "48720",
+          "spellId": "67598",
+          "propertyId": "831",
+          "nameEs": "Glifo de Zarpazo",
+          "effectEs": "Reduce en 5 puntos el coste de energía de tu facultad Zarpazo.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 181,
-          "itemId": 40924,
-          "spellId": 54760,
+          "id": "181",
+          "itemId": "40924",
+          "spellId": "54760",
+          "propertyId": "181",
           "nameEs": "Glifo de Raíces enredadoras",
-          "effectEs": "Aumenta un 20% el daño que pueden recibir los objetivos de Raíces enredadoras antes de que el efecto se rompa automáticamente.",
-          "type": "major"
+          "effectEs": "Aumenta un 20% el daño que pueden recibir las víctimas de Raíces enredadoras antes de que el efecto se rompa automáticamente.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 631,
-          "itemId": 44928,
-          "spellId": 62080,
+          "id": "631",
+          "itemId": "44928",
+          "spellId": "62080",
+          "propertyId": "631",
           "nameEs": "Glifo de Enfoque",
           "effectEs": "Aumenta un 10% el daño de Lluvia de estrellas, pero reduce su radio un 50%.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 161,
-          "itemId": 40896,
-          "spellId": 54810,
+          "id": "161",
+          "itemId": "40896",
+          "spellId": "54810",
+          "propertyId": "161",
           "nameEs": "Glifo de Regeneración frenética",
           "effectEs": "Mientras Regeneración frenética está activa, los efectos de sanación sobre ti son un 20% más potentes.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 163,
-          "itemId": 40899,
-          "spellId": 54812,
-          "nameEs": "Glifo de Rugido",
-          "effectEs": "Aumenta un 8% la probabilidad de que Rugido tenga éxito.",
-          "type": "major"
+          "id": "163",
+          "itemId": "40899",
+          "spellId": "54812",
+          "propertyId": "163",
+          "nameEs": "Glifo de Gruñido",
+          "effectEs": "Aumenta un 8% la probabilidad de que tu facultad Gruñido tenga éxito.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 173,
-          "itemId": 40914,
-          "spellId": 54825,
+          "id": "173",
+          "itemId": "40914",
+          "spellId": "54825",
+          "propertyId": "173",
           "nameEs": "Glifo de Toque de sanación",
-          "effectEs": "Reduce 1,5 s el tiempo de lanzamiento de Toque de sanación y un 25% su coste de maná, pero también reduce un 50% la cantidad sanada.",
-          "type": "major"
+          "effectEs": "Reduce 1,5 s el tiempo de lanzamiento de Toque de sanación, reduce un 25% su coste de maná y un 50% la cantidad sanada.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 177,
-          "itemId": 40920,
-          "spellId": 54831,
+          "id": "177",
+          "itemId": "40920",
+          "spellId": "54831",
+          "propertyId": "177",
           "nameEs": "Glifo de Huracán",
           "effectEs": "Huracán también reduce un 20% la velocidad de movimiento de sus víctimas.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 169,
-          "itemId": 40908,
-          "spellId": 54832,
+          "id": "169",
+          "itemId": "40908",
+          "spellId": "54832",
+          "propertyId": "169",
           "nameEs": "Glifo de Estimular",
-          "effectEs": "Estimular también otorga al lanzador un 45% de su maná base durante 10 s, además de sus efectos normales.",
-          "type": "major"
+          "effectEs": "Estimular ahora otorga al lanzador un 45% de su reserva de maná base durante 10 s, además de sus efectos normales.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 176,
-          "itemId": 40919,
-          "spellId": 54830,
+          "id": "176",
+          "itemId": "40919",
+          "spellId": "54830",
+          "propertyId": "176",
           "nameEs": "Glifo de Enjambre de insectos",
-          "effectEs": "Aumenta un 30% el daño de Enjambre de insectos, pero elimina su reducción de la probabilidad de golpe del objetivo.",
-          "type": "major"
+          "effectEs": "Aumenta un 30% el daño de Enjambre de insectos, pero elimina su reducción de probabilidad de golpe del objetivo.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 174,
-          "itemId": 40915,
-          "spellId": 54826,
+          "id": "174",
+          "itemId": "40915",
+          "spellId": "54826",
+          "propertyId": "174",
           "nameEs": "Glifo de Flor de vida",
           "effectEs": "Aumenta 1 s la duración de Flor de vida.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 164,
-          "itemId": 40900,
-          "spellId": 54813,
+          "id": "164",
+          "itemId": "40900",
+          "spellId": "54813",
+          "propertyId": "164",
           "nameEs": "Glifo de Destrozar",
           "effectEs": "Aumenta un 10% el daño de Destrozar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 162,
-          "itemId": 40897,
-          "spellId": 54811,
+          "id": "162",
+          "itemId": "40897",
+          "spellId": "54811",
+          "propertyId": "162",
           "nameEs": "Glifo de Magullar",
-          "effectEs": "Magullar golpea ahora a 1 objetivo adicional.",
-          "type": "major"
+          "effectEs": "Magullar ahora golpea a 1 objetivo adicional.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 675,
-          "itemId": 45622,
-          "spellId": 63056,
+          "id": "675",
+          "itemId": "45622",
+          "spellId": "63056",
+          "propertyId": "675",
           "nameEs": "Glifo de Monzón",
-          "effectEs": "Reduce 3 s el tiempo de reutilización de Tifón.",
-          "type": "major"
+          "effectEs": "Reduce 3 s el tiempo de reutilización de tu hechizo Tifón.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 180,
-          "itemId": 40923,
-          "spellId": 54829,
+          "id": "180",
+          "itemId": "40923",
+          "spellId": "54829",
+          "propertyId": "180",
           "nameEs": "Glifo de Fuego lunar",
           "effectEs": "Aumenta un 75% el daño periódico de Fuego lunar, pero reduce un 90% su daño inicial.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 673,
-          "itemId": 45603,
-          "spellId": 62971,
+          "id": "673",
+          "itemId": "45603",
+          "spellId": "62971",
+          "propertyId": "673",
           "nameEs": "Glifo de Nutrir",
-          "effectEs": "Nutrir sana un 6% adicional por cada efecto de sanación en el tiempo que tenga el objetivo.",
-          "type": "major"
+          "effectEs": "Nutrir sana un 6% adicional por cada uno de tus efectos de sanación en el tiempo presentes en el objetivo.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 167,
-          "itemId": 40903,
-          "spellId": 54821,
+          "id": "167",
+          "itemId": "40903",
+          "spellId": "54821",
+          "propertyId": "167",
           "nameEs": "Glifo de Arañazo",
-          "effectEs": "Arañazo impide que los objetivos huyan.",
-          "type": "major"
+          "effectEs": "Tu facultad Arañazo impide que los objetivos huyan.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 891,
-          "itemId": 50125,
-          "spellId": 71013,
+          "id": "891",
+          "itemId": "50125",
+          "spellId": "71013",
+          "propertyId": "891",
           "nameEs": "Glifo de Rejuvenecimiento rápido",
-          "effectEs": "Tu celeridad ahora reduce el intervalo entre los pulsos periódicos de sanación de Rejuvenecimiento.",
-          "type": "major"
+          "effectEs": "Tu celeridad ahora reduce el intervalo entre los pulsos de sanación periódica de Rejuvenecimiento.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 170,
-          "itemId": 40909,
-          "spellId": 54733,
+          "id": "170",
+          "itemId": "40909",
+          "spellId": "54733",
+          "propertyId": "170",
           "nameEs": "Glifo de Renacer",
           "effectEs": "Los jugadores resucitados mediante Renacer vuelven a la vida con un 100% de salud.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 171,
-          "itemId": 40912,
-          "spellId": 54743,
+          "id": "171",
+          "itemId": "40912",
+          "spellId": "54743",
+          "propertyId": "171",
           "nameEs": "Glifo de Recrecimiento",
           "effectEs": "Aumenta un 20% la sanación de Recrecimiento si su efecto sigue activo en el objetivo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 172,
-          "itemId": 40913,
-          "spellId": 54754,
+          "id": "172",
+          "itemId": "40913",
+          "spellId": "54754",
+          "propertyId": "172",
           "nameEs": "Glifo de Rejuvenecimiento",
-          "effectEs": "Cuando los objetivos de Rejuvenecimiento tienen menos del 50% de salud, reciben un 50% adicional de sanación.",
-          "type": "major"
+          "effectEs": "Mientras tus objetivos de Rejuvenecimiento estén por debajo del 50% de salud, los sanarás un 50% adicional.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 166,
-          "itemId": 40902,
-          "spellId": 54818,
+          "id": "166",
+          "itemId": "40902",
+          "spellId": "54818",
+          "propertyId": "166",
           "nameEs": "Glifo de Destripar",
-          "effectEs": "Aumenta 4 s la duración de Destripar.",
-          "type": "major"
+          "effectEs": "Aumenta 4 s la duración de tu facultad Destripar.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 674,
-          "itemId": 45604,
-          "spellId": 63055,
+          "id": "674",
+          "itemId": "45604",
+          "spellId": "63055",
+          "propertyId": "674",
           "nameEs": "Glifo de Rugido salvaje",
-          "effectEs": "Rugido salvaje otorga un 3% adicional de daño infligido.",
-          "type": "major"
+          "effectEs": "Tu facultad Rugido salvaje otorga un 3% adicional de bonus de daño.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 165,
-          "itemId": 40901,
-          "spellId": 54815,
+          "id": "165",
+          "itemId": "40901",
+          "spellId": "54815",
+          "propertyId": "165",
           "nameEs": "Glifo de Triturar",
           "effectEs": "Cada vez que usas Triturar, la duración de Destripar sobre el objetivo aumenta 2 s, hasta un máximo de 6 s.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 178,
-          "itemId": 40921,
-          "spellId": 54828,
+          "id": "178",
+          "itemId": "40921",
+          "spellId": "54828",
+          "propertyId": "178",
           "nameEs": "Glifo de Lluvia de estrellas",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Lluvia de estrellas.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 175,
-          "itemId": 40916,
-          "spellId": 54845,
+          "id": "175",
+          "itemId": "40916",
+          "spellId": "54845",
+          "propertyId": "175",
           "nameEs": "Glifo de Fuego estelar",
-          "effectEs": "Fuego estelar aumenta 3 s la duración de Fuego lunar sobre el objetivo, hasta un máximo de 9 s adicionales.",
-          "type": "major"
+          "effectEs": "Fuego estelar aumenta 3 s la duración de tu efecto de Fuego lunar sobre el objetivo, hasta un máximo de 9 s adicionales.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 811,
-          "itemId": 46372,
-          "spellId": 65243,
+          "id": "811",
+          "itemId": "46372",
+          "spellId": "65243",
+          "propertyId": "811",
           "nameEs": "Glifo de Instintos de supervivencia",
-          "effectEs": "Instintos de supervivencia otorga un 15% adicional de tu salud máxima.",
-          "type": "major"
+          "effectEs": "Tu facultad Instintos de supervivencia otorga un 15% adicional de tu salud máxima.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 168,
-          "itemId": 40906,
-          "spellId": 54824,
+          "id": "168",
+          "itemId": "40906",
+          "spellId": "54824",
+          "propertyId": "168",
           "nameEs": "Glifo de Alivio presto",
           "effectEs": "Alivio presto ya no consume un efecto de Rejuvenecimiento o Recrecimiento del objetivo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 672,
-          "itemId": 45602,
-          "spellId": 62970,
+          "id": "672",
+          "itemId": "45602",
+          "spellId": "62970",
+          "propertyId": "672",
           "nameEs": "Glifo de Crecimiento salvaje",
           "effectEs": "Crecimiento salvaje puede afectar a 1 objetivo adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 179,
-          "itemId": 40922,
-          "spellId": 54756,
+          "id": "179",
+          "itemId": "40922",
+          "spellId": "54756",
+          "propertyId": "179",
           "nameEs": "Glifo de Cólera",
-          "effectEs": "Reduce un 50% la interrupción sufrida por ataques dañinos mientras lanzas Cólera.",
-          "type": "major"
+          "effectEs": "Reduce un 50% el retroceso sufrido por ataques dañinos mientras lanzas Cólera.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
         {
-          "id": 431,
-          "itemId": 43316,
-          "spellId": 57856,
+          "id": "431",
+          "itemId": "43316",
+          "spellId": "57856",
+          "propertyId": "431",
           "nameEs": "Glifo de Forma acuática",
-          "effectEs": "Aumenta un 50% tu velocidad de nado en Forma acuática.",
-          "type": "minor"
+          "effectEs": "Aumenta un 50% tu velocidad de nado mientras estás en Forma acuática.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 432,
-          "itemId": 43334,
-          "spellId": 57858,
+          "id": "432",
+          "itemId": "43334",
+          "spellId": "57858",
+          "propertyId": "432",
           "nameEs": "Glifo de Rugido desafiante",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Rugido desafiante.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 551,
-          "itemId": 43674,
-          "spellId": 59219,
-          "nameEs": "Glifo de Carrera",
-          "effectEs": "Reduce un 20% el tiempo de reutilización de Carrera.",
-          "type": "minor"
+          "id": "551",
+          "itemId": "43674",
+          "spellId": "59219",
+          "propertyId": "551",
+          "nameEs": "Glifo de Carrerilla",
+          "effectEs": "Reduce un 20% el tiempo de reutilización de Carrerilla.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 433,
-          "itemId": 43335,
-          "spellId": 57855,
-          "nameEs": "Glifo de lo salvaje",
-          "effectEs": "Reduce un 50% el coste de maná de Marca de lo salvaje y Don de lo salvaje.",
-          "type": "minor"
+          "id": "433",
+          "itemId": "43335",
+          "spellId": "57855",
+          "propertyId": "433",
+          "nameEs": "Glifo de lo Salvaje",
+          "effectEs": "Reduce un 50% el coste de maná de Marca de lo Salvaje y Don de lo Salvaje.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 435,
-          "itemId": 43332,
-          "spellId": 57862,
+          "id": "435",
+          "itemId": "43332",
+          "spellId": "57862",
+          "propertyId": "435",
           "nameEs": "Glifo de Espinas",
-          "effectEs": "Aumenta 50 min la duración de Espinas cuando te lo lanzas a ti mismo.",
-          "type": "minor"
+          "effectEs": "Aumenta 50 min la duración de Espinas cuando lo lanzas sobre ti mismo.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 613,
-          "itemId": 44922,
-          "spellId": 62135,
+          "id": "613",
+          "itemId": "44922",
+          "spellId": "62135",
+          "propertyId": "613",
           "nameEs": "Glifo de Tifón",
-          "effectEs": "Reduce un 8% el coste de Tifón y aumenta 10 m su radio, pero elimina el efecto de retroceso.",
-          "type": "minor"
+          "effectEs": "Reduce un 8% el coste de Tifón y aumenta 10 m su radio, pero ya no repele a los enemigos.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 434,
-          "itemId": 43331,
-          "spellId": 57857,
+          "id": "434",
+          "itemId": "43331",
+          "spellId": "57857",
+          "propertyId": "434",
           "nameEs": "Glifo de Renacer desahogado",
-          "effectEs": "Renacer ya no requiere un componente.",
-          "type": "minor"
+          "effectEs": "Tu hechizo Renacer ya no requiere un componente.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     }
