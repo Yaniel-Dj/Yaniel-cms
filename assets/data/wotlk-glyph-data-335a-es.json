@@ -828,8 +828,282 @@
       ]
     },
     "Rogue": {
-      "major": [],
-      "minor": []
+      "major": [
+        {
+          "id": 391,
+          "itemId": 42954,
+          "spellId": 56808,
+          "nameEs": "Glifo de Subidón de adrenalina",
+          "effectEs": "Aumenta 5 s la duración de Subidón de adrenalina.",
+          "type": "major"
+        },
+        {
+          "id": 392,
+          "itemId": 42955,
+          "spellId": 56813,
+          "nameEs": "Glifo de Emboscada",
+          "effectEs": "Aumenta 5 m el alcance de Emboscada.",
+          "type": "major"
+        },
+        {
+          "id": 393,
+          "itemId": 42956,
+          "spellId": 56800,
+          "nameEs": "Glifo de Puñalada",
+          "effectEs": "Puñalada aumenta 2 s la duración de Ruptura sobre el objetivo, hasta un máximo de 6 s adicionales.",
+          "type": "major"
+        },
+        {
+          "id": 394,
+          "itemId": 42957,
+          "spellId": 56818,
+          "nameEs": "Glifo de Aluvión de acero",
+          "effectEs": "Reduce un 100% el coste de energía de Aluvión de acero.",
+          "type": "major"
+        },
+        {
+          "id": 734,
+          "itemId": 45769,
+          "spellId": 63269,
+          "nameEs": "Glifo de Capa de las Sombras",
+          "effectEs": "Mientras Capa de las Sombras está activa, recibes un 40% menos de daño físico.",
+          "type": "major"
+        },
+        {
+          "id": 395,
+          "itemId": 42958,
+          "spellId": 56820,
+          "nameEs": "Glifo de Veneno entorpecedor",
+          "effectEs": "Aumenta un 20% adicional la probabilidad de aplicar Veneno entorpecedor al objetivo.",
+          "type": "major"
+        },
+        {
+          "id": 396,
+          "itemId": 42959,
+          "spellId": 56806,
+          "nameEs": "Glifo de Lanzamiento mortal",
+          "effectEs": "Aumenta un 20% el efecto de ralentización de Lanzamiento mortal.",
+          "type": "major"
+        },
+        {
+          "id": 397,
+          "itemId": 42960,
+          "spellId": 56799,
+          "nameEs": "Glifo de Evasión",
+          "effectEs": "Aumenta 5 s la duración de Evasión.",
+          "type": "major"
+        },
+        {
+          "id": 398,
+          "itemId": 42961,
+          "spellId": 56802,
+          "nameEs": "Glifo de Eviscerar",
+          "effectEs": "Aumenta un 10% la probabilidad de golpe crítico de Eviscerar.",
+          "type": "major"
+        },
+        {
+          "id": 399,
+          "itemId": 42962,
+          "spellId": 56803,
+          "nameEs": "Glifo de Exponer armadura",
+          "effectEs": "Aumenta 12 s la duración de Exponer armadura.",
+          "type": "major"
+        },
+        {
+          "id": 731,
+          "itemId": 45766,
+          "spellId": 63254,
+          "nameEs": "Glifo de Abanico de cuchillos",
+          "effectEs": "Aumenta un 20% el daño de Abanico de cuchillos.",
+          "type": "major"
+        },
+        {
+          "id": 400,
+          "itemId": 42963,
+          "spellId": 56804,
+          "nameEs": "Glifo de Amago",
+          "effectEs": "Reduce en 20 puntos de energía el coste de Amago.",
+          "type": "major"
+        },
+        {
+          "id": 401,
+          "itemId": 42964,
+          "spellId": 56812,
+          "nameEs": "Glifo de Garrote",
+          "effectEs": "Reduce 3 s la duración de Garrote y aumenta un 20% el daño total que inflige.",
+          "type": "major"
+        },
+        {
+          "id": 402,
+          "itemId": 42965,
+          "spellId": 56814,
+          "nameEs": "Glifo de Golpe fantasmal",
+          "effectEs": "Aumenta un 40% el daño de Golpe fantasmal y 4 s la duración de su efecto, pero aumenta 10 s su tiempo de reutilización.",
+          "type": "major"
+        },
+        {
+          "id": 403,
+          "itemId": 42966,
+          "spellId": 56809,
+          "nameEs": "Glifo de Gubia",
+          "effectEs": "Reduce en 15 puntos de energía el coste de Gubia.",
+          "type": "major"
+        },
+        {
+          "id": 404,
+          "itemId": 42967,
+          "spellId": 56807,
+          "nameEs": "Glifo de Hemorragia",
+          "effectEs": "Aumenta un 40% la bonificación de daño contra objetivos afectados por Hemorragia.",
+          "type": "major"
+        },
+        {
+          "id": 714,
+          "itemId": 45761,
+          "spellId": 63249,
+          "nameEs": "Glifo de Hambre de sangre",
+          "effectEs": "Aumenta un 3% el daño adicional de Hambre de sangre.",
+          "type": "major"
+        },
+        {
+          "id": 715,
+          "itemId": 45762,
+          "spellId": 63252,
+          "nameEs": "Glifo de Asesinato múltiple",
+          "effectEs": "Reduce 45 s el tiempo de reutilización de Asesinato múltiple.",
+          "type": "major"
+        },
+        {
+          "id": 733,
+          "itemId": 45768,
+          "spellId": 63268,
+          "nameEs": "Glifo de Mutilar",
+          "effectEs": "Reduce en 5 puntos de energía el coste de Mutilar.",
+          "type": "major"
+        },
+        {
+          "id": 405,
+          "itemId": 42968,
+          "spellId": 56819,
+          "nameEs": "Glifo de Preparación",
+          "effectEs": "Preparación también reinicia al instante el tiempo de reutilización de Aluvión de acero, Desarmar y Patada.",
+          "type": "major"
+        },
+        {
+          "id": 406,
+          "itemId": 42969,
+          "spellId": 56801,
+          "nameEs": "Glifo de Ruptura",
+          "effectEs": "Aumenta 4 s la duración de Ruptura.",
+          "type": "major"
+        },
+        {
+          "id": 407,
+          "itemId": 42970,
+          "spellId": 56798,
+          "nameEs": "Glifo de Porrazo",
+          "effectEs": "Aumenta 20 s la duración de Porrazo.",
+          "type": "major"
+        },
+        {
+          "id": 716,
+          "itemId": 45764,
+          "spellId": 63253,
+          "nameEs": "Glifo de Danza de las Sombras",
+          "effectEs": "Aumenta 2 s la duración de Danza de las Sombras.",
+          "type": "major"
+        },
+        {
+          "id": 409,
+          "itemId": 42972,
+          "spellId": 56821,
+          "nameEs": "Glifo de Golpe siniestro",
+          "effectEs": "Los golpes críticos de Golpe siniestro tienen un 50% de probabilidad de añadir un punto de combo adicional.",
+          "type": "major"
+        },
+        {
+          "id": 410,
+          "itemId": 42973,
+          "spellId": 56810,
+          "nameEs": "Glifo de Hacer picadillo",
+          "effectEs": "Aumenta 3 s la duración de Hacer picadillo.",
+          "type": "major"
+        },
+        {
+          "id": 411,
+          "itemId": 42974,
+          "spellId": 56811,
+          "nameEs": "Glifo de Sprint",
+          "effectEs": "Aumenta un 30% adicional la velocidad de movimiento otorgada por Sprint.",
+          "type": "major"
+        },
+        {
+          "id": 732,
+          "itemId": 45767,
+          "spellId": 63256,
+          "nameEs": "Glifo de Secretos del oficio",
+          "effectEs": "La bonificación de daño y la redirección de amenaza de Secretos del oficio duran 4 s adicionales.",
+          "type": "major"
+        },
+        {
+          "id": 408,
+          "itemId": 42971,
+          "spellId": 56805,
+          "nameEs": "Glifo de Vigor",
+          "effectEs": "Vigor otorga 10 puntos adicionales de energía máxima.",
+          "type": "major"
+        }
+      ],
+      "minor": [
+        {
+          "id": 468,
+          "itemId": 43379,
+          "spellId": 58039,
+          "nameEs": "Glifo de Velocidad borrosa",
+          "effectEs": "Te permite caminar sobre el agua mientras Sprint está activo.",
+          "type": "minor"
+        },
+        {
+          "id": 464,
+          "itemId": 43376,
+          "spellId": 58032,
+          "nameEs": "Glifo de Distraer",
+          "effectEs": "Aumenta 5 m el alcance de Distraer.",
+          "type": "minor"
+        },
+        {
+          "id": 465,
+          "itemId": 43377,
+          "spellId": 58027,
+          "nameEs": "Glifo de Forzar cerradura",
+          "effectEs": "Reduce un 100% el tiempo de lanzamiento de Forzar cerradura.",
+          "type": "minor"
+        },
+        {
+          "id": 466,
+          "itemId": 43343,
+          "spellId": 58017,
+          "nameEs": "Glifo de Robar",
+          "effectEs": "Aumenta 5 m el alcance de Robar.",
+          "type": "minor"
+        },
+        {
+          "id": 467,
+          "itemId": 43378,
+          "spellId": 58033,
+          "nameEs": "Glifo de Caída segura",
+          "effectEs": "Aumenta la distancia desde la que puedes caer sin recibir daño gracias a Caída segura.",
+          "type": "minor"
+        },
+        {
+          "id": 469,
+          "itemId": 43380,
+          "spellId": 58038,
+          "nameEs": "Glifo de Esfumarse",
+          "effectEs": "Aumenta un 30% tu velocidad de movimiento mientras Esfumarse está activo.",
+          "type": "minor"
+        }
+      ]
     },
     "Priest": {
       "major": [],
