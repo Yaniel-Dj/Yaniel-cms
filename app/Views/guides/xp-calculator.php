@@ -1,4 +1,4 @@
-<?php use Yaniel\\Core\\Http; ?>
+<?php use Yaniel\Core\Http; ?>
 <section class="page-heading xp-page-heading">
   <div class="eyebrow">HERRAMIENTAS · WOTLK 3.3.5a</div>
   <h1>Calculador de XP</h1>
