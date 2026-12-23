@@ -9,7 +9,8 @@
           "spellId": 58365,
           "nameEs": "Glifo de insultos barbáricos",
           "effectEs": "Tu Golpe provocador genera un 100% más de amenaza.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 762,
@@ -17,7 +18,8 @@
           "spellId": 63324,
           "nameEs": "Glifo de Filotormenta",
           "effectEs": "Reduce 15 s el tiempo de reutilización de Filotormenta.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 502,
@@ -25,7 +27,8 @@
           "spellId": 58375,
           "nameEs": "Glifo de Bloqueo",
           "effectEs": "Aumenta un 10% tu valor de bloqueo durante 10 s después de usar Embate con escudo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 490,
@@ -33,7 +36,8 @@
           "spellId": 58369,
           "nameEs": "Glifo de Sed de sangre",
           "effectEs": "Aumenta un 100% la sanación que recibes de Sed de sangre.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 492,
@@ -41,7 +45,8 @@
           "spellId": 58366,
           "nameEs": "Glifo de Rajar",
           "effectEs": "Aumenta en 1 el número de objetivos que golpea Rajar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 493,
@@ -49,7 +54,8 @@
           "spellId": 58388,
           "nameEs": "Glifo de Devastar",
           "effectEs": "Devastar aplica ahora dos acumulaciones de Hender armadura.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 765,
@@ -57,7 +63,8 @@
           "spellId": 63327,
           "nameEs": "Glifo de Regeneración iracunda",
           "effectEs": "Regeneración iracunda te sana un 10% adicional de tu salud durante su duración.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 494,
@@ -65,7 +72,8 @@
           "spellId": 58367,
           "nameEs": "Glifo de Ejecutar",
           "effectEs": "Ejecutar inflige daño como si tuvieras 10 puntos de ira adicionales.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 495,
@@ -73,7 +81,8 @@
           "spellId": 58372,
           "nameEs": "Glifo de Seccionar",
           "effectEs": "Seccionar tiene un 10% de probabilidad de inmovilizar al objetivo durante 5 s.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 496,
@@ -81,7 +90,8 @@
           "spellId": 58357,
           "nameEs": "Glifo de Golpe heroico",
           "effectEs": "Obtienes 10 puntos de ira al asestar un golpe crítico con Golpe heroico.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 497,
@@ -89,7 +99,8 @@
           "spellId": 58377,
           "nameEs": "Glifo de Intervenir",
           "effectEs": "Aumenta en 1 el número de ataques que interceptas por tu objetivo de Intervenir.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 503,
@@ -97,7 +108,8 @@
           "spellId": 58376,
           "nameEs": "Glifo de Última carga",
           "effectEs": "Reduce 1 min el tiempo de reutilización de Última carga.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 489,
@@ -105,7 +117,8 @@
           "spellId": 58368,
           "nameEs": "Glifo de Golpe mortal",
           "effectEs": "Aumenta un 10% el daño de Golpe mortal.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 499,
@@ -113,7 +126,8 @@
           "spellId": 58386,
           "nameEs": "Glifo de Abrumar",
           "effectEs": "Tus ataques parados activan Abrumar con un 100% de probabilidad.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 491,
@@ -121,7 +135,8 @@
           "spellId": 58355,
           "nameEs": "Glifo de carga rápida",
           "effectEs": "Reduce un 7% el tiempo de reutilización de Cargar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 500,
@@ -129,7 +144,8 @@
           "spellId": 58385,
           "nameEs": "Glifo de Desgarrar",
           "effectEs": "Aumenta 6 s la duración de Desgarrar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 507,
@@ -137,7 +153,8 @@
           "spellId": 58356,
           "nameEs": "Glifo de poder resonante",
           "effectEs": "Reduce en 5 puntos el coste de ira de Atronar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 501,
@@ -145,7 +162,8 @@
           "spellId": 58364,
           "nameEs": "Glifo de Revancha",
           "effectEs": "Después de usar Revancha, tu siguiente Golpe heroico no cuesta ira.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 767,
@@ -153,7 +171,8 @@
           "spellId": 63329,
           "nameEs": "Glifo de Muro de escudo",
           "effectEs": "Reduce 2 min el tiempo de reutilización de Muro de escudo, pero ahora solo reduce el daño recibido un 40%.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 763,
@@ -161,7 +180,8 @@
           "spellId": 63325,
           "nameEs": "Glifo de Ola de choque",
           "effectEs": "Reduce 3 s el tiempo de reutilización de Ola de choque.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 766,
@@ -169,7 +189,8 @@
           "spellId": 63328,
           "nameEs": "Glifo de Reflejo de hechizos",
           "effectEs": "Reduce 1 s el tiempo de reutilización de Reflejo de hechizos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 504,
@@ -177,7 +198,8 @@
           "spellId": 58387,
           "nameEs": "Glifo de Hender armadura",
           "effectEs": "Hender armadura afecta a un segundo objetivo cercano.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 505,
@@ -185,7 +207,8 @@
           "spellId": 58384,
           "nameEs": "Glifo de Golpes de barrido",
           "effectEs": "Reduce un 100% el coste de ira de Golpes de barrido.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 506,
@@ -193,7 +216,8 @@
           "spellId": 58353,
           "nameEs": "Glifo de Provocar",
           "effectEs": "Aumenta un 8% la probabilidad de que Provocar tenga éxito.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 508,
@@ -201,7 +225,8 @@
           "spellId": 58382,
           "nameEs": "Glifo de Ataque de la victoria",
           "effectEs": "Ataque de la victoria tiene un 30% más de probabilidad de golpe crítico.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 764,
@@ -209,7 +234,8 @@
           "spellId": 63326,
           "nameEs": "Glifo de Vigilancia",
           "effectEs": "Vigilancia transfiere un 5% adicional de la amenaza del objetivo hacia ti.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 509,
@@ -217,7 +243,8 @@
           "spellId": 58370,
           "nameEs": "Glifo de Torbellino",
           "effectEs": "Reduce 2 s el tiempo de reutilización de Torbellino.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
@@ -227,7 +254,8 @@
           "spellId": 58099,
           "nameEs": "Glifo de Falsa arremetida",
           "effectEs": "Aumenta un 25% el daño de Golpe provocador.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 483,
@@ -235,7 +263,8 @@
           "spellId": 58095,
           "nameEs": "Glifo de Batalla",
           "effectEs": "Aumenta 2 min la duración de Grito de batalla.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 484,
@@ -243,7 +272,8 @@
           "spellId": 58096,
           "nameEs": "Glifo de Ira sangrienta",
           "effectEs": "Reduce un 100% el coste de salud de Ira sangrienta.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 485,
@@ -251,7 +281,8 @@
           "spellId": 58097,
           "nameEs": "Glifo de Cargar",
           "effectEs": "Aumenta 5 m el alcance de Cargar.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 851,
@@ -259,7 +290,8 @@
           "spellId": 68164,
           "nameEs": "Glifo de orden",
           "effectEs": "Aumenta 2 min la duración de Grito de orden.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 488,
@@ -267,7 +299,8 @@
           "spellId": 58104,
           "nameEs": "Glifo de victoria duradera",
           "effectEs": "Aumenta 5 s el tiempo durante el que puedes usar Ataque de la victoria.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 487,
@@ -275,7 +308,8 @@
           "spellId": 58098,
           "nameEs": "Glifo de Atronar",
           "effectEs": "Aumenta 2 m el radio de Atronar.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     },
@@ -287,7 +321,8 @@
           "spellId": 54930,
           "nameEs": "Glifo de Escudo de vengador",
           "effectEs": "El Escudo de vengador golpea a 2 objetivos menos, pero inflige un 100% más de daño.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 197,
@@ -295,7 +330,8 @@
           "spellId": 54938,
           "nameEs": "Glifo de Cólera vengativa",
           "effectEs": "Reduce un 50% el tiempo de reutilización de Martillo de cólera mientras Cólera vengativa está activa.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 701,
@@ -303,7 +339,8 @@
           "spellId": 63218,
           "nameEs": "Glifo de Señal de la Luz",
           "effectEs": "Aumenta 30 s la duración de Señal de la Luz.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 194,
@@ -311,7 +348,8 @@
           "spellId": 54935,
           "nameEs": "Glifo de Limpiar",
           "effectEs": "Reduce un 20% el coste de maná de Limpiar y Purificar.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 189,
@@ -319,7 +357,8 @@
           "spellId": 54928,
           "nameEs": "Glifo de Consagración",
           "effectEs": "Aumenta 2 s la duración y el tiempo de reutilización de Consagración.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 188,
@@ -327,7 +366,8 @@
           "spellId": 54927,
           "nameEs": "Glifo de Golpe de cruzado",
           "effectEs": "Reduce un 20% el coste de maná de Golpe de cruzado.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 705,
@@ -335,7 +375,8 @@
           "spellId": 63223,
           "nameEs": "Glifo de Súplica divina",
           "effectEs": "Mientras Súplica divina está activa, recibes un 3% menos de daño de todas las fuentes.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 703,
@@ -343,7 +384,8 @@
           "spellId": 63220,
           "nameEs": "Glifo de Tormenta divina",
           "effectEs": "Tormenta divina sana un 15% adicional del daño que inflige.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 198,
@@ -351,7 +393,8 @@
           "spellId": 54939,
           "nameEs": "Glifo de divinidad",
           "effectEs": "Imposición de manos otorga el doble de maná habitual y también te otorga a ti la misma cantidad que recibe el objetivo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 193,
@@ -359,7 +402,8 @@
           "spellId": 54934,
           "nameEs": "Glifo de Exorcismo",
           "effectEs": "Aumenta un 20% el daño de Exorcismo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 195,
@@ -367,7 +411,8 @@
           "spellId": 54936,
           "nameEs": "Glifo de Destello de Luz",
           "effectEs": "Destello de Luz tiene un 5% adicional de probabilidad de golpe crítico.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 185,
@@ -375,7 +420,8 @@
           "spellId": 54923,
           "nameEs": "Glifo de Martillo de justicia",
           "effectEs": "Aumenta 5 m el alcance de Martillo de justicia.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 702,
@@ -383,7 +429,8 @@
           "spellId": 63219,
           "nameEs": "Glifo de Martillo del honrado",
           "effectEs": "Martillo del honrado golpea a 1 objetivo adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 187,
@@ -391,7 +438,8 @@
           "spellId": 54926,
           "nameEs": "Glifo de Martillo de cólera",
           "effectEs": "Reduce un 100% el coste de maná de Martillo de cólera.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 196,
@@ -399,7 +447,8 @@
           "spellId": 54937,
           "nameEs": "Glifo de Luz Sagrada",
           "effectEs": "Luz Sagrada sana un 10% de su cantidad a un máximo de 5 aliados en un radio de 8 m del objetivo inicial.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 706,
@@ -407,7 +456,8 @@
           "spellId": 63224,
           "nameEs": "Glifo de Choque Sagrado",
           "effectEs": "Reduce 1 s el tiempo de reutilización de Choque Sagrado.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 559,
@@ -415,7 +465,8 @@
           "spellId": 56420,
           "nameEs": "Glifo de Cólera Sagrada",
           "effectEs": "Reduce 15 s el tiempo de reutilización de Cólera Sagrada.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 183,
@@ -423,7 +474,8 @@
           "spellId": 54922,
           "nameEs": "Glifo de Sentencia",
           "effectEs": "Aumenta un 10% el daño de tus Sentencias.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 190,
@@ -431,7 +483,8 @@
           "spellId": 54929,
           "nameEs": "Glifo de Defensa recta",
           "effectEs": "Aumenta un 8% la probabilidad de que Defensa recta y Mano de expiación funcionen correctamente contra cada objetivo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 707,
@@ -439,7 +492,8 @@
           "spellId": 63225,
           "nameEs": "Glifo de Salvación",
           "effectEs": "Cuando lanzas Mano de salvación sobre ti mismo, también reduces el daño recibido un 20%.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 184,
@@ -447,7 +501,8 @@
           "spellId": 54925,
           "nameEs": "Glifo de Sello de orden",
           "effectEs": "Obtienes un 8% de tu maná base cada vez que usas una Sentencia con Sello de orden activo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 200,
@@ -455,7 +510,8 @@
           "spellId": 54943,
           "nameEs": "Glifo de Sello de Luz",
           "effectEs": "Mientras Sello de Luz está activo, aumenta un 5% el efecto de tus hechizos de sanación.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 560,
@@ -463,7 +519,8 @@
           "spellId": 56414,
           "nameEs": "Glifo de Sello de rectitud",
           "effectEs": "Aumenta un 10% el daño infligido por Sello de rectitud.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 561,
@@ -471,7 +528,8 @@
           "spellId": 56416,
           "nameEs": "Glifo de Sello de venganza",
           "effectEs": "Sello de venganza o Sello de corrupción también te otorgan 10 puntos de pericia mientras están activos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 199,
@@ -479,7 +537,8 @@
           "spellId": 54940,
           "nameEs": "Glifo de Sello de sabiduría",
           "effectEs": "Mientras Sello de sabiduría está activo, reduce un 5% el coste de tus hechizos de sanación.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 704,
@@ -487,7 +546,8 @@
           "spellId": 63222,
           "nameEs": "Glifo de Escudo de rectitud",
           "effectEs": "Reduce un 80% el coste de maná de Escudo de rectitud.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 186,
@@ -495,7 +555,8 @@
           "spellId": 54924,
           "nameEs": "Glifo de Armonización espiritual",
           "effectEs": "Aumenta un 2% adicional el maná obtenido mediante Armonización espiritual.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 192,
@@ -503,7 +564,8 @@
           "spellId": 54931,
           "nameEs": "Glifo de Ahuyentar el mal",
           "effectEs": "Reduce un 100% el tiempo de lanzamiento de Ahuyentar el mal, pero aumenta su tiempo de reutilización 8 s.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
@@ -513,7 +575,8 @@
           "spellId": 57937,
           "nameEs": "Glifo de Bendición de reyes",
           "effectEs": "Reduce un 50% el coste de maná de Bendición de reyes y Gran bendición de reyes.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 453,
@@ -521,7 +584,8 @@
           "spellId": 57958,
           "nameEs": "Glifo de Bendición de poderío",
           "effectEs": "Aumenta 20 min la duración de Bendición de poderío cuando te la lanzas a ti mismo.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 454,
@@ -529,7 +593,8 @@
           "spellId": 57979,
           "nameEs": "Glifo de Bendición de sabiduría",
           "effectEs": "Aumenta 20 min la duración de Bendición de sabiduría cuando te la lanzas a ti mismo.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 455,
@@ -537,7 +602,8 @@
           "spellId": 57955,
           "nameEs": "Glifo de Imposición de manos",
           "effectEs": "Reduce 5 min el tiempo de reutilización de Imposición de manos.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 456,
@@ -545,7 +611,8 @@
           "spellId": 57947,
           "nameEs": "Glifo de Captar no-muertos",
           "effectEs": "Aumenta un 1% el daño contra no-muertos mientras Captar no-muertos está activo.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
           "id": 457,
@@ -553,7 +620,8 @@
           "spellId": 57954,
           "nameEs": "Glifo del Sabio",
           "effectEs": "Reduce un 50% el coste de maná de Sello de sabiduría.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     },
