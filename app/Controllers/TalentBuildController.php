@@ -77,7 +77,22 @@ final class TalentBuildController
         }
         $buildUrl = '';
         if ($selected) {
-            $token = rtrim(strtr(base64_encode(json_encode(['c'=>$selected['class'],'l'=>$selected['level'],'r'=>$selected['ranks']], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
+            $level = max(10, min(80, (int)($selected['level'] ?? 80)));
+            $specIndex = in_array((int)($selected['glyph_spec_index'] ?? 0), [0, 1], true) ? (int)($selected['glyph_spec_index'] ?? 0) : 0;
+            $glyphIds = $this->emptyGlyphSpec();
+            try {
+                $glyphCatalog = $this->loadGlyphCatalog();
+                $normalizedGlyphs = $this->normalizeGlyphSpec(
+                    is_array($selected['glyph_ids'] ?? null) ? $selected['glyph_ids'] : [],
+                    (string)$selected['class'],
+                    $level,
+                    $glyphCatalog
+                );
+                $glyphIds = $normalizedGlyphs['ids'];
+            } catch (RuntimeException $e) {
+                error_log('[talent-build:admin-glyphs] ' . $e->getMessage());
+            }
+            $token = $this->calculatorToken((string)$selected['class'], $level, $selected['ranks'], $specIndex, $glyphIds);
             $buildUrl = 'https://' . (string)($_SERVER['HTTP_HOST'] ?? 'localhost') . '/calculador-talentos?build=' . $token;
         }
         View::render('talents/build-admin', [
