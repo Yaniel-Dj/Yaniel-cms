@@ -25,6 +25,7 @@ $guideProfessionIcons = [
   <a class="guides-quick-link" href="#campos-batalla"><span aria-hidden="true">⚔</span><strong>Campos de batalla</strong><small>Mapas y estrategias PvP</small></a>
   <a class="guides-quick-link" href="/calculador-xp"><span aria-hidden="true">✦</span><strong>Calculador de XP</strong><small>Experiencia necesaria hasta nivel 80</small></a>
   <a class="guides-quick-link" href="/zonas-por-nivel"><span aria-hidden="true">⌖</span><strong>Zonas por nivel</strong><small>Dónde subir con Alianza y Horda</small></a>
+  <a class="guides-quick-link" href="/barcos-zepelines-portales"><span aria-hidden="true">✈</span><strong>Barcos, zepelines y portales</strong><small>Rutas de transporte y conexiones</small></a>
 </nav>
 <nav class="guide-nav" aria-label="Profesiones">
 <?php foreach ($guides as $guide): ?>
