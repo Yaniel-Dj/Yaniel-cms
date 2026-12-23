@@ -39,6 +39,10 @@ $checks = [
     'gm_build_import_validates_glyph_class_duplicates_and_unlock_levels' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), '$level < $unlocks[$type][$slot]')
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'isset($seen[$id])')
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'La build contiene un glifo duplicado'),
+    'gm_build_import_rejects_non_335a_wowcalc_versions' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$query['gamebuild']")
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "str_starts_with(\$sourceGameBuild, '3.3.5')")
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'wowcalc.net'),
+
     'public_build_glyph_cards_have_a_local_icon_fallback' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'glyph-placeholder.svg')
         && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'onerror='),
 
