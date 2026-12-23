@@ -1,5 +1,6 @@
 <?php use Yaniel\Core\{Auth,Csrf,Http}; ?>
-<section class="hero auth-hero">
+<div class="home-page">
+<section class="hero auth-hero home-hero">
   <?php if (!Auth::check()): ?>
     <div class="auth-story">
       <div class="auth-wordmark">
@@ -9,12 +10,16 @@
       <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
       <h1>Tu aventura<br>comienza en <span>Azeroth.</span></h1>
       <p>Entra en tu reino, reúne a tus aliados y escribe tu propia historia. Tu próxima aventura te está esperando.</p>
-      <div class="auth-highlights" aria-label="Características del reino">
+      <div class="home-hero-actions">
+        <a class="button button-gold" href="#register">Crear cuenta</a>
+        <a class="home-hero-secondary" href="/armeria">Explorar el reino <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="auth-highlights home-hero-highlights" aria-label="Características del reino">
         <div><span aria-hidden="true">⚔</span><strong>Un mundo por explorar</strong></div>
         <div><span aria-hidden="true">✦</span><strong>Una comunidad de jugadores</strong></div>
         <div><span aria-hidden="true">♛</span><strong>Tu leyenda comienza aquí</strong></div>
       </div>
-      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>">
+      <div class="status home-hero-status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>">
         <i></i>
         <?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?>
         <small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small>
@@ -65,15 +70,33 @@
       <div class="auth-security"><span aria-hidden="true">🔒</span> Acceso protegido · Autenticación SRP6 de WoW 3.3.5a</div>
     </section>
   <?php else: ?>
-    <div class="auth-story">
+    <div class="auth-story home-hero-story">
       <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
-      <h1>Tu reino.<br><span>Tu leyenda.</span></h1>
-      <p>Portal de comunidad y gestión del reino.</p>
-      <div class="status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small></div>
+      <h1>El reino te espera.<br><span>Continúa tu leyenda.</span></h1>
+      <p>Tu comunidad, tus personajes y tus próximas aventuras están a un solo paso.</p>
+      <div class="home-hero-actions">
+        <a class="button button-gold" href="/cuenta">Ir a mi cuenta</a>
+        <a class="home-hero-secondary" href="/armeria">Explorar personajes <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="status home-hero-status <?= !empty($serverOnline) ? 'online' : 'offline' ?>" data-server-uptime="<?= max(0, (int) $uptime) ?>"><i></i><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?><small> · <?= 'Tiempo activo:' ?> <?= max(0, (int) intdiv((int) $uptime, 86400)) ?> <?= 'días' ?>, <?= max(0, (int) intdiv((int) $uptime % 86400, 3600)) ?> <?= 'horas' ?>, <?= max(0, (int) intdiv((int) $uptime % 3600, 60)) ?> <?= 'minutos' ?></small></div>
     </div>
-    <div class="panel welcome-card"><div class="eyebrow">CUENTA CONECTADA</div><h2>Bienvenido, <?= Http::escape(Auth::username()) ?></h2><p>Gestiona tus personajes, compras, recompensas y actividad del reino.</p><a class="button button-gold" href="/cuenta">Abrir mi cuenta</a></div>
+    <div class="panel welcome-card home-welcome-card"><div class="eyebrow">CUENTA CONECTADA</div><h2>Bienvenido, <?= Http::escape(Auth::username()) ?></h2><p>Gestiona tus personajes, compras, recompensas y actividad del reino.</p><div class="home-welcome-actions"><a class="button button-gold" href="/cuenta">Abrir mi cuenta</a><a href="/guias">Consultar guías →</a></div></div>
   <?php endif; ?>
 </section>
+
+<section class="home-shortcuts" aria-labelledby="home-shortcuts-title">
+  <div class="home-shortcuts-heading">
+    <div><div class="eyebrow">EXPLORA EL REINO</div><h2 id="home-shortcuts-title">Tu aventura, a tu manera</h2><p>Accede directamente a las herramientas y espacios principales de Yaniel.</p></div>
+    <a href="/guias">Descubrir todas las guías <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="home-shortcut-grid">
+    <a class="home-shortcut-card" href="/armeria"><span class="home-shortcut-icon" aria-hidden="true">♙</span><span class="home-shortcut-copy"><strong>Armería</strong><small>Personajes, equipo y progreso</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="home-shortcut-card" href="/calculador-talentos"><span class="home-shortcut-icon" aria-hidden="true">✧</span><span class="home-shortcut-copy"><strong>Talentos</strong><small>Prepara y comparte tu build</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="home-shortcut-card" href="/guias"><span class="home-shortcut-icon" aria-hidden="true">▤</span><span class="home-shortcut-copy"><strong>Guías</strong><small>Aprende y mejora tu personaje</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="home-shortcut-card" href="/mapa"><span class="home-shortcut-icon" aria-hidden="true">⌖</span><span class="home-shortcut-copy"><strong>Mapa del reino</strong><small>Descubre dónde está la comunidad</small></span><span class="home-shortcut-arrow" aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
 <?php
 $wintergraspAvailable = is_array($wintergrasp ?? null) && !empty($wintergrasp['available']);
 $wintergraspInBattle = $wintergraspAvailable && !empty($wintergrasp['inBattle']);
@@ -270,3 +293,4 @@ $arenaTeamsByBracket=$arenaTeamsByBracket??[2=>[],3=>[],5=>[]];
     </article>
   <?php endforeach; ?></div><?php endif; ?>
 </section>
+</div>
