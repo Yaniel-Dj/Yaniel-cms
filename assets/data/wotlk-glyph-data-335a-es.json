@@ -3027,17 +3027,6 @@
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
           "iconId": 3121
-        },
-        {
-          "id": "450",
-          "itemId": "43361",
-          "spellId": "52648",
-          "propertyId": "450",
-          "nameEs": "Glifo del pingüino",
-          "effectEs": "Tu hechizo Polimorfia: oveja transforma al objetivo en un pingüino.",
-          "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "iconId": 3117
         }
       ]
     },
