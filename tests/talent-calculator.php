@@ -80,25 +80,27 @@ $checks = [
 
     'view_loads_the_local_class_glyph_icon_manifest' => str_contains($view, 'data-glyph-class-icons-url=') 
         && str_contains($controller, 'wotlk-glyph-class-icons.json?v='),
-    'all_ten_classes_have_two_local_glyph_insignia_images' => (static function () use ($root, $glyphClassIcons): bool {
+    'all_ten_classes_have_named_major_and_minor_glyph_emblems' => (static function () use ($root, $glyphClassIcons): bool {
         if (($glyphClassIcons['version'] ?? '') !== 'wotlk-3.3.5a' || count($glyphClassIcons['classes'] ?? []) !== 10) return false;
         foreach ($glyphClassIcons['classes'] as $entry) {
-            foreach (['iconA', 'iconB'] as $key) {
+            foreach (['majorIcon' => '/^glifo-mayor-[a-z]{1,2}\\.webp$/', 'minorIcon' => '/^glifo-menor-[a-z]{1,2}\\.webp$/'] as $key => $pattern) {
                 $file = $entry[$key] ?? '';
-                if (!is_string($file) || preg_match('/^IMG_\\d+\\.webp$/', $file) !== 1
+                if (!is_string($file) || preg_match($pattern, $file) !== 1
                     || !is_file($root . '/assets/img/calculador-talentos/shared/global/glyphs/' . $file)) return false;
             }
         }
         return true;
     })(),
-    'javascript_renders_both_class_insignia_without_assigning_them_to_individual_glyphs' => str_contains($js, 'talent-glyph-class-icons')
-        && str_contains($js, 'classIcons.iconA, classIcons.iconB'),
+    'javascript_renders_class_emblems_and_uses_them_for_each_glyph_type' => str_contains($js, 'talent-glyph-class-icons')
+        && str_contains($js, 'classIcons.majorIcon, classIcons.minorIcon')
+        && str_contains($js, 'classIcons && classIcons.majorIcon')
+        && str_contains($js, 'classIcons && classIcons.minorIcon'),
     'css_styles_local_class_glyph_insignia' => str_contains($css, '.talent-glyph-class-icons img'),
     'javascript_keeps_glyphs_independent_per_spec_and_class' => str_contains($js, 'function ensureGlyphSpecs(classKey)')
         && str_contains($js, 'glyphSpecs[currentClass][activeSpec]'),
     'javascript_saves_glyphs_in_local_storage_and_shared_builds' => str_contains($js, 'glyphSpecs,')
         && str_contains($js, 'g: glyphSpecs[currentClass] || []'),
-    'glyph_ui_discloses_local_fallback_for_unverified_individual_icons' => str_contains($js, 'Los iconos individuales usan un recurso genérico local hasta que se suban los 21 iconos'),
+    'glyph_ui_explains_local_class_and_type_emblems' => str_contains($js, 'Cada clase muestra sus emblemas locales para glifos sublimes y menores.'),
     'javascript_clears_glyphs_when_loading_legacy_build_without_glyph_data' => str_contains($js, 'glyphSpecs[currentClass] = Array.isArray(build.g) ? build.g : [')
         && str_contains($js, 'major: [null, null, null], minor: [null, null, null]'),
     'javascript_validates_glyph_type_ids_and_local_icons' => str_contains($js, 'glyph.type !== type')
@@ -106,7 +108,9 @@ $checks = [
         && str_contains($js, 'Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey))'),
     'generic_glyph_icon_fallback_is_local_and_available' => is_file($root . '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg')
         && str_contains($js, 'defaultGlyphIcon = \'/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg\''),
-    'javascript_loads_local_rune_icons_by_dbc_id_with_png_and_svg_fallbacks' => str_contains($js, 'glyphRuneIconDir')
+    'javascript_resolves_class_and_type_emblems_before_optional_client_rune_icons' => str_contains($js, 'glyphClassIconDir')
+        && str_contains($js, "glyph.type === 'major'")
+        && str_contains($js, 'glyphRuneIconDir')
         && str_contains($js, 'Number(glyph.iconId)') && str_contains($js, "source.replace(/\\.webp$/i, '.png')")
         && str_contains($js, 'image.src = defaultGlyphIcon')
         && str_contains($js, "glyph.icon !== defaultGlyphIcon"),

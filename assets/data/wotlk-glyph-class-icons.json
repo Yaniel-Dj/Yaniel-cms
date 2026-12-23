@@ -1,56 +1,56 @@
 {
   "version": "wotlk-3.3.5a",
-  "note": "Los 20 archivos forman diez parejas de iconos con el color de clase correspondiente. Se han agrupado por clase según su color. No se presupone que cada imagen represente un glifo concreto ni que una sea sublime y otra menor; se usarán como identificadores visuales de clase hasta tener una correspondencia exacta con los glifos individuales.",
+  "note": "Cada clase tiene dos emblemas locales: el primero de la pareja subida se usa para glifos sublimes (mayores) y el segundo para glifos menores. Son emblemas visuales por clase y tipo, no iconos únicos de cada hechizo.",
   "classes": {
     "Warrior": {
       "label": "Guerrero",
-      "iconA": "IMG_3939.webp",
-      "iconB": "IMG_3940.webp"
+      "majorIcon": "glifo-mayor-g.webp",
+      "minorIcon": "glifo-menor-g.webp"
     },
     "Paladin": {
       "label": "Paladín",
-      "iconA": "IMG_3941.webp",
-      "iconB": "IMG_3942.webp"
+      "majorIcon": "glifo-mayor-p.webp",
+      "minorIcon": "glifo-menor-p.webp"
     },
     "Hunter": {
       "label": "Cazador",
-      "iconA": "IMG_3943.webp",
-      "iconB": "IMG_3944.webp"
+      "majorIcon": "glifo-mayor-c.webp",
+      "minorIcon": "glifo-menor-c.webp"
     },
     "Rogue": {
       "label": "Pícaro",
-      "iconA": "IMG_3945.webp",
-      "iconB": "IMG_3946.webp"
+      "majorIcon": "glifo-mayor-pi.webp",
+      "minorIcon": "glifo-menor-pi.webp"
     },
     "Priest": {
       "label": "Sacerdote",
-      "iconA": "IMG_3947.webp",
-      "iconB": "IMG_3948.webp"
+      "majorIcon": "glifo-mayor-s.webp",
+      "minorIcon": "glifo-menor-s.webp"
     },
     "Deathknight": {
       "label": "Caballero de la Muerte",
-      "iconA": "IMG_3949.webp",
-      "iconB": "IMG_3950.webp"
+      "majorIcon": "glifo-mayor-cm.webp",
+      "minorIcon": "glifo-menor-cm.webp"
     },
     "Shaman": {
       "label": "Chamán",
-      "iconA": "IMG_3951.webp",
-      "iconB": "IMG_3952.webp"
+      "majorIcon": "glifo-mayor-ch.webp",
+      "minorIcon": "glifo-menor-ch.webp"
     },
     "Mage": {
       "label": "Mago",
-      "iconA": "IMG_3953.webp",
-      "iconB": "IMG_3954.webp"
+      "majorIcon": "glifo-mayor-m.webp",
+      "minorIcon": "glifo-menor-m.webp"
     },
     "Warlock": {
       "label": "Brujo",
-      "iconA": "IMG_3955.webp",
-      "iconB": "IMG_3956.webp"
+      "majorIcon": "glifo-mayor-b.webp",
+      "minorIcon": "glifo-menor-b.webp"
     },
     "Druid": {
       "label": "Druida",
-      "iconA": "IMG_3957.webp",
-      "iconB": "IMG_3958.webp"
+      "majorIcon": "glifo-mayor-d.webp",
+      "minorIcon": "glifo-menor-d.webp"
     }
   }
 }

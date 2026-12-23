@@ -17,6 +17,7 @@
   let glyphClassIcons = null;
   const defaultGlyphIcon = '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg';
   const glyphRuneIconDir = '/assets/img/calculador-talentos/shared/global/glyphs/client-runes';
+  const glyphClassIconDir = '/assets/img/calculador-talentos/shared/global/glyphs';
   const expectedGlyphCounts = {
     Warrior: { major: 27, minor: 7 }, Paladin: { major: 28, minor: 6 }, Hunter: { major: 27, minor: 6 },
     Rogue: { major: 28, minor: 6 }, Priest: { major: 27, minor: 6 }, Deathknight: { major: 27, minor: 6 },
@@ -59,6 +60,13 @@
 
   function glyphIconSource(glyph) {
     if (glyph && glyph.icon && glyph.icon !== defaultGlyphIcon) return glyph.icon;
+    const classIcons = glyphClassIcons && glyphClassIcons[currentClass];
+    const classIconFile = glyph && glyph.type === 'major'
+      ? classIcons && classIcons.majorIcon
+      : classIcons && classIcons.minorIcon;
+    if (typeof classIconFile === 'string' && /^glifo-(?:mayor|menor)-[a-z]{1,2}\.webp$/.test(classIconFile)) {
+      return glyphClassIconDir + '/' + classIconFile;
+    }
     return glyph && glyph.iconId ? glyphRuneIconDir + '/' + Number(glyph.iconId) + '.webp' : defaultGlyphIcon;
   }
 
@@ -100,7 +108,7 @@
     const classIcons = glyphClassIcons && glyphClassIcons[currentClass];
     if (insignia) {
       insignia.innerHTML = classIcons
-        ? [classIcons.iconA, classIcons.iconB].map((file) => '<img src="/assets/img/calculador-talentos/shared/global/glyphs/' + esc(file) + '" alt="">').join('')
+        ? [classIcons.majorIcon, classIcons.minorIcon].map((file) => '<img src="/assets/img/calculador-talentos/shared/global/glyphs/' + esc(file) + '" alt="">').join('')
         : '';
       insignia.hidden = !classIcons;
     }
@@ -129,7 +137,7 @@
     $('talent-glyph-note').textContent = !glyphCatalog
       ? 'No se pudo cargar el catálogo local de glifos 3.3.5a.'
       : isBuildLocked() ? 'Build bloqueada: desbloquéala para modificar sus glifos.'
-      : 'Los glifos se guardan por especialización y se incluyen al compartir la build. Los iconos individuales usan un recurso genérico local hasta que se suban los 21 iconos del cliente 3.3.5a.';
+      : 'Los glifos se guardan por especialización y se incluyen al compartir la build. Cada clase muestra sus emblemas locales para glifos sublimes y menores.';
   }
 
   function renderGlyphOptions() {
@@ -239,7 +247,7 @@
           const validManifest = {};
           Object.keys(data.classes).forEach((classKey) => {
             const entry = manifest.classes[classKey];
-            if (!entry || !/^IMG_\d+\.webp$/.test(entry.iconA || '') || !/^IMG_\d+\.webp$/.test(entry.iconB || '')) return;
+            if (!entry || !/^glifo-mayor-[a-z]{1,2}\.webp$/.test(entry.majorIcon || '') || !/^glifo-menor-[a-z]{1,2}\.webp$/.test(entry.minorIcon || '')) return;
             validManifest[classKey] = entry;
           });
           glyphClassIcons = validManifest;

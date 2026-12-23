@@ -24,11 +24,13 @@ $checks = [
 'gm_build_manager_imports_glyphs_from_shared_calculator_url' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "\$payload['g']")
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'glyph_ids'")
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'normalizeGlyphSpec'),
-    'public_build_detail_renders_glyph_icon_name_and_effect' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), '$glyphEntries')
+    'public_build_detail_renders_local_class_glyph_icon_name_and_effect' => str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), '$glyphEntries')
+        && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), "glyphEntry['icon']")
         && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'effectEs')
-        && str_contains((string)file_get_contents($root . '/app/Views/talents/build.php'), 'client-runes'),
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'icon' => \$glyphIconPath"),
     'public_build_controller_resolves_saved_glyph_entries' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'glyphEntries' => \$glyphEntries")
-        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'iconId' => (int)"),
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'iconId' => (int)")
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'majorIcon' : 'minorIcon'"),
 
     'public_build_calculator_link_preserves_glyphs_and_active_spec' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'calculatorToken')
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'g' => \$specs")

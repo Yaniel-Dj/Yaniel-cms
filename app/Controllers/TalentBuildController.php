@@ -202,6 +202,11 @@ final class TalentBuildController
     {
         $groups = $catalog['classes'][$class] ?? null;
         if (!is_array($groups)) throw new RuntimeException('No hay glifos registrados para la clase seleccionada.');
+        $iconManifestPath = YANIEL_ROOT . '/assets/data/wotlk-glyph-class-icons.json';
+        $iconManifestRaw = is_file($iconManifestPath) ? file_get_contents($iconManifestPath) : false;
+        $iconManifest = json_decode($iconManifestRaw === false ? '[]' : $iconManifestRaw, true);
+        $classGlyphIcons = $iconManifest['classes'][$class] ?? null;
+        if (!is_array($classGlyphIcons)) throw new RuntimeException('No hay emblemas locales de glifos para la clase seleccionada.');
 
         $ids = $this->emptyGlyphSpec();
         $entries = [];
@@ -230,12 +235,19 @@ final class TalentBuildController
                 }
                 $seen[$id] = true;
                 $glyph = $available[$id];
+                $iconFile = (string)($classGlyphIcons[$type === 'major' ? 'majorIcon' : 'minorIcon'] ?? '');
+                if (!preg_match('/^glifo-(?:mayor|menor)-[a-z]{1,2}\.webp$/D', $iconFile)
+                    || !is_file(YANIEL_ROOT . '/assets/img/calculador-talentos/shared/global/glyphs/' . $iconFile)) {
+                    throw new RuntimeException('No está disponible el emblema local de glifos para esta clase.');
+                }
+                $glyphIconPath = '/assets/img/calculador-talentos/shared/global/glyphs/' . $iconFile;
                 $ids[$type][$slot] = $id;
                 $entries[] = [
                     'type' => $type, 'slot' => $slot,
                     'nameEs' => (string)($glyph['nameEs'] ?? ''),
                     'effectEs' => (string)($glyph['effectEs'] ?? ''),
                     'iconId' => (int)($glyph['iconId'] ?? 0),
+                    'icon' => $glyphIconPath,
                 ];
                 $labels[] = ($type === 'major' ? 'Sublime' : 'Menor') . ' — '
                     . (string)($glyph['nameEs'] ?? '') . ': ' . (string)($glyph['effectEs'] ?? '');
