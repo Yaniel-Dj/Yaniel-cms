@@ -151,4 +151,5 @@
 .talent-glyph-option:hover{border-color:#d8b46a;background:#25364c}.talent-glyph-option>span:not(.talent-glyph-placeholder){display:grid;gap:4px;min-width:0}
 .talent-glyph-option strong{color:#f0d59b;font-size:11px}.talent-glyph-option small{color:#b5c0ce;font-size:10px;line-height:1.4}
 .talent-glyph-empty{grid-column:1/-1;padding:18px;color:#aeb9c8;text-align:center}body.talent-glyph-picker-open{overflow:hidden}
+.talent-glyph-slot-button:focus-visible,.talent-glyph-remove:focus-visible,.talent-glyph-option:focus-visible,.talent-glyph-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:720px){.talent-glyph-slots{grid-template-columns:1fr}.talent-glyph-options{grid-template-columns:1fr}.talent-glyphs{padding:12px}.talent-glyphs-head{flex-direction:column}}
