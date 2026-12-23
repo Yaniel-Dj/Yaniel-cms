@@ -139,7 +139,8 @@ $checks = [
             foreach (['major' => $classInfo['major'], 'minor' => $classInfo['minor']] as $type => $glyphs) {
                 foreach ($glyphs as $glyph) {
                     if (($glyph['type'] ?? '') !== $type || empty($glyph['id']) || empty($glyph['itemId'])
-                        || empty($glyph['spellId']) || empty($glyph['propertyId']) || empty($glyph['nameEs'])
+                        || empty($glyph['spellId']) || empty($glyph['propertyId']) || !is_numeric($glyph['iconId'] ?? null)
+                        || (string) $glyph['id'] !== (string) $glyph['propertyId'] || empty($glyph['nameEs'])
                         || empty($glyph['effectEs']) || ($glyph['icon'] ?? '') !== '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg'
                         || !is_file($root . $glyph['icon'])) return false;
                     $total++;
