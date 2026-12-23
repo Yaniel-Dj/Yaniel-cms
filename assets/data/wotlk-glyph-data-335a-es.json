@@ -558,8 +558,274 @@
       ]
     },
     "Hunter": {
-      "major": [],
-      "minor": []
+      "major": [
+        {
+          "id": 351,
+          "itemId": 42897,
+          "spellId": 56824,
+          "nameEs": "Glifo de Disparo de puntería",
+          "effectEs": "Reduce 2 s el tiempo de reutilización de Disparo de puntería.",
+          "type": "major"
+        },
+        {
+          "id": 352,
+          "itemId": 42898,
+          "spellId": 56841,
+          "nameEs": "Glifo de Disparo Arcano",
+          "effectEs": "Disparo Arcano devuelve un 20% de su coste de maná si el objetivo está afectado por una de tus picaduras.",
+          "type": "major"
+        },
+        {
+          "id": 355,
+          "itemId": 42901,
+          "spellId": 56851,
+          "nameEs": "Glifo de Aspecto de la víbora",
+          "effectEs": "Aumenta un 10% el maná obtenido mediante ataques mientras Aspecto de la víbora está activo.",
+          "type": "major"
+        },
+        {
+          "id": 356,
+          "itemId": 42902,
+          "spellId": 56830,
+          "nameEs": "Glifo de Cólera de las bestias",
+          "effectEs": "Reduce 20 s el tiempo de reutilización de Cólera de las bestias.",
+          "type": "major"
+        },
+        {
+          "id": 677,
+          "itemId": 45625,
+          "spellId": 63065,
+          "nameEs": "Glifo de Disparo de quimera",
+          "effectEs": "Reduce 1 s el tiempo de reutilización de Disparo de quimera.",
+          "type": "major"
+        },
+        {
+          "id": 357,
+          "itemId": 42903,
+          "spellId": 56850,
+          "nameEs": "Glifo de Disuasión",
+          "effectEs": "Reduce 10 s el tiempo de reutilización de Disuasión.",
+          "type": "major"
+        },
+        {
+          "id": 358,
+          "itemId": 42904,
+          "spellId": 56844,
+          "nameEs": "Glifo de Separación",
+          "effectEs": "Reduce 5 s el tiempo de reutilización de Separación.",
+          "type": "major"
+        },
+        {
+          "id": 691,
+          "itemId": 45731,
+          "spellId": 63066,
+          "nameEs": "Glifo de Disparo explosivo",
+          "effectEs": "Aumenta un 4% la probabilidad de golpe crítico de Disparo explosivo.",
+          "type": "major"
+        },
+        {
+          "id": 693,
+          "itemId": 45733,
+          "spellId": 63068,
+          "nameEs": "Glifo de Trampa explosiva",
+          "effectEs": "El daño periódico de Trampa explosiva ahora puede asestar golpes críticos.",
+          "type": "major"
+        },
+        {
+          "id": 359,
+          "itemId": 42905,
+          "spellId": 56845,
+          "nameEs": "Glifo de Trampa congelante",
+          "effectEs": "Cuando Trampa congelante se rompe, reduce un 30% la velocidad de movimiento de la víctima durante 4 s.",
+          "type": "major"
+        },
+        {
+          "id": 360,
+          "itemId": 42906,
+          "spellId": 56847,
+          "nameEs": "Glifo de Trampa de Escarcha",
+          "effectEs": "Aumenta 2 m el radio del efecto de Trampa de Escarcha.",
+          "type": "major"
+        },
+        {
+          "id": 361,
+          "itemId": 42907,
+          "spellId": 56829,
+          "nameEs": "Glifo de Marca del cazador",
+          "effectEs": "Aumenta un 20% la bonificación de poder de ataque de Marca del cazador.",
+          "type": "major"
+        },
+        {
+          "id": 362,
+          "itemId": 42908,
+          "spellId": 56846,
+          "nameEs": "Glifo de Trampa de inmolación",
+          "effectEs": "Reduce 6 s la duración del efecto de Trampa de inmolación, pero aumenta un 100% el daño mientras está activa.",
+          "type": "major"
+        },
+        {
+          "id": 692,
+          "itemId": 45732,
+          "spellId": 63067,
+          "nameEs": "Glifo de Disparo mortal",
+          "effectEs": "Reduce 6 s el tiempo de reutilización de Disparo mortal.",
+          "type": "major"
+        },
+        {
+          "id": 354,
+          "itemId": 42900,
+          "spellId": 56833,
+          "nameEs": "Glifo de Aliviar",
+          "effectEs": "Aumenta un 40% la sanación de Aliviar mascota.",
+          "type": "major"
+        },
+        {
+          "id": 364,
+          "itemId": 42910,
+          "spellId": 56836,
+          "nameEs": "Glifo de Multidisparo",
+          "effectEs": "Reduce 1 s el tiempo de reutilización de Multidisparo.",
+          "type": "major"
+        },
+        {
+          "id": 365,
+          "itemId": 42911,
+          "spellId": 56828,
+          "nameEs": "Glifo de Fuego rápido",
+          "effectEs": "Aumenta un 8% adicional la celeridad otorgada por Fuego rápido.",
+          "type": "major"
+        },
+        {
+          "id": 695,
+          "itemId": 45735,
+          "spellId": 63086,
+          "nameEs": "Glifo de Golpe de raptor",
+          "effectEs": "Reduce un 20% el daño recibido durante 3 s después de usar Golpe de raptor.",
+          "type": "major"
+        },
+        {
+          "id": 694,
+          "itemId": 45734,
+          "spellId": 63069,
+          "nameEs": "Glifo de Disparo de dispersión",
+          "effectEs": "Aumenta 3 m el alcance de Disparo de dispersión.",
+          "type": "major"
+        },
+        {
+          "id": 366,
+          "itemId": 42912,
+          "spellId": 56832,
+          "nameEs": "Glifo de Picadura de serpiente",
+          "effectEs": "Aumenta 6 s la duración de Picadura de serpiente.",
+          "type": "major"
+        },
+        {
+          "id": 367,
+          "itemId": 42913,
+          "spellId": 56849,
+          "nameEs": "Glifo de Trampa de serpientes",
+          "effectEs": "Las serpientes de Trampa de serpientes reciben un 90% menos de daño de los hechizos de área.",
+          "type": "major"
+        },
+        {
+          "id": 368,
+          "itemId": 42914,
+          "spellId": 56826,
+          "nameEs": "Glifo de Disparo firme",
+          "effectEs": "Aumenta un 10% el daño de Disparo firme cuando el objetivo está afectado por Picadura de serpiente.",
+          "type": "major"
+        },
+        {
+          "id": 353,
+          "itemId": 42899,
+          "spellId": 56857,
+          "nameEs": "Glifo de la bestia",
+          "effectEs": "Aumenta un 2% adicional la bonificación de poder de ataque de Aspecto de la bestia para ti y tu mascota.",
+          "type": "major"
+        },
+        {
+          "id": 363,
+          "itemId": 42909,
+          "spellId": 56856,
+          "nameEs": "Glifo del halcón",
+          "effectEs": "Aumenta un 6% adicional la bonificación de celeridad del efecto de Aspecto del halcón mejorado.",
+          "type": "major"
+        },
+        {
+          "id": 369,
+          "itemId": 42915,
+          "spellId": 56842,
+          "nameEs": "Glifo de Aura de disparo certero",
+          "effectEs": "Mientras Aura de disparo certero está activa, aumenta un 10% la probabilidad de golpe crítico de Disparo de puntería.",
+          "type": "major"
+        },
+        {
+          "id": 370,
+          "itemId": 42916,
+          "spellId": 56838,
+          "nameEs": "Glifo de Salva",
+          "effectEs": "Reduce un 20% el coste de maná de Salva.",
+          "type": "major"
+        },
+        {
+          "id": 371,
+          "itemId": 42917,
+          "spellId": 56848,
+          "nameEs": "Glifo de Picadura de dracoleón",
+          "effectEs": "Reduce 6 s el tiempo de reutilización de Picadura de dracoleón.",
+          "type": "major"
+        }
+      ],
+      "minor": [
+        {
+          "id": 441,
+          "itemId": 43351,
+          "spellId": 57903,
+          "nameEs": "Glifo de Fingir muerte",
+          "effectEs": "Reduce 5 s el tiempo de reutilización de Fingir muerte.",
+          "type": "minor"
+        },
+        {
+          "id": 440,
+          "itemId": 43350,
+          "spellId": 57870,
+          "nameEs": "Glifo de Aliviar mascota",
+          "effectEs": "Aliviar mascota aumenta ligeramente la felicidad de tu mascota.",
+          "type": "minor"
+        },
+        {
+          "id": 444,
+          "itemId": 43354,
+          "spellId": 57900,
+          "nameEs": "Glifo de fuerza poseída",
+          "effectEs": "Aumenta un 50% el daño que inflige tu mascota mientras usa Ojos de la bestia.",
+          "type": "minor"
+        },
+        {
+          "id": 439,
+          "itemId": 43338,
+          "spellId": 57866,
+          "nameEs": "Glifo de Revivir mascota",
+          "effectEs": "Reduce un 100% la interrupción de lanzamiento sufrida por ataques dañinos al lanzar Revivir mascota.",
+          "type": "minor"
+        },
+        {
+          "id": 442,
+          "itemId": 43356,
+          "spellId": 57902,
+          "nameEs": "Glifo de Asustar bestia",
+          "effectEs": "Reduce un 75% la interrupción de lanzamiento sufrida por ataques dañinos al lanzar Asustar bestia.",
+          "type": "minor"
+        },
+        {
+          "id": 443,
+          "itemId": 43355,
+          "spellId": 57904,
+          "nameEs": "Glifo de la manada",
+          "effectEs": "Aumenta 15 m el alcance de Aspecto de la manada.",
+          "type": "minor"
+        }
+      ]
     },
     "Rogue": {
       "major": [],
