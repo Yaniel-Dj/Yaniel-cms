@@ -124,6 +124,9 @@ $checks = [
         }
         return true;
     })(),
+    'local_glyph_rune_upload_folder_is_prepared' => is_file($root . '/assets/img/calculador-talentos/shared/global/glyphs/client-runes/README.md')
+        && str_contains((string) file_get_contents($root . '/assets/img/calculador-talentos/shared/global/glyphs/client-runes/README.md'), '3098')
+        && str_contains((string) file_get_contents($root . '/assets/img/calculador-talentos/shared/global/glyphs/client-runes/README.md'), '3312'),
     'glyph_catalog_has_unique_property_and_item_ids' => (static function () use ($glyphData): bool {
         $propertyIds = $itemIds = [];
         foreach (($glyphData['classes'] ?? []) as $classInfo) foreach (['major', 'minor'] as $type) foreach (($classInfo[$type] ?? []) as $glyph) {
