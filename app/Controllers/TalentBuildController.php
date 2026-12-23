@@ -133,7 +133,7 @@ final class TalentBuildController
             $encoded = strtr($encoded, '-_', '+/');
             $encoded .= str_repeat('=', (4 - strlen($encoded) % 4) % 4);
             $payload = json_decode((string)base64_decode($encoded, true), true);
-            if (!is_array($payload) || ($payload['c'] ?? '') !== $class || !is_array($payload['r'] ?? null)) throw new RuntimeException('Pega el enlace compartido del calculador correspondiente a esa clase.');
+            if (!is_array($payload) || ($payload['c'] ?? '') !== $class || !is_array($payload['r'] ?? null)) throw new RuntimeException('El enlace no usa el formato compartido de YanielCMS 3.3.5a. No se reconstruyen talentos de otras calculadoras de forma aproximada.');
             $ranks = [];
             $validIds = [];
             foreach ($data['classes'][$class]['talents'] as $talent) $validIds[(string)$talent['id']] = (int)$talent['max'];
