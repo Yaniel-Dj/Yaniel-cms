@@ -10,7 +10,7 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
       <h1>Calculador de talentos</h1>
       <p>Planifica tu build para World of Warcraft 3.3.5a.</p>
     </div>
-    <div class="talent-level-control">
+    <div class="talent-level-control"><a class="button" href="/talentos-populares">Builds publicadas</a>
       <label for="talent-level">Nivel del personaje</label>
       <input id="talent-level" type="number" min="10" max="80" step="1" value="80" inputmode="numeric">
     </div>
