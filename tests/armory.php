@@ -7,6 +7,7 @@ use Yaniel\Core\View;
 use Yaniel\Models\ArmoryRepository;
 use Yaniel\Support\ArmoryPresenter;
 use Yaniel\Support\CharacterIcons;
+use Yaniel\Support\ArmoryTalentPresenter;
 
 $testRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'yaniel-armory-test-' . bin2hex(random_bytes(5));
 $paths = [
@@ -134,6 +135,61 @@ View::render('armory/index', [
 ], '');
 $listHtml = (string) ob_get_clean();
 $checks['results_list_shows_class_icon_with_name'] = str_contains($listHtml, '/assets/img/calculador-talentos/class-images/hunter.png') && str_contains($listHtml, 'TestHunter');
+
+
+$talentSpellMap = json_decode((string) file_get_contents(dirname(__DIR__) . '/assets/data/wotlk-talent-spell-map.json'), true);
+$hunterTalentMap = $talentSpellMap['classes']['Hunter']['talents'];
+$rankThreeSpell = (int) $hunterTalentMap['0']['ranks'][2];
+$rankTwoSpell = (int) $hunterTalentMap['1']['ranks'][1];
+$hunterGlyphData = json_decode((string) file_get_contents(dirname(__DIR__) . '/assets/data/wotlk-glyph-data-335a-es.json'), true);
+$hunterMajorGlyph = $hunterGlyphData['classes']['Hunter']['major'][0];
+$hunterGlyphProperty = (int) ($hunterMajorGlyph['propertyId'] ?? $hunterMajorGlyph['id']);
+$talentBuild = ArmoryTalentPresenter::build(
+    3,
+    [
+        ['value' => $rankThreeSpell, 'specs' => [0]],
+        ['value' => $rankTwoSpell, 'specs' => [1]],
+    ],
+    [
+        ['spec' => 0, 'glyphs' => [$hunterGlyphProperty, 0, 0, 0, 0, 0]],
+    ],
+    0,
+    2
+);
+$checks['armory_talent_spell_ids_resolve_to_correct_ranks'] =
+    $talentBuild['available']
+    && $talentBuild['specs'][0]['trees'][0]['talents'][0]['rank'] === 3
+    && $talentBuild['specs'][1]['trees'][0]['talents'][1]['rank'] === 2;
+$checks['armory_talent_build_marks_the_active_specialization'] =
+    $talentBuild['specs'][0]['active'] === true
+    && $talentBuild['specs'][1]['active'] === false
+    && $talentBuild['specs'][0]['points'] === 3;
+$checks['armory_glyph_property_resolves_to_spanish_local_glyph'] =
+    $talentBuild['specs'][0]['glyphs']['major'][0]['glyph']['name'] === $hunterMajorGlyph['nameEs']
+    && str_contains($talentBuild['specs'][0]['glyphs']['major'][0]['glyph']['icon'], '/assets/img/calculador-talentos/shared/global/glyphs/glifo-mayor-c.webp');
+
+$talentCharacter = $character;
+ob_start();
+View::render('armory/index', [
+    'character' => $talentCharacter,
+    'results' => [],
+    'search' => '',
+    'characterGuid' => 123,
+    'tab' => 'talentos',
+    'error' => '',
+    'pageTitle' => 'Armería',
+    'talentBuilds' => $talentBuild,
+    'talentError' => '',
+]);
+$talentHtml = (string) ob_get_clean();
+$checks['armory_talents_tab_is_linked_and_renders_the_character_build'] =
+    str_contains($talentHtml, 'tab=talentos')
+    && str_contains($talentHtml, 'Talentos del personaje')
+    && str_contains($talentHtml, 'Aspecto del halcón mejorado')
+    && str_contains($talentHtml, 'Glifo de Disparo de puntería');
+$checks['armory_talents_use_only_local_icon_assets'] =
+    str_contains($talentHtml, '/assets/img/calculador-talentos/shared/global/talents/hunter/images/beastmastery/')
+    && str_contains($talentHtml, '/assets/img/calculador-talentos/shared/global/glyphs/glifo-mayor-c.webp');
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) {

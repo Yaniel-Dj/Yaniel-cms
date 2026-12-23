@@ -45,6 +45,7 @@ $preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=equipo<?= $preservedSearch ?>" class="char-tab <?= $tab === 'equipo' ? 'active' : '' ?>">Equipo</a>
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=stats<?= $preservedSearch ?>" class="char-tab <?= $tab === 'stats' ? 'active' : '' ?>">Estadísticas</a>
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=reputacion<?= $preservedSearch ?>" class="char-tab <?= $tab === 'reputacion' ? 'active' : '' ?>">Reputación</a>
+  <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=talentos<?= $preservedSearch ?>" class="char-tab <?= $tab === 'talentos' ? 'active' : '' ?>">Talentos</a>
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=monturas<?= $preservedSearch ?>" class="char-tab <?= $tab === 'monturas' ? 'active' : '' ?>">Monturas</a>
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=mascotas<?= $preservedSearch ?>" class="char-tab <?= $tab === 'mascotas' ? 'active' : '' ?>">Mascotas</a>
 </nav>
@@ -55,6 +56,8 @@ $preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
   <?php require __DIR__ . '/stats.php'; ?>
 <?php elseif ($tab === 'reputacion'): ?>
   <?php require __DIR__ . '/reputations.php'; ?>
+<?php elseif ($tab === 'talentos'): ?>
+  <?php require __DIR__ . '/talents.php'; ?>
 <?php elseif ($tab === 'monturas'): ?>
   <?php require __DIR__ . '/mounts.php'; ?>
 <?php else: ?>

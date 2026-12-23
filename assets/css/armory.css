@@ -585,3 +585,66 @@
   image-rendering: auto;
   vertical-align: middle;
 }
+
+
+/* Character talents: local WotLK talent trees and glyphs. */
+.mvc-armory .armory-talents { min-width: 0; }
+.mvc-armory .armory-talents-heading,
+.mvc-armory .armory-spec-heading,
+.mvc-armory .armory-tree-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mvc-armory .armory-talents-heading {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  background: linear-gradient(110deg, rgba(28, 35, 48, .96), rgba(11, 15, 23, .86));
+  border: 1px solid rgba(212, 175, 55, .28);
+  border-radius: 8px;
+}
+.mvc-armory .armory-talents-heading h2 { margin: 0; color: #f0c94a; font-size: 20px; }
+.mvc-armory .armory-talents-heading p { margin: 5px 0 0; color: #9da9ba; font-size: 12px; }
+.mvc-armory .armory-talents-eyebrow { margin: 0 0 4px !important; color: #bda45d !important; font-size: 10px !important; font-weight: 800; letter-spacing: 1.3px; }
+.mvc-armory .armory-talents-total { padding: 6px 10px; color: #d7c17c; font-size: 11px; background: rgba(212, 175, 55, .1); border: 1px solid rgba(212, 175, 55, .28); border-radius: 14px; }
+.mvc-armory .armory-talents-message { margin: 0; padding: 16px; color: #aab4c3; background: rgba(21, 26, 36, .72); border: 1px solid #2a3142; border-radius: 7px; }
+.mvc-armory .armory-talents-message.is-error { color: #ff9292; border-color: rgba(255, 100, 100, .35); }
+.mvc-armory .armory-talent-spec { margin: 0 0 22px; padding: 16px; background: rgba(7, 11, 18, .52); border: 1px solid rgba(212, 175, 55, .22); border-radius: 8px; }
+.mvc-armory .armory-spec-heading { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(212, 175, 55, .18); }
+.mvc-armory .armory-spec-heading h3 { margin: 0; color: #f0c94a; font-size: 16px; }
+.mvc-armory .armory-spec-heading p { margin: 5px 0 0; color: #929eaf; font-size: 12px; }
+.mvc-armory .armory-active-label { display: inline-flex; margin-left: 6px; padding: 2px 7px; color: #8de0a2; font-size: 10px; font-weight: 700; vertical-align: middle; background: rgba(60, 160, 90, .12); border: 1px solid rgba(90, 200, 107, .35); border-radius: 10px; }
+.mvc-armory .armory-talent-trees { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.mvc-armory .armory-talent-tree { min-width: 0; padding: 10px; background: rgba(15, 21, 31, .82); border: 1px solid #293346; border-radius: 7px; }
+.mvc-armory .armory-tree-heading { margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px solid rgba(212, 175, 55, .16); }
+.mvc-armory .armory-tree-heading h4 { margin: 0; color: #d9e3f2; font-size: 12px; }
+.mvc-armory .armory-tree-heading span { color: #d7bd69; font-size: 10px; white-space: nowrap; }
+.mvc-armory .armory-tree-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(11, 45px); gap: 5px; justify-items: center; }
+.mvc-armory .armory-talent-node { position: relative; width: 43px; height: 43px; border: 2px solid #3b4658; border-radius: 5px; background: #0a0e15; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
+.mvc-armory .armory-talent-node.is-selected { border-color: #d4af37; box-shadow: 0 0 8px rgba(212,175,55,.24); }
+.mvc-armory .armory-talent-node.is-empty { opacity: .58; }
+.mvc-armory .armory-talent-node img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
+.mvc-armory .armory-talent-rank { position: absolute; right: -4px; bottom: -5px; min-width: 22px; padding: 1px 3px; color: #fff; font-size: 9px; font-weight: 800; line-height: 13px; text-align: center; background: rgba(0,0,0,.92); border: 1px solid #7d8798; border-radius: 8px; }
+.mvc-armory .armory-talent-node.is-selected .armory-talent-rank { color: #ffe28a; border-color: #b99b43; }
+.mvc-armory .armory-glyph-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(212,175,55,.17); }
+.mvc-armory .armory-glyph-group h4 { margin: 0 0 8px; color: #d7bd69; font-size: 12px; }
+.mvc-armory .armory-glyph-list { display: grid; gap: 6px; }
+.mvc-armory .armory-glyph { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 8px; background: rgba(19,25,35,.76); border: 1px solid #293346; border-radius: 5px; }
+.mvc-armory .armory-glyph img { width: 30px; height: 30px; flex: 0 0 30px; object-fit: contain; }
+.mvc-armory .armory-glyph strong { display: block; color: #dce5f2; font-size: 11px; }
+.mvc-armory .armory-glyph small { display: block; margin-top: 2px; color: #909bad; font-size: 10px; line-height: 1.35; }
+.mvc-armory .armory-glyph-placeholder { color: #697586; font-size: 10px; }
+.mvc-armory .armory-glyph.is-empty { opacity: .55; border-style: dashed; }
+
+@media (max-width: 980px) {
+  .mvc-armory .armory-talent-trees { grid-template-columns: 1fr; }
+  .mvc-armory .armory-tree-grid { grid-template-columns: repeat(4, 45px); justify-content: center; }
+}
+@media (max-width: 600px) {
+  .mvc-armory .armory-talent-spec { padding: 10px; }
+  .mvc-armory .armory-glyph-section { grid-template-columns: 1fr; }
+  .mvc-armory .armory-tree-grid { grid-template-columns: repeat(4, minmax(0, 43px)); grid-template-rows: repeat(11, 43px); gap: 4px; }
+  .mvc-armory .armory-talent-node { width: 40px; height: 40px; }
+}

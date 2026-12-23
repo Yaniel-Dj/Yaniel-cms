@@ -6,6 +6,7 @@ namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\View;
 use Yaniel\Models\ArmoryRepository;
+use Yaniel\Support\ArmoryTalentPresenter;
 
 /** HTTP/controller layer for the public character armory. */
 final class ArmoryController
@@ -21,7 +22,7 @@ final class ArmoryController
 
         $guid = max(0, (int) ($_GET['guid'] ?? 0));
         $tab = (string) ($_GET['tab'] ?? 'equipo');
-        if (!in_array($tab, ['equipo', 'stats', 'reputacion', 'monturas', 'mascotas'], true)) {
+        if (!in_array($tab, ['equipo', 'stats', 'reputacion', 'talentos', 'monturas', 'mascotas'], true)) {
             $tab = 'equipo';
         }
 
@@ -33,6 +34,8 @@ final class ArmoryController
         $mountError = '';
         $petCollection = ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
         $petError = '';
+        $talentBuilds = ArmoryTalentPresenter::empty();
+        $talentError = '';
 
         try {
             // Keep the search/list query independent from the selected character query.
@@ -41,6 +44,13 @@ final class ArmoryController
                 $character = $repository->findPublicByGuid($guid);
                 if ($character === null) {
                     $error = 'No se encontró el personaje solicitado.';
+                } elseif ($tab === 'talentos') {
+                    try {
+                        $talentBuilds = $repository->findTalentBuilds($guid, (int) $character['class']);
+                    } catch (Throwable $talentException) {
+                        error_log('[armory:talents] ' . $talentException->getMessage());
+                        $talentError = 'No se pudieron consultar los talentos. Comprueba character_talent y character_glyphs en la base de personajes.';
+                    }
                 } elseif ($tab === 'monturas') {
                     try {
                         $mountCollection = $repository->findMountCollection($guid);
@@ -93,6 +103,8 @@ final class ArmoryController
             'mountError' => $mountError,
             'petCollection' => $petCollection,
             'petError' => $petError,
+            'talentBuilds' => $talentBuilds,
+            'talentError' => $talentError,
         ]);
     }
 }

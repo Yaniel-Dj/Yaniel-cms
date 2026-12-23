@@ -5,6 +5,7 @@ namespace Yaniel\Models;
 
 use Throwable;
 use Yaniel\Core\Database;
+use Yaniel\Core\GameCoreSchema;
 
 /**
  * Read-only data access for the public WoW 3.3.5 character armory.
@@ -189,6 +190,120 @@ final class ArmoryRepository
             'total' => $total, 'owned' => $owned, 'missing' => max(0, $total - $owned),
             'percent' => $total > 0 ? (int) round($owned / $total * 100) : 0,
         ]];
+    }
+
+
+    /**
+     * Read real talent ranks and glyphs for a WotLK character.
+     * TrinityCore uses talentGroup (0/1); AzerothCore uses specMask (bit 1/2).
+     */
+    public function findTalentBuilds(int $guid, int $classId): array
+    {
+        if ($guid <= 0) return \Yaniel\Support\ArmoryTalentPresenter::empty();
+
+        $characters = Database::connection('characters');
+        if (!GameCoreSchema::hasTable($characters, 'character_talent')) {
+            throw new \RuntimeException('No existe la tabla character_talent en la base de personajes.');
+        }
+
+        $talentColumns = GameCoreSchema::tableColumns($characters, 'character_talent');
+        $guidColumn = $talentColumns['guid'] ?? null;
+        $spellColumn = $talentColumns['spell'] ?? null;
+        if ($guidColumn === null || $spellColumn === null) {
+            throw new \RuntimeException('character_talent no contiene guid y spell; se necesita el esquema WotLK 3.3.5a.');
+        }
+
+        $specColumn = $talentColumns['talentgroup'] ?? $talentColumns['specmask'] ?? $talentColumns['spec'] ?? null;
+        $specKind = strtolower((string) $specColumn);
+        $quote = chr(96);
+        $specSelect = $specColumn !== null ? $quote . $specColumn . $quote . ' AS spec_value' : '0 AS spec_value';
+        $stmt = $characters->prepare(
+            'SELECT ' . $quote . $spellColumn . $quote . ' AS talent_value,' . $specSelect . '
+             FROM ' . $quote . 'character_talent' . $quote . '
+             WHERE ' . $quote . $guidColumn . $quote . ' = ?'
+        );
+        $stmt->execute([$guid]);
+        $talentRows = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $rawSpec = (int) ($row['spec_value'] ?? 0);
+            if ($specKind === 'specmask') {
+                $specs = [];
+                if (($rawSpec & 1) !== 0) $specs[] = 0;
+                if (($rawSpec & 2) !== 0) $specs[] = 1;
+            } else {
+                $specs = [max(0, min(1, $rawSpec))];
+            }
+            if ($specs === []) continue;
+            $talentRows[] = ['value' => (int) $row['talent_value'], 'specs' => $specs];
+        }
+
+        $glyphRows = [];
+        if (GameCoreSchema::hasTable($characters, 'character_glyphs')) {
+            $glyphColumns = GameCoreSchema::tableColumns($characters, 'character_glyphs');
+            $glyphGuid = $glyphColumns['guid'] ?? null;
+            $glyphSpec = $glyphColumns['talentgroup'] ?? $glyphColumns['spec'] ?? $glyphColumns['specmask'] ?? null;
+            $glyphFields = [];
+            for ($slot = 1; $slot <= 6; $slot++) {
+                $column = $glyphColumns['glyph' . $slot] ?? null;
+                if ($column !== null) $glyphFields[$slot] = $column;
+            }
+            if ($glyphGuid !== null && count($glyphFields) === 6) {
+                $selectParts = [];
+                foreach ($glyphFields as $slot => $column) {
+                    $selectParts[] = $quote . $column . $quote . ' AS glyph' . $slot;
+                }
+                $selectParts[] = $glyphSpec !== null
+                    ? $quote . $glyphSpec . $quote . ' AS spec_value'
+                    : '0 AS spec_value';
+                $glyphStmt = $characters->prepare(
+                    'SELECT ' . implode(',', $selectParts) . '
+                     FROM ' . $quote . 'character_glyphs' . $quote . '
+                     WHERE ' . $quote . $glyphGuid . $quote . ' = ?'
+                );
+                $glyphStmt->execute([$guid]);
+                $glyphSpecKind = strtolower((string) $glyphSpec);
+                foreach ($glyphStmt->fetchAll() as $row) {
+                    $rawSpec = (int) ($row['spec_value'] ?? 0);
+                    $specs = $glyphSpecKind === 'specmask'
+                        ? array_values(array_filter([($rawSpec & 1) !== 0 ? 0 : null, ($rawSpec & 2) !== 0 ? 1 : null], static fn($value): bool => $value !== null))
+                        : [max(0, min(1, $rawSpec))];
+                    foreach ($specs as $spec) {
+                        $glyphRows[] = [
+                            'spec' => (int) $spec,
+                            'glyphs' => [
+                                (int) ($row['glyph1'] ?? 0), (int) ($row['glyph2'] ?? 0),
+                                (int) ($row['glyph3'] ?? 0), (int) ($row['glyph4'] ?? 0),
+                                (int) ($row['glyph5'] ?? 0), (int) ($row['glyph6'] ?? 0),
+                            ],
+                        ];
+                    }
+                }
+            }
+        }
+
+        $characterColumns = GameCoreSchema::tableColumns($characters, 'characters');
+        $activeColumn = $characterColumns['activetalentgroup'] ?? null;
+        $groupsColumn = $characterColumns['talentgroupscount'] ?? null;
+        $activeSelect = $activeColumn !== null ? $quote . $activeColumn . $quote . ' AS active_spec' : '0 AS active_spec';
+        $groupsSelect = $groupsColumn !== null ? $quote . $groupsColumn . $quote . ' AS group_count' : '1 AS group_count';
+        $characterStmt = $characters->prepare(
+            'SELECT ' . $activeSelect . ',' . $groupsSelect . '
+             FROM ' . $quote . 'characters' . $quote . '
+             WHERE guid = ?
+             LIMIT 1'
+        );
+        $characterStmt->execute([$guid]);
+        $characterState = $characterStmt->fetch() ?: [];
+        $activeSpec = max(0, min(1, (int) ($characterState['active_spec'] ?? 0)));
+        $groupCount = max(1, min(2, (int) ($characterState['group_count'] ?? 1)));
+
+        return \Yaniel\Support\ArmoryTalentPresenter::build(
+            $classId,
+            $talentRows,
+            $glyphRows,
+            $activeSpec,
+            $groupCount
+        );
     }
 
     private function findGuild(\PDO $characters, int $guid): ?array
