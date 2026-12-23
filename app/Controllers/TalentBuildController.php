@@ -40,11 +40,29 @@ final class TalentBuildController
             $treeTotals[(int)$talent['tree']] += min($rank, (int)$talent['max']);
             $selected[] = ['talent' => $talent, 'rank' => min($rank, (int)$talent['max'])];
         }
-        $encoded = rtrim(strtr(base64_encode(json_encode(['c'=>$build['class'],'l'=>(int)$build['level'],'r'=>$build['ranks']], JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
+        $level = max(10, min(80, (int)($build['level'] ?? 80)));
+        $specIndex = in_array((int)($build['glyph_spec_index'] ?? 0), [0, 1], true) ? (int)($build['glyph_spec_index'] ?? 0) : 0;
+        $glyphIds = $this->emptyGlyphSpec();
+        $glyphEntries = [];
+        try {
+            $glyphCatalog = $this->loadGlyphCatalog();
+            $normalizedGlyphs = $this->normalizeGlyphSpec(
+                is_array($build['glyph_ids'] ?? null) ? $build['glyph_ids'] : [],
+                (string)$build['class'],
+                $level,
+                $glyphCatalog
+            );
+            $glyphIds = $normalizedGlyphs['ids'];
+            $glyphEntries = $normalizedGlyphs['entries'];
+        } catch (RuntimeException $e) {
+            error_log('[talent-build:glyphs] ' . $e->getMessage());
+        }
+        $encoded = $this->calculatorToken((string)$build['class'], $level, $build['ranks'], $specIndex, $glyphIds);
         View::render('talents/build', [
             'pageTitle' => $build['title'] . ' · Builds de talentos',
             'pageStylesheets' => ['/assets/css/talent-builds.css'],
             'build' => $build, 'selectedTalents' => $selected, 'talentTrees' => $class['trees'] ?? [], 'treeTotals' => $treeTotals,
+            'glyphEntries' => $glyphEntries,
             'calculatorUrl' => '/calculador-talentos?build=' . rawurlencode($encoded),
         ]);
     }
