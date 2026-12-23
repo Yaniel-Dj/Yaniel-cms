@@ -166,6 +166,8 @@
     const glyph = glyphById(id);
     if (!glyph || glyph.type !== activeGlyphSlot.type) return;
     const state = currentGlyphs();
+    const currentId = state[activeGlyphSlot.type][activeGlyphSlot.index];
+    if (String(currentId) === String(glyph.id)) { closeGlyphPicker(); return; }
     if ([...state.major, ...state.minor].some((chosen) => String(chosen) === String(glyph.id))) return;
     state[activeGlyphSlot.type][activeGlyphSlot.index] = glyph.id;
     closeGlyphPicker();
