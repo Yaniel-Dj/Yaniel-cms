@@ -53,6 +53,48 @@
     }
   }
 
+  const storageKey = 'yanielTalentCalculatorV1';
+
+  function restoreSpecs() {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object' || !saved.specs) return;
+      Object.entries(data.classes).forEach(([classKey, classInfo]) => {
+        const pair = saved.specs[classKey];
+        if (!Array.isArray(pair)) return;
+        specs[classKey] = [0, 1].map((specIndex) => {
+          const source = pair[specIndex] && typeof pair[specIndex] === 'object' ? pair[specIndex] : {};
+          const cleanRanks = {};
+          classInfo.talents.forEach((talent) => {
+            const rank = Math.trunc(Number(source[talent.id] || 0));
+            if (rank > 0) cleanRanks[talent.id] = Math.min(Number(talent.max), rank);
+          });
+          return cleanRanks;
+        });
+        const locks = saved.lockedSpecs && saved.lockedSpecs[classKey];
+        lockedSpecs[classKey] = [Boolean(locks && locks[0]), Boolean(locks && locks[1])];
+      });
+      activeSpec = Number(saved.activeSpec) === 1 ? 1 : 0;
+    } catch (error) {
+      // El calculador sigue funcionando aunque el almacenamiento local esté bloqueado o dañado.
+    }
+  }
+
+  function persistSpecs() {
+    if (!data) return;
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({
+        specs,
+        lockedSpecs,
+        activeSpec
+      }));
+    } catch (error) {
+      // El uso del calculador no depende de que el navegador permita guardar datos locales.
+    }
+  }
+
   function switchSpec(nextSpec) {
     const target = Number(nextSpec);
     if (target !== 0 && target !== 1 || target === activeSpec) return;
@@ -380,6 +422,7 @@
     const current = classData();
     const currentRanks = ranks();
     updateSummary();
+    persistSpecs();
 
     treesEl.innerHTML = current.trees.map((tree, treeIndex) => {
       const slots = [];
@@ -751,6 +794,7 @@
     ensureSpecs(currentClass);
     lockedSpecs[currentClass][activeSpec] = !lockedSpecs[currentClass][activeSpec];
     updateSpecControls();
+    persistSpecs();
     setStatus(isBuildLocked() ? 'Build bloqueada: no se pueden cambiar ni reiniciar sus talentos.' : 'Build desbloqueada: ya puedes editar sus talentos.');
   });
 
@@ -789,6 +833,7 @@
         }
       });
       data = json;
+      restoreSpecs();
       ensureSpecs(currentClass);
       loadBuild();
       updateSpecControls();
