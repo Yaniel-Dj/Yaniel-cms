@@ -126,11 +126,12 @@
     if (!activeGlyphSlot || !glyphCatalog) return;
     const groups = glyphCatalog.classes[currentClass];
     const options = groups[activeGlyphSlot.type] || [];
-    const query = String($('talent-glyph-search').value || '').trim().toLocaleLowerCase();
+    const normalizeSearch = (value) => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('es');
+    const query = normalizeSearch($('talent-glyph-search').value).trim();
     const state = currentGlyphs();
     const used = [...state.major, ...state.minor].filter(Boolean).map(String);
     const filtered = options.filter((glyph) => {
-      const text = (glyph.nameEs + ' ' + glyph.effectEs).toLocaleLowerCase();
+      const text = normalizeSearch(glyph.nameEs + ' ' + glyph.effectEs);
       return (!query || text.includes(query))
         && (!used.includes(String(glyph.id)) || String(state[activeGlyphSlot.type][activeGlyphSlot.index]) === String(glyph.id));
     });
