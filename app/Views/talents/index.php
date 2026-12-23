@@ -56,7 +56,7 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
   <div class="talent-trees" id="talent-trees"></div>
   <section class="talent-glyphs" id="talent-glyphs" aria-labelledby="talent-glyphs-title">
     <header class="talent-glyphs-head"><div><span class="talent-benefits-eyebrow">GLIFOS · WOTLK 3.3.5a</span>
-      <h2 id="talent-glyphs-title">Glifos de <span id="talent-glyphs-class">Guerrero</span></h2>
+      <h2 id="talent-glyphs-title">Glifos de <span id="talent-glyphs-class">Guerrero</span></h2><div class="talent-glyph-class-icons" id="talent-glyph-class-icons" aria-hidden="true" hidden></div>
       <p>Selecciona hasta tres glifos sublimes y tres menores. Las ranuras se desbloquean según el nivel.</p></div>
       <span class="talent-glyphs-count" id="talent-glyphs-count">0 / 6</span></header>
     <div class="talent-glyph-group"><h3>Glifos sublimes <small>15 · 30 · 80</small></h3><div class="talent-glyph-slots" id="talent-glyph-major"></div></div>
