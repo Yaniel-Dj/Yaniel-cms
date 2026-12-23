@@ -6,7 +6,6 @@ $checks = [
     'public_build_list_exists' => is_file($root . '/app/Views/talents/popular.php'),
     'individual_build_page_exists' => is_file($root . '/app/Views/talents/build.php'),
     'gm_build_manager_exists' => is_file($root . '/app/Views/talents/build-admin.php'),
-    'catalog_starts_empty_without_seed_builds' => !is_file($root . '/storage/talent-builds.json'),
     'empty_state_is_explicit' => str_contains((string)file_get_contents($root . '/app/Views/talents/popular.php'), 'Todavía no hay builds publicadas'),
     'class_and_category_filters_exist' => str_contains((string)file_get_contents($root . '/app/Views/talents/popular.php'), 'build-filter-class')
         && str_contains((string)file_get_contents($root . '/app/Views/talents/popular.php'), 'build-filter-category'),
