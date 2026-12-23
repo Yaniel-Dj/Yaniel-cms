@@ -13,6 +13,69 @@ final class ProfileImageService
         return rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'perfiles';
     }
 
+    /**
+     * Detect animated WebP files using the RIFF chunks and VP8X animation flag.
+     * Static WebP files continue through the existing JPEG optimization path.
+     */
+    private function isAnimatedWebp(string $path): bool
+    {
+        $data = @file_get_contents($path);
+        if (!is_string($data) || strlen($data) < 30
+            || substr($data, 0, 4) !== 'RIFF'
+            || substr($data, 8, 4) !== 'WEBP') {
+            return false;
+        }
+
+        $riffHeader = unpack('Vsize', substr($data, 4, 4));
+        $riffSize = (int)($riffHeader['size'] ?? 0);
+        $riffEnd = $riffSize + 8;
+        if ($riffSize < 4 || $riffEnd > strlen($data)) {
+            return false;
+        }
+
+        $offset = 12;
+        $animationFlag = false;
+        $hasAnimationControl = false;
+        $frameCount = 0;
+
+        while ($offset + 8 <= $riffEnd) {
+            $chunkType = substr($data, $offset, 4);
+            $header = unpack('Vsize', substr($data, $offset + 4, 4));
+            $chunkSize = (int)($header['size'] ?? -1);
+            $payloadOffset = $offset + 8;
+            $payloadEnd = $payloadOffset + $chunkSize;
+
+            if ($chunkSize < 0 || $payloadEnd > $riffEnd) {
+                return false;
+            }
+
+            if ($chunkType === 'VP8X') {
+                if ($chunkSize !== 10) {
+                    return false;
+                }
+                // VP8X Animation feature flag: bit 1 (mask 0x02).
+                $animationFlag = (ord($data[$payloadOffset]) & 0x02) !== 0;
+            } elseif ($chunkType === 'ANIM') {
+                if ($chunkSize !== 6) {
+                    return false;
+                }
+                $hasAnimationControl = true;
+            } elseif ($chunkType === 'ANMF') {
+                if ($chunkSize < 16) {
+                    return false;
+                }
+                $frameCount++;
+            }
+
+            $offset = $payloadEnd + ($chunkSize & 1);
+        }
+
+        return $offset === $riffEnd
+            && $animationFlag
+            && $hasAnimationControl
+            && $frameCount > 0;
+    }
+
     public function save(array $file): string
     {
         $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
@@ -61,15 +124,12 @@ final class ProfileImageService
             throw new RuntimeException('La carpeta uploads/perfiles no tiene permisos de escritura.');
         }
 
-        /*
-         * Keep GIF bytes untouched. GD's imagecreatefromgif() decodes only one
-         * frame, and re-encoding that frame as JPEG destroys the animation.
-         * The browser scales the original animated GIF in the avatar element.
-         */
-        if ($mime === 'image/gif') {
-            $filename = 'avatar_' . bin2hex(random_bytes(16)) . '.gif';
+        // Keep animated formats byte-for-byte; GD would retain only one frame.
+        if ($mime === 'image/gif' || ($mime === 'image/webp' && $this->isAnimatedWebp($temporary))) {
+            $extension = $mime === 'image/gif' ? 'gif' : 'webp';
+            $filename = 'avatar_' . bin2hex(random_bytes(16)) . '.' . $extension;
             if (!move_uploaded_file($temporary, $directory . DIRECTORY_SEPARATOR . $filename)) {
-                throw new RuntimeException('No se pudo guardar la foto GIF animada.');
+                throw new RuntimeException('No se pudo guardar la foto animada.');
             }
             return $filename;
         }
@@ -110,7 +170,7 @@ final class ProfileImageService
 
     public function delete(?string $filename): void
     {
-        if (!$filename || basename($filename) !== $filename || !preg_match('/^avatar_[a-f0-9]{32}\.(?:jpg|gif)$/', $filename)) {
+        if (!$filename || basename($filename) !== $filename || !preg_match('/^avatar_[a-f0-9]{32}\.(?:jpg|gif|webp)$/', $filename)) {
             return;
         }
         $path = $this->directory() . DIRECTORY_SEPARATOR . $filename;

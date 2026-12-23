@@ -19,7 +19,7 @@ jobs:
         run: find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
       - name: Verify teleport safeguards
         run: php tests/teleport.php
-      - name: Verify account profile, WEBP and animated GIF avatars
+      - name: Verify account profile, static and animated WEBP/GIF avatars
         run: php tests/profile-webp.php
       - name: Verify TrinityCore LK compatibility
         run: php tests/trinitycore.php

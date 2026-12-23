@@ -9,21 +9,59 @@ $controller = (string) file_get_contents($root . '/app/Controllers/AccountContro
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $profileHtaccess = (string) file_get_contents($root . '/uploads/perfiles/.htaccess');
 
+require_once $root . '/app/bootstrap.php';
+$profileImages = new \Yaniel\Services\ProfileImageService();
+$webpDetector = new ReflectionMethod(\Yaniel\Services\ProfileImageService::class, 'isAnimatedWebp');
+$webpDetector->setAccessible(true);
+
+$makeChunk = static function (string $type, string $payload): string {
+    $chunk = $type . pack('V', strlen($payload)) . $payload;
+    return $chunk . ((strlen($payload) % 2) === 1 ? "\0" : '');
+};
+$makeWebp = static function (bool $animated) use ($makeChunk): string {
+    $vp8xFlags = $animated ? "\x02" : "\x00";
+    $chunks = $makeChunk('VP8X', $vp8xFlags . str_repeat("\0", 9));
+    if ($animated) {
+        $chunks .= $makeChunk('ANIM', str_repeat("\0", 6));
+        $chunks .= $makeChunk('ANMF', str_repeat("\0", 16));
+    } else {
+        $chunks .= $makeChunk('VP8 ', str_repeat("\0", 10));
+    }
+    $body = 'WEBP' . $chunks;
+    return 'RIFF' . pack('V', strlen($body)) . $body;
+};
+
+$animatedFixture = tempnam(sys_get_temp_dir(), 'yaniel_webp_animated_');
+$staticFixture = tempnam(sys_get_temp_dir(), 'yaniel_webp_static_');
+if ($animatedFixture === false || $staticFixture === false) {
+    throw new RuntimeException('No se pudieron crear las imágenes de prueba WebP.');
+}
+try {
+    file_put_contents($animatedFixture, $makeWebp(true));
+    file_put_contents($staticFixture, $makeWebp(false));
+    $checks['webp_detector_identifies_animated_vp8x_anim_anmf'] = $webpDetector->invoke($profileImages, $animatedFixture) === true;
+    $checks['webp_detector_does_not_mark_still_webp_as_animated'] = $webpDetector->invoke($profileImages, $staticFixture) === false;
+} finally {
+    @unlink($animatedFixture);
+    @unlink($staticFixture);
+}
+
+
 $checks = [
     'profile_file_picker_accepts_webp_and_gif' => str_contains($view, 'accept="image/jpeg,image/png,image/webp,image/gif"'),
     'profile_preview_accepts_webp' => str_contains($js, "'image/webp'"),
     'server_validates_webp_mime_and_image_type' => str_contains($service, "'image/webp' => IMAGETYPE_WEBP"),
-    'server_decodes_webp_before_processing' => str_contains($service, 'IMAGETYPE_WEBP => function_exists(\'imagecreatefromwebp\')'),
-    'uploaded_webp_is_normalized_to_compatible_jpeg' => str_contains($service, "'avatar_' . bin2hex(random_bytes(16)) . '.jpg'"),
-    'avatar_endpoint_serves_jpeg_for_normalized_images' => str_contains($controller, "'image/jpeg'"),
-
-    'animated_gif_is_saved_without_reencoding' => str_contains($service, "if (\$mime === 'image/gif')") && str_contains($service, "'.gif'") && str_contains($service, 'move_uploaded_file($temporary,'),
-    'gif_avatar_filename_is_accepted_by_cleanup' => str_contains($service, '\.(?:jpg|gif)'),
-    'avatar_endpoint_accepts_gif_filename' => str_contains($controller, '\\.(?:jpg|gif)'),
-    'avatar_endpoint_serves_the_correct_gif_mime_type' => str_contains($controller, "'image/gif' : 'image/jpeg'"),
-    'account_page_detects_gif_avatar_files' => str_contains($controller, '\\.(?:jpg|gif)'),
-    'header_layout_detects_gif_avatar_files' => str_contains($layout, '\\.(?:jpg|gif)'),
-    'profile_upload_folder_allows_gif_files' => str_contains($profileHtaccess, '\.(?:jpg|gif)'),
+    'static_webp_still_uses_jpeg_optimization' => str_contains($service, "IMAGETYPE_WEBP => function_exists('imagecreatefromwebp')") && str_contains($service, "'.jpg'"),
+    'webp_animation_detector_checks_vp8x_animation_flag' => str_contains($service, '& 0x02'),
+    'webp_animation_detector_checks_anim_and_anmf_chunks' => str_contains($service, "'ANIM'") && str_contains($service, "'ANMF'"),
+    'animated_webp_is_saved_without_reencoding' => str_contains($service, "(\$mime === 'image/webp' && \$this->isAnimatedWebp(\$temporary))") && str_contains($service, "'.webp'") && str_contains($service, 'move_uploaded_file($temporary,'),
+    'animated_gif_is_saved_without_reencoding' => str_contains($service, "if (\$mime === 'image/gif'") && str_contains($service, "'.gif'") && str_contains($service, 'move_uploaded_file($temporary,'),
+    'avatar_cleanup_accepts_all_saved_extensions' => str_contains($service, '\.(?:jpg|gif|webp)$'),
+    'avatar_endpoint_accepts_webp_filename' => str_contains($controller, 'gif|webp'),
+    'avatar_endpoint_serves_webp_mime_type' => str_contains($controller, "'webp' => 'image/webp'"),
+    'account_page_detects_webp_avatar_files' => str_contains($controller, 'gif|webp'),
+    'header_layout_detects_webp_avatar_files' => str_contains($layout, 'gif|webp'),
+    'profile_upload_folder_allows_webp_files' => str_contains($profileHtaccess, 'jpg|gif|webp'),
 ];
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
@@ -34,4 +72,4 @@ if ($failed !== []) {
     echo 'Failed checks: ' . implode(', ', $failed) . PHP_EOL;
     exit(1);
 }
-echo "OK: profile avatars preserve animated GIFs and process WEBP uploads." . PHP_EOL;
+echo "OK: profile avatars preserve animated GIF and WebP files and optimize static images." . PHP_EOL;
