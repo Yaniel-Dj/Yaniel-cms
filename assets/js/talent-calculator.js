@@ -13,6 +13,9 @@
   const level = $('talent-level');
 
   let data = null;
+  let glyphCatalog = null;
+  let activeGlyphSlot = null;
+  const glyphSpecs = {};
   let currentClass = 'Warrior';
   let selectedTree = 0;
   let selectedTalentId = null;
@@ -26,6 +29,150 @@
     if (!specs[classKey]) specs[classKey] = [spent[classKey] || {}, {}];
     if (!lockedSpecs[classKey]) lockedSpecs[classKey] = [false, false];
     spent[classKey] = specs[classKey][activeSpec];
+  }
+
+
+  function ensureGlyphSpecs(classKey) {
+    if (!glyphSpecs[classKey]) glyphSpecs[classKey] = [0, 1].map(() => ({ major: [null, null, null], minor: [null, null, null] }));
+    glyphSpecs[classKey] = glyphSpecs[classKey].map((spec) => ({
+      major: Array.isArray(spec && spec.major) ? [0, 1, 2].map((i) => spec.major[i] || null) : [null, null, null],
+      minor: Array.isArray(spec && spec.minor) ? [0, 1, 2].map((i) => spec.minor[i] || null) : [null, null, null]
+    }));
+  }
+
+  function currentGlyphs() {
+    ensureGlyphSpecs(currentClass);
+    return glyphSpecs[currentClass][activeSpec];
+  }
+
+  function glyphById(id) {
+    const groups = glyphCatalog && glyphCatalog.classes && glyphCatalog.classes[currentClass];
+    if (!groups) return null;
+    return [...groups.major, ...groups.minor].find((glyph) => String(glyph.id) === String(id)) || null;
+  }
+
+  function sanitizeGlyphSpecs() {
+    ensureGlyphSpecs(currentClass);
+    const groups = glyphCatalog.classes[currentClass];
+    [0, 1].forEach((specIndex) => {
+      const spec = glyphSpecs[currentClass][specIndex];
+      ['major', 'minor'].forEach((type) => {
+        const valid = new Set(groups[type].map((glyph) => String(glyph.id)));
+        spec[type] = spec[type].map((id) => id && valid.has(String(id)) ? id : null);
+      });
+      const seen = new Set();
+      ['major', 'minor'].forEach((type) => {
+        spec[type] = spec[type].map((id) => {
+          if (!id || seen.has(String(id))) return null;
+          seen.add(String(id));
+          return id;
+        });
+      });
+    });
+  }
+
+  function renderGlyphs() {
+    if (!$('talent-glyphs') || !data) return;
+    $('talent-glyphs-class').textContent = classData().label;
+    const state = currentGlyphs();
+    const levels = { major: [15, 30, 80], minor: [15, 50, 70] };
+    let count = 0;
+    ['major', 'minor'].forEach((type) => {
+      const container = $(type === 'major' ? 'talent-glyph-major' : 'talent-glyph-minor');
+      container.innerHTML = [0, 1, 2].map((index) => {
+        const glyph = state[type][index] ? glyphById(state[type][index]) : null;
+        const requiredLevel = levels[type][index];
+        const locked = Number(level.value) < requiredLevel;
+        if (glyph) count += 1;
+        const icon = glyph && glyph.icon ? '<img src="' + esc(glyph.icon) + '" alt="">' : '<span class="talent-glyph-placeholder">✦</span>';
+        const label = glyph ? esc(glyph.nameEs) : (locked ? 'Ranura bloqueada' : 'Elegir glifo');
+        const detail = glyph ? esc(glyph.effectEs) : (locked ? 'Disponible al nivel ' + requiredLevel : 'Disponible · Nivel ' + requiredLevel);
+        return '<article class="talent-glyph-slot' + (locked ? ' is-locked' : '') + (glyph ? ' has-glyph' : '') + '">'
+          + '<button type="button" class="talent-glyph-slot-button" data-glyph-slot="' + type + '" data-glyph-index="' + index + '"'
+          + (locked || !glyphCatalog || isBuildLocked() ? ' disabled' : '') + '>' + icon
+          + '<span class="talent-glyph-slot-copy"><strong>' + label + '</strong><small>' + detail + '</small></span></button>'
+          + (glyph && !isBuildLocked() ? '<button type="button" class="talent-glyph-remove" data-glyph-remove="' + type + '" data-glyph-index="' + index + '" aria-label="Quitar glifo">×</button>' : '')
+          + '</article>';
+      }).join('');
+    });
+    $('talent-glyphs-count').textContent = count + ' / 6';
+    $('talent-glyph-note').textContent = !glyphCatalog
+      ? 'No se pudo cargar el catálogo local de glifos 3.3.5a.'
+      : isBuildLocked() ? 'Build bloqueada: desbloquéala para modificar sus glifos.'
+      : 'Los glifos se guardan por especialización y se incluyen al compartir la build.';
+  }
+
+  function renderGlyphOptions() {
+    if (!activeGlyphSlot || !glyphCatalog) return;
+    const groups = glyphCatalog.classes[currentClass];
+    const options = groups[activeGlyphSlot.type] || [];
+    const query = String($('talent-glyph-search').value || '').trim().toLocaleLowerCase();
+    const state = currentGlyphs();
+    const used = [...state.major, ...state.minor].filter(Boolean).map(String);
+    const filtered = options.filter((glyph) => {
+      const text = (glyph.nameEs + ' ' + glyph.effectEs).toLocaleLowerCase();
+      return (!query || text.includes(query))
+        && (!used.includes(String(glyph.id)) || String(state[activeGlyphSlot.type][activeGlyphSlot.index]) === String(glyph.id));
+    });
+    $('talent-glyph-options').innerHTML = filtered.length ? filtered.map((glyph) =>
+      '<button type="button" class="talent-glyph-option" data-glyph-choice="' + esc(glyph.id) + '">'
+      + (glyph.icon ? '<img src="' + esc(glyph.icon) + '" alt="">' : '<span class="talent-glyph-placeholder">✦</span>')
+      + '<span><strong>' + esc(glyph.nameEs) + '</strong><small>' + esc(glyph.effectEs) + '</small></span></button>'
+    ).join('') : '<p class="talent-glyph-empty">No hay glifos que coincidan con la búsqueda.</p>';
+  }
+
+  function openGlyphPicker(type, index) {
+    if (!glyphCatalog || isBuildLocked()) return;
+    const required = type === 'major' ? [15, 30, 80][index] : [15, 50, 70][index];
+    if (Number(level.value) < required) return;
+    activeGlyphSlot = { type, index };
+    $('talent-glyph-picker-title').textContent = (type === 'major' ? 'Glifos sublimes · ' : 'Glifos menores · ') + classData().label;
+    $('talent-glyph-search').value = '';
+    renderGlyphOptions();
+    $('talent-glyph-picker').hidden = false;
+    document.body.classList.add('talent-glyph-picker-open');
+    $('talent-glyph-search').focus();
+  }
+
+  function closeGlyphPicker() {
+    $('talent-glyph-picker').hidden = true;
+    document.body.classList.remove('talent-glyph-picker-open');
+    activeGlyphSlot = null;
+  }
+
+  function chooseGlyph(id) {
+    if (!activeGlyphSlot || isBuildLocked()) return;
+    const glyph = glyphById(id);
+    if (!glyph || glyph.type !== activeGlyphSlot.type) return;
+    const state = currentGlyphs();
+    if ([...state.major, ...state.minor].some((chosen) => String(chosen) === String(glyph.id))) return;
+    state[activeGlyphSlot.type][activeGlyphSlot.index] = glyph.id;
+    closeGlyphPicker();
+    persistSpecs();
+    renderGlyphs();
+  }
+
+  function loadGlyphCatalog() {
+    return fetch(root.dataset.glyphDataUrl, { cache: 'no-cache' }).then((response) => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then((catalog) => {
+      if (!catalog || catalog.version !== '3.3.5a' || !catalog.classes || Object.keys(catalog.classes).length !== 10) {
+        throw new Error('Catálogo incompleto o incompatible: se requiere WotLK 3.3.5a.');
+      }
+      Object.keys(data.classes).forEach((classKey) => {
+        const groups = catalog.classes[classKey];
+        if (!groups || !Array.isArray(groups.major) || !Array.isArray(groups.minor)) throw new Error('Faltan glifos de ' + classKey + '.');
+        [...groups.major, ...groups.minor].forEach((glyph) => {
+          if (!glyph.id || !glyph.nameEs || !glyph.effectEs || !glyph.icon || !['major', 'minor'].includes(glyph.type)) {
+            throw new Error('Registro de glifo incompleto en ' + classKey + '.');
+          }
+        });
+      });
+      glyphCatalog = catalog;
+      sanitizeGlyphSpecs();
+      renderGlyphs();
+    });
   }
 
   function isBuildLocked() {
@@ -61,6 +208,7 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (!saved || typeof saved !== 'object' || !saved.specs) return;
+      if (saved.glyphSpecs && typeof saved.glyphSpecs === 'object') Object.assign(glyphSpecs, saved.glyphSpecs);
       Object.entries(data.classes).forEach(([classKey, classInfo]) => {
         const pair = saved.specs[classKey];
         if (!Array.isArray(pair)) return;
@@ -88,6 +236,7 @@
       window.localStorage.setItem(storageKey, JSON.stringify({
         specs,
         lockedSpecs,
+        glyphSpecs,
         activeSpec
       }));
     } catch (error) {
@@ -422,6 +571,7 @@
     const current = classData();
     const currentRanks = ranks();
     updateSummary();
+    renderGlyphs();
     persistSpecs();
 
     treesEl.innerHTML = current.trees.map((tree, treeIndex) => {
@@ -620,6 +770,8 @@
     }
     hideTooltip();
     specs[currentClass][activeSpec] = {};
+    ensureGlyphSpecs(currentClass);
+    glyphSpecs[currentClass][activeSpec] = { major: [null, null, null], minor: [null, null, null] };
     spent[currentClass] = specs[currentClass][activeSpec];
     selectedTree = 0;
     selectedTalentId = null;
@@ -632,7 +784,8 @@
       c: currentClass, l: Number(level.value), s: activeSpec,
       r: ranks(),
       p: specs[currentClass] ? specs[currentClass][0] : ranks(),
-      q: specs[currentClass] ? specs[currentClass][1] : {}
+      q: specs[currentClass] ? specs[currentClass][1] : {},
+      g: glyphSpecs[currentClass] || []
     };
     return btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
@@ -700,6 +853,7 @@
         build.q && typeof build.q === 'object' ? build.q : {}
       ];
       activeSpec = Number(build.s) === 1 ? 1 : 0;
+      if (Array.isArray(build.g)) glyphSpecs[currentClass] = build.g;
       [0, 1].forEach((specIndex) => {
         const source = specs[currentClass][specIndex];
         const cleanRanks = {};
@@ -795,8 +949,31 @@
     lockedSpecs[currentClass][activeSpec] = !lockedSpecs[currentClass][activeSpec];
     updateSpecControls();
     persistSpecs();
-    setStatus(isBuildLocked() ? 'Build bloqueada: no se pueden cambiar ni reiniciar sus talentos.' : 'Build desbloqueada: ya puedes editar sus talentos.');
+    renderGlyphs();
+    setStatus(isBuildLocked() ? 'Build bloqueada: no se pueden cambiar ni reiniciar talentos ni glifos.' : 'Build desbloqueada: ya puedes editar talentos y glifos.');
   });
+
+
+  ['talent-glyph-major', 'talent-glyph-minor'].forEach((containerId) => {
+    $(containerId).addEventListener('click', (event) => {
+      const remove = event.target.closest('[data-glyph-remove]');
+      if (remove) {
+        if (isBuildLocked()) return;
+        currentGlyphs()[remove.dataset.glyphRemove][Number(remove.dataset.glyphIndex)] = null;
+        persistSpecs();
+        renderGlyphs();
+        return;
+      }
+      const slot = event.target.closest('[data-glyph-slot]');
+      if (slot) openGlyphPicker(slot.dataset.glyphSlot, Number(slot.dataset.glyphIndex));
+    });
+  });
+  $('talent-glyph-picker').addEventListener('click', (event) => {
+    if (event.target.closest('[data-glyph-close]')) { closeGlyphPicker(); return; }
+    const choice = event.target.closest('[data-glyph-choice]');
+    if (choice) chooseGlyph(choice.dataset.glyphChoice);
+  });
+  $('talent-glyph-search').addEventListener('input', renderGlyphOptions);
 
   $('talent-reset-tree').addEventListener('click', () => resetTree(selectedTree));
   $('talent-reset-all').addEventListener('click', resetAll);
@@ -839,6 +1016,7 @@
       updateSpecControls();
       renderPicker();
       render();
+      loadGlyphCatalog().catch((error) => { $('talent-glyph-note').textContent = 'No se pudo cargar el catálogo 3.3.5a: ' + error.message; });
       if (selectedTalentId === null && !new URLSearchParams(window.location.search).has('build')) {
         setStatus('Guerrero seleccionado. Elige talentos en cualquiera de sus tres árboles.');
       }
