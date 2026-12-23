@@ -1172,8 +1172,274 @@
       ]
     },
     "Priest": {
-      "major": [],
-      "minor": []
+      "major": [
+        {
+          "id": 251,
+          "itemId": 42396,
+          "spellId": 55675,
+          "nameEs": "Glifo de Círculo de sanación",
+          "effectEs": "Círculo de sanación sana a 1 objetivo adicional.",
+          "type": "major"
+        },
+        {
+          "id": 252,
+          "itemId": 42397,
+          "spellId": 55677,
+          "nameEs": "Glifo de Disipar magia",
+          "effectEs": "Disipar magia también sana al objetivo un 3% de su salud máxima.",
+          "type": "major"
+        },
+        {
+          "id": 708,
+          "itemId": 45753,
+          "spellId": 63229,
+          "nameEs": "Glifo de Dispersión",
+          "effectEs": "Reduce 45 s el tiempo de reutilización de Dispersión.",
+          "type": "major"
+        },
+        {
+          "id": 253,
+          "itemId": 42398,
+          "spellId": 55684,
+          "nameEs": "Glifo de Desvanecerse",
+          "effectEs": "Reduce 9 s el tiempo de reutilización de Desvanecerse.",
+          "type": "major"
+        },
+        {
+          "id": 254,
+          "itemId": 42399,
+          "spellId": 55678,
+          "nameEs": "Glifo de Resguardo de miedo",
+          "effectEs": "Reduce 60 s el tiempo de reutilización y la duración de Resguardo de miedo.",
+          "type": "major"
+        },
+        {
+          "id": 255,
+          "itemId": 42400,
+          "spellId": 55679,
+          "nameEs": "Glifo de Sanación relámpago",
+          "effectEs": "Reduce un 10% el coste de maná de Sanación relámpago.",
+          "type": "major"
+        },
+        {
+          "id": 709,
+          "itemId": 45755,
+          "spellId": 63231,
+          "nameEs": "Glifo de Espíritu guardián",
+          "effectEs": "Si Espíritu guardián termina sin activarse, su tiempo de reutilización se reinicia a 1 min.",
+          "type": "major"
+        },
+        {
+          "id": 256,
+          "itemId": 42401,
+          "spellId": 55683,
+          "nameEs": "Glifo de Nova Sagrada",
+          "effectEs": "Aumenta un 20% adicional el daño y la sanación de Nova Sagrada.",
+          "type": "major"
+        },
+        {
+          "id": 712,
+          "itemId": 45758,
+          "spellId": 63246,
+          "nameEs": "Glifo de Himno de esperanza",
+          "effectEs": "Aumenta 2 s la duración de Himno de esperanza.",
+          "type": "major"
+        },
+        {
+          "id": 257,
+          "itemId": 42402,
+          "spellId": 55686,
+          "nameEs": "Glifo de Fuego interno",
+          "effectEs": "Aumenta un 50% la armadura otorgada por Fuego interno.",
+          "type": "major"
+        },
+        {
+          "id": 258,
+          "itemId": 42403,
+          "spellId": 55673,
+          "nameEs": "Glifo de Pozo de luz",
+          "effectEs": "Aumenta un 20% la cantidad de sanación de Pozo de luz.",
+          "type": "major"
+        },
+        {
+          "id": 259,
+          "itemId": 42404,
+          "spellId": 55691,
+          "nameEs": "Glifo de Disipación en masa",
+          "effectEs": "Reduce un 35% el coste de maná de Disipación en masa.",
+          "type": "major"
+        },
+        {
+          "id": 260,
+          "itemId": 42405,
+          "spellId": 55688,
+          "nameEs": "Glifo de Control mental",
+          "effectEs": "Reduce un 17% adicional la probabilidad de que los objetivos resistan o rompan Control mental.",
+          "type": "major"
+        },
+        {
+          "id": 269,
+          "itemId": 42415,
+          "spellId": 55687,
+          "nameEs": "Glifo de Tortura mental",
+          "effectEs": "Aumenta un 10% el daño de Tortura mental cuando el objetivo está afectado por Palabra de las Sombras: dolor.",
+          "type": "major"
+        },
+        {
+          "id": 711,
+          "itemId": 45757,
+          "spellId": 63237,
+          "nameEs": "Glifo de Abrasamiento mental",
+          "effectEs": "Aumenta 5 m el radio de efecto de Abrasamiento mental.",
+          "type": "major"
+        },
+        {
+          "id": 713,
+          "itemId": 45760,
+          "spellId": 63248,
+          "nameEs": "Glifo de Supresión de dolor",
+          "effectEs": "Permite lanzar Supresión de dolor mientras estás aturdido.",
+          "type": "major"
+        },
+        {
+          "id": 710,
+          "itemId": 45756,
+          "spellId": 63235,
+          "nameEs": "Glifo de Penitencia",
+          "effectEs": "Reduce 2 s el tiempo de reutilización de Penitencia.",
+          "type": "major"
+        },
+        {
+          "id": 263,
+          "itemId": 42408,
+          "spellId": 55672,
+          "nameEs": "Glifo de Palabra de poder: escudo",
+          "effectEs": "Palabra de poder: escudo también sana al objetivo un 20% de la cantidad absorbida.",
+          "type": "major"
+        },
+        {
+          "id": 264,
+          "itemId": 42409,
+          "spellId": 55680,
+          "nameEs": "Glifo de Oración de sanación",
+          "effectEs": "Oración de sanación también sana un 20% adicional de su sanación inicial durante 6 s.",
+          "type": "major"
+        },
+        {
+          "id": 265,
+          "itemId": 42410,
+          "spellId": 55676,
+          "nameEs": "Glifo de Alarido psíquico",
+          "effectEs": "Aumenta 2 s la duración de Alarido psíquico y 8 s su tiempo de reutilización.",
+          "type": "major"
+        },
+        {
+          "id": 266,
+          "itemId": 42411,
+          "spellId": 55674,
+          "nameEs": "Glifo de Renovar",
+          "effectEs": "Reduce 3 s la duración de Renovar, pero aumenta un 25% la cantidad sanada en cada pulso.",
+          "type": "major"
+        },
+        {
+          "id": 267,
+          "itemId": 42412,
+          "spellId": 55690,
+          "nameEs": "Glifo de Encarcelamiento de la Plaga",
+          "effectEs": "Reduce 1 s el tiempo de lanzamiento de Encadenar no-muerto.",
+          "type": "major"
+        },
+        {
+          "id": 262,
+          "itemId": 42407,
+          "spellId": 55689,
+          "nameEs": "Glifo de las Sombras",
+          "effectEs": "En forma de las Sombras, tus golpes críticos con hechizos no periódicos aumentan tu poder con hechizos en un 30% de tu Espíritu durante 10 s.",
+          "type": "major"
+        },
+        {
+          "id": 268,
+          "itemId": 42414,
+          "spellId": 55682,
+          "nameEs": "Glifo de Palabra de las Sombras: muerte",
+          "effectEs": "Los objetivos con menos del 35% de salud reciben un 10% más de daño de Palabra de las Sombras: muerte.",
+          "type": "major"
+        },
+        {
+          "id": 261,
+          "itemId": 42406,
+          "spellId": 55681,
+          "nameEs": "Glifo de Palabra de las Sombras: dolor",
+          "effectEs": "Los pulsos de daño periódico de Palabra de las Sombras: dolor restauran un 1% de tu maná base.",
+          "type": "major"
+        },
+        {
+          "id": 270,
+          "itemId": 42416,
+          "spellId": 55692,
+          "nameEs": "Glifo de Punición",
+          "effectEs": "Punición inflige un 20% de daño adicional a los objetivos afectados por Fuego Sagrado.",
+          "type": "major"
+        },
+        {
+          "id": 271,
+          "itemId": 42417,
+          "spellId": 55685,
+          "nameEs": "Glifo de Espíritu redentor",
+          "effectEs": "Aumenta 6 s la duración de Espíritu redentor.",
+          "type": "major"
+        }
+      ],
+      "minor": [
+        {
+          "id": 458,
+          "itemId": 43342,
+          "spellId": 57985,
+          "nameEs": "Glifo de lo desvaído",
+          "effectEs": "Reduce un 30% el coste de maná de Desvanecerse.",
+          "type": "minor"
+        },
+        {
+          "id": 460,
+          "itemId": 43371,
+          "spellId": 58009,
+          "nameEs": "Glifo de Entereza",
+          "effectEs": "Reduce un 50% el coste de maná de Palabra de poder: entereza y Rezo de entereza.",
+          "type": "minor"
+        },
+        {
+          "id": 459,
+          "itemId": 43370,
+          "spellId": 57987,
+          "nameEs": "Glifo de Levitar",
+          "effectEs": "Levitar ya no requiere un componente.",
+          "type": "minor"
+        },
+        {
+          "id": 461,
+          "itemId": 43373,
+          "spellId": 57986,
+          "nameEs": "Glifo de Encadenar no-muerto",
+          "effectEs": "Aumenta 5 m el alcance de Encadenar no-muerto.",
+          "type": "minor"
+        },
+        {
+          "id": 462,
+          "itemId": 43372,
+          "spellId": 58015,
+          "nameEs": "Glifo de Protección contra las Sombras",
+          "effectEs": "Aumenta 10 min la duración de Protección contra las Sombras y Rezo de protección contra las Sombras.",
+          "type": "minor"
+        },
+        {
+          "id": 463,
+          "itemId": 43374,
+          "spellId": 58228,
+          "nameEs": "Glifo de Maligno de las Sombras",
+          "effectEs": "Recuperas un 5% de tu maná máximo si tu Maligno de las Sombras muere por daño.",
+          "type": "minor"
+        }
+      ]
     },
     "Deathknight": {
       "major": [],
