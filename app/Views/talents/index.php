@@ -28,6 +28,13 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
     <?php endforeach; ?>
   </div>
 
+  <div class="talent-spec-controls" aria-label="Especializaciones de talentos">
+    <div class="talent-spec-tabs" role="group" aria-label="Seleccionar especialización">
+      <button type="button" class="talent-btn talent-spec-button active" id="talent-spec-primary" data-spec="0" aria-pressed="true">Especialización principal</button>
+      <button type="button" class="talent-btn talent-spec-button" id="talent-spec-secondary" data-spec="1" aria-pressed="false">Especialización secundaria</button>
+    </div>
+    <button type="button" class="talent-btn talent-lock-button" id="talent-build-lock" aria-pressed="false">Bloquear build</button>
+  </div>
   <div class="talent-toolbar">
     <div class="talent-points">
       <div class="talent-points-total"><strong id="talent-spent">0</strong><span> / <b id="talent-available">71</b> puntos utilizados</span></div>
