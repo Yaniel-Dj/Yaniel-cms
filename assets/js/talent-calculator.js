@@ -18,13 +18,65 @@
   let selectedTalentId = null;
   let tooltipTarget = null;
   const spent = {};
+  const specs = {};
+  const lockedSpecs = {};
+  let activeSpec = 0;
+
+  function ensureSpecs(classKey) {
+    if (!specs[classKey]) specs[classKey] = [spent[classKey] || {}, {}];
+    if (!lockedSpecs[classKey]) lockedSpecs[classKey] = [false, false];
+    spent[classKey] = specs[classKey][activeSpec];
+  }
+
+  function isBuildLocked() {
+    ensureSpecs(currentClass);
+    return lockedSpecs[currentClass][activeSpec] === true;
+  }
+
+  function updateSpecControls() {
+    const primary = $('talent-spec-primary');
+    const secondary = $('talent-spec-secondary');
+    const lock = $('talent-build-lock');
+    if (primary) {
+      primary.classList.toggle('active', activeSpec === 0);
+      primary.setAttribute('aria-pressed', activeSpec === 0 ? 'true' : 'false');
+    }
+    if (secondary) {
+      secondary.classList.toggle('active', activeSpec === 1);
+      secondary.setAttribute('aria-pressed', activeSpec === 1 ? 'true' : 'false');
+    }
+    if (lock) {
+      const locked = isBuildLocked();
+      lock.textContent = locked ? 'Desbloquear build' : 'Bloquear build';
+      lock.classList.toggle('is-locked', locked);
+      lock.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    }
+  }
+
+  function switchSpec(nextSpec) {
+    const target = Number(nextSpec);
+    if (target !== 0 && target !== 1 || target === activeSpec) return;
+    ensureSpecs(currentClass);
+    specs[currentClass][activeSpec] = ranks();
+    activeSpec = target;
+    spent[currentClass] = specs[currentClass][activeSpec];
+    hideTooltip();
+    selectedTree = 0;
+    selectedTalentId = null;
+    updateSpecControls();
+    render();
+    setStatus('Has cambiado a la especialización ' + (activeSpec === 0 ? 'principal' : 'secundaria') + '.');
+  }
 
   const esc = (value) => String(value).replace(/[&<>"]/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
   })[character]);
 
   const classData = () => data.classes[currentClass];
-  const ranks = () => spent[currentClass] || (spent[currentClass] = {});
+  const ranks = () => {
+    ensureSpecs(currentClass);
+    return specs[currentClass][activeSpec];
+  };
   const pointsMax = () => Math.max(0, Math.min(71, Number(level.value) - 9));
   const total = () => Object.values(ranks()).reduce((sum, rank) => sum + Number(rank || 0), 0);
   const treePoints = (treeIndex) => classData().talents
@@ -445,6 +497,11 @@
   }
 
   function change(id, delta) {
+    if (isBuildLocked()) {
+      setStatus('Esta build está bloqueada. Desbloquéala para modificar sus talentos.');
+      updateSpecControls();
+      return;
+    }
     const talent = byId(id);
     if (!talent) return;
 
@@ -499,6 +556,10 @@
   }
 
     function resetTree(treeIndex) {
+    if (isBuildLocked()) {
+      setStatus('Esta build está bloqueada. Desbloquéala para reiniciarla.');
+      return;
+    }
     hideTooltip();
     classData().talents.filter((talent) => talent.tree === treeIndex)
       .forEach((talent) => delete ranks()[talent.id]);
@@ -509,8 +570,13 @@
   }
 
   function resetAll() {
+    if (isBuildLocked()) {
+      setStatus('Esta build está bloqueada. Desbloquéala para reiniciarla.');
+      return;
+    }
     hideTooltip();
-    spent[currentClass] = {};
+    specs[currentClass][activeSpec] = {};
+    spent[currentClass] = specs[currentClass][activeSpec];
     selectedTree = 0;
     selectedTalentId = null;
     setStatus('Todos los árboles de ' + classData().label + ' se han reiniciado.');
@@ -518,7 +584,12 @@
   }
 
   function encodeBuild() {
-    const payload = { c: currentClass, l: Number(level.value), r: ranks() };
+    const payload = {
+      c: currentClass, l: Number(level.value), s: activeSpec,
+      r: ranks(),
+      p: specs[currentClass] ? specs[currentClass][0] : ranks(),
+      q: specs[currentClass] ? specs[currentClass][1] : {}
+    };
     return btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
   }
@@ -580,7 +651,20 @@
         const saved = Math.trunc(Number(savedRanks[talent.id] || 0));
         if (saved > 0) validRanks[talent.id] = Math.min(Number(talent.max), saved);
       });
-      spent[currentClass] = validRanks;
+      specs[currentClass] = [
+        build.p && typeof build.p === 'object' ? build.p : validRanks,
+        build.q && typeof build.q === 'object' ? build.q : {}
+      ];
+      activeSpec = Number(build.s) === 1 ? 1 : 0;
+      const activeSaved = activeSpec === 1 ? specs[currentClass][1] : specs[currentClass][0];
+      const sanitized = {};
+      classData().talents.forEach((talent) => {
+        const saved = Math.trunc(Number(activeSaved[talent.id] || 0));
+        if (saved > 0) sanitized[talent.id] = Math.min(Number(talent.max), saved);
+      });
+      specs[currentClass][activeSpec] = sanitized;
+      spent[currentClass] = sanitized;
+      updateSpecControls();
       setStatus(total() > pointsMax()
         ? 'Build cargada; supera los puntos permitidos para el nivel seleccionado.'
         : 'Build compartida cargada.');
@@ -599,6 +683,7 @@
     if (!data.classes[button.dataset.class]) return;
     hideTooltip();
     currentClass = button.dataset.class;
+    ensureSpecs(currentClass);
     selectedTree = 0;
     selectedTalentId = null;
     renderPicker();
@@ -657,6 +742,15 @@
     if (tooltipTarget === button) hideTooltip();
   });
 
+  $('talent-spec-primary').addEventListener('click', () => switchSpec(0));
+  $('talent-spec-secondary').addEventListener('click', () => switchSpec(1));
+  $('talent-build-lock').addEventListener('click', () => {
+    ensureSpecs(currentClass);
+    lockedSpecs[currentClass][activeSpec] = !lockedSpecs[currentClass][activeSpec];
+    updateSpecControls();
+    setStatus(isBuildLocked() ? 'Build bloqueada: no se pueden cambiar ni reiniciar sus talentos.' : 'Build desbloqueada: ya puedes editar sus talentos.');
+  });
+
   $('talent-reset-tree').addEventListener('click', () => resetTree(selectedTree));
   $('talent-reset-all').addEventListener('click', resetAll);
   $('talent-share').addEventListener('click', share);
@@ -692,7 +786,9 @@
         }
       });
       data = json;
+      ensureSpecs(currentClass);
       loadBuild();
+      updateSpecControls();
       renderPicker();
       render();
       if (selectedTalentId === null && !new URLSearchParams(window.location.search).has('build')) {
