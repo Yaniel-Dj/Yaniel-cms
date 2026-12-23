@@ -77,3 +77,13 @@
 @media(max-width:900px){.world-map-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.world-map-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-search{grid-column:span 2}}
 @media(max-width:600px){.world-map-title-row{align-items:flex-start;flex-direction:column}.world-map-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-stat-total{grid-column:span 2}.world-map-explorer,.world-map-directory{padding:12px}.world-map-zone-grid{grid-template-columns:1fr}.world-zone-players{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-map-toolbar{align-items:flex-start;flex-direction:column}.world-map-selection-players{grid-template-columns:1fr}.world-map-faction-summary .world-map-visible-count{margin-left:0}}
 @media(max-width:380px){.world-map-toolbar{grid-template-columns:1fr}.world-map-search{grid-column:auto}.world-zone-players{grid-template-columns:1fr}}
+
+
+/* Resumen estático de zonas disponibles por continente. */
+.world-map-continent-zones{margin-top:20px;padding:clamp(16px,2.5vw,24px)}
+.world-map-continent-zone-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.world-map-continent-zone-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;min-width:0;padding:15px;border:1px solid rgba(231,189,84,.18);border-radius:10px;background:linear-gradient(145deg,rgba(231,189,84,.07),rgba(3,9,16,.28))}
+.world-map-continent-zone-card>span{grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:700}
+.world-map-continent-zone-card strong{color:#f2d27b;font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums}
+.world-map-continent-zone-card small{align-self:end;padding-bottom:4px;color:var(--muted);font-size:11px}
+@media(max-width:700px){.world-map-continent-zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
