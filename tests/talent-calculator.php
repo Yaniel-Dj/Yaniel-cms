@@ -131,6 +131,8 @@ $checks = [
     'glyph_picker_closes_with_escape_key' => str_contains($js, "event.key === 'Escape'") && str_contains($js, 'closeGlyphPicker();'),
     'glyph_picker_sorts_options_in_spanish' => str_contains($js, "filtered.sort((a, b) => a.nameEs.localeCompare(b.nameEs, 'es'))"),
     'glyph_picker_can_keep_the_current_slot_selection' => str_contains($js, 'if (String(currentId) === String(glyph.id)) { closeGlyphPicker(); return; }'),
+    'glyph_picker_restores_keyboard_focus_to_the_slot' => str_contains($js, 'function closeGlyphPicker(restoreFocus = true)')
+        && str_contains($js, 'if (trigger && !trigger.disabled) trigger.focus();'),
     'css_styles_glyph_slots_and_responsive_picker' => str_contains($css, '.talent-glyph-slot')
         && str_contains($css, '.talent-glyph-picker-dialog') && str_contains($css, '.talent-glyph-options'),
     'css_styles_spec_switcher_and_locked_state' => str_contains($css, '.talent-spec-controls') && str_contains($css, '.talent-lock-button.is-locked'),
