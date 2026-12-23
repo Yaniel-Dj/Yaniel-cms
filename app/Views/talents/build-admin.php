@@ -1,7 +1,7 @@
 <?php use Yaniel\Core\{Csrf,Http}; ?>
 <section class="page-heading"><div class="eyebrow">GESTIÓN DEL REINO</div><h1>Administrar builds de talentos</h1><p>Publica configuraciones verificadas para que aparezcan en la biblioteca pública.</p><a class="button" href="/admin">← Panel GM</a> <a class="button" href="/talentos-populares">Ver biblioteca</a></section>
 <?php if(!empty($flash)): ?><div class="alert <?= ($flash['type']??'')==='error'?'error':'success' ?>"><?= Http::escape($flash['message']??'') ?></div><?php endif; ?>
-<section class="panel admin-panel"><h2><?= $selected ? 'Editar build' : 'Crear build' ?></h2><p class="muted">Primero crea la configuración en el calculador y pulsa «Copiar build». Pega aquí el enlace completo. Los puntos se validan contra los datos WotLK locales.</p>
+<section class="panel admin-panel"><h2><?= $selected ? 'Editar build' : 'Crear build' ?></h2><p class="muted">Primero crea la configuración en el calculador y pulsa «Copiar build». Pega aquí el enlace completo. Se importan los talentos y los glifos de la especialización activa, validados contra los datos WotLK locales.</p>
 <form method="post" action="/admin/builds/guardar" class="form admin-form"><?= Csrf::field() ?>
 <label>ID de build<input name="id" maxlength="100" value="<?= Http::escape($selected['id'] ?? '') ?>" readonly></label>
 <label>Nombre de la build<input name="title" maxlength="100" required value="<?= Http::escape($selected['title'] ?? '') ?>"></label>
@@ -11,7 +11,7 @@
 <label>Función<input name="role" maxlength="80" placeholder="DPS, Tanque, Sanador" value="<?= Http::escape($selected['role'] ?? '') ?>"></label>
 <label>Descripción<textarea name="summary" rows="3" maxlength="1200"><?= Http::escape($selected['summary'] ?? '') ?></textarea></label>
 <label>Enlace compartido del calculador<input name="build_url" type="url" maxlength="2000" required value="<?= Http::escape($buildUrl ?? '') ?>" placeholder="https://tudominio/calculador-talentos?build=..."></label>
-<label>Glifos (uno por línea)<textarea name="glyphs" rows="4"><?= Http::escape(implode("\n", $selected['glyphs'] ?? [])) ?></textarea></label>
+<label>Glifos manuales (solo para builds antiguas; los del enlace se importan automáticamente)<textarea name="glyphs" rows="4"><?= Http::escape(implode("\n", $selected['glyphs'] ?? [])) ?></textarea></label>
 <label>Talentos clave (uno por línea)<textarea name="key_talents" rows="3"><?= Http::escape(implode("\n", $selected['key_talents'] ?? [])) ?></textarea></label><label>Orden de talentos (un paso por línea)<textarea name="talent_order" rows="4"><?= Http::escape(implode("\n", $selected['talent_order'] ?? [])) ?></textarea></label><label>Ruta de leveo (un paso por línea)<textarea name="leveling_path" rows="4"><?= Http::escape(implode("\n", $selected['leveling_path'] ?? [])) ?></textarea></label>
 <label class="admin-check"><input type="checkbox" name="published" value="1" <?= !$selected || !empty($selected['published']) ? 'checked' : '' ?>> Publicar en la biblioteca</label>
 <button class="button button-gold">Guardar build</button></form></section>
