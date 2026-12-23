@@ -1019,6 +1019,9 @@
       if (slot) openGlyphPicker(slot.dataset.glyphSlot, Number(slot.dataset.glyphIndex));
     });
   });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('talent-glyph-picker').hidden) closeGlyphPicker();
+  });
   $('talent-glyph-picker').addEventListener('click', (event) => {
     if (event.target.closest('[data-glyph-close]')) { closeGlyphPicker(); return; }
     const choice = event.target.closest('[data-glyph-choice]');
