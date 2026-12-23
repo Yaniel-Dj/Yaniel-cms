@@ -137,6 +137,15 @@ $checks = [
     })(),
     'glyph_catalog_contains_344_wotlk_335a_records_in_all_ten_classes' => (static function () use ($glyphData, $root): bool {
         if (($glyphData['version'] ?? '') !== '3.3.5a' || count($glyphData['classes'] ?? []) !== 10) return false;
+        $expected = [
+            'Warrior' => [27, 7], 'Paladin' => [28, 6], 'Hunter' => [27, 6], 'Rogue' => [28, 6],
+            'Priest' => [27, 6], 'Deathknight' => [27, 6], 'Shaman' => [28, 7], 'Mage' => [29, 6],
+            'Warlock' => [29, 6], 'Druid' => [31, 7],
+        ];
+        foreach ($expected as $class => [$majorCount, $minorCount]) {
+            $groups = $glyphData['classes'][$class] ?? null;
+            if (!is_array($groups) || count($groups['major'] ?? []) !== $majorCount || count($groups['minor'] ?? []) !== $minorCount) return false;
+        }
         $total = 0;
         foreach ($glyphData['classes'] as $classInfo) {
             if (!is_array($classInfo['major'] ?? null) || !is_array($classInfo['minor'] ?? null)
