@@ -155,10 +155,16 @@
     $('talent-glyph-search').focus();
   }
 
-  function closeGlyphPicker() {
+  function closeGlyphPicker(restoreFocus = true) {
+    const slot = activeGlyphSlot;
     $('talent-glyph-picker').hidden = true;
     document.body.classList.remove('talent-glyph-picker-open');
     activeGlyphSlot = null;
+    if (restoreFocus && slot) {
+      const container = $(slot.type === 'major' ? 'talent-glyph-major' : 'talent-glyph-minor');
+      const trigger = container.querySelector('[data-glyph-slot="' + slot.type + '"][data-glyph-index="' + slot.index + '"]');
+      if (trigger && !trigger.disabled) trigger.focus();
+    }
   }
 
   function chooseGlyph(id) {
@@ -166,13 +172,17 @@
     const glyph = glyphById(id);
     if (!glyph || glyph.type !== activeGlyphSlot.type) return;
     const state = currentGlyphs();
-    const currentId = state[activeGlyphSlot.type][activeGlyphSlot.index];
+    const slot = { ...activeGlyphSlot };
+    const currentId = state[slot.type][slot.index];
     if (String(currentId) === String(glyph.id)) { closeGlyphPicker(); return; }
     if ([...state.major, ...state.minor].some((chosen) => String(chosen) === String(glyph.id))) return;
-    state[activeGlyphSlot.type][activeGlyphSlot.index] = glyph.id;
-    closeGlyphPicker();
+    state[slot.type][slot.index] = glyph.id;
+    closeGlyphPicker(false);
     persistSpecs();
     renderGlyphs();
+    const container = $(slot.type === 'major' ? 'talent-glyph-major' : 'talent-glyph-minor');
+    const trigger = container.querySelector('[data-glyph-slot="' + slot.type + '"][data-glyph-index="' + slot.index + '"]');
+    if (trigger && !trigger.disabled) trigger.focus();
   }
 
   function loadGlyphCatalog() {
