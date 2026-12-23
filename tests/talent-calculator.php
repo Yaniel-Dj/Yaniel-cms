@@ -60,6 +60,7 @@ $checks = [
     'javascript_keeps_two_independent_specs_per_class' => str_contains($js, 'const specs = {};') && str_contains($js, 'function switchSpec(') && str_contains($js, 'specs[currentClass][activeSpec]'),
     'javascript_blocks_talent_changes_and_resets_when_locked' => str_contains($js, 'function isBuildLocked()') && str_contains($js, 'Esta build está bloqueada'),
     'javascript_shares_both_specs_in_build_link' => str_contains($js, 'p: specs[currentClass][0]') && str_contains($js, 'q: specs[currentClass][1]'),
+    'javascript_persists_both_specs_locally' => str_contains($js, 'function restoreSpecs()') && str_contains($js, 'function persistSpecs()') && str_contains($js, 'window.localStorage.setItem(storageKey'),
     'javascript_sanitizes_both_shared_specs' => str_contains($js, '[0, 1].forEach((specIndex)'),
     'css_styles_spec_switcher_and_locked_state' => str_contains($css, '.talent-spec-controls') && str_contains($css, '.talent-lock-button.is-locked'),
 
