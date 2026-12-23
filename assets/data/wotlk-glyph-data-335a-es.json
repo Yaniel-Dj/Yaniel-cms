@@ -1578,270 +1578,336 @@
     "Deathknight": {
       "major": [
         {
-          "id": 512,
-          "itemId": 43533,
-          "spellId": 58623,
+          "id": "512",
+          "itemId": "43533",
+          "spellId": "58623",
+          "propertyId": "512",
           "nameEs": "Glifo de Caparazón antimagia",
           "effectEs": "Aumenta 2 s la duración de Caparazón antimagia.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 557,
-          "itemId": 43826,
-          "spellId": 59332,
+          "id": "557",
+          "itemId": "43826",
+          "spellId": "59332",
+          "propertyId": "557",
           "nameEs": "Glifo de Golpe sangriento",
-          "effectEs": "Golpe sangriento inflige un 20% de daño adicional a los objetivos ralentizados.",
-          "type": "major"
+          "effectEs": "Golpe sangriento inflige un 20% de daño adicional a objetivos ralentizados.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 515,
-          "itemId": 43536,
-          "spellId": 58673,
+          "id": "515",
+          "itemId": "43536",
+          "spellId": "58673",
+          "propertyId": "515",
           "nameEs": "Glifo de Escudo óseo",
           "effectEs": "Añade 1 carga adicional a Escudo óseo.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 516,
-          "itemId": 43537,
-          "spellId": 58620,
+          "id": "516",
+          "itemId": "43537",
+          "spellId": "58620",
+          "propertyId": "516",
           "nameEs": "Glifo de Cadenas de hielo",
           "effectEs": "Cadenas de hielo también inflige entre 144 y 156 p. de daño de Escarcha, aumentado por tu poder de ataque.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 768,
-          "itemId": 45799,
-          "spellId": 63330,
+          "id": "768",
+          "itemId": "45799",
+          "spellId": "63330",
+          "propertyId": "768",
           "nameEs": "Glifo de Arma de runa danzante",
           "effectEs": "Aumenta 5 s la duración de Arma de runa danzante.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 511,
-          "itemId": 43538,
-          "spellId": 58613,
+          "id": "511",
+          "itemId": "43538",
+          "spellId": "58613",
+          "propertyId": "511",
           "nameEs": "Glifo de Orden oscura",
           "effectEs": "Aumenta un 8% la probabilidad de que Orden oscura tenga éxito.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 771,
-          "itemId": 45804,
-          "spellId": 63333,
-          "nameEs": "Glifo de muerte oscura",
+          "id": "771",
+          "itemId": "45804",
+          "spellId": "63333",
+          "propertyId": "771",
+          "nameEs": "Glifo de Muerte oscura",
           "effectEs": "Aumenta un 15% el daño o la sanación de Espiral de la muerte.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 520,
-          "itemId": 43542,
-          "spellId": 58629,
+          "id": "520",
+          "itemId": "43542",
+          "spellId": "58629",
+          "propertyId": "520",
           "nameEs": "Glifo de Muerte y descomposición",
           "effectEs": "Aumenta un 20% el daño de Muerte y descomposición.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 519,
-          "itemId": 43541,
-          "spellId": 62259,
+          "id": "519",
+          "itemId": "43541",
+          "spellId": "62259",
+          "propertyId": "519",
           "nameEs": "Glifo de Atracción letal",
           "effectEs": "Cuando asestas un golpe de gracia que otorga honor o experiencia, se reinicia el tiempo de reutilización de Atracción letal.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 558,
-          "itemId": 43827,
-          "spellId": 59336,
-          "nameEs": "Glifo de Golpe letal",
-          "effectEs": "Aumenta el daño de Golpe letal un 1% por cada punto de poder rúnico que tengas, hasta un máximo del 25%. Este poder rúnico no se consume.",
-          "type": "major"
+          "id": "558",
+          "itemId": "43827",
+          "spellId": "59336",
+          "propertyId": "558",
+          "nameEs": "Glifo de Golpe de la muerte",
+          "effectEs": "Aumenta un 1% el daño de Golpe de la muerte por cada punto de poder rúnico que tengas, hasta un máximo del 25%. Este efecto no consume poder rúnico.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 772,
-          "itemId": 45805,
-          "spellId": 63334,
-          "nameEs": "Glifo de enfermedad",
-          "effectEs": "Pestilencia restaura la duración máxima de las enfermedades y sus efectos secundarios en tu objetivo principal.",
-          "type": "major"
+          "id": "772",
+          "itemId": "45805",
+          "spellId": "63334",
+          "propertyId": "772",
+          "nameEs": "Glifo de Enfermedad",
+          "effectEs": "Pestilencia renueva la duración de las enfermedades y sus efectos secundarios sobre tu objetivo principal hasta su duración máxima.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 521,
-          "itemId": 43543,
-          "spellId": 58647,
+          "id": "521",
+          "itemId": "43543",
+          "spellId": "58647",
+          "propertyId": "521",
           "nameEs": "Glifo de Golpe de Escarcha",
-          "effectEs": "Reduce en 8 puntos de poder rúnico el coste de Golpe de Escarcha.",
-          "type": "major"
+          "effectEs": "Reduce en 8 puntos el coste de poder rúnico de Golpe de Escarcha.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 513,
-          "itemId": 43534,
-          "spellId": 58616,
+          "id": "513",
+          "itemId": "43534",
+          "spellId": "58616",
+          "propertyId": "513",
           "nameEs": "Glifo de Golpe en el corazón",
           "effectEs": "Golpe en el corazón también reduce un 50% la velocidad de movimiento del objetivo durante 10 s.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 773,
-          "itemId": 45806,
-          "spellId": 63335,
+          "id": "773",
+          "itemId": "45806",
+          "spellId": "63335",
+          "propertyId": "773",
           "nameEs": "Glifo de Explosión aullante",
-          "effectEs": "Explosión aullante infecta ahora a tus objetivos con Fiebre de Escarcha.",
-          "type": "major"
+          "effectEs": "Explosión aullante ahora infecta a tus objetivos con Fiebre de Escarcha.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 769,
-          "itemId": 45800,
-          "spellId": 63331,
+          "id": "769",
+          "itemId": "45800",
+          "spellId": "63331",
+          "propertyId": "769",
           "nameEs": "Glifo de Frío hambriento",
-          "effectEs": "Reduce en 40 puntos de poder rúnico el coste de Frío hambriento.",
-          "type": "major"
+          "effectEs": "Reduce en 40 puntos el coste de poder rúnico de Frío hambriento.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 523,
-          "itemId": 43545,
-          "spellId": 58625,
+          "id": "523",
+          "itemId": "43545",
+          "spellId": "58625",
+          "propertyId": "523",
           "nameEs": "Glifo de Entereza ligada al hielo",
           "effectEs": "Entereza ligada al hielo siempre otorga al menos un 40% de reducción de daño, independientemente de tu habilidad de defensa.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 524,
-          "itemId": 43546,
-          "spellId": 58631,
+          "id": "524",
+          "itemId": "43546",
+          "spellId": "58631",
+          "propertyId": "524",
           "nameEs": "Glifo de Toque helado",
-          "effectEs": "Fiebre de Escarcha inflige un 20% de daño adicional.",
-          "type": "major"
+          "effectEs": "Tu enfermedad Fiebre de Escarcha inflige un 20% más de daño.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 525,
-          "itemId": 43547,
-          "spellId": 58671,
+          "id": "525",
+          "itemId": "43547",
+          "spellId": "58671",
+          "propertyId": "525",
           "nameEs": "Glifo de Asolar",
-          "effectEs": "Aumenta un 25% el daño de Asolar.",
-          "type": "major"
+          "effectEs": "Aumenta un 25% el daño de tu facultad Asolar.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 526,
-          "itemId": 43548,
-          "spellId": 58657,
+          "id": "526",
+          "itemId": "43548",
+          "spellId": "58657",
+          "propertyId": "526",
           "nameEs": "Glifo de Golpe de peste",
           "effectEs": "Golpe de peste inflige un 20% de daño adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 528,
-          "itemId": 43550,
-          "spellId": 58669,
+          "id": "528",
+          "itemId": "43550",
+          "spellId": "58669",
+          "propertyId": "528",
           "nameEs": "Glifo de Golpe con runa",
           "effectEs": "Aumenta un 10% la probabilidad de golpe crítico de Golpe con runa.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 556,
-          "itemId": 43825,
-          "spellId": 59327,
-          "nameEs": "Glifo de Transfusión de runa",
-          "effectEs": "Transfusión de runa te sana un 1% adicional de tu salud máxima y también sana a los miembros de tu grupo un 10% de su salud máxima.",
-          "type": "major"
+          "id": "556",
+          "itemId": "43825",
+          "spellId": "59327",
+          "propertyId": "556",
+          "nameEs": "Glifo de Transfusión de sangre",
+          "effectEs": "Transfusión de sangre te sana un 1% adicional de tu salud máxima y también sana a tu grupo un 10% de su salud máxima.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 529,
-          "itemId": 43551,
-          "spellId": 58642,
+          "id": "529",
+          "itemId": "43551",
+          "spellId": "58642",
+          "propertyId": "529",
           "nameEs": "Glifo de Golpe de la Plaga",
           "effectEs": "Golpe de la Plaga aumenta 3 s la duración de tus enfermedades sobre el objetivo, hasta un máximo de 9 s adicionales.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 530,
-          "itemId": 43552,
-          "spellId": 58618,
+          "id": "530",
+          "itemId": "43552",
+          "spellId": "58618",
+          "propertyId": "530",
           "nameEs": "Glifo de Estrangular",
           "effectEs": "Reduce 20 s el tiempo de reutilización de Estrangular.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 527,
-          "itemId": 43549,
-          "spellId": 58686,
+          "id": "527",
+          "itemId": "43549",
+          "spellId": "58686",
+          "propertyId": "527",
           "nameEs": "Glifo del necrófago",
-          "effectEs": "Tu necrófago recibe un 40% adicional de tu fuerza y aguante.",
-          "type": "major"
+          "effectEs": "Tu necrófago recibe un 40% adicional de tu Fuerza y un 40% adicional de tu Aguante.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 531,
-          "itemId": 43553,
-          "spellId": 58635,
+          "id": "531",
+          "itemId": "43553",
+          "spellId": "58635",
+          "propertyId": "531",
           "nameEs": "Glifo de Armadura inquebrantable",
           "effectEs": "Aumenta al 30% la armadura total otorgada por Armadura inquebrantable.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 770,
-          "itemId": 45803,
-          "spellId": 63332,
+          "id": "770",
+          "itemId": "45803",
+          "spellId": "63332",
+          "propertyId": "770",
           "nameEs": "Glifo de Añublo profano",
-          "effectEs": "Aumenta un 40% el daño de Añublo profano.",
-          "type": "major"
+          "effectEs": "Aumenta un 40% el daño infligido por Añublo profano.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 532,
-          "itemId": 43554,
-          "spellId": 58676,
+          "id": "532",
+          "itemId": "43554",
+          "spellId": "58676",
+          "propertyId": "532",
           "nameEs": "Glifo de Sangre vampírica",
           "effectEs": "Aumenta 5 s la duración de Sangre vampírica.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
         {
-          "id": 514,
-          "itemId": 43535,
-          "spellId": 58640,
+          "id": "514",
+          "itemId": "43535",
+          "spellId": "58640",
+          "propertyId": "514",
           "nameEs": "Glifo de Transfusión de sangre",
           "effectEs": "Transfusión de sangre ya no te inflige daño.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 554,
-          "itemId": 43671,
-          "spellId": 59307,
-          "nameEs": "Glifo de Deflagración de cadáver",
-          "effectEs": "Aumenta 5 m el radio de efecto de Deflagración de cadáver.",
-          "type": "minor"
+          "id": "554",
+          "itemId": "43671",
+          "spellId": "59307",
+          "propertyId": "554",
+          "nameEs": "Glifo de Explosión de cadáver",
+          "effectEs": "Aumenta 5 m el radio de efecto de Explosión de cadáver.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 518,
-          "itemId": 43539,
-          "spellId": 58677,
-          "nameEs": "Glifo de Abrazo de la Muerte",
+          "id": "518",
+          "itemId": "43539",
+          "spellId": "58677",
+          "propertyId": "518",
+          "nameEs": "Glifo del abrazo de la muerte",
           "effectEs": "Espiral de la muerte devuelve 20 puntos de poder rúnico cuando se usa para sanar.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 522,
-          "itemId": 43544,
-          "spellId": 58680,
+          "id": "522",
+          "itemId": "43544",
+          "spellId": "58680",
+          "propertyId": "522",
           "nameEs": "Glifo de Cuerno de invierno",
           "effectEs": "Aumenta 1 min la duración de Cuerno de invierno.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 553,
-          "itemId": 43672,
-          "spellId": 59309,
+          "id": "553",
+          "itemId": "43672",
+          "spellId": "59309",
+          "propertyId": "553",
           "nameEs": "Glifo de Pestilencia",
           "effectEs": "Aumenta 5 m el radio de efecto de Pestilencia.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 571,
-          "itemId": 43673,
-          "spellId": 60200,
+          "id": "571",
+          "itemId": "43673",
+          "spellId": "60200",
+          "propertyId": "571",
           "nameEs": "Glifo de Levantar a muerto",
-          "effectEs": "Levantar a muerto ya no requiere un componente.",
-          "type": "minor"
+          "effectEs": "Tu hechizo Levantar a muerto ya no requiere un componente.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     },
