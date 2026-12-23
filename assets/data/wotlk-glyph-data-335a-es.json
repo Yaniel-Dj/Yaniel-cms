@@ -280,8 +280,282 @@
       ]
     },
     "Paladin": {
-      "major": [],
-      "minor": []
+      "major": [
+        {
+          "id": 191,
+          "itemId": 41101,
+          "spellId": 54930,
+          "nameEs": "Glifo de Escudo de vengador",
+          "effectEs": "El Escudo de vengador golpea a 2 objetivos menos, pero inflige un 100% más de daño.",
+          "type": "major"
+        },
+        {
+          "id": 197,
+          "itemId": 41107,
+          "spellId": 54938,
+          "nameEs": "Glifo de Cólera vengativa",
+          "effectEs": "Reduce un 50% el tiempo de reutilización de Martillo de cólera mientras Cólera vengativa está activa.",
+          "type": "major"
+        },
+        {
+          "id": 701,
+          "itemId": 45741,
+          "spellId": 63218,
+          "nameEs": "Glifo de Señal de la Luz",
+          "effectEs": "Aumenta 30 s la duración de Señal de la Luz.",
+          "type": "major"
+        },
+        {
+          "id": 194,
+          "itemId": 41104,
+          "spellId": 54935,
+          "nameEs": "Glifo de Limpiar",
+          "effectEs": "Reduce un 20% el coste de maná de Limpiar y Purificar.",
+          "type": "major"
+        },
+        {
+          "id": 189,
+          "itemId": 41099,
+          "spellId": 54928,
+          "nameEs": "Glifo de Consagración",
+          "effectEs": "Aumenta 2 s la duración y el tiempo de reutilización de Consagración.",
+          "type": "major"
+        },
+        {
+          "id": 188,
+          "itemId": 41098,
+          "spellId": 54927,
+          "nameEs": "Glifo de Golpe de cruzado",
+          "effectEs": "Reduce un 20% el coste de maná de Golpe de cruzado.",
+          "type": "major"
+        },
+        {
+          "id": 705,
+          "itemId": 45745,
+          "spellId": 63223,
+          "nameEs": "Glifo de Súplica divina",
+          "effectEs": "Mientras Súplica divina está activa, recibes un 3% menos de daño de todas las fuentes.",
+          "type": "major"
+        },
+        {
+          "id": 703,
+          "itemId": 45743,
+          "spellId": 63220,
+          "nameEs": "Glifo de Tormenta divina",
+          "effectEs": "Tormenta divina sana un 15% adicional del daño que inflige.",
+          "type": "major"
+        },
+        {
+          "id": 198,
+          "itemId": 41108,
+          "spellId": 54939,
+          "nameEs": "Glifo de divinidad",
+          "effectEs": "Imposición de manos otorga el doble de maná habitual y también te otorga a ti la misma cantidad que recibe el objetivo.",
+          "type": "major"
+        },
+        {
+          "id": 193,
+          "itemId": 41103,
+          "spellId": 54934,
+          "nameEs": "Glifo de Exorcismo",
+          "effectEs": "Aumenta un 20% el daño de Exorcismo.",
+          "type": "major"
+        },
+        {
+          "id": 195,
+          "itemId": 41105,
+          "spellId": 54936,
+          "nameEs": "Glifo de Destello de Luz",
+          "effectEs": "Destello de Luz tiene un 5% adicional de probabilidad de golpe crítico.",
+          "type": "major"
+        },
+        {
+          "id": 185,
+          "itemId": 41095,
+          "spellId": 54923,
+          "nameEs": "Glifo de Martillo de justicia",
+          "effectEs": "Aumenta 5 m el alcance de Martillo de justicia.",
+          "type": "major"
+        },
+        {
+          "id": 702,
+          "itemId": 45742,
+          "spellId": 63219,
+          "nameEs": "Glifo de Martillo del honrado",
+          "effectEs": "Martillo del honrado golpea a 1 objetivo adicional.",
+          "type": "major"
+        },
+        {
+          "id": 187,
+          "itemId": 41097,
+          "spellId": 54926,
+          "nameEs": "Glifo de Martillo de cólera",
+          "effectEs": "Reduce un 100% el coste de maná de Martillo de cólera.",
+          "type": "major"
+        },
+        {
+          "id": 196,
+          "itemId": 41106,
+          "spellId": 54937,
+          "nameEs": "Glifo de Luz Sagrada",
+          "effectEs": "Luz Sagrada sana un 10% de su cantidad a un máximo de 5 aliados en un radio de 8 m del objetivo inicial.",
+          "type": "major"
+        },
+        {
+          "id": 706,
+          "itemId": 45746,
+          "spellId": 63224,
+          "nameEs": "Glifo de Choque Sagrado",
+          "effectEs": "Reduce 1 s el tiempo de reutilización de Choque Sagrado.",
+          "type": "major"
+        },
+        {
+          "id": 559,
+          "itemId": 43867,
+          "spellId": 56420,
+          "nameEs": "Glifo de Cólera Sagrada",
+          "effectEs": "Reduce 15 s el tiempo de reutilización de Cólera Sagrada.",
+          "type": "major"
+        },
+        {
+          "id": 183,
+          "itemId": 41092,
+          "spellId": 54922,
+          "nameEs": "Glifo de Sentencia",
+          "effectEs": "Aumenta un 10% el daño de tus Sentencias.",
+          "type": "major"
+        },
+        {
+          "id": 190,
+          "itemId": 41100,
+          "spellId": 54929,
+          "nameEs": "Glifo de Defensa recta",
+          "effectEs": "Aumenta un 8% la probabilidad de que Defensa recta y Mano de expiación funcionen correctamente contra cada objetivo.",
+          "type": "major"
+        },
+        {
+          "id": 707,
+          "itemId": 45747,
+          "spellId": 63225,
+          "nameEs": "Glifo de Salvación",
+          "effectEs": "Cuando lanzas Mano de salvación sobre ti mismo, también reduces el daño recibido un 20%.",
+          "type": "major"
+        },
+        {
+          "id": 184,
+          "itemId": 41094,
+          "spellId": 54925,
+          "nameEs": "Glifo de Sello de orden",
+          "effectEs": "Obtienes un 8% de tu maná base cada vez que usas una Sentencia con Sello de orden activo.",
+          "type": "major"
+        },
+        {
+          "id": 200,
+          "itemId": 41110,
+          "spellId": 54943,
+          "nameEs": "Glifo de Sello de Luz",
+          "effectEs": "Mientras Sello de Luz está activo, aumenta un 5% el efecto de tus hechizos de sanación.",
+          "type": "major"
+        },
+        {
+          "id": 560,
+          "itemId": 43868,
+          "spellId": 56414,
+          "nameEs": "Glifo de Sello de rectitud",
+          "effectEs": "Aumenta un 10% el daño infligido por Sello de rectitud.",
+          "type": "major"
+        },
+        {
+          "id": 561,
+          "itemId": 43869,
+          "spellId": 56416,
+          "nameEs": "Glifo de Sello de venganza",
+          "effectEs": "Sello de venganza o Sello de corrupción también te otorgan 10 puntos de pericia mientras están activos.",
+          "type": "major"
+        },
+        {
+          "id": 199,
+          "itemId": 41109,
+          "spellId": 54940,
+          "nameEs": "Glifo de Sello de sabiduría",
+          "effectEs": "Mientras Sello de sabiduría está activo, reduce un 5% el coste de tus hechizos de sanación.",
+          "type": "major"
+        },
+        {
+          "id": 704,
+          "itemId": 45744,
+          "spellId": 63222,
+          "nameEs": "Glifo de Escudo de rectitud",
+          "effectEs": "Reduce un 80% el coste de maná de Escudo de rectitud.",
+          "type": "major"
+        },
+        {
+          "id": 186,
+          "itemId": 41096,
+          "spellId": 54924,
+          "nameEs": "Glifo de Armonización espiritual",
+          "effectEs": "Aumenta un 2% adicional el maná obtenido mediante Armonización espiritual.",
+          "type": "major"
+        },
+        {
+          "id": 192,
+          "itemId": 41102,
+          "spellId": 54931,
+          "nameEs": "Glifo de Ahuyentar el mal",
+          "effectEs": "Reduce un 100% el tiempo de lanzamiento de Ahuyentar el mal, pero aumenta su tiempo de reutilización 8 s.",
+          "type": "major"
+        }
+      ],
+      "minor": [
+        {
+          "id": 452,
+          "itemId": 43365,
+          "spellId": 57937,
+          "nameEs": "Glifo de Bendición de reyes",
+          "effectEs": "Reduce un 50% el coste de maná de Bendición de reyes y Gran bendición de reyes.",
+          "type": "minor"
+        },
+        {
+          "id": 453,
+          "itemId": 43340,
+          "spellId": 57958,
+          "nameEs": "Glifo de Bendición de poderío",
+          "effectEs": "Aumenta 20 min la duración de Bendición de poderío cuando te la lanzas a ti mismo.",
+          "type": "minor"
+        },
+        {
+          "id": 454,
+          "itemId": 43366,
+          "spellId": 57979,
+          "nameEs": "Glifo de Bendición de sabiduría",
+          "effectEs": "Aumenta 20 min la duración de Bendición de sabiduría cuando te la lanzas a ti mismo.",
+          "type": "minor"
+        },
+        {
+          "id": 455,
+          "itemId": 43367,
+          "spellId": 57955,
+          "nameEs": "Glifo de Imposición de manos",
+          "effectEs": "Reduce 5 min el tiempo de reutilización de Imposición de manos.",
+          "type": "minor"
+        },
+        {
+          "id": 456,
+          "itemId": 43368,
+          "spellId": 57947,
+          "nameEs": "Glifo de Captar no-muertos",
+          "effectEs": "Aumenta un 1% el daño contra no-muertos mientras Captar no-muertos está activo.",
+          "type": "minor"
+        },
+        {
+          "id": 457,
+          "itemId": 43369,
+          "spellId": 57954,
+          "nameEs": "Glifo del Sabio",
+          "effectEs": "Reduce un 50% el coste de maná de Sello de sabiduría.",
+          "type": "minor"
+        }
+      ]
     },
     "Hunter": {
       "major": [],
