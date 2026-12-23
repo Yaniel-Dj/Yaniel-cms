@@ -1242,270 +1242,336 @@
     "Priest": {
       "major": [
         {
-          "id": 251,
-          "itemId": 42396,
-          "spellId": 55675,
+          "id": "251",
+          "itemId": "42396",
+          "spellId": "55675",
+          "propertyId": "251",
           "nameEs": "Glifo de Círculo de sanación",
           "effectEs": "Círculo de sanación sana a 1 objetivo adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 252,
-          "itemId": 42397,
-          "spellId": 55677,
+          "id": "252",
+          "itemId": "42397",
+          "spellId": "55677",
+          "propertyId": "252",
           "nameEs": "Glifo de Disipar magia",
           "effectEs": "Disipar magia también sana al objetivo un 3% de su salud máxima.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 708,
-          "itemId": 45753,
-          "spellId": 63229,
+          "id": "708",
+          "itemId": "45753",
+          "spellId": "63229",
+          "propertyId": "708",
           "nameEs": "Glifo de Dispersión",
           "effectEs": "Reduce 45 s el tiempo de reutilización de Dispersión.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 253,
-          "itemId": 42398,
-          "spellId": 55684,
+          "id": "253",
+          "itemId": "42398",
+          "spellId": "55684",
+          "propertyId": "253",
           "nameEs": "Glifo de Desvanecerse",
           "effectEs": "Reduce 9 s el tiempo de reutilización de Desvanecerse.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 254,
-          "itemId": 42399,
-          "spellId": 55678,
-          "nameEs": "Glifo de Resguardo de miedo",
-          "effectEs": "Reduce 60 s el tiempo de reutilización y la duración de Resguardo de miedo.",
-          "type": "major"
+          "id": "254",
+          "itemId": "42399",
+          "spellId": "55678",
+          "propertyId": "254",
+          "nameEs": "Glifo de Resguardo contra el miedo",
+          "effectEs": "Reduce 60 s el tiempo de reutilización y la duración de Resguardo contra el miedo.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 255,
-          "itemId": 42400,
-          "spellId": 55679,
+          "id": "255",
+          "itemId": "42400",
+          "spellId": "55679",
+          "propertyId": "255",
           "nameEs": "Glifo de Sanación relámpago",
           "effectEs": "Reduce un 10% el coste de maná de Sanación relámpago.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 709,
-          "itemId": 45755,
-          "spellId": 63231,
+          "id": "709",
+          "itemId": "45755",
+          "spellId": "63231",
+          "propertyId": "709",
           "nameEs": "Glifo de Espíritu guardián",
           "effectEs": "Si Espíritu guardián termina sin activarse, su tiempo de reutilización se reinicia a 1 min.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 256,
-          "itemId": 42401,
-          "spellId": 55683,
+          "id": "256",
+          "itemId": "42401",
+          "spellId": "55683",
+          "propertyId": "256",
           "nameEs": "Glifo de Nova Sagrada",
           "effectEs": "Aumenta un 20% adicional el daño y la sanación de Nova Sagrada.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 712,
-          "itemId": 45758,
-          "spellId": 63246,
+          "id": "712",
+          "itemId": "45758",
+          "spellId": "63246",
+          "propertyId": "712",
           "nameEs": "Glifo de Himno de esperanza",
           "effectEs": "Aumenta 2 s la duración de Himno de esperanza.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 257,
-          "itemId": 42402,
-          "spellId": 55686,
+          "id": "257",
+          "itemId": "42402",
+          "spellId": "55686",
+          "propertyId": "257",
           "nameEs": "Glifo de Fuego interno",
           "effectEs": "Aumenta un 50% la armadura otorgada por Fuego interno.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 258,
-          "itemId": 42403,
-          "spellId": 55673,
+          "id": "258",
+          "itemId": "42403",
+          "spellId": "55673",
+          "propertyId": "258",
           "nameEs": "Glifo de Pozo de luz",
           "effectEs": "Aumenta un 20% la cantidad de sanación de Pozo de luz.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 259,
-          "itemId": 42404,
-          "spellId": 55691,
+          "id": "259",
+          "itemId": "42404",
+          "spellId": "55691",
+          "propertyId": "259",
           "nameEs": "Glifo de Disipación en masa",
           "effectEs": "Reduce un 35% el coste de maná de Disipación en masa.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 260,
-          "itemId": 42405,
-          "spellId": 55688,
+          "id": "260",
+          "itemId": "42405",
+          "spellId": "55688",
+          "propertyId": "260",
           "nameEs": "Glifo de Control mental",
-          "effectEs": "Reduce un 17% adicional la probabilidad de que los objetivos resistan o rompan Control mental.",
-          "type": "major"
+          "effectEs": "Reduce un 17% adicional la probabilidad de que los objetivos resistan o rompan tu Control mental.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 269,
-          "itemId": 42415,
-          "spellId": 55687,
+          "id": "269",
+          "itemId": "42415",
+          "spellId": "55687",
+          "propertyId": "269",
           "nameEs": "Glifo de Tortura mental",
           "effectEs": "Aumenta un 10% el daño de Tortura mental cuando el objetivo está afectado por Palabra de las Sombras: dolor.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 711,
-          "itemId": 45757,
-          "spellId": 63237,
+          "id": "711",
+          "itemId": "45757",
+          "spellId": "63237",
+          "propertyId": "711",
           "nameEs": "Glifo de Abrasamiento mental",
           "effectEs": "Aumenta 5 m el radio de efecto de Abrasamiento mental.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 713,
-          "itemId": 45760,
-          "spellId": 63248,
+          "id": "713",
+          "itemId": "45760",
+          "spellId": "63248",
+          "propertyId": "713",
           "nameEs": "Glifo de Supresión de dolor",
           "effectEs": "Permite lanzar Supresión de dolor mientras estás aturdido.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 710,
-          "itemId": 45756,
-          "spellId": 63235,
+          "id": "710",
+          "itemId": "45756",
+          "spellId": "63235",
+          "propertyId": "710",
           "nameEs": "Glifo de Penitencia",
           "effectEs": "Reduce 2 s el tiempo de reutilización de Penitencia.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 263,
-          "itemId": 42408,
-          "spellId": 55672,
+          "id": "263",
+          "itemId": "42408",
+          "spellId": "55672",
+          "propertyId": "263",
           "nameEs": "Glifo de Palabra de poder: escudo",
           "effectEs": "Palabra de poder: escudo también sana al objetivo un 20% de la cantidad absorbida.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 264,
-          "itemId": 42409,
-          "spellId": 55680,
-          "nameEs": "Glifo de Oración de sanación",
-          "effectEs": "Oración de sanación también sana un 20% adicional de su sanación inicial durante 6 s.",
-          "type": "major"
+          "id": "264",
+          "itemId": "42409",
+          "spellId": "55680",
+          "propertyId": "264",
+          "nameEs": "Glifo de Rezo de sanación",
+          "effectEs": "Rezo de sanación también sana un 20% adicional de su sanación inicial durante 6 s.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 265,
-          "itemId": 42410,
-          "spellId": 55676,
+          "id": "265",
+          "itemId": "42410",
+          "spellId": "55676",
+          "propertyId": "265",
           "nameEs": "Glifo de Alarido psíquico",
           "effectEs": "Aumenta 2 s la duración de Alarido psíquico y 8 s su tiempo de reutilización.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 266,
-          "itemId": 42411,
-          "spellId": 55674,
+          "id": "266",
+          "itemId": "42411",
+          "spellId": "55674",
+          "propertyId": "266",
           "nameEs": "Glifo de Renovar",
-          "effectEs": "Reduce 3 s la duración de Renovar, pero aumenta un 25% la cantidad sanada en cada pulso.",
-          "type": "major"
+          "effectEs": "Reduce 3 s la duración de Renovar, pero aumenta un 25% la sanación de cada pulso.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 267,
-          "itemId": 42412,
-          "spellId": 55690,
-          "nameEs": "Glifo de Encarcelamiento de la Plaga",
+          "id": "267",
+          "itemId": "42412",
+          "spellId": "55690",
+          "propertyId": "267",
+          "nameEs": "Glifo de Encadenar no-muerto",
           "effectEs": "Reduce 1 s el tiempo de lanzamiento de Encadenar no-muerto.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 262,
-          "itemId": 42407,
-          "spellId": 55689,
+          "id": "262",
+          "itemId": "42407",
+          "spellId": "55689",
+          "propertyId": "262",
           "nameEs": "Glifo de las Sombras",
-          "effectEs": "En forma de las Sombras, tus golpes críticos con hechizos no periódicos aumentan tu poder con hechizos en un 30% de tu Espíritu durante 10 s.",
-          "type": "major"
+          "effectEs": "Mientras estás en Forma de las Sombras, los golpes críticos de hechizos no periódicos aumentan tu poder con hechizos un 30% de tu Espíritu durante 10 s.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 268,
-          "itemId": 42414,
-          "spellId": 55682,
+          "id": "268",
+          "itemId": "42414",
+          "spellId": "55682",
+          "propertyId": "268",
           "nameEs": "Glifo de Palabra de las Sombras: muerte",
-          "effectEs": "Los objetivos con menos del 35% de salud reciben un 10% más de daño de Palabra de las Sombras: muerte.",
-          "type": "major"
+          "effectEs": "Los objetivos por debajo del 35% de salud reciben un 10% más de daño de Palabra de las Sombras: muerte.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 261,
-          "itemId": 42406,
-          "spellId": 55681,
+          "id": "261",
+          "itemId": "42406",
+          "spellId": "55681",
+          "propertyId": "261",
           "nameEs": "Glifo de Palabra de las Sombras: dolor",
           "effectEs": "Los pulsos de daño periódico de Palabra de las Sombras: dolor restauran un 1% de tu maná base.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 270,
-          "itemId": 42416,
-          "spellId": 55692,
+          "id": "270",
+          "itemId": "42416",
+          "spellId": "55692",
+          "propertyId": "270",
           "nameEs": "Glifo de Punición",
-          "effectEs": "Punición inflige un 20% de daño adicional a los objetivos afectados por Fuego Sagrado.",
-          "type": "major"
+          "effectEs": "Punición inflige un 20% de daño adicional contra objetivos afectados por Fuego sagrado.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 271,
-          "itemId": 42417,
-          "spellId": 55685,
+          "id": "271",
+          "itemId": "42417",
+          "spellId": "55685",
+          "propertyId": "271",
           "nameEs": "Glifo de Espíritu redentor",
           "effectEs": "Aumenta 6 s la duración de Espíritu redentor.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
         {
-          "id": 458,
-          "itemId": 43342,
-          "spellId": 57985,
-          "nameEs": "Glifo de lo desvaído",
+          "id": "458",
+          "itemId": "43342",
+          "spellId": "57985",
+          "propertyId": "458",
+          "nameEs": "Glifo de Desvanecimiento",
           "effectEs": "Reduce un 30% el coste de maná de Desvanecerse.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 460,
-          "itemId": 43371,
-          "spellId": 58009,
+          "id": "460",
+          "itemId": "43371",
+          "spellId": "58009",
+          "propertyId": "460",
           "nameEs": "Glifo de Entereza",
           "effectEs": "Reduce un 50% el coste de maná de Palabra de poder: entereza y Rezo de entereza.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 459,
-          "itemId": 43370,
-          "spellId": 57987,
-          "nameEs": "Glifo de Levitar",
-          "effectEs": "Levitar ya no requiere un componente.",
-          "type": "minor"
+          "id": "459",
+          "itemId": "43370",
+          "spellId": "57987",
+          "propertyId": "459",
+          "nameEs": "Glifo de Levitación",
+          "effectEs": "Tu hechizo Levitación ya no requiere un componente.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 461,
-          "itemId": 43373,
-          "spellId": 57986,
+          "id": "461",
+          "itemId": "43373",
+          "spellId": "57986",
+          "propertyId": "461",
           "nameEs": "Glifo de Encadenar no-muerto",
           "effectEs": "Aumenta 5 m el alcance de Encadenar no-muerto.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 462,
-          "itemId": 43372,
-          "spellId": 58015,
+          "id": "462",
+          "itemId": "43372",
+          "spellId": "58015",
+          "propertyId": "462",
           "nameEs": "Glifo de Protección contra las Sombras",
           "effectEs": "Aumenta 10 min la duración de Protección contra las Sombras y Rezo de protección contra las Sombras.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 463,
-          "itemId": 43374,
-          "spellId": 58228,
+          "id": "463",
+          "itemId": "43374",
+          "spellId": "58228",
+          "propertyId": "463",
           "nameEs": "Glifo de Maligno de las Sombras",
-          "effectEs": "Recuperas un 5% de tu maná máximo si tu Maligno de las Sombras muere por daño.",
-          "type": "minor"
+          "effectEs": "Recibes un 5% de tu maná máximo si tu Maligno de las Sombras muere por daño.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     },
