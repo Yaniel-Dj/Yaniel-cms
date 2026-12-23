@@ -21,23 +21,57 @@ final class PublicPageController
 
     public function guides(): void
     {
-        $guides = [];
+        View::render('guides/index', [
+            'pageTitle' => 'Guías de Azeroth',
+            'pageStylesheets' => ['/assets/css/guides-macros.css'],
+        ]);
+    }
+
+    public function macroGuides(): void
+    {
         $macros = [];
-        $battlegrounds = [];
         try {
-            $guides = (new GuideRepository())->all();
             $macros = (new MacroRepository())->all();
-            $battlegrounds = (new BattlegroundRepository())->all();
         } catch (Throwable $error) {
-            error_log('[guides] ' . $error->getMessage());
+            error_log('[guide-macros] ' . $error->getMessage());
         }
 
-        View::render('guides/index', [
-            'pageTitle' => 'Guías y macros',
-            'pageStylesheets' => ['/assets/css/guides-macros.css', '/assets/css/guides-battlegrounds.css'],
-            'pageScripts' => ['/assets/js/guides-macros.js', '/assets/js/guides-battlegrounds.js'],
-            'guides' => $guides,
+        View::render('guides/macros', [
+            'pageTitle' => 'Macros WotLK 3.3.5a',
+            'pageStylesheets' => ['/assets/css/guides-macros.css'],
+            'pageScripts' => ['/assets/js/guides-macros.js'],
             'macros' => $macros,
+        ]);
+    }
+
+    public function professionGuides(): void
+    {
+        $guides = [];
+        try {
+            $guides = (new GuideRepository())->all();
+        } catch (Throwable $error) {
+            error_log('[guide-professions] ' . $error->getMessage());
+        }
+
+        View::render('guides/professions', [
+            'pageTitle' => 'Guías de profesiones',
+            'guides' => $guides,
+        ]);
+    }
+
+    public function battlegroundGuides(): void
+    {
+        $battlegrounds = [];
+        try {
+            $battlegrounds = (new BattlegroundRepository())->all();
+        } catch (Throwable $error) {
+            error_log('[guide-battlegrounds] ' . $error->getMessage());
+        }
+
+        View::render('guides/battlegrounds', [
+            'pageTitle' => 'Campos de batalla',
+            'pageStylesheets' => ['/assets/css/guides-battlegrounds.css'],
+            'pageScripts' => ['/assets/js/guides-battlegrounds.js'],
             'battlegrounds' => $battlegrounds,
         ]);
     }

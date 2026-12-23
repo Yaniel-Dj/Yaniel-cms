@@ -1,7 +1,14 @@
 <?php use Yaniel\Core\Http; ?>
+<section class="page-heading">
+  <div class="eyebrow">CENTRO DE GUÍAS · WOTLK 3.3.5a</div>
+  <h1>Campos de batalla</h1>
+  <p>Consulta los mapas, requisitos, objetivos, accesos, estrategias y recompensas de los campos de batalla de Wrath of the Lich King.</p>
+  <a class="button button-small" href="/guias">← Volver a Guías</a>
+</section>
+
 <section class="battleground-library" id="campos-batalla" data-battleground-library>
   <header class="battleground-heading">
-    <div><div class="eyebrow">JcJ · WOTLK 3.3.5a</div><h2>Campos de batalla</h2>
+    <div><div class="eyebrow">JcJ · WOTLK 3.3.5a</div><h2>Selecciona un campo de batalla</h2>
     <p>Explora los seis campos de batalla: requisitos, objetivos, accesos, mapas, puntos de interés, estrategias y recompensas.</p></div>
     <span class="battleground-total"><?= count($battlegrounds ?? []) ?> CAMPOS</span>
   </header>
