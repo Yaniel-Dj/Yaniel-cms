@@ -2,6 +2,8 @@
 
 Recursos locales del Calculador de talentos de YanielCMS para WotLK 3.3.5a.
 
+El catálogo contiene 344 glifos activos de 3.3.5a: 281 sublimes y 63 menores. Se excluyen entradas no disponibles para jugadores en esa versión o retiradas antes de 3.3.5a.
+
 ## Imágenes subidas
 
 Los archivos `IMG_3939.webp` a `IMG_3958.webp` forman diez parejas de emblemas visuales con el color de cada clase. El manifiesto `assets/data/wotlk-glyph-class-icons.json` conserva esa agrupación y la interfaz los muestra junto al encabezado de la clase.
