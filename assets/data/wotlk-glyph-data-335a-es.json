@@ -2634,8 +2634,290 @@
       ]
     },
     "Warlock": {
-      "major": [],
-      "minor": []
+      "major": [
+        {
+          "id": 757,
+          "itemId": 45781,
+          "spellId": 63304,
+          "nameEs": "Glifo de Descarga de caos",
+          "effectEs": "Reduce 2 s el tiempo de reutilización de Descarga de caos.",
+          "type": "major"
+        },
+        {
+          "id": 273,
+          "itemId": 42454,
+          "spellId": 56235,
+          "nameEs": "Glifo de Conflagrar",
+          "effectEs": "Conflagrar ya no consume los efectos de Inmolar ni Llama de las Sombras del objetivo.",
+          "type": "major"
+        },
+        {
+          "id": 274,
+          "itemId": 42455,
+          "spellId": 56218,
+          "nameEs": "Glifo de Corrupción",
+          "effectEs": "Corrupción tiene un 4% de probabilidad de otorgarte Trance de las Sombras al infligir daño. Este estado reduce un 100% el tiempo de lanzamiento de tu siguiente Descarga de las Sombras.",
+          "type": "major"
+        },
+        {
+          "id": 275,
+          "itemId": 42456,
+          "spellId": 56241,
+          "nameEs": "Glifo de Maldición de agonía",
+          "effectEs": "Aumenta 4 s la duración de Maldición de agonía.",
+          "type": "major"
+        },
+        {
+          "id": 276,
+          "itemId": 42457,
+          "spellId": 56232,
+          "nameEs": "Glifo de Espiral de la muerte",
+          "effectEs": "Aumenta 0,5 s la duración de Espiral de la muerte.",
+          "type": "major"
+        },
+        {
+          "id": 758,
+          "itemId": 45782,
+          "spellId": 63309,
+          "nameEs": "Glifo de Círculo demoníaco",
+          "effectEs": "Reduce 4 s el tiempo de reutilización de Círculo demoníaco.",
+          "type": "major"
+        },
+        {
+          "id": 277,
+          "itemId": 42458,
+          "spellId": 56244,
+          "nameEs": "Glifo de Miedo",
+          "effectEs": "Aumenta un 20% el daño que puede recibir el objetivo de Miedo antes de que se rompa el efecto.",
+          "type": "major"
+        },
+        {
+          "id": 278,
+          "itemId": 42459,
+          "spellId": 56246,
+          "nameEs": "Glifo de guardia vil",
+          "effectEs": "Aumenta un 20% el poder de ataque total de tu guardia vil.",
+          "type": "major"
+        },
+        {
+          "id": 279,
+          "itemId": 42460,
+          "spellId": 56249,
+          "nameEs": "Glifo de manáfago",
+          "effectEs": "Cuando tu manáfago usa Devorar magia, también te sana por esa misma cantidad.",
+          "type": "major"
+        },
+        {
+          "id": 755,
+          "itemId": 45779,
+          "spellId": 63302,
+          "nameEs": "Glifo de Poseer",
+          "effectEs": "Aumenta un 3% adicional el daño extra otorgado por Poseer.",
+          "type": "major"
+        },
+        {
+          "id": 280,
+          "itemId": 42461,
+          "spellId": 56238,
+          "nameEs": "Glifo de Cauce de salud",
+          "effectEs": "Reduce un 100% la interrupción sufrida por ataques dañinos mientras canalizas Cauce de salud.",
+          "type": "major"
+        },
+        {
+          "id": 281,
+          "itemId": 42462,
+          "spellId": 56224,
+          "nameEs": "Glifo de piedra de salud",
+          "effectEs": "Aumenta un 30% la sanación que recibes al usar una piedra de salud.",
+          "type": "major"
+        },
+        {
+          "id": 282,
+          "itemId": 42463,
+          "spellId": 56217,
+          "nameEs": "Glifo de Aullido de terror",
+          "effectEs": "Reduce 8 s el tiempo de reutilización de Aullido de terror.",
+          "type": "major"
+        },
+        {
+          "id": 283,
+          "itemId": 42464,
+          "spellId": 56228,
+          "nameEs": "Glifo de Inmolar",
+          "effectEs": "Aumenta un 10% el daño periódico de Inmolar.",
+          "type": "major"
+        },
+        {
+          "id": 284,
+          "itemId": 42465,
+          "spellId": 56248,
+          "nameEs": "Glifo de diablillo",
+          "effectEs": "Aumenta un 20% el daño de Descarga de fuego de tu diablillo.",
+          "type": "major"
+        },
+        {
+          "id": 272,
+          "itemId": 42453,
+          "spellId": 56242,
+          "nameEs": "Glifo de Incinerar",
+          "effectEs": "Aumenta un 5% el daño de Incinerar.",
+          "type": "major"
+        },
+        {
+          "id": 760,
+          "itemId": 45785,
+          "spellId": 63320,
+          "nameEs": "Glifo de Transfusión de vida",
+          "effectEs": "Al usar Transfusión de vida o Pacto oscuro, obtienes un poder con hechizos equivalente al 20% de tu Espíritu durante 40 s.",
+          "type": "major"
+        },
+        {
+          "id": 756,
+          "itemId": 45780,
+          "spellId": 63303,
+          "nameEs": "Glifo de Metamorfosis",
+          "effectEs": "Aumenta 6 s la duración de Metamorfosis.",
+          "type": "major"
+        },
+        {
+          "id": 911,
+          "itemId": 50077,
+          "spellId": 70947,
+          "nameEs": "Glifo de descomposición presurosa",
+          "effectEs": "Tu celeridad ahora reduce el intervalo entre los pulsos de daño periódico de Corrupción.",
+          "type": "major"
+        },
+        {
+          "id": 285,
+          "itemId": 42466,
+          "spellId": 56226,
+          "nameEs": "Glifo de Dolor abrasador",
+          "effectEs": "Aumenta un 20% la bonificación de golpe crítico de Dolor abrasador.",
+          "type": "major"
+        },
+        {
+          "id": 286,
+          "itemId": 42467,
+          "spellId": 56240,
+          "nameEs": "Glifo de Descarga de las Sombras",
+          "effectEs": "Reduce un 10% el coste de maná de Descarga de las Sombras.",
+          "type": "major"
+        },
+        {
+          "id": 287,
+          "itemId": 42468,
+          "spellId": 56229,
+          "nameEs": "Glifo de Quemadura de las Sombras",
+          "effectEs": "Aumenta un 20% la probabilidad de golpe crítico de Quemadura de las Sombras cuando el objetivo tiene menos del 35% de salud.",
+          "type": "major"
+        },
+        {
+          "id": 759,
+          "itemId": 45783,
+          "spellId": 63310,
+          "nameEs": "Glifo de Llama de las Sombras",
+          "effectEs": "Llama de las Sombras también ralentiza un 70% la velocidad de movimiento de sus víctimas.",
+          "type": "major"
+        },
+        {
+          "id": 288,
+          "itemId": 42469,
+          "spellId": 56216,
+          "nameEs": "Glifo de Succionar vida",
+          "effectEs": "Aumenta un 25% la sanación que recibes del talento Succionar vida.",
+          "type": "major"
+        },
+        {
+          "id": 761,
+          "itemId": 45789,
+          "spellId": 63312,
+          "nameEs": "Glifo de Enlace de alma",
+          "effectEs": "Aumenta un 5% adicional el porcentaje de daño compartido mediante Enlace de alma.",
+          "type": "major"
+        },
+        {
+          "id": 289,
+          "itemId": 42470,
+          "spellId": 56231,
+          "nameEs": "Glifo de piedra de alma",
+          "effectEs": "Aumenta un 300% la salud que obtienes al resucitar mediante una piedra de alma.",
+          "type": "major"
+        },
+        {
+          "id": 290,
+          "itemId": 42471,
+          "spellId": 56250,
+          "nameEs": "Glifo de súcubo",
+          "effectEs": "La Seducción de tu súcubo también elimina todos los efectos de daño periódico del objetivo.",
+          "type": "major"
+        },
+        {
+          "id": 291,
+          "itemId": 42472,
+          "spellId": 56233,
+          "nameEs": "Glifo de Aflicción inestable",
+          "effectEs": "Reduce 0,2 s el tiempo de lanzamiento de Aflicción inestable.",
+          "type": "major"
+        },
+        {
+          "id": 292,
+          "itemId": 42473,
+          "spellId": 56247,
+          "nameEs": "Glifo de abisario",
+          "effectEs": "Aumenta un 20% el aguante total de tu abisario.",
+          "type": "major"
+        }
+      ],
+      "minor": [
+        {
+          "id": 480,
+          "itemId": 43392,
+          "spellId": 58080,
+          "nameEs": "Glifo de Maldición de agotamiento",
+          "effectEs": "Aumenta 5 m el alcance de Maldición de agotamiento.",
+          "type": "minor"
+        },
+        {
+          "id": 478,
+          "itemId": 43390,
+          "spellId": 58070,
+          "nameEs": "Glifo de Drenar alma",
+          "effectEs": "Drenar alma crea ocasionalmente un fragmento de alma adicional.",
+          "type": "minor"
+        },
+        {
+          "id": 481,
+          "itemId": 43393,
+          "spellId": 58107,
+          "nameEs": "Glifo de Subyugar demonio",
+          "effectEs": "Reduce un 50% el tiempo de lanzamiento de Subyugar demonio.",
+          "type": "minor"
+        },
+        {
+          "id": 479,
+          "itemId": 43391,
+          "spellId": 58081,
+          "nameEs": "Glifo de Ojo de Kilrogg",
+          "effectEs": "Aumenta un 50% la velocidad de movimiento de Ojo de Kilrogg y le permite volar en zonas donde se permiten monturas voladoras.",
+          "type": "minor"
+        },
+        {
+          "id": 482,
+          "itemId": 43394,
+          "spellId": 58094,
+          "nameEs": "Glifo de Almas",
+          "effectEs": "Reduce un 70% el coste de maná de Ritual de almas.",
+          "type": "minor"
+        },
+        {
+          "id": 477,
+          "itemId": 43389,
+          "spellId": 58079,
+          "nameEs": "Glifo de Aliento inagotable",
+          "effectEs": "Aumenta un 20% la velocidad de nado de los objetivos afectados por Aliento inagotable.",
+          "type": "minor"
+        }
+      ]
     },
     "Druid": {
       "major": [],
