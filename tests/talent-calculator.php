@@ -62,6 +62,24 @@ $checks = [
     'javascript_shares_both_specs_in_build_link' => str_contains($js, 'p: specs[currentClass]') && str_contains($js, 'q: specs[currentClass]'),
     'javascript_persists_both_specs_locally' => str_contains($js, 'function restoreSpecs()') && str_contains($js, 'function persistSpecs()') && str_contains($js, 'window.localStorage.setItem(storageKey'),
     'javascript_sanitizes_both_shared_specs' => str_contains($js, '[0, 1].forEach((specIndex)'),
+    'view_has_glyph_sections_and_picker_for_wotlk_335a' => str_contains($view, 'id="talent-glyph-major"')
+        && str_contains($view, 'id="talent-glyph-minor"') && str_contains($view, 'id="talent-glyph-picker"'),
+    'controller_versions_the_local_glyph_catalog' => str_contains($controller, 'wotlk-glyph-data-335a-es.json?v='),
+    'javascript_keeps_glyphs_independent_per_spec_and_class' => str_contains($js, 'function ensureGlyphSpecs(classKey)')
+        && str_contains($js, 'glyphSpecs[currentClass][activeSpec]'),
+    'javascript_saves_glyphs_in_local_storage_and_shared_builds' => str_contains($js, 'glyphSpecs,')
+        && str_contains($js, 'g: glyphSpecs[currentClass] || []'),
+    'javascript_clears_glyphs_when_loading_legacy_build_without_glyph_data' => str_contains($js, 'Array.isArray(build.g)')
+        && str_contains($js, 'major: [null, null, null], minor: [null, null, null]'),
+    'javascript_validates_glyph_type_ids_and_local_icons' => str_contains($js, 'glyph.type !== type')
+        && str_contains($js, 'seen.has(id)') && str_contains($js, "glyph.icon.startsWith('/assets/')"),
+    'javascript_sanitizes_glyphs_for_each_class_after_catalog_load' => str_contains($js, 'Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey))'),
+    'javascript_respects_level_unlocks_and_build_lock_for_glyph_slots' => str_contains($js, 'const levels = { major: [15, 30, 80], minor: [15, 50, 70] }')
+        && str_contains($js, 'locked || !glyphCatalog || isBuildLocked()'),
+    'javascript_allows_glyph_removal_and_persists_changes' => str_contains($js, 'data-glyph-remove')
+        && str_contains($js, 'persistSpecs();') && str_contains($js, 'function chooseGlyph(id)'),
+    'css_styles_glyph_slots_and_responsive_picker' => str_contains($css, '.talent-glyph-slot')
+        && str_contains($css, '.talent-glyph-picker-dialog') && str_contains($css, '.talent-glyph-options'),
     'css_styles_spec_switcher_and_locked_state' => str_contains($css, '.talent-spec-controls') && str_contains($css, '.talent-lock-button.is-locked'),
 
     'data_is_wotlk_3_3_5a' => is_array($data) && ($data['version'] ?? '') === '3.3.5a',
