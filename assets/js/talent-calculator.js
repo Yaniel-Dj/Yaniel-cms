@@ -191,7 +191,9 @@
         ['major', 'minor'].forEach((type) => {
           groups[type].forEach((glyph) => {
             if (!glyph || glyph.id === undefined || glyph.id === null || !glyph.nameEs || !glyph.effectEs
-              || glyph.type !== type || (glyph.icon && (typeof glyph.icon !== 'string' || !glyph.icon.startsWith('/assets/')))) {
+              || !glyph.itemId || !glyph.spellId || String(glyph.propertyId) !== String(glyph.id)
+              || !Number.isInteger(Number(glyph.iconId)) || glyph.type !== type
+              || (glyph.icon && (typeof glyph.icon !== 'string' || !glyph.icon.startsWith('/assets/')))) {
               throw new Error('Registro de glifo incompleto o de tipo incorrecto en ' + classKey + '.');
             }
             const id = String(glyph.id);
