@@ -11,7 +11,8 @@
           "effectEs": "Tu Golpe provocador genera un 100% más de amenaza.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "498"
+          "propertyId": "498",
+          "iconId": 3127
         },
         {
           "id": 762,
@@ -21,7 +22,8 @@
           "effectEs": "Reduce 15 s el tiempo de reutilización de Filotormenta.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "762"
+          "propertyId": "762",
+          "iconId": 3119
         },
         {
           "id": 502,
@@ -31,7 +33,8 @@
           "effectEs": "Aumenta un 10% tu valor de bloqueo durante 10 s después de usar Embate con escudo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "502"
+          "propertyId": "502",
+          "iconId": 3121
         },
         {
           "id": 490,
@@ -41,7 +44,8 @@
           "effectEs": "Aumenta un 100% la sanación que recibes de Sed de sangre.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "490"
+          "propertyId": "490",
+          "iconId": 3114
         },
         {
           "id": 492,
@@ -51,7 +55,8 @@
           "effectEs": "Aumenta en 1 el número de objetivos que golpea Rajar.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "492"
+          "propertyId": "492",
+          "iconId": 3112
         },
         {
           "id": 493,
@@ -61,7 +66,8 @@
           "effectEs": "Devastar aplica ahora dos acumulaciones de Hender armadura.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "493"
+          "propertyId": "493",
+          "iconId": 3124
         },
         {
           "id": 765,
@@ -71,7 +77,8 @@
           "effectEs": "Regeneración iracunda te sana un 10% adicional de tu salud durante su duración.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "765"
+          "propertyId": "765",
+          "iconId": 3121
         },
         {
           "id": 494,
@@ -81,7 +88,8 @@
           "effectEs": "Ejecutar inflige daño como si tuvieras 10 puntos de ira adicionales.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "494"
+          "propertyId": "494",
+          "iconId": 3117
         },
         {
           "id": 495,
@@ -91,7 +99,8 @@
           "effectEs": "Seccionar tiene un 10% de probabilidad de inmovilizar al objetivo durante 5 s.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "495"
+          "propertyId": "495",
+          "iconId": 3115
         },
         {
           "id": 496,
@@ -101,7 +110,8 @@
           "effectEs": "Obtienes 10 puntos de ira al asestar un golpe crítico con Golpe heroico.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "496"
+          "propertyId": "496",
+          "iconId": 3126
         },
         {
           "id": 497,
@@ -111,7 +121,8 @@
           "effectEs": "Aumenta en 1 el número de ataques que interceptas por tu objetivo de Intervenir.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "497"
+          "propertyId": "497",
+          "iconId": 3312
         },
         {
           "id": 503,
@@ -121,7 +132,8 @@
           "effectEs": "Reduce 1 min el tiempo de reutilización de Última carga.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "503"
+          "propertyId": "503",
+          "iconId": 3098
         },
         {
           "id": 489,
@@ -131,7 +143,8 @@
           "effectEs": "Aumenta un 10% el daño de Golpe mortal.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "489"
+          "propertyId": "489",
+          "iconId": 3118
         },
         {
           "id": 499,
@@ -141,7 +154,8 @@
           "effectEs": "Tus ataques parados activan Abrumar con un 100% de probabilidad.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "499"
+          "propertyId": "499",
+          "iconId": 3110
         },
         {
           "id": 491,
@@ -151,7 +165,8 @@
           "effectEs": "Reduce un 7% el tiempo de reutilización de Cargar.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "491"
+          "propertyId": "491",
+          "iconId": 3125
         },
         {
           "id": 500,
@@ -161,7 +176,8 @@
           "effectEs": "Aumenta 6 s la duración de Desgarrar.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "500"
+          "propertyId": "500",
+          "iconId": 3113
         },
         {
           "id": 507,
@@ -171,7 +187,8 @@
           "effectEs": "Reduce en 5 puntos el coste de ira de Atronar.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "507"
+          "propertyId": "507",
+          "iconId": 3120
         },
         {
           "id": 501,
@@ -181,7 +198,8 @@
           "effectEs": "Después de usar Revancha, tu siguiente Golpe heroico no cuesta ira.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "501"
+          "propertyId": "501",
+          "iconId": 3122
         },
         {
           "id": 767,
@@ -191,7 +209,8 @@
           "effectEs": "Reduce 2 min el tiempo de reutilización de Muro de escudo, pero ahora solo reduce el daño recibido un 40%.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "767"
+          "propertyId": "767",
+          "iconId": 3124
         },
         {
           "id": 763,
@@ -201,7 +220,8 @@
           "effectEs": "Reduce 3 s el tiempo de reutilización de Ola de choque.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "763"
+          "propertyId": "763",
+          "iconId": 3120
         },
         {
           "id": 766,
@@ -211,7 +231,8 @@
           "effectEs": "Reduce 1 s el tiempo de reutilización de Reflejo de hechizos.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "766"
+          "propertyId": "766",
+          "iconId": 3123
         },
         {
           "id": 504,
@@ -221,7 +242,8 @@
           "effectEs": "Hender armadura afecta a un segundo objetivo cercano.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "504"
+          "propertyId": "504",
+          "iconId": 3119
         },
         {
           "id": 505,
@@ -231,7 +253,8 @@
           "effectEs": "Reduce un 100% el coste de ira de Golpes de barrido.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "505"
+          "propertyId": "505",
+          "iconId": 3129
         },
         {
           "id": 506,
@@ -241,7 +264,8 @@
           "effectEs": "Aumenta un 8% la probabilidad de que Provocar tenga éxito.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "506"
+          "propertyId": "506",
+          "iconId": 3116
         },
         {
           "id": 508,
@@ -251,7 +275,8 @@
           "effectEs": "Ataque de la victoria tiene un 30% más de probabilidad de golpe crítico.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "508"
+          "propertyId": "508",
+          "iconId": 3123
         },
         {
           "id": 764,
@@ -261,7 +286,8 @@
           "effectEs": "Vigilancia transfiere un 5% adicional de la amenaza del objetivo hacia ti.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "764"
+          "propertyId": "764",
+          "iconId": 3122
         },
         {
           "id": 509,
@@ -271,7 +297,8 @@
           "effectEs": "Reduce 2 s el tiempo de reutilización de Torbellino.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "509"
+          "propertyId": "509",
+          "iconId": 3128
         }
       ],
       "minor": [
@@ -283,7 +310,8 @@
           "effectEs": "Aumenta un 25% el daño de Golpe provocador.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "486"
+          "propertyId": "486",
+          "iconId": 3126
         },
         {
           "id": 483,
@@ -293,7 +321,8 @@
           "effectEs": "Aumenta 2 min la duración de Grito de batalla.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "483"
+          "propertyId": "483",
+          "iconId": 3110
         },
         {
           "id": 484,
@@ -303,7 +332,8 @@
           "effectEs": "Reduce un 100% el coste de salud de Ira sangrienta.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "484"
+          "propertyId": "484",
+          "iconId": 3124
         },
         {
           "id": 485,
@@ -313,7 +343,8 @@
           "effectEs": "Aumenta 5 m el alcance de Cargar.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "485"
+          "propertyId": "485",
+          "iconId": 3125
         },
         {
           "id": 851,
@@ -323,7 +354,8 @@
           "effectEs": "Aumenta 2 min la duración de Grito de orden.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "851"
+          "propertyId": "851",
+          "iconId": 3118
         },
         {
           "id": 488,
@@ -333,7 +365,8 @@
           "effectEs": "Aumenta 5 s el tiempo durante el que puedes usar Ataque de la victoria.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "488"
+          "propertyId": "488",
+          "iconId": 3117
         },
         {
           "id": 487,
@@ -343,7 +376,8 @@
           "effectEs": "Aumenta 2 m el radio de Atronar.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "487"
+          "propertyId": "487",
+          "iconId": 3122
         }
       ]
     },
@@ -357,7 +391,8 @@
           "effectEs": "El Escudo de vengador golpea a 2 objetivos menos, pero inflige un 100% más de daño.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "191"
+          "propertyId": "191",
+          "iconId": 3125
         },
         {
           "id": 197,
@@ -367,7 +402,8 @@
           "effectEs": "Reduce un 50% el tiempo de reutilización de Martillo de cólera mientras Cólera vengativa está activa.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "197"
+          "propertyId": "197",
+          "iconId": 3113
         },
         {
           "id": 701,
@@ -377,7 +413,8 @@
           "effectEs": "Aumenta 30 s la duración de Señal de la Luz.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "701"
+          "propertyId": "701",
+          "iconId": 3127
         },
         {
           "id": 194,
@@ -387,7 +424,8 @@
           "effectEs": "Reduce un 20% el coste de maná de Limpiar y Purificar.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "194"
+          "propertyId": "194",
+          "iconId": 3126
         },
         {
           "id": 189,
@@ -397,7 +435,8 @@
           "effectEs": "Aumenta 2 s la duración y el tiempo de reutilización de Consagración.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "189"
+          "propertyId": "189",
+          "iconId": 3119
         },
         {
           "id": 188,
@@ -407,7 +446,8 @@
           "effectEs": "Reduce un 20% el coste de maná de Golpe de cruzado.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "188"
+          "propertyId": "188",
+          "iconId": 3110
         },
         {
           "id": 705,
@@ -417,7 +457,8 @@
           "effectEs": "Mientras Súplica divina está activa, recibes un 3% menos de daño de todas las fuentes.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "705"
+          "propertyId": "705",
+          "iconId": 3110
         },
         {
           "id": 703,
@@ -427,7 +468,8 @@
           "effectEs": "Tormenta divina sana un 15% adicional del daño que inflige.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "703"
+          "propertyId": "703",
+          "iconId": 3312
         },
         {
           "id": 198,
@@ -437,7 +479,8 @@
           "effectEs": "Imposición de manos otorga el doble de maná habitual y también te otorga a ti la misma cantidad que recibe el objetivo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "198"
+          "propertyId": "198",
+          "iconId": 3114
         },
         {
           "id": 193,
@@ -447,7 +490,8 @@
           "effectEs": "Aumenta un 20% el daño de Exorcismo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "193"
+          "propertyId": "193",
+          "iconId": 3122
         },
         {
           "id": 195,
@@ -457,7 +501,8 @@
           "effectEs": "Destello de Luz tiene un 5% adicional de probabilidad de golpe crítico.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "195"
+          "propertyId": "195",
+          "iconId": 3127
         },
         {
           "id": 185,
@@ -467,7 +512,8 @@
           "effectEs": "Aumenta 5 m el alcance de Martillo de justicia.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "185"
+          "propertyId": "185",
+          "iconId": 3112
         },
         {
           "id": 702,
@@ -477,7 +523,8 @@
           "effectEs": "Martillo del honrado golpea a 1 objetivo adicional.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "702"
+          "propertyId": "702",
+          "iconId": 3128
         },
         {
           "id": 187,
@@ -487,7 +534,8 @@
           "effectEs": "Reduce un 100% el coste de maná de Martillo de cólera.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "187"
+          "propertyId": "187",
+          "iconId": 3117
         },
         {
           "id": 196,
@@ -497,7 +545,8 @@
           "effectEs": "Luz Sagrada sana un 10% de su cantidad a un máximo de 5 aliados en un radio de 8 m del objetivo inicial.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "196"
+          "propertyId": "196",
+          "iconId": 3129
         },
         {
           "id": 706,
@@ -507,7 +556,8 @@
           "effectEs": "Reduce 1 s el tiempo de reutilización de Choque Sagrado.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "706"
+          "propertyId": "706",
+          "iconId": 3112
         },
         {
           "id": 559,
@@ -517,7 +567,8 @@
           "effectEs": "Reduce 15 s el tiempo de reutilización de Cólera Sagrada.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "559"
+          "propertyId": "559",
+          "iconId": 3098
         },
         {
           "id": 183,
@@ -527,7 +578,8 @@
           "effectEs": "Aumenta un 10% el daño de tus Sentencias.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "183"
+          "propertyId": "183",
+          "iconId": 3128
         },
         {
           "id": 190,
@@ -537,7 +589,8 @@
           "effectEs": "Aumenta un 8% la probabilidad de que Defensa recta y Mano de expiación funcionen correctamente contra cada objetivo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "190"
+          "propertyId": "190",
+          "iconId": 3118
         },
         {
           "id": 707,
@@ -547,7 +600,8 @@
           "effectEs": "Cuando lanzas Mano de salvación sobre ti mismo, también reduces el daño recibido un 20%.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "707"
+          "propertyId": "707",
+          "iconId": 3098
         },
         {
           "id": 184,
@@ -557,7 +611,8 @@
           "effectEs": "Obtienes un 8% de tu maná base cada vez que usas una Sentencia con Sello de orden activo.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "184"
+          "propertyId": "184",
+          "iconId": 3121
         },
         {
           "id": 200,
@@ -567,7 +622,8 @@
           "effectEs": "Mientras Sello de Luz está activo, aumenta un 5% el efecto de tus hechizos de sanación.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "200"
+          "propertyId": "200",
+          "iconId": 3123
         },
         {
           "id": 560,
@@ -577,7 +633,8 @@
           "effectEs": "Aumenta un 10% el daño infligido por Sello de rectitud.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "560"
+          "propertyId": "560",
+          "iconId": 3120
         },
         {
           "id": 561,
@@ -587,7 +644,8 @@
           "effectEs": "Sello de venganza o Sello de corrupción también te otorgan 10 puntos de pericia mientras están activos.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "561"
+          "propertyId": "561",
+          "iconId": 3116
         },
         {
           "id": 199,
@@ -597,7 +655,8 @@
           "effectEs": "Mientras Sello de sabiduría está activo, reduce un 5% el coste de tus hechizos de sanación.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "199"
+          "propertyId": "199",
+          "iconId": 3124
         },
         {
           "id": 704,
@@ -607,7 +666,8 @@
           "effectEs": "Reduce un 80% el coste de maná de Escudo de rectitud.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "704"
+          "propertyId": "704",
+          "iconId": 3129
         },
         {
           "id": 186,
@@ -617,7 +677,8 @@
           "effectEs": "Aumenta un 2% adicional el maná obtenido mediante Armonización espiritual.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "186"
+          "propertyId": "186",
+          "iconId": 3115
         },
         {
           "id": 192,
@@ -627,7 +688,8 @@
           "effectEs": "Reduce un 100% el tiempo de lanzamiento de Ahuyentar el mal, pero aumenta su tiempo de reutilización 8 s.",
           "type": "major",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "192"
+          "propertyId": "192",
+          "iconId": 3312
         }
       ],
       "minor": [
@@ -639,7 +701,8 @@
           "effectEs": "Reduce un 50% el coste de maná de Bendición de reyes y Gran bendición de reyes.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "452"
+          "propertyId": "452",
+          "iconId": 3124
         },
         {
           "id": 453,
@@ -649,7 +712,8 @@
           "effectEs": "Aumenta 20 min la duración de Bendición de poderío cuando te la lanzas a ti mismo.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "453"
+          "propertyId": "453",
+          "iconId": 3122
         },
         {
           "id": 454,
@@ -659,7 +723,8 @@
           "effectEs": "Aumenta 20 min la duración de Bendición de sabiduría cuando te la lanzas a ti mismo.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "454"
+          "propertyId": "454",
+          "iconId": 3123
         },
         {
           "id": 455,
@@ -669,7 +734,8 @@
           "effectEs": "Reduce 5 min el tiempo de reutilización de Imposición de manos.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "455"
+          "propertyId": "455",
+          "iconId": 3098
         },
         {
           "id": 456,
@@ -679,7 +745,8 @@
           "effectEs": "Aumenta un 1% el daño contra no-muertos mientras Captar no-muertos está activo.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "456"
+          "propertyId": "456",
+          "iconId": 3312
         },
         {
           "id": 457,
@@ -689,7 +756,8 @@
           "effectEs": "Reduce un 50% el coste de maná de Sello de sabiduría.",
           "type": "minor",
           "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
-          "propertyId": "457"
+          "propertyId": "457",
+          "iconId": 3110
         }
       ]
     },
@@ -703,7 +771,8 @@
           "nameEs": "Glifo de Disparo de puntería",
           "effectEs": "Reduce 2 s el tiempo de reutilización de Disparo de puntería.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "352",
@@ -713,7 +782,8 @@
           "nameEs": "Glifo de Disparo Arcano",
           "effectEs": "Disparo Arcano devuelve un 20% de su coste de maná si el objetivo está afectado por uno de tus aguijones.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "355",
@@ -723,7 +793,8 @@
           "nameEs": "Glifo de Aspecto de la víbora",
           "effectEs": "Aumenta un 10% el maná obtenido mediante ataques mientras está activo Aspecto de la víbora.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "356",
@@ -733,7 +804,8 @@
           "nameEs": "Glifo de Cólera de las bestias",
           "effectEs": "Reduce 20 s el tiempo de reutilización de Cólera de las bestias.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "677",
@@ -743,7 +815,8 @@
           "nameEs": "Glifo de Disparo de quimera",
           "effectEs": "Reduce 1 s el tiempo de reutilización de Disparo de quimera.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "357",
@@ -753,7 +826,8 @@
           "nameEs": "Glifo de Disuasión",
           "effectEs": "Reduce 10 s el tiempo de reutilización de Disuasión.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "358",
@@ -763,7 +837,8 @@
           "nameEs": "Glifo de Separación",
           "effectEs": "Reduce 5 s el tiempo de reutilización de Separación.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "691",
@@ -773,7 +848,8 @@
           "nameEs": "Glifo de Disparo explosivo",
           "effectEs": "Aumenta un 4% la probabilidad de golpe crítico de Disparo explosivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "693",
@@ -783,7 +859,8 @@
           "nameEs": "Glifo de Trampa explosiva",
           "effectEs": "El daño periódico de Trampa explosiva ahora puede asestar golpes críticos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "359",
@@ -793,7 +870,8 @@
           "nameEs": "Glifo de Trampa congelante",
           "effectEs": "Cuando se rompe tu Trampa congelante, la velocidad de movimiento de la víctima se reduce un 30% durante 4 s.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "360",
@@ -803,7 +881,8 @@
           "nameEs": "Glifo de Trampa de escarcha",
           "effectEs": "Aumenta 2 m el radio del efecto de Trampa de escarcha.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "361",
@@ -813,7 +892,8 @@
           "nameEs": "Glifo de Marca del cazador",
           "effectEs": "Aumenta un 20% el bonus de poder de ataque de Marca del cazador.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "362",
@@ -823,7 +903,8 @@
           "nameEs": "Glifo de Trampa de inmolación",
           "effectEs": "Reduce 6 s la duración del efecto de Trampa de inmolación, pero aumenta un 100% el daño mientras está activa.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "692",
@@ -833,7 +914,8 @@
           "nameEs": "Glifo de Disparo mortal",
           "effectEs": "Reduce 6 s el tiempo de reutilización de Disparo mortal.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "354",
@@ -843,7 +925,8 @@
           "nameEs": "Glifo de Aliviar",
           "effectEs": "Aumenta un 40% la sanación de tu facultad Aliviar mascota.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "364",
@@ -853,7 +936,8 @@
           "nameEs": "Glifo de Multidisparo",
           "effectEs": "Reduce 1 s el tiempo de reutilización de Multidisparo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "365",
@@ -863,7 +947,8 @@
           "nameEs": "Glifo de Fuego rápido",
           "effectEs": "Aumenta un 8% adicional la celeridad otorgada por Fuego rápido.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "695",
@@ -873,7 +958,8 @@
           "nameEs": "Glifo de Golpe de raptor",
           "effectEs": "Reduce un 20% el daño que recibes durante 3 s después de usar Golpe de raptor.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "694",
@@ -883,7 +969,8 @@
           "nameEs": "Glifo de Disparo de conmoción",
           "effectEs": "Aumenta 3 m el alcance de Disparo de conmoción.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "366",
@@ -893,7 +980,8 @@
           "nameEs": "Glifo de Picadura de serpiente",
           "effectEs": "Aumenta 6 s la duración de Picadura de serpiente.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "367",
@@ -903,7 +991,8 @@
           "nameEs": "Glifo de Trampa con culebras",
           "effectEs": "Las serpientes de tu Trampa de serpiente reciben un 90% menos de daño de los hechizos de área.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "368",
@@ -913,7 +1002,8 @@
           "nameEs": "Glifo de Disparo firme",
           "effectEs": "Aumenta un 10% el daño de Disparo firme cuando el objetivo está afectado por Picadura de serpiente.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "353",
@@ -923,7 +1013,8 @@
           "nameEs": "Glifo de la bestia",
           "effectEs": "Aumenta un 2% adicional el bonus de poder de ataque de Aspecto de la bestia para ti y tu mascota.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "363",
@@ -933,7 +1024,8 @@
           "nameEs": "Glifo del halcón",
           "effectEs": "Aumenta un 6% adicional el bonus de celeridad del efecto de Aspecto del halcón mejorado.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "369",
@@ -943,7 +1035,8 @@
           "nameEs": "Glifo de Aura de disparo certero",
           "effectEs": "Mientras Aura de disparo certero está activa, aumenta un 10% la probabilidad de golpe crítico de Disparo de puntería.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "370",
@@ -953,7 +1046,8 @@
           "nameEs": "Glifo de Salva",
           "effectEs": "Reduce un 20% el coste de maná de Salva.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "371",
@@ -963,7 +1057,8 @@
           "nameEs": "Glifo de Picadura de dracoleón",
           "effectEs": "Reduce 6 s el tiempo de reutilización de Picadura de dracoleón.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         }
       ],
       "minor": [
@@ -975,7 +1070,8 @@
           "nameEs": "Glifo de Fingir muerte",
           "effectEs": "Reduce 5 s el tiempo de reutilización de Fingir muerte.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "440",
@@ -985,7 +1081,8 @@
           "nameEs": "Glifo de Aliviar mascota",
           "effectEs": "Tu facultad Aliviar mascota aumenta ligeramente la felicidad de tu mascota.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "444",
@@ -995,7 +1092,8 @@
           "nameEs": "Glifo de Fuerza poseída",
           "effectEs": "Aumenta un 50% el daño que inflige tu mascota al usar Ojos de la bestia.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "439",
@@ -1005,7 +1103,8 @@
           "nameEs": "Glifo de Revivir mascota",
           "effectEs": "Reduce un 100% el retroceso sufrido por ataques dañinos mientras lanzas Revivir mascota.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "442",
@@ -1015,7 +1114,8 @@
           "nameEs": "Glifo de Ahuyentar bestia",
           "effectEs": "Reduce un 75% el retroceso sufrido por ataques dañinos mientras lanzas Ahuyentar bestia.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "443",
@@ -1025,7 +1125,8 @@
           "nameEs": "Glifo de la manada",
           "effectEs": "Aumenta 15 m el alcance de tu facultad Aspecto de la manada.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         }
       ]
     },
@@ -1039,7 +1140,8 @@
           "nameEs": "Glifo de Subidón de adrenalina",
           "effectEs": "Aumenta 5 s la duración de Subidón de adrenalina.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "392",
@@ -1049,7 +1151,8 @@
           "nameEs": "Glifo de Emboscada",
           "effectEs": "Aumenta 5 m el alcance de Emboscada.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "393",
@@ -1059,7 +1162,8 @@
           "nameEs": "Glifo de Puñalada",
           "effectEs": "Puñalada aumenta 2 s la duración de tu efecto de Ruptura sobre el objetivo, hasta un máximo de 6 s adicionales.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "394",
@@ -1069,7 +1173,8 @@
           "nameEs": "Glifo de Aluvión de acero",
           "effectEs": "Reduce un 100% el coste de energía de Aluvión de acero.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "734",
@@ -1079,7 +1184,8 @@
           "nameEs": "Glifo de Capa de las sombras",
           "effectEs": "Mientras Capa de las sombras está activa, recibes un 40% menos de daño físico.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "395",
@@ -1089,7 +1195,8 @@
           "nameEs": "Glifo de Veneno entorpecedor",
           "effectEs": "Aumenta un 20% adicional la probabilidad de aplicar Veneno entorpecedor al objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "396",
@@ -1099,7 +1206,8 @@
           "nameEs": "Glifo de Lanzamiento mortal",
           "effectEs": "Aumenta un 20% el efecto de ralentización de Lanzamiento mortal.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "397",
@@ -1109,7 +1217,8 @@
           "nameEs": "Glifo de Evasión",
           "effectEs": "Aumenta 5 s la duración de Evasión.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "398",
@@ -1119,7 +1228,8 @@
           "nameEs": "Glifo de Eviscerar",
           "effectEs": "Aumenta un 10% la probabilidad de golpe crítico de Eviscerar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "399",
@@ -1129,7 +1239,8 @@
           "nameEs": "Glifo de Exponer armadura",
           "effectEs": "Aumenta 12 s la duración de Exponer armadura.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "731",
@@ -1139,7 +1250,8 @@
           "nameEs": "Glifo de Abanico de cuchillos",
           "effectEs": "Aumenta un 20% el daño de Abanico de cuchillos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "400",
@@ -1149,7 +1261,8 @@
           "nameEs": "Glifo de Amago",
           "effectEs": "Reduce en 20 puntos el coste de energía de Amago.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "401",
@@ -1159,7 +1272,8 @@
           "nameEs": "Glifo de Garrote",
           "effectEs": "Reduce 3 s la duración de Garrote y aumenta un 20% el daño total que inflige.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "402",
@@ -1169,7 +1283,8 @@
           "nameEs": "Glifo de Golpe fantasmal",
           "effectEs": "Aumenta un 40% el daño de Golpe fantasmal y 4 s la duración de su efecto, pero aumenta 10 s su tiempo de reutilización.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "403",
@@ -1179,7 +1294,8 @@
           "nameEs": "Glifo de Golpe bajo",
           "effectEs": "Reduce en 15 puntos el coste de energía de Golpe bajo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "404",
@@ -1189,7 +1305,8 @@
           "nameEs": "Glifo de Hemorragia",
           "effectEs": "Aumenta un 40% el bonus de daño contra objetivos afectados por Hemorragia.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "714",
@@ -1199,7 +1316,8 @@
           "nameEs": "Glifo de Hambre de sangre",
           "effectEs": "Aumenta un 3% el bonus de daño de Hambre de sangre.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "715",
@@ -1209,7 +1327,8 @@
           "nameEs": "Glifo de Matanza múltiple",
           "effectEs": "Reduce 45 s el tiempo de reutilización de Matanza múltiple.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "733",
@@ -1219,7 +1338,8 @@
           "nameEs": "Glifo de Mutilar",
           "effectEs": "Reduce en 5 puntos el coste de energía de Mutilar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "405",
@@ -1229,7 +1349,8 @@
           "nameEs": "Glifo de Preparación",
           "effectEs": "Preparación también reinicia al instante el tiempo de reutilización de Aluvión de acero, Desarmar y Patada.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "406",
@@ -1239,7 +1360,8 @@
           "nameEs": "Glifo de Ruptura",
           "effectEs": "Aumenta 4 s la duración de Ruptura.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "407",
@@ -1249,7 +1371,8 @@
           "nameEs": "Glifo de Porrazo",
           "effectEs": "Aumenta 20 s la duración de Porrazo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "716",
@@ -1259,7 +1382,8 @@
           "nameEs": "Glifo de Danza de las sombras",
           "effectEs": "Aumenta 2 s la duración de Danza de las sombras.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "409",
@@ -1269,7 +1393,8 @@
           "nameEs": "Glifo de Golpe siniestro",
           "effectEs": "Los golpes críticos de Golpe siniestro tienen un 50% de probabilidad de añadir un punto de combo adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "410",
@@ -1279,7 +1404,8 @@
           "nameEs": "Glifo de Hacer picadillo",
           "effectEs": "Aumenta 3 s la duración de Hacer picadillo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "411",
@@ -1289,7 +1415,8 @@
           "nameEs": "Glifo de Sprint",
           "effectEs": "Aumenta un 30% adicional la velocidad de movimiento de Sprint.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "732",
@@ -1299,7 +1426,8 @@
           "nameEs": "Glifo de Secretos del oficio",
           "effectEs": "El daño adicional y la transferencia de amenaza de Secretos del oficio duran 4 s más.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "408",
@@ -1309,7 +1437,8 @@
           "nameEs": "Glifo de Vigor",
           "effectEs": "Vigor otorga 10 puntos adicionales de energía máxima.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         }
       ],
       "minor": [
@@ -1321,7 +1450,8 @@
           "nameEs": "Glifo de Velocidad borrosa",
           "effectEs": "Te permite caminar sobre el agua mientras Sprint está activo.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "464",
@@ -1331,7 +1461,8 @@
           "nameEs": "Glifo de Distracción",
           "effectEs": "Aumenta 5 m el alcance de Distracción.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "465",
@@ -1341,7 +1472,8 @@
           "nameEs": "Glifo de Ganzúa",
           "effectEs": "Reduce un 100% el tiempo de lanzamiento de Abrir cerraduras.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "466",
@@ -1351,7 +1483,8 @@
           "nameEs": "Glifo de Carterista",
           "effectEs": "Aumenta 5 m el alcance de Robar.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "467",
@@ -1361,7 +1494,8 @@
           "nameEs": "Glifo de Caída segura",
           "effectEs": "Aumenta la distancia desde la que puedes caer sin recibir daño gracias a Caída segura.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "469",
@@ -1371,7 +1505,8 @@
           "nameEs": "Glifo de Desvanecerse",
           "effectEs": "Aumenta un 30% tu velocidad de movimiento mientras el efecto de Desvanecerse está activo.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         }
       ]
     },
@@ -1385,7 +1520,8 @@
           "nameEs": "Glifo de Círculo de sanación",
           "effectEs": "Círculo de sanación sana a 1 objetivo adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "252",
@@ -1395,7 +1531,8 @@
           "nameEs": "Glifo de Disipar magia",
           "effectEs": "Disipar magia también sana al objetivo un 3% de su salud máxima.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "708",
@@ -1405,7 +1542,8 @@
           "nameEs": "Glifo de Dispersión",
           "effectEs": "Reduce 45 s el tiempo de reutilización de Dispersión.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "253",
@@ -1415,7 +1553,8 @@
           "nameEs": "Glifo de Desvanecerse",
           "effectEs": "Reduce 9 s el tiempo de reutilización de Desvanecerse.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "254",
@@ -1425,7 +1564,8 @@
           "nameEs": "Glifo de Resguardo de miedo",
           "effectEs": "Reduce 60 s el tiempo de reutilización y la duración de Resguardo contra el miedo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "255",
@@ -1435,7 +1575,8 @@
           "nameEs": "Glifo de Sanación relámpago",
           "effectEs": "Reduce un 10% el coste de maná de Sanación relámpago.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "709",
@@ -1445,7 +1586,8 @@
           "nameEs": "Glifo de Espíritu guardián",
           "effectEs": "Si Espíritu guardián termina sin activarse, su tiempo de reutilización se reinicia a 1 min.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "256",
@@ -1455,7 +1597,8 @@
           "nameEs": "Glifo de Nova Sagrada",
           "effectEs": "Aumenta un 20% adicional el daño y la sanación de Nova Sagrada.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "712",
@@ -1465,7 +1608,8 @@
           "nameEs": "Glifo de Himno de esperanza",
           "effectEs": "Aumenta 2 s la duración de Himno de esperanza.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "257",
@@ -1475,7 +1619,8 @@
           "nameEs": "Glifo de Fuego interno",
           "effectEs": "Aumenta un 50% la armadura otorgada por Fuego interno.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "258",
@@ -1485,7 +1630,8 @@
           "nameEs": "Glifo de Pozo de Luz",
           "effectEs": "Aumenta un 20% la cantidad de sanación de Pozo de luz.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "259",
@@ -1495,7 +1641,8 @@
           "nameEs": "Glifo de Disipación en masa",
           "effectEs": "Reduce un 35% el coste de maná de Disipación en masa.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "260",
@@ -1505,7 +1652,8 @@
           "nameEs": "Glifo de Control mental",
           "effectEs": "Reduce un 17% adicional la probabilidad de que los objetivos resistan o rompan tu Control mental.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "269",
@@ -1515,7 +1663,8 @@
           "nameEs": "Glifo de Tortura mental",
           "effectEs": "Aumenta un 10% el daño de Tortura mental cuando el objetivo está afectado por Palabra de las Sombras: dolor.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "711",
@@ -1525,7 +1674,8 @@
           "nameEs": "Glifo de Abrasamiento mental",
           "effectEs": "Aumenta 5 m el radio de efecto de Abrasamiento mental.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "713",
@@ -1535,7 +1685,8 @@
           "nameEs": "Glifo de Supresión de dolor",
           "effectEs": "Permite lanzar Supresión de dolor mientras estás aturdido.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "710",
@@ -1545,7 +1696,8 @@
           "nameEs": "Glifo de Penitencia",
           "effectEs": "Reduce 2 s el tiempo de reutilización de Penitencia.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "263",
@@ -1555,7 +1707,8 @@
           "nameEs": "Glifo de Palabra de poder: escudo",
           "effectEs": "Palabra de poder: escudo también sana al objetivo un 20% de la cantidad absorbida.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "264",
@@ -1565,7 +1718,8 @@
           "nameEs": "Glifo de Rezo de sanación",
           "effectEs": "Rezo de sanación también sana un 20% adicional de su sanación inicial durante 6 s.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "265",
@@ -1575,7 +1729,8 @@
           "nameEs": "Glifo de Alarido psíquico",
           "effectEs": "Aumenta 2 s la duración de Alarido psíquico y 8 s su tiempo de reutilización.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "266",
@@ -1585,7 +1740,8 @@
           "nameEs": "Glifo de Renovar",
           "effectEs": "Reduce 3 s la duración de Renovar, pero aumenta un 25% la sanación de cada pulso.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "267",
@@ -1595,7 +1751,8 @@
           "nameEs": "Glifo de Encadenar no-muerto",
           "effectEs": "Reduce 1 s el tiempo de lanzamiento de Encadenar no-muerto.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "262",
@@ -1605,7 +1762,8 @@
           "nameEs": "Glifo de sombra",
           "effectEs": "Mientras estás en Forma de las Sombras, los golpes críticos de hechizos no periódicos aumentan tu poder con hechizos un 30% de tu Espíritu durante 10 s.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "268",
@@ -1615,7 +1773,8 @@
           "nameEs": "Glifo de Palabra de las Sombras: muerte",
           "effectEs": "Los objetivos por debajo del 35% de salud reciben un 10% más de daño de Palabra de las Sombras: muerte.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "261",
@@ -1625,7 +1784,8 @@
           "nameEs": "Glifo de Palabra de las Sombras: dolor",
           "effectEs": "Los pulsos de daño periódico de Palabra de las Sombras: dolor restauran un 1% de tu maná base.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "270",
@@ -1635,7 +1795,8 @@
           "nameEs": "Glifo de Punición",
           "effectEs": "Punición inflige un 20% de daño adicional contra objetivos afectados por Fuego sagrado.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "271",
@@ -1645,7 +1806,8 @@
           "nameEs": "Glifo de Espíritu redentor",
           "effectEs": "Aumenta 6 s la duración de Espíritu redentor.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         }
       ],
       "minor": [
@@ -1657,7 +1819,8 @@
           "nameEs": "Glifo de lo desvaído",
           "effectEs": "Reduce un 30% el coste de maná de Desvanecerse.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "460",
@@ -1667,7 +1830,8 @@
           "nameEs": "Glifo de Entereza",
           "effectEs": "Reduce un 50% el coste de maná de Palabra de poder: entereza y Rezo de entereza.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "459",
@@ -1677,7 +1841,8 @@
           "nameEs": "Glifo de Levitar",
           "effectEs": "Tu hechizo Levitación ya no requiere un componente.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "461",
@@ -1687,7 +1852,8 @@
           "nameEs": "Glifo de Encadenar no-muerto",
           "effectEs": "Aumenta 5 m el alcance de Encadenar no-muerto.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "462",
@@ -1697,7 +1863,8 @@
           "nameEs": "Glifo de Protección contra las Sombras",
           "effectEs": "Aumenta 10 min la duración de Protección contra las Sombras y Rezo de protección contra las Sombras.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "463",
@@ -1707,7 +1874,8 @@
           "nameEs": "Glifo de maligno de las Sombras",
           "effectEs": "Recibes un 5% de tu maná máximo si tu Maligno de las Sombras muere por daño.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         }
       ]
     },
@@ -1721,7 +1889,8 @@
           "nameEs": "Glifo de Caparazón antimagia",
           "effectEs": "Aumenta 2 s la duración de Caparazón antimagia.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "557",
@@ -1731,7 +1900,8 @@
           "nameEs": "Glifo de Golpe sangriento",
           "effectEs": "Golpe sangriento inflige un 20% de daño adicional a objetivos ralentizados.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "515",
@@ -1741,7 +1911,8 @@
           "nameEs": "Glifo de Escudo óseo",
           "effectEs": "Añade 1 carga adicional a Escudo óseo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "516",
@@ -1751,7 +1922,8 @@
           "nameEs": "Glifo de Cadenas de hielo",
           "effectEs": "Cadenas de hielo también inflige entre 144 y 156 p. de daño de Escarcha, aumentado por tu poder de ataque.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "768",
@@ -1761,7 +1933,8 @@
           "nameEs": "Glifo de Arma de runa danzante",
           "effectEs": "Aumenta 5 s la duración de Arma de runa danzante.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "511",
@@ -1771,7 +1944,8 @@
           "nameEs": "Glifo de Orden oscura",
           "effectEs": "Aumenta un 8% la probabilidad de que Orden oscura tenga éxito.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "771",
@@ -1781,7 +1955,8 @@
           "nameEs": "Glifo de Muerte oscura",
           "effectEs": "Aumenta un 15% el daño o la sanación de Espiral de la muerte.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "520",
@@ -1791,7 +1966,8 @@
           "nameEs": "Glifo de Muerte y descomposición",
           "effectEs": "Aumenta un 20% el daño de Muerte y descomposición.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "519",
@@ -1801,7 +1977,8 @@
           "nameEs": "Glifo de Atracción letal",
           "effectEs": "Cuando asestas un golpe de gracia que otorga honor o experiencia, se reinicia el tiempo de reutilización de Atracción letal.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "558",
@@ -1811,7 +1988,8 @@
           "nameEs": "Glifo de Golpe de la muerte",
           "effectEs": "Aumenta un 1% el daño de Golpe de la muerte por cada punto de poder rúnico que tengas, hasta un máximo del 25%. Este efecto no consume poder rúnico.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "772",
@@ -1821,7 +1999,8 @@
           "nameEs": "Glifo de Enfermedad",
           "effectEs": "Pestilencia renueva la duración de las enfermedades y sus efectos secundarios sobre tu objetivo principal hasta su duración máxima.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "521",
@@ -1831,7 +2010,8 @@
           "nameEs": "Glifo de Golpe de Escarcha",
           "effectEs": "Reduce en 8 puntos el coste de poder rúnico de Golpe de Escarcha.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "513",
@@ -1841,7 +2021,8 @@
           "nameEs": "Glifo de Golpe en el corazón",
           "effectEs": "Golpe en el corazón también reduce un 50% la velocidad de movimiento del objetivo durante 10 s.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "773",
@@ -1851,7 +2032,8 @@
           "nameEs": "Glifo de Explosión aullante",
           "effectEs": "Explosión aullante ahora infecta a tus objetivos con Fiebre de Escarcha.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "769",
@@ -1861,7 +2043,8 @@
           "nameEs": "Glifo de Frío hambriento",
           "effectEs": "Reduce en 40 puntos el coste de poder rúnico de Frío hambriento.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "523",
@@ -1871,7 +2054,8 @@
           "nameEs": "Glifo de Entereza ligada al hielo",
           "effectEs": "Entereza ligada al hielo siempre otorga al menos un 40% de reducción de daño, independientemente de tu habilidad de defensa.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "524",
@@ -1881,7 +2065,8 @@
           "nameEs": "Glifo de Toque helado",
           "effectEs": "Tu enfermedad Fiebre de Escarcha inflige un 20% más de daño.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "525",
@@ -1891,7 +2076,8 @@
           "nameEs": "Glifo de Asolar",
           "effectEs": "Aumenta un 25% el daño de tu facultad Asolar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "526",
@@ -1901,7 +2087,8 @@
           "nameEs": "Glifo de Golpe de peste",
           "effectEs": "Golpe de peste inflige un 20% de daño adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "528",
@@ -1911,7 +2098,8 @@
           "nameEs": "Glifo de Golpe con runa",
           "effectEs": "Aumenta un 10% la probabilidad de golpe crítico de Golpe con runa.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "556",
@@ -1921,7 +2109,8 @@
           "nameEs": "Glifo de Transfusión de sangre",
           "effectEs": "Transfusión de sangre te sana un 1% adicional de tu salud máxima y también sana a tu grupo un 10% de su salud máxima.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "529",
@@ -1931,7 +2120,8 @@
           "nameEs": "Glifo de Golpe de la Plaga",
           "effectEs": "Golpe de la Plaga aumenta 3 s la duración de tus enfermedades sobre el objetivo, hasta un máximo de 9 s adicionales.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "530",
@@ -1941,7 +2131,8 @@
           "nameEs": "Glifo de Estrangular",
           "effectEs": "Reduce 20 s el tiempo de reutilización de Estrangular.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "527",
@@ -1951,7 +2142,8 @@
           "nameEs": "Glifo del necrófago",
           "effectEs": "Tu necrófago recibe un 40% adicional de tu Fuerza y un 40% adicional de tu Aguante.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "531",
@@ -1961,7 +2153,8 @@
           "nameEs": "Glifo de Armadura inquebrantable",
           "effectEs": "Aumenta al 30% la armadura total otorgada por Armadura inquebrantable.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "770",
@@ -1971,7 +2164,8 @@
           "nameEs": "Glifo de Añublo profano",
           "effectEs": "Aumenta un 40% el daño infligido por Añublo profano.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "532",
@@ -1981,7 +2175,8 @@
           "nameEs": "Glifo de Sangre vampírica",
           "effectEs": "Aumenta 5 s la duración de Sangre vampírica.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         }
       ],
       "minor": [
@@ -1993,7 +2188,8 @@
           "nameEs": "Glifo de Transfusión de sangre",
           "effectEs": "Transfusión de sangre ya no te inflige daño.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "554",
@@ -2003,7 +2199,8 @@
           "nameEs": "Glifo de Explosión de cadáver",
           "effectEs": "Aumenta 5 m el radio de efecto de Explosión de cadáver.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "518",
@@ -2013,7 +2210,8 @@
           "nameEs": "Glifo del abrazo de la muerte",
           "effectEs": "Espiral de la muerte devuelve 20 puntos de poder rúnico cuando se usa para sanar.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "522",
@@ -2023,7 +2221,8 @@
           "nameEs": "Glifo de Cuerno de invierno",
           "effectEs": "Aumenta 1 min la duración de Cuerno de invierno.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "553",
@@ -2033,7 +2232,8 @@
           "nameEs": "Glifo de Pestilencia",
           "effectEs": "Aumenta 5 m el radio de efecto de Pestilencia.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "571",
@@ -2043,7 +2243,8 @@
           "nameEs": "Glifo de Levantar a muerto",
           "effectEs": "Tu hechizo Levantar a muerto ya no requiere un componente.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         }
       ]
     },
@@ -2057,7 +2258,8 @@
           "nameEs": "Glifo de Sanación en cadena",
           "effectEs": "Sanación en cadena sana a 1 objetivo adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "213",
@@ -2067,7 +2269,8 @@
           "nameEs": "Glifo de Cadena de relámpagos",
           "effectEs": "Cadena de relámpagos golpea a 1 objetivo adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "751",
@@ -2077,7 +2280,8 @@
           "nameEs": "Glifo de Escudo de tierra",
           "effectEs": "Aumenta un 20% la cantidad sanada por Escudo de tierra.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "216",
@@ -2087,7 +2291,8 @@
           "nameEs": "Glifo de Arma de vida terrestre",
           "effectEs": "Aumenta un 5% la probabilidad de que se active tu arma de vida terrestre.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "230",
@@ -2097,7 +2302,8 @@
           "nameEs": "Glifo de Maestría elemental",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Maestría elemental.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "736",
@@ -2107,7 +2313,8 @@
           "nameEs": "Glifo de Espíritu feral",
           "effectEs": "Tus lobos espirituales obtienen un 30% adicional de tu poder de ataque.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "217",
@@ -2117,7 +2324,8 @@
           "nameEs": "Glifo de Tótem Elemental de Fuego",
           "effectEs": "Reduce 5 min el tiempo de reutilización de Tótem Elemental de Fuego.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "218",
@@ -2127,7 +2335,8 @@
           "nameEs": "Glifo de Nova de Fuego",
           "effectEs": "Reduce 3 s el tiempo de reutilización de Nova de Fuego.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "219",
@@ -2137,7 +2346,8 @@
           "nameEs": "Glifo de Choque de llamas",
           "effectEs": "Aumenta un 60% el bonus de daño de golpe crítico del daño de Choque de llamas.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "220",
@@ -2147,7 +2357,8 @@
           "nameEs": "Glifo de Arma Lengua de Fuego",
           "effectEs": "Aumenta un 2% tu probabilidad de golpe crítico con hechizos por cada arma que tenga activo Arma Lengua de Fuego.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "221",
@@ -2157,7 +2368,8 @@
           "nameEs": "Glifo de Choque de Escarcha",
           "effectEs": "Aumenta 2 s la duración de Choque de Escarcha.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "222",
@@ -2167,7 +2379,8 @@
           "nameEs": "Glifo de Tótem Corriente de sanación",
           "effectEs": "Tótem Corriente de sanación sana un 20% adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "223",
@@ -2177,7 +2390,8 @@
           "nameEs": "Glifo de Ola de sanación",
           "effectEs": "Ola de sanación también te sana un 20% de su efecto cuando sanas a otra persona.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "753",
@@ -2187,7 +2401,8 @@
           "nameEs": "Glifo de Maleficio",
           "effectEs": "Aumenta un 20% el daño que puede recibir el objetivo de Maleficio antes de que se elimine el efecto.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "214",
@@ -2197,7 +2412,8 @@
           "nameEs": "Glifo de Estallido de lava",
           "effectEs": "Estallido de lava obtiene un 10% adicional de tu poder con hechizos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "229",
@@ -2207,7 +2423,8 @@
           "nameEs": "Glifo de Latigazo de lava",
           "effectEs": "El daño de Latigazo de lava aumenta un 10% adicional si tu arma está encantada con Lengua de Fuego.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "224",
@@ -2217,7 +2434,8 @@
           "nameEs": "Glifo de Ola de sanación inferior",
           "effectEs": "Ola de sanación inferior sana un 20% más si el objetivo también está afectado por Escudo de tierra.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "226",
@@ -2227,7 +2445,8 @@
           "nameEs": "Glifo de Descarga de relámpagos",
           "effectEs": "Aumenta un 4% el daño de Descarga de relámpagos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "225",
@@ -2237,7 +2456,8 @@
           "nameEs": "Glifo de Escudo de relámpagos",
           "effectEs": "Aumenta un 20% el daño de Escudo de relámpagos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "227",
@@ -2247,7 +2467,8 @@
           "nameEs": "Glifo de Marea de maná",
           "effectEs": "Tótem Marea de maná otorga un 1% adicional del maná máximo de cada objetivo cada vez que pulsa.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "737",
@@ -2257,7 +2478,8 @@
           "nameEs": "Glifo de Mareas vivas",
           "effectEs": "Aumenta 6 s la duración de Mareas vivas.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "215",
@@ -2267,7 +2489,8 @@
           "nameEs": "Glifo de Choques",
           "effectEs": "Reduce 0,5 s el tiempo de reutilización global al lanzar tus hechizos de choque.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "754",
@@ -2277,7 +2500,8 @@
           "nameEs": "Glifo de Tótem Garra de piedra",
           "effectEs": "Tótem Garra de piedra también te coloca un escudo de absorción de daño equivalente a 4 veces la fuerza del escudo que aplica a tus tótems.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "228",
@@ -2287,7 +2511,8 @@
           "nameEs": "Glifo de Golpe de tormenta",
           "effectEs": "Aumenta un 8% adicional el bonus de daño de Naturaleza de Golpe de tormenta.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "735",
@@ -2297,7 +2522,8 @@
           "nameEs": "Glifo de Trueno",
           "effectEs": "Reduce 10 s el tiempo de reutilización de Tormenta de truenos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "752",
@@ -2307,7 +2533,8 @@
           "nameEs": "Glifo de Tótem de cólera",
           "effectEs": "Al lanzar Tótem de cólera, obtienes un 30% del bonus de poder con hechizos del tótem durante 5 min.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "211",
@@ -2317,7 +2544,8 @@
           "nameEs": "Glifo de Maestría en agua",
           "effectEs": "Aumenta un 30% la regeneración pasiva de maná de Escudo de agua.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "231",
@@ -2327,7 +2555,8 @@
           "nameEs": "Glifo de Arma Viento furioso",
           "effectEs": "Aumenta un 2% la probabilidad de que Arma Viento furioso se active con cada golpe.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         }
       ],
       "minor": [
@@ -2339,7 +2568,8 @@
           "nameEs": "Glifo de Retorno astral",
           "effectEs": "Reduce 7,5 min el tiempo de reutilización de Retorno astral.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "552",
@@ -2349,7 +2579,8 @@
           "nameEs": "Glifo de Lobo fantasmal",
           "effectEs": "Tu forma de Lobo fantasmal regenera un 1% adicional de tu salud máxima cada 5 s.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "473",
@@ -2359,7 +2590,8 @@
           "nameEs": "Glifo de Vida renovada",
           "effectEs": "Tu hechizo Reencarnación ya no requiere un componente.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "612",
@@ -2369,7 +2601,8 @@
           "nameEs": "Glifo de Tormenta de truenos",
           "effectEs": "Aumenta un 2% el maná que recibes de Tormenta de truenos, pero ya no repele a los enemigos.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "474",
@@ -2379,7 +2612,8 @@
           "nameEs": "Glifo de Respiración acuática",
           "effectEs": "Tu hechizo Respiración acuática ya no requiere un componente.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "475",
@@ -2389,7 +2623,8 @@
           "nameEs": "Glifo de Escudo de agua",
           "effectEs": "Aumenta en 1 el número de cargas de Escudo de agua.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "476",
@@ -2399,7 +2634,8 @@
           "nameEs": "Glifo de Caminar sobre el agua",
           "effectEs": "Tu hechizo Caminar sobre el agua ya no requiere un componente.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         }
       ]
     },
@@ -2413,7 +2649,8 @@
           "nameEs": "Glifo de Tromba Arcana",
           "effectEs": "Reduce un 20% el coste de maná de Tromba Arcana.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "651",
@@ -2423,7 +2660,8 @@
           "nameEs": "Glifo de Explosión Arcana",
           "effectEs": "Aumenta un 3% el daño adicional de tu beneficio de Explosión Arcana.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "311",
@@ -2433,7 +2671,8 @@
           "nameEs": "Glifo de Deflagración Arcana",
           "effectEs": "Reduce un 10% el coste de maná de Explosión Arcana.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "312",
@@ -2443,7 +2682,8 @@
           "nameEs": "Glifo de Misiles Arcanos",
           "effectEs": "Aumenta un 25% el bonus de daño de golpe crítico de Misiles Arcanos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "313",
@@ -2453,7 +2693,8 @@
           "nameEs": "Glifo de Poder Arcano",
           "effectEs": "Aumenta 3 s la duración de Poder Arcano.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "314",
@@ -2463,7 +2704,8 @@
           "nameEs": "Glifo de Traslación",
           "effectEs": "Aumenta 5 m la distancia recorrida con el hechizo Traslación.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "696",
@@ -2473,7 +2715,8 @@
           "nameEs": "Glifo de Congelación profunda",
           "effectEs": "Aumenta 10 m el alcance de Congelación profunda.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "871",
@@ -2483,7 +2726,8 @@
           "nameEs": "Glifo de Agua eterna",
           "effectEs": "Invocar elemental de agua ahora dura indefinidamente, pero tu elemental de agua ya no puede lanzar Congelar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "315",
@@ -2493,7 +2737,8 @@
           "nameEs": "Glifo de Evocación",
           "effectEs": "Tu facultad Evocación también te restaura un 60% de salud durante su duración.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "317",
@@ -2503,7 +2748,8 @@
           "nameEs": "Glifo de Explosión de Fuego",
           "effectEs": "Aumenta un 50% la probabilidad de golpe crítico de Explosión de Fuego cuando el objetivo está aturdido o incapacitado.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "316",
@@ -2513,7 +2759,8 @@
           "nameEs": "Glifo de Bola de Fuego",
           "effectEs": "Reduce 0,15 s el tiempo de lanzamiento de Bola de Fuego, pero elimina su efecto de daño periódico.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "318",
@@ -2523,7 +2770,8 @@
           "nameEs": "Glifo de Nova de Escarcha",
           "effectEs": "Los objetivos de tu Nova de Escarcha pueden recibir un 20% más de daño antes de que el efecto se rompa automáticamente.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "319",
@@ -2533,7 +2781,8 @@
           "nameEs": "Glifo de Descarga de Escarcha",
           "effectEs": "Aumenta un 5% el daño de Descarga de Escarcha, pero elimina su efecto de ralentización.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "591",
@@ -2543,7 +2792,8 @@
           "nameEs": "Glifo de Pirofrío",
           "effectEs": "Aumenta un 2% el daño inicial de Fogonazo de Escarcha y un 2% su probabilidad de golpe crítico.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "320",
@@ -2553,7 +2803,8 @@
           "nameEs": "Glifo de Armadura de hielo",
           "effectEs": "Tus hechizos Armadura de hielo y Armadura de escarcha otorgan un 50% adicional de armadura y resistencia.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "700",
@@ -2563,7 +2814,8 @@
           "nameEs": "Glifo de Barrera de hielo",
           "effectEs": "Aumenta un 30% la cantidad de daño absorbido por Barrera de hielo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "321",
@@ -2573,7 +2825,8 @@
           "nameEs": "Glifo de Bloque de hielo",
           "effectEs": "El tiempo de reutilización de Nova de Escarcha se reinicia cada vez que usas Bloque de hielo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "322",
@@ -2583,7 +2836,8 @@
           "nameEs": "Glifo de Lanza de hielo",
           "effectEs": "Lanza de hielo inflige cuatro veces más daño a objetivos congelados de nivel superior al tuyo, en lugar del triple habitual.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "323",
@@ -2593,7 +2847,8 @@
           "nameEs": "Glifo de Venas heladas",
           "effectEs": "Venas heladas también elimina todos los efectos que ralentizan el movimiento o el lanzamiento de hechizos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "325",
@@ -2603,7 +2858,8 @@
           "nameEs": "Glifo de Invisibilidad",
           "effectEs": "Aumenta 10 s la duración del efecto de Invisibilidad.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "697",
@@ -2613,7 +2869,8 @@
           "nameEs": "Glifo de Bomba viva",
           "effectEs": "El daño periódico de Bomba viva ahora puede asestar golpes críticos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "326",
@@ -2623,7 +2880,8 @@
           "nameEs": "Glifo de Armadura de mago",
           "effectEs": "Armadura de mago otorga un 20% adicional de regeneración de maná mientras lanzas hechizos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "327",
@@ -2633,7 +2891,8 @@
           "nameEs": "Glifo de Gema de maná",
           "effectEs": "Aumenta un 40% el maná recibido al usar una gema de maná.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "699",
@@ -2643,7 +2902,8 @@
           "nameEs": "Glifo de Reflejo exacto",
           "effectEs": "Tu hechizo Imagen reflejada ahora crea una cuarta copia.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "328",
@@ -2653,7 +2913,8 @@
           "nameEs": "Glifo de Armadura de arrabio",
           "effectEs": "Armadura de arrabio otorga un 20% adicional de tu Espíritu como índice de golpe crítico.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "329",
@@ -2663,7 +2924,8 @@
           "nameEs": "Glifo de Polimorfia",
           "effectEs": "Polimorfia también elimina todos los efectos de daño periódico del objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "330",
@@ -2673,7 +2935,8 @@
           "nameEs": "Glifo de Eliminar maldición",
           "effectEs": "Quitar maldición también vuelve al objetivo inmune a todas las maldiciones durante 4 s.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "324",
@@ -2683,7 +2946,8 @@
           "nameEs": "Glifo de Agostar",
           "effectEs": "Aumenta un 20% el daño de Agostar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "331",
@@ -2693,7 +2957,8 @@
           "nameEs": "Glifo de Elemental de agua",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Invocar elemental de agua.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         }
       ],
       "minor": [
@@ -2705,7 +2970,8 @@
           "nameEs": "Glifo de Intelecto Arcano",
           "effectEs": "Reduce un 50% el coste de maná de Intelecto Arcano y Luminosidad Arcana.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "611",
@@ -2715,7 +2981,8 @@
           "nameEs": "Glifo de Ola explosiva",
           "effectEs": "Reduce un 15% el coste de maná de Ola explosiva, pero ya no repele a los enemigos.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "446",
@@ -2725,7 +2992,8 @@
           "nameEs": "Glifo de Resguardo contra el fuego",
           "effectEs": "Tienes un 5% adicional de probabilidad de reflejar hechizos de Fuego mientras Resguardo contra el fuego está activo.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "448",
@@ -2735,7 +3003,8 @@
           "nameEs": "Glifo de Armadura de Escarcha",
           "effectEs": "Aumenta 30 min la duración de Armadura de escarcha y Armadura de hielo.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "447",
@@ -2745,7 +3014,8 @@
           "nameEs": "Glifo de Resguardo contra la Escarcha",
           "effectEs": "Tienes un 5% adicional de probabilidad de reflejar hechizos de Escarcha mientras Resguardo contra la Escarcha está activo.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "451",
@@ -2755,7 +3025,8 @@
           "nameEs": "Glifo de Caída lenta",
           "effectEs": "Tu hechizo Caída lenta ya no requiere un componente.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "450",
@@ -2765,7 +3036,8 @@
           "nameEs": "Glifo del pingüino",
           "effectEs": "Tu hechizo Polimorfia: oveja transforma al objetivo en un pingüino.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         }
       ]
     },
@@ -2779,7 +3051,8 @@
           "nameEs": "Glifo de Descarga de caos",
           "effectEs": "Reduce 2 s el tiempo de reutilización de Descarga de caos.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "273",
@@ -2789,7 +3062,8 @@
           "nameEs": "Glifo de Conflagrar",
           "effectEs": "Conflagrar ya no consume Inmolar ni Llama de las Sombras del objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "274",
@@ -2799,7 +3073,8 @@
           "nameEs": "Glifo de Corrupción",
           "effectEs": "Corrupción tiene un 4% de probabilidad de hacerte entrar en Trance de las Sombras al dañar al enemigo. Este estado reduce un 100% el tiempo de lanzamiento de tu siguiente Descarga de las Sombras.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "275",
@@ -2809,7 +3084,8 @@
           "nameEs": "Glifo de Maldición de agonía",
           "effectEs": "Aumenta 4 s la duración de Maldición de agonía.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "276",
@@ -2819,7 +3095,8 @@
           "nameEs": "Glifo de Espiral de la muerte",
           "effectEs": "Aumenta 0,5 s la duración de Espiral de la muerte.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "758",
@@ -2829,7 +3106,8 @@
           "nameEs": "Glifo de Círculo demoníaco",
           "effectEs": "Reduce 4 s el tiempo de reutilización de Círculo demoníaco.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "277",
@@ -2839,7 +3117,8 @@
           "nameEs": "Glifo de Miedo",
           "effectEs": "Aumenta un 20% el daño que puede recibir el objetivo de Miedo antes de que se elimine el efecto.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "278",
@@ -2849,7 +3128,8 @@
           "nameEs": "Glifo de Guardia vil",
           "effectEs": "Aumenta un 20% el poder de ataque total del guardia vil.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "279",
@@ -2859,7 +3139,8 @@
           "nameEs": "Glifo de manáfago",
           "effectEs": "Cuando tu manáfago usa Devorar magia, también recibes una sanación equivalente a esa cantidad.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "755",
@@ -2869,7 +3150,8 @@
           "nameEs": "Glifo de Poseer",
           "effectEs": "Aumenta un 3% adicional el bonus de daño otorgado por Embrujo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "280",
@@ -2879,7 +3161,8 @@
           "nameEs": "Glifo de Cauce de salud",
           "effectEs": "Reduce un 100% el retroceso sufrido por ataques dañinos mientras canalizas Canalizar salud.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "281",
@@ -2889,7 +3172,8 @@
           "nameEs": "Glifo de Piedra de salud",
           "effectEs": "Recibes un 30% más de sanación al usar una piedra de salud.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "282",
@@ -2899,7 +3183,8 @@
           "nameEs": "Glifo de Aullido de terror",
           "effectEs": "Reduce 8 s el tiempo de reutilización de Aullido de terror.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "283",
@@ -2909,7 +3194,8 @@
           "nameEs": "Glifo de Inmolar",
           "effectEs": "Aumenta un 10% el daño periódico de Inmolar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "284",
@@ -2919,7 +3205,8 @@
           "nameEs": "Glifo de diablillo",
           "effectEs": "Aumenta un 20% el daño de Descarga de fuego de tu diablillo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "272",
@@ -2929,7 +3216,8 @@
           "nameEs": "Glifo de Incinerar",
           "effectEs": "Aumenta un 5% el daño de Incinerar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "760",
@@ -2939,7 +3227,8 @@
           "nameEs": "Glifo de Transfusión de vida",
           "effectEs": "Al usar Transfusión de vida o Pacto oscuro, obtienes un 20% de tu Espíritu como poder con hechizos durante 40 s.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "756",
@@ -2949,7 +3238,8 @@
           "nameEs": "Glifo de Metamorfosis",
           "effectEs": "Aumenta 6 s la duración de Metamorfosis.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "911",
@@ -2959,7 +3249,8 @@
           "nameEs": "Glifo de descomposición presurosa",
           "effectEs": "Tu celeridad ahora reduce el intervalo entre los pulsos de daño periódico de Corrupción.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "285",
@@ -2969,7 +3260,8 @@
           "nameEs": "Glifo de Dolor abrasador",
           "effectEs": "Aumenta un 20% el bonus de golpe crítico de Dolor abrasador.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "286",
@@ -2979,7 +3271,8 @@
           "nameEs": "Glifo de Descarga de las Sombras",
           "effectEs": "Reduce un 10% el coste de maná de Descarga de las Sombras.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "287",
@@ -2989,7 +3282,8 @@
           "nameEs": "Glifo de Quemadura de las Sombras",
           "effectEs": "Aumenta un 20% la probabilidad de golpe crítico de Quemadura de las Sombras cuando el objetivo está por debajo del 35% de salud.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "759",
@@ -2999,7 +3293,8 @@
           "nameEs": "Glifo de Llama de las Sombras",
           "effectEs": "Llama de las Sombras también ralentiza un 70% la velocidad de movimiento de sus víctimas.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "288",
@@ -3009,7 +3304,8 @@
           "nameEs": "Glifo de Succionar vida",
           "effectEs": "Aumenta un 25% la sanación que recibes de tu talento Succionar vida.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "761",
@@ -3019,7 +3315,8 @@
           "nameEs": "Glifo de Enlace de alma",
           "effectEs": "Aumenta un 5% adicional el porcentaje de daño compartido mediante Enlace de alma.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "289",
@@ -3029,7 +3326,8 @@
           "nameEs": "Glifo de Piedra de alma",
           "effectEs": "Aumenta un 300% la cantidad de salud que obtienes al resucitar mediante una piedra de alma.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "290",
@@ -3039,7 +3337,8 @@
           "nameEs": "Glifo de súcubo",
           "effectEs": "La facultad Seducción de tu súcubo también elimina todos los efectos de daño periódico del objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "291",
@@ -3049,7 +3348,8 @@
           "nameEs": "Glifo de Aflicción inestable",
           "effectEs": "Reduce 0,2 s el tiempo de lanzamiento de Aflicción inestable.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "292",
@@ -3059,7 +3359,8 @@
           "nameEs": "Glifo de abisario",
           "effectEs": "Aumenta un 20% el Aguante total de tu abisario.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         }
       ],
       "minor": [
@@ -3071,7 +3372,8 @@
           "nameEs": "Glifo de Maldición de agotamiento",
           "effectEs": "Aumenta 5 m el alcance de Maldición de agotamiento.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "478",
@@ -3081,7 +3383,8 @@
           "nameEs": "Glifo de Drenar alma",
           "effectEs": "Tu facultad Drenar alma a veces crea un fragmento de alma adicional.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "481",
@@ -3091,7 +3394,8 @@
           "nameEs": "Glifo de Subyugar demonio",
           "effectEs": "Reduce un 50% el tiempo de lanzamiento de Esclavizar demonio.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         },
         {
           "id": "479",
@@ -3101,7 +3405,8 @@
           "nameEs": "Glifo de Kilrogg",
           "effectEs": "Aumenta un 50% la velocidad de movimiento de tu Ojo de Kilrogg y le permite volar en zonas donde se permiten monturas voladoras.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "482",
@@ -3111,7 +3416,8 @@
           "nameEs": "Glifo de almas",
           "effectEs": "Reduce un 70% el coste de maná de Ritual de almas.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "477",
@@ -3121,7 +3427,8 @@
           "nameEs": "Glifo de Aliento inagotable",
           "effectEs": "Aumenta un 20% la velocidad de nado de los objetivos afectados por Respiración inagotable.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         }
       ]
     },
@@ -3135,7 +3442,8 @@
           "nameEs": "Glifo de Piel de corteza",
           "effectEs": "Reduce un 25% la probabilidad de recibir golpes críticos mientras Piel de corteza está activa.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "671",
@@ -3145,7 +3453,8 @@
           "nameEs": "Glifo de Rabia",
           "effectEs": "Aumenta 5 s la duración de Berserk.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "831",
@@ -3155,7 +3464,8 @@
           "nameEs": "Glifo de Zarpa",
           "effectEs": "Reduce en 5 puntos el coste de energía de tu facultad Zarpazo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "181",
@@ -3165,7 +3475,8 @@
           "nameEs": "Glifo de Raíces enredadoras",
           "effectEs": "Aumenta un 20% el daño que pueden recibir las víctimas de Raíces enredadoras antes de que el efecto se rompa automáticamente.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3115
         },
         {
           "id": "631",
@@ -3175,7 +3486,8 @@
           "nameEs": "Glifo de Enfoque",
           "effectEs": "Aumenta un 10% el daño de Lluvia de estrellas, pero reduce su radio un 50%.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "161",
@@ -3185,7 +3497,8 @@
           "nameEs": "Glifo de Regeneración frenética",
           "effectEs": "Mientras Regeneración frenética está activa, los efectos de sanación sobre ti son un 20% más potentes.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "163",
@@ -3195,7 +3508,8 @@
           "nameEs": "Glifo de Bramido",
           "effectEs": "Aumenta un 8% la probabilidad de que tu facultad Gruñido tenga éxito.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3312
         },
         {
           "id": "173",
@@ -3205,7 +3519,8 @@
           "nameEs": "Glifo de Toque de sanación",
           "effectEs": "Reduce 1,5 s el tiempo de lanzamiento de Toque de sanación, reduce un 25% su coste de maná y un 50% la cantidad sanada.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "177",
@@ -3215,7 +3530,8 @@
           "nameEs": "Glifo de Huracán",
           "effectEs": "Huracán también reduce un 20% la velocidad de movimiento de sus víctimas.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3118
         },
         {
           "id": "169",
@@ -3225,7 +3541,8 @@
           "nameEs": "Glifo de Estimular",
           "effectEs": "Estimular ahora otorga al lanzador un 45% de su reserva de maná base durante 10 s, además de sus efectos normales.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3121
         },
         {
           "id": "176",
@@ -3235,7 +3552,8 @@
           "nameEs": "Glifo de Enjambre de insectos",
           "effectEs": "Aumenta un 30% el daño de Enjambre de insectos, pero elimina su reducción de probabilidad de golpe del objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3122
         },
         {
           "id": "174",
@@ -3245,7 +3563,8 @@
           "nameEs": "Glifo de Flor de vida",
           "effectEs": "Aumenta 1 s la duración de Flor de vida.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3120
         },
         {
           "id": "164",
@@ -3255,7 +3574,8 @@
           "nameEs": "Glifo de Destrozar",
           "effectEs": "Aumenta un 10% el daño de Destrozar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3124
         },
         {
           "id": "162",
@@ -3265,7 +3585,8 @@
           "nameEs": "Glifo de Magullar",
           "effectEs": "Magullar ahora golpea a 1 objetivo adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "675",
@@ -3275,7 +3596,8 @@
           "nameEs": "Glifo de Monzón",
           "effectEs": "Reduce 3 s el tiempo de reutilización de tu hechizo Tifón.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3114
         },
         {
           "id": "180",
@@ -3285,7 +3607,8 @@
           "nameEs": "Glifo de Fuego lunar",
           "effectEs": "Aumenta un 75% el daño periódico de Fuego lunar, pero reduce un 90% su daño inicial.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "673",
@@ -3295,7 +3618,8 @@
           "nameEs": "Glifo de Nutrir",
           "effectEs": "Nutrir sana un 6% adicional por cada uno de tus efectos de sanación en el tiempo presentes en el objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "167",
@@ -3305,7 +3629,8 @@
           "nameEs": "Glifo de Arañazo",
           "effectEs": "Tu facultad Arañazo impide que los objetivos huyan.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         },
         {
           "id": "891",
@@ -3315,7 +3640,8 @@
           "nameEs": "Glifo de Rejuvenecimiento rápido",
           "effectEs": "Tu celeridad ahora reduce el intervalo entre los pulsos de sanación periódica de Rejuvenecimiento.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "170",
@@ -3325,7 +3651,8 @@
           "nameEs": "Glifo de Renacer",
           "effectEs": "Los jugadores resucitados mediante Renacer vuelven a la vida con un 100% de salud.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3127
         },
         {
           "id": "171",
@@ -3335,7 +3662,8 @@
           "nameEs": "Glifo de Recrecimiento",
           "effectEs": "Aumenta un 20% la sanación de Recrecimiento si su efecto sigue activo en el objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "172",
@@ -3345,7 +3673,8 @@
           "nameEs": "Glifo de Rejuvenecimiento",
           "effectEs": "Mientras tus objetivos de Rejuvenecimiento estén por debajo del 50% de salud, los sanarás un 50% adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3125
         },
         {
           "id": "166",
@@ -3355,7 +3684,8 @@
           "nameEs": "Glifo de Destripar",
           "effectEs": "Aumenta 4 s la duración de tu facultad Destripar.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "674",
@@ -3365,7 +3695,8 @@
           "nameEs": "Glifo de Rugido salvaje",
           "effectEs": "Tu facultad Rugido salvaje otorga un 3% adicional de bonus de daño.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "165",
@@ -3375,7 +3706,8 @@
           "nameEs": "Glifo de Triturar",
           "effectEs": "Cada vez que usas Triturar, la duración de Destripar sobre el objetivo aumenta 2 s, hasta un máximo de 6 s.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3129
         },
         {
           "id": "178",
@@ -3385,7 +3717,8 @@
           "nameEs": "Glifo de Lluvia de estrellas",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Lluvia de estrellas.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3116
         },
         {
           "id": "175",
@@ -3395,7 +3728,8 @@
           "nameEs": "Glifo de Fuego estelar",
           "effectEs": "Fuego estelar aumenta 3 s la duración de tu efecto de Fuego lunar sobre el objetivo, hasta un máximo de 9 s adicionales.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "811",
@@ -3405,7 +3739,8 @@
           "nameEs": "Glifo de Instintos de supervivencia",
           "effectEs": "Tu facultad Instintos de supervivencia otorga un 15% adicional de tu salud máxima.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3117
         },
         {
           "id": "168",
@@ -3415,7 +3750,8 @@
           "nameEs": "Glifo de Alivio presto",
           "effectEs": "Alivio presto ya no consume un efecto de Rejuvenecimiento o Recrecimiento del objetivo.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "672",
@@ -3425,7 +3761,8 @@
           "nameEs": "Glifo de Crecimiento salvaje",
           "effectEs": "Crecimiento salvaje puede afectar a 1 objetivo adicional.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "179",
@@ -3435,7 +3772,8 @@
           "nameEs": "Glifo de Cólera",
           "effectEs": "Reduce un 50% el retroceso sufrido por ataques dañinos mientras lanzas Cólera.",
           "type": "major",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3126
         }
       ],
       "minor": [
@@ -3447,7 +3785,8 @@
           "nameEs": "Glifo de Forma acuática",
           "effectEs": "Aumenta un 50% tu velocidad de nado mientras estás en Forma acuática.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3123
         },
         {
           "id": "432",
@@ -3457,7 +3796,8 @@
           "nameEs": "Glifo de Rugido desafiante",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Rugido desafiante.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3119
         },
         {
           "id": "551",
@@ -3467,7 +3807,8 @@
           "nameEs": "Glifo de Carrerilla",
           "effectEs": "Reduce un 20% el tiempo de reutilización de Carrerilla.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3112
         },
         {
           "id": "433",
@@ -3477,7 +3818,8 @@
           "nameEs": "Glifo de lo Salvaje",
           "effectEs": "Reduce un 50% el coste de maná de Marca de lo Salvaje y Don de lo Salvaje.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3113
         },
         {
           "id": "435",
@@ -3487,7 +3829,8 @@
           "nameEs": "Glifo de Espinas",
           "effectEs": "Aumenta 50 min la duración de Espinas cuando lo lanzas sobre ti mismo.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3110
         },
         {
           "id": "613",
@@ -3497,7 +3840,8 @@
           "nameEs": "Glifo de Tifón",
           "effectEs": "Reduce un 8% el coste de Tifón y aumenta 10 m su radio, pero ya no repele a los enemigos.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3098
         },
         {
           "id": "434",
@@ -3507,7 +3851,8 @@
           "nameEs": "Glifo de Renacer desahogado",
           "effectEs": "Tu hechizo Renacer ya no requiere un componente.",
           "type": "minor",
-          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg",
+          "iconId": 3128
         }
       ]
     }
