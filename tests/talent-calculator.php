@@ -106,8 +106,10 @@ $checks = [
         && str_contains($js, 'Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey))'),
     'generic_glyph_icon_fallback_is_local_and_available' => is_file($root . '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg')
         && str_contains($js, 'defaultGlyphIcon = \'/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg\''),
-    'javascript_allows_missing_individual_icons_without_remote_dependencies' => str_contains($js, 'glyph.icon || defaultGlyphIcon')
-        && str_contains($js, 'glyph.icon && (typeof glyph.icon'),
+    'javascript_loads_local_rune_icons_by_dbc_id_with_png_and_svg_fallbacks' => str_contains($js, 'glyphRuneIconDir')
+        && str_contains($js, 'Number(glyph.iconId)') && str_contains($js, "source.replace(/\\.webp$/i, '.png')")
+        && str_contains($js, 'image.src = defaultGlyphIcon')
+        && str_contains($js, "glyph.icon !== defaultGlyphIcon"),
 
         'glyph_icon_map_contains_all_21_client_rune_paths' => (static function () use ($glyphData, $glyphIconMap): bool {
         if (($glyphIconMap['version'] ?? '') !== '3.3.5a' || count($glyphIconMap['icons'] ?? []) !== 21) return false;
