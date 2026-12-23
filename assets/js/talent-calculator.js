@@ -901,7 +901,10 @@
         build.q && typeof build.q === 'object' ? build.q : {}
       ];
       activeSpec = Number(build.s) === 1 ? 1 : 0;
-      if (Array.isArray(build.g)) glyphSpecs[currentClass] = build.g;
+      glyphSpecs[currentClass] = Array.isArray(build.g) ? build.g : [
+        { major: [null, null, null], minor: [null, null, null] },
+        { major: [null, null, null], minor: [null, null, null] }
+      ];
       [0, 1].forEach((specIndex) => {
         const source = specs[currentClass][specIndex];
         const cleanRanks = {};
