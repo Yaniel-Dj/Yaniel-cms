@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Controllers;
+namespace Yaniel\Controllers;
 
-use Yaniel\\Core\\View;
+use Yaniel\Core\View;
 
 final class ZonesByLevelController
 {
