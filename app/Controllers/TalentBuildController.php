@@ -252,7 +252,12 @@ final class TalentBuildController
     {
         $specs = [$this->emptyGlyphSpec(), $this->emptyGlyphSpec()];
         $specs[$specIndex] = $glyphIds;
-        $payload = ['c' => $class, 'l' => $level, 's' => $specIndex, 'r' => $ranks, 'g' => $specs];
+        $firstRanks = $specIndex === 0 ? $ranks : [];
+        $secondRanks = $specIndex === 1 ? $ranks : [];
+        $payload = [
+            'c' => $class, 'l' => $level, 's' => $specIndex,
+            'r' => $ranks, 'p' => $firstRanks, 'q' => $secondRanks, 'g' => $specs,
+        ];
         return rtrim(strtr(base64_encode((string)json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)), '+/', '-_'), '=');
     }
 
