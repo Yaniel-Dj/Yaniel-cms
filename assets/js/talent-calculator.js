@@ -56,7 +56,7 @@
     ensureGlyphSpecs(classKey);
     const groups = glyphCatalog.classes[classKey];
     [0, 1].forEach((specIndex) => {
-      const spec = glyphSpecs[currentClass][specIndex];
+      const spec = glyphSpecs[classKey][specIndex];
       ['major', 'minor'].forEach((type) => {
         const valid = new Set(groups[type].map((glyph) => String(glyph.id)));
         spec[type] = spec[type].map((id) => id && valid.has(String(id)) ? id : null);
@@ -164,14 +164,22 @@
       Object.keys(data.classes).forEach((classKey) => {
         const groups = catalog.classes[classKey];
         if (!groups || !Array.isArray(groups.major) || !Array.isArray(groups.minor)) throw new Error('Faltan glifos de ' + classKey + '.');
-        [...groups.major, ...groups.minor].forEach((glyph) => {
-          if (!glyph.id || !glyph.nameEs || !glyph.effectEs || !glyph.icon || !['major', 'minor'].includes(glyph.type)) {
-            throw new Error('Registro de glifo incompleto en ' + classKey + '.');
-          }
+        const seen = new Set();
+        ['major', 'minor'].forEach((type) => {
+          groups[type].forEach((glyph) => {
+            if (!glyph || glyph.id === undefined || glyph.id === null || !glyph.nameEs || !glyph.effectEs
+              || glyph.type !== type || !glyph.icon || typeof glyph.icon !== 'string' || !glyph.icon.startsWith('/assets/')) {
+              throw new Error('Registro de glifo incompleto o de tipo incorrecto en ' + classKey + '.');
+            }
+            const id = String(glyph.id);
+            if (seen.has(id)) throw new Error('ID de glifo duplicado en ' + classKey + ': ' + id);
+            seen.add(id);
+          });
         });
+        if (!groups.major.length || !groups.minor.length) throw new Error('Catálogo sin glifos sublimes o menores para ' + classKey + '.');
       });
       glyphCatalog = catalog;
-      sanitizeGlyphSpecs();
+      Object.keys(data.classes).forEach((classKey) => sanitizeGlyphSpecs(classKey));
       renderGlyphs();
     });
   }
