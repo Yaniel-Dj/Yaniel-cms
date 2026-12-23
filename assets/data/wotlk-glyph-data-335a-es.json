@@ -1914,286 +1914,356 @@
     "Shaman": {
       "major": [
         {
-          "id": 212,
-          "itemId": 41517,
-          "spellId": 55437,
+          "id": "212",
+          "itemId": "41517",
+          "spellId": "55437",
+          "propertyId": "212",
           "nameEs": "Glifo de Sanación en cadena",
           "effectEs": "Sanación en cadena sana a 1 objetivo adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 213,
-          "itemId": 41518,
-          "spellId": 55449,
+          "id": "213",
+          "itemId": "41518",
+          "spellId": "55449",
+          "propertyId": "213",
           "nameEs": "Glifo de Cadena de relámpagos",
           "effectEs": "Cadena de relámpagos golpea a 1 objetivo adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 751,
-          "itemId": 45775,
-          "spellId": 63279,
+          "id": "751",
+          "itemId": "45775",
+          "spellId": "63279",
+          "propertyId": "751",
           "nameEs": "Glifo de Escudo de tierra",
           "effectEs": "Aumenta un 20% la cantidad sanada por Escudo de tierra.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 216,
-          "itemId": 41527,
-          "spellId": 55439,
-          "nameEs": "Glifo de Arma de Vida terrestre",
-          "effectEs": "Aumenta un 5% la probabilidad de que Arma de Vida terrestre se active.",
-          "type": "major"
+          "id": "216",
+          "itemId": "41527",
+          "spellId": "55439",
+          "propertyId": "216",
+          "nameEs": "Glifo de Arma de vida terrestre",
+          "effectEs": "Aumenta un 5% la probabilidad de que se active tu arma de vida terrestre.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 230,
-          "itemId": 41552,
-          "spellId": 55452,
+          "id": "230",
+          "itemId": "41552",
+          "spellId": "55452",
+          "propertyId": "230",
           "nameEs": "Glifo de Maestría elemental",
           "effectEs": "Reduce 30 s el tiempo de reutilización de Maestría elemental.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 736,
-          "itemId": 45771,
-          "spellId": 63271,
+          "id": "736",
+          "itemId": "45771",
+          "spellId": "63271",
+          "propertyId": "736",
           "nameEs": "Glifo de Espíritu feral",
           "effectEs": "Tus lobos espirituales obtienen un 30% adicional de tu poder de ataque.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 217,
-          "itemId": 41529,
-          "spellId": 55455,
+          "id": "217",
+          "itemId": "41529",
+          "spellId": "55455",
+          "propertyId": "217",
           "nameEs": "Glifo de Tótem Elemental de Fuego",
           "effectEs": "Reduce 5 min el tiempo de reutilización de Tótem Elemental de Fuego.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 218,
-          "itemId": 41530,
-          "spellId": 55450,
+          "id": "218",
+          "itemId": "41530",
+          "spellId": "55450",
+          "propertyId": "218",
           "nameEs": "Glifo de Nova de Fuego",
           "effectEs": "Reduce 3 s el tiempo de reutilización de Nova de Fuego.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 219,
-          "itemId": 41531,
-          "spellId": 55447,
+          "id": "219",
+          "itemId": "41531",
+          "spellId": "55447",
+          "propertyId": "219",
           "nameEs": "Glifo de Choque de llamas",
-          "effectEs": "Aumenta un 60% la bonificación de daño crítico del daño de Choque de llamas.",
-          "type": "major"
+          "effectEs": "Aumenta un 60% el bonus de daño de golpe crítico del daño de Choque de llamas.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 220,
-          "itemId": 41532,
-          "spellId": 55451,
+          "id": "220",
+          "itemId": "41532",
+          "spellId": "55451",
+          "propertyId": "220",
           "nameEs": "Glifo de Arma Lengua de Fuego",
-          "effectEs": "Aumenta un 2% la probabilidad de golpe crítico con hechizos de cada arma que tenga activa Arma Lengua de Fuego.",
-          "type": "major"
+          "effectEs": "Aumenta un 2% tu probabilidad de golpe crítico con hechizos por cada arma que tenga activo Arma Lengua de Fuego.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 221,
-          "itemId": 41547,
-          "spellId": 55443,
+          "id": "221",
+          "itemId": "41547",
+          "spellId": "55443",
+          "propertyId": "221",
           "nameEs": "Glifo de Choque de Escarcha",
           "effectEs": "Aumenta 2 s la duración de Choque de Escarcha.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 222,
-          "itemId": 41533,
-          "spellId": 55456,
+          "id": "222",
+          "itemId": "41533",
+          "spellId": "55456",
+          "propertyId": "222",
           "nameEs": "Glifo de Tótem Corriente de sanación",
           "effectEs": "Tótem Corriente de sanación sana un 20% adicional.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 223,
-          "itemId": 41534,
-          "spellId": 55440,
+          "id": "223",
+          "itemId": "41534",
+          "spellId": "55440",
+          "propertyId": "223",
           "nameEs": "Glifo de Ola de sanación",
-          "effectEs": "Ola de sanación también te sana un 20% de la cantidad cuando sanas a otro objetivo.",
-          "type": "major"
+          "effectEs": "Ola de sanación también te sana un 20% de su efecto cuando sanas a otra persona.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 753,
-          "itemId": 45777,
-          "spellId": 63291,
+          "id": "753",
+          "itemId": "45777",
+          "spellId": "63291",
+          "propertyId": "753",
           "nameEs": "Glifo de Maleficio",
-          "effectEs": "Aumenta un 20% el daño que puede recibir el objetivo de Maleficio antes de que se rompa el efecto.",
-          "type": "major"
+          "effectEs": "Aumenta un 20% el daño que puede recibir el objetivo de Maleficio antes de que se elimine el efecto.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 214,
-          "itemId": 41524,
-          "spellId": 55454,
-          "nameEs": "Glifo de Lava",
-          "effectEs": "Explosión de lava obtiene un 10% adicional de tu poder con hechizos.",
-          "type": "major"
+          "id": "214",
+          "itemId": "41524",
+          "spellId": "55454",
+          "propertyId": "214",
+          "nameEs": "Glifo de Estallido de lava",
+          "effectEs": "Estallido de lava obtiene un 10% adicional de tu poder con hechizos.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 229,
-          "itemId": 41540,
-          "spellId": 55444,
+          "id": "229",
+          "itemId": "41540",
+          "spellId": "55444",
+          "propertyId": "229",
           "nameEs": "Glifo de Latigazo de lava",
-          "effectEs": "Aumenta un 10% adicional el daño de Latigazo de lava si tu arma está encantada con Arma Lengua de Fuego.",
-          "type": "major"
+          "effectEs": "El daño de Latigazo de lava aumenta un 10% adicional si tu arma está encantada con Lengua de Fuego.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 224,
-          "itemId": 41535,
-          "spellId": 55438,
+          "id": "224",
+          "itemId": "41535",
+          "spellId": "55438",
+          "propertyId": "224",
           "nameEs": "Glifo de Ola de sanación inferior",
           "effectEs": "Ola de sanación inferior sana un 20% más si el objetivo también está afectado por Escudo de tierra.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 226,
-          "itemId": 41536,
-          "spellId": 55453,
+          "id": "226",
+          "itemId": "41536",
+          "spellId": "55453",
+          "propertyId": "226",
           "nameEs": "Glifo de Descarga de relámpagos",
           "effectEs": "Aumenta un 4% el daño de Descarga de relámpagos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 225,
-          "itemId": 41537,
-          "spellId": 55448,
+          "id": "225",
+          "itemId": "41537",
+          "spellId": "55448",
+          "propertyId": "225",
           "nameEs": "Glifo de Escudo de relámpagos",
           "effectEs": "Aumenta un 20% el daño de Escudo de relámpagos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 227,
-          "itemId": 41538,
-          "spellId": 55441,
-          "nameEs": "Glifo de Tótem Marea de maná",
+          "id": "227",
+          "itemId": "41538",
+          "spellId": "55441",
+          "propertyId": "227",
+          "nameEs": "Glifo de Marea de maná",
           "effectEs": "Tótem Marea de maná otorga un 1% adicional del maná máximo de cada objetivo cada vez que pulsa.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 737,
-          "itemId": 45772,
-          "spellId": 63273,
-          "nameEs": "Glifo de Mareas Vivas",
+          "id": "737",
+          "itemId": "45772",
+          "spellId": "63273",
+          "propertyId": "737",
+          "nameEs": "Glifo de Mareas vivas",
           "effectEs": "Aumenta 6 s la duración de Mareas vivas.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 215,
-          "itemId": 41526,
-          "spellId": 55442,
-          "nameEs": "Glifo de Choque",
-          "effectEs": "Reduce 0,5 s el tiempo de reutilización global al lanzar hechizos de Choque.",
-          "type": "major"
+          "id": "215",
+          "itemId": "41526",
+          "spellId": "55442",
+          "propertyId": "215",
+          "nameEs": "Glifo de Choques",
+          "effectEs": "Reduce 0,5 s el tiempo de reutilización global al lanzar tus hechizos de choque.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 754,
-          "itemId": 45778,
-          "spellId": 63298,
+          "id": "754",
+          "itemId": "45778",
+          "spellId": "63298",
+          "propertyId": "754",
           "nameEs": "Glifo de Tótem Garra de piedra",
-          "effectEs": "Tótem Garra de piedra también te coloca un escudo de absorción equivalente a 4 veces la fuerza del escudo que aplica a tus tótems.",
-          "type": "major"
+          "effectEs": "Tótem Garra de piedra también te coloca un escudo de absorción de daño equivalente a 4 veces la fuerza del escudo que aplica a tus tótems.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 228,
-          "itemId": 41539,
-          "spellId": 55446,
+          "id": "228",
+          "itemId": "41539",
+          "spellId": "55446",
+          "propertyId": "228",
           "nameEs": "Glifo de Golpe de tormenta",
-          "effectEs": "Aumenta un 8% adicional la bonificación de daño de Naturaleza de Golpe de tormenta.",
-          "type": "major"
+          "effectEs": "Aumenta un 8% adicional el bonus de daño de Naturaleza de Golpe de tormenta.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 735,
-          "itemId": 45770,
-          "spellId": 63270,
+          "id": "735",
+          "itemId": "45770",
+          "spellId": "63270",
+          "propertyId": "735",
           "nameEs": "Glifo de Trueno",
           "effectEs": "Reduce 10 s el tiempo de reutilización de Tormenta de truenos.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 752,
-          "itemId": 45776,
-          "spellId": 63280,
+          "id": "752",
+          "itemId": "45776",
+          "spellId": "63280",
+          "propertyId": "752",
           "nameEs": "Glifo de Tótem de cólera",
-          "effectEs": "Al lanzar Tótem de cólera, obtienes durante 5 min un 30% del poder con hechizos adicional que otorga el tótem.",
-          "type": "major"
+          "effectEs": "Al lanzar Tótem de cólera, obtienes un 30% del bonus de poder con hechizos del tótem durante 5 min.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 211,
-          "itemId": 41541,
-          "spellId": 55436,
-          "nameEs": "Glifo de Maestría en Agua",
+          "id": "211",
+          "itemId": "41541",
+          "spellId": "55436",
+          "propertyId": "211",
+          "nameEs": "Glifo de Maestría en agua",
           "effectEs": "Aumenta un 30% la regeneración pasiva de maná de Escudo de agua.",
-          "type": "major"
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 231,
-          "itemId": 41542,
-          "spellId": 55445,
-          "nameEs": "Glifo de Arma Viento Furioso",
-          "effectEs": "Aumenta un 2% la probabilidad de que Arma Viento Furioso se active con cada golpe.",
-          "type": "major"
+          "id": "231",
+          "itemId": "41542",
+          "spellId": "55445",
+          "propertyId": "231",
+          "nameEs": "Glifo de Arma Viento furioso",
+          "effectEs": "Aumenta un 2% la probabilidad de que Arma Viento furioso se active con cada golpe.",
+          "type": "major",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ],
       "minor": [
         {
-          "id": 470,
-          "itemId": 43381,
-          "spellId": 58058,
-          "nameEs": "Glifo de Regreso astral",
-          "effectEs": "Reduce 7,5 min el tiempo de reutilización de Regreso astral.",
-          "type": "minor"
+          "id": "470",
+          "itemId": "43381",
+          "spellId": "58058",
+          "propertyId": "470",
+          "nameEs": "Glifo de Retorno astral",
+          "effectEs": "Reduce 7,5 min el tiempo de reutilización de Retorno astral.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 552,
-          "itemId": 43725,
-          "spellId": 59289,
+          "id": "552",
+          "itemId": "43725",
+          "spellId": "59289",
+          "propertyId": "552",
           "nameEs": "Glifo de Lobo fantasmal",
-          "effectEs": "En forma de Lobo fantasmal regeneras un 1% adicional de tu salud máxima cada 5 s.",
-          "type": "minor"
+          "effectEs": "Tu forma de Lobo fantasmal regenera un 1% adicional de tu salud máxima cada 5 s.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 473,
-          "itemId": 43385,
-          "spellId": 58059,
-          "nameEs": "Glifo de vida renovada",
-          "effectEs": "Reencarnación ya no requiere un componente.",
-          "type": "minor"
+          "id": "473",
+          "itemId": "43385",
+          "spellId": "58059",
+          "propertyId": "473",
+          "nameEs": "Glifo de Vida renovada",
+          "effectEs": "Tu hechizo Reencarnación ya no requiere un componente.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 612,
-          "itemId": 44923,
-          "spellId": 62132,
+          "id": "612",
+          "itemId": "44923",
+          "spellId": "62132",
+          "propertyId": "612",
           "nameEs": "Glifo de Tormenta de truenos",
           "effectEs": "Aumenta un 2% el maná que recibes de Tormenta de truenos, pero ya no repele a los enemigos.",
-          "type": "minor"
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 474,
-          "itemId": 43344,
-          "spellId": 58055,
+          "id": "474",
+          "itemId": "43344",
+          "spellId": "58055",
+          "propertyId": "474",
           "nameEs": "Glifo de Respiración acuática",
-          "effectEs": "Respiración acuática ya no requiere un componente.",
-          "type": "minor"
+          "effectEs": "Tu hechizo Respiración acuática ya no requiere un componente.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 475,
-          "itemId": 43386,
-          "spellId": 58063,
+          "id": "475",
+          "itemId": "43386",
+          "spellId": "58063",
+          "propertyId": "475",
           "nameEs": "Glifo de Escudo de agua",
-          "effectEs": "Aumenta en 1 las cargas de Escudo de agua.",
-          "type": "minor"
+          "effectEs": "Aumenta en 1 el número de cargas de Escudo de agua.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         },
         {
-          "id": 476,
-          "itemId": 43388,
-          "spellId": 58057,
+          "id": "476",
+          "itemId": "43388",
+          "spellId": "58057",
+          "propertyId": "476",
           "nameEs": "Glifo de Caminar sobre el agua",
-          "effectEs": "Caminar sobre el agua ya no requiere un componente.",
-          "type": "minor"
+          "effectEs": "Tu hechizo Caminar sobre el agua ya no requiere un componente.",
+          "type": "minor",
+          "icon": "/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg"
         }
       ]
     },
