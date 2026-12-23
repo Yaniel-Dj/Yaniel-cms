@@ -9,6 +9,27 @@ $controller = (string) file_get_contents($root . '/app/Controllers/AccountContro
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $profileHtaccess = (string) file_get_contents($root . '/uploads/perfiles/.htaccess');
 
+$checks = [
+    'profile_file_picker_accepts_webp_and_gif' => str_contains($view, 'accept="image/jpeg,image/png,image/webp,image/gif"'),
+    'profile_preview_accepts_webp' => str_contains($js, "'image/webp'"),
+    'server_validates_webp_mime_and_image_type' => str_contains($service, "'image/webp' => IMAGETYPE_WEBP"),
+    'static_webp_still_uses_jpeg_optimization' => str_contains($service, "IMAGETYPE_WEBP => function_exists('imagecreatefromwebp')") && str_contains($service, "'.jpg'"),
+    'webp_animation_detector_checks_vp8x_animation_flag' => str_contains($service, '& 0x02'),
+    'webp_animation_detector_checks_anim_and_anmf_chunks' => str_contains($service, "'ANIM'") && str_contains($service, "'ANMF'"),
+    'animated_webp_is_saved_without_reencoding' => str_contains($service, "(\$mime === 'image/webp' && \$this->isAnimatedWebp(\$temporary))")
+        && str_contains($service, "\$extension = \$mime === 'image/gif' ? 'gif' : 'webp';")
+        && str_contains($service, 'move_uploaded_file($temporary,'),
+    'animated_gif_is_saved_without_reencoding' => str_contains($service, "if (\$mime === 'image/gif' || (\$mime === 'image/webp'")
+        && str_contains($service, "\$extension = \$mime === 'image/gif' ? 'gif' : 'webp';")
+        && str_contains($service, 'move_uploaded_file($temporary,'),
+    'avatar_cleanup_accepts_all_saved_extensions' => str_contains($service, '\.(?:jpg|gif|webp)$'),
+    'avatar_endpoint_accepts_webp_filename' => str_contains($controller, 'gif|webp'),
+    'avatar_endpoint_serves_webp_mime_type' => str_contains($controller, "'webp' => 'image/webp'"),
+    'account_page_detects_webp_avatar_files' => str_contains($controller, 'gif|webp'),
+    'header_layout_detects_webp_avatar_files' => str_contains($layout, 'gif|webp'),
+    'profile_upload_folder_allows_webp_files' => str_contains($profileHtaccess, 'jpg|gif|webp'),
+];
+
 require_once $root . '/app/bootstrap.php';
 $profileImages = new \Yaniel\Services\ProfileImageService();
 $webpDetector = new ReflectionMethod(\Yaniel\Services\ProfileImageService::class, 'isAnimatedWebp');
@@ -45,24 +66,6 @@ try {
     @unlink($animatedFixture);
     @unlink($staticFixture);
 }
-
-
-$checks = [
-    'profile_file_picker_accepts_webp_and_gif' => str_contains($view, 'accept="image/jpeg,image/png,image/webp,image/gif"'),
-    'profile_preview_accepts_webp' => str_contains($js, "'image/webp'"),
-    'server_validates_webp_mime_and_image_type' => str_contains($service, "'image/webp' => IMAGETYPE_WEBP"),
-    'static_webp_still_uses_jpeg_optimization' => str_contains($service, "IMAGETYPE_WEBP => function_exists('imagecreatefromwebp')") && str_contains($service, "'.jpg'"),
-    'webp_animation_detector_checks_vp8x_animation_flag' => str_contains($service, '& 0x02'),
-    'webp_animation_detector_checks_anim_and_anmf_chunks' => str_contains($service, "'ANIM'") && str_contains($service, "'ANMF'"),
-    'animated_webp_is_saved_without_reencoding' => str_contains($service, "(\$mime === 'image/webp' && \$this->isAnimatedWebp(\$temporary))") && str_contains($service, "'.webp'") && str_contains($service, 'move_uploaded_file($temporary,'),
-    'animated_gif_is_saved_without_reencoding' => str_contains($service, "if (\$mime === 'image/gif'") && str_contains($service, "'.gif'") && str_contains($service, 'move_uploaded_file($temporary,'),
-    'avatar_cleanup_accepts_all_saved_extensions' => str_contains($service, '\.(?:jpg|gif|webp)$'),
-    'avatar_endpoint_accepts_webp_filename' => str_contains($controller, 'gif|webp'),
-    'avatar_endpoint_serves_webp_mime_type' => str_contains($controller, "'webp' => 'image/webp'"),
-    'account_page_detects_webp_avatar_files' => str_contains($controller, 'gif|webp'),
-    'header_layout_detects_webp_avatar_files' => str_contains($layout, 'gif|webp'),
-    'profile_upload_folder_allows_webp_files' => str_contains($profileHtaccess, 'jpg|gif|webp'),
-];
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) {
