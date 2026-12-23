@@ -10,6 +10,7 @@ $controllerPath = $root . '/app/Controllers/TalentCalculatorController.php';
 
 $data = json_decode((string) file_get_contents($dataPath), true);
 $glyphClassIcons = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-class-icons.json'), true);
+$glyphCatalog = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-data-335a-es.json'), true);
 $glyphData = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-data-335a-es.json'), true);
 $js = (string) file_get_contents($jsPath);
 $css = (string) file_get_contents($cssPath);
@@ -67,6 +68,38 @@ $checks = [
     'view_has_glyph_sections_and_picker_for_wotlk_335a' => str_contains($view, 'id="talent-glyph-major"')
         && str_contains($view, 'id="talent-glyph-minor"') && str_contains($view, 'id="talent-glyph-picker"'),
     'controller_versions_the_local_glyph_catalog' => str_contains($controller, 'wotlk-glyph-data-335a-es.json?v='),
+    'catalog_contains_345_complete_wotlk_335a_glyphs_in_spanish' => (static function () use ($glyphCatalog): bool {
+        $expected = [
+            'Warrior' => [27, 7], 'Paladin' => [28, 6], 'Hunter' => [27, 6], 'Rogue' => [28, 6],
+            'Priest' => [27, 6], 'Deathknight' => [27, 6], 'Shaman' => [28, 7], 'Mage' => [29, 7],
+            'Warlock' => [29, 6], 'Druid' => [31, 7],
+        ];
+        if (($glyphCatalog['version'] ?? '') !== '3.3.5a' || count($glyphCatalog['classes'] ?? []) !== 10) return false;
+        $seenIds = $seenItems = [];
+        $total = $major = $minor = 0;
+        foreach ($expected as $class => [$expectedMajor, $expectedMinor]) {
+            $groups = $glyphCatalog['classes'][$class] ?? null;
+            if (!is_array($groups) || count($groups['major'] ?? []) !== $expectedMajor || count($groups['minor'] ?? []) !== $expectedMinor) return false;
+            foreach (['major', 'minor'] as $type) {
+                foreach ($groups[$type] as $glyph) {
+                    if (!is_array($glyph) || empty($glyph['nameEs']) || empty($glyph['effectEs']) || ($glyph['type'] ?? '') !== $type
+                        || !isset($glyph['id'], $glyph['itemId'], $glyph['spellId'])) return false;
+                    $id = (string) $glyph['id'];
+                    $item = (string) $glyph['itemId'];
+                    if (isset($seenIds[$id]) || isset($seenItems[$item])) return false;
+                    $seenIds[$id] = $seenItems[$item] = true;
+                    if (!empty($glyph['icon']) && (!is_string($glyph['icon']) || !str_starts_with($glyph['icon'], '/assets/'))) return false;
+                    $total++;
+                    $type === 'major' ? $major++ : $minor++;
+                }
+            }
+        }
+        return $total === 345 && $major === 281 && $minor === 64;
+    })(),
+    'javascript_enforces_exact_glyph_counts_per_class' => str_contains($js, 'expectedGlyphCounts')
+        && str_contains($js, 'groups.major.length !== expected.major')
+        && str_contains($js, 'groups.minor.length !== expected.minor'),
+
     'view_loads_the_local_class_glyph_icon_manifest' => str_contains($view, 'data-glyph-class-icons-url=') 
         && str_contains($controller, 'wotlk-glyph-class-icons.json?v='),
     'all_ten_classes_have_two_local_glyph_insignia_images' => (static function () use ($root, $glyphClassIcons): bool {
