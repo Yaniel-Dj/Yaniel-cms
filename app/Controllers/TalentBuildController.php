@@ -19,7 +19,7 @@ final class TalentBuildController
         foreach ($builds as $build) $classes[$build['class']] = $build['class_label'];
         View::render('talents/popular', [
             'pageTitle' => 'Builds de talentos · YanielCMS',
-            'pageStylesheets' => ['/assets/css/talent-builds.css'],
+            'pageStylesheets' => [$this->stylesheetUrl()],
             'builds' => $builds, 'classes' => $classes, 'categories' => $categories,
         ]);
     }
@@ -163,6 +163,13 @@ final class TalentBuildController
             Flash::set('error', $e instanceof RuntimeException ? $e->getMessage() : 'No se pudo guardar la build.');
         }
         Http::redirect('/admin/builds');
+    }
+
+    private function stylesheetUrl(): string
+    {
+        $path = YANIEL_ROOT . '/assets/css/talent-builds.css';
+        $version = is_file($path) ? (string)filemtime($path) : '1';
+        return '/assets/css/talent-builds.css?v=' . rawurlencode($version);
     }
 
     private function loadGlyphCatalog(): array
