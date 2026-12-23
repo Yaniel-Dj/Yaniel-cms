@@ -134,6 +134,7 @@
       return (!query || text.includes(query))
         && (!used.includes(String(glyph.id)) || String(state[activeGlyphSlot.type][activeGlyphSlot.index]) === String(glyph.id));
     });
+    filtered.sort((a, b) => a.nameEs.localeCompare(b.nameEs, 'es'));
     $('talent-glyph-options').innerHTML = filtered.length ? filtered.map((glyph) =>
       '<button type="button" class="talent-glyph-option" data-glyph-choice="' + esc(glyph.id) + '">'
       + '<img src="' + esc(glyph.icon || defaultGlyphIcon) + '" alt="">'
