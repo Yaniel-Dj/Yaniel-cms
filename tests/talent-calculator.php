@@ -68,7 +68,7 @@ $checks = [
     'view_has_glyph_sections_and_picker_for_wotlk_335a' => str_contains($view, 'id="talent-glyph-major"')
         && str_contains($view, 'id="talent-glyph-minor"') && str_contains($view, 'id="talent-glyph-picker"'),
     'controller_versions_the_local_glyph_catalog' => str_contains($controller, 'wotlk-glyph-data-335a-es.json?v='),
-    'catalog_contains_345_complete_wotlk_335a_glyphs_in_spanish' => (static function () use ($glyphCatalog): bool {
+    'catalog_contains_345_complete_wotlk_335a_glyphs_in_spanish' => (static function () use ($glyphCatalog, $root): bool {
         $expected = [
             'Warrior' => [27, 7], 'Paladin' => [28, 6], 'Hunter' => [27, 6], 'Rogue' => [28, 6],
             'Priest' => [27, 6], 'Deathknight' => [27, 6], 'Shaman' => [28, 7], 'Mage' => [29, 7],
