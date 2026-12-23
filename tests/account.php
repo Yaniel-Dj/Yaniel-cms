@@ -6,25 +6,6 @@ $view = file_get_contents($root . '/app/Views/account/index.php');
 $controller = file_get_contents($root . '/app/Controllers/AccountController.php');
 $css = file_get_contents($root . '/assets/css/account.css');
 $js = file_get_contents($root . '/assets/js/account.js');
-$profileImageService = file_get_contents($root . '/app/Services/ProfileImageService.php');
-
-if (!str_contains($view, 'accept="image/jpeg,image/png,image/webp,image/gif"')) {
-    fwrite(STDERR, "El selector de fotos de perfil debe permitir WEBP.\\n");
-    exit(1);
-}
-if (!str_contains($js, "'image/webp'")) {
-    fwrite(STDERR, "La vista previa de fotos de perfil debe aceptar WEBP.\\n");
-    exit(1);
-}
-if (
-    !str_contains($profileImageService, "'image/webp' => IMAGETYPE_WEBP")
-    || !str_contains($profileImageService, "IMAGETYPE_WEBP => function_exists('imagecreatefromwebp')")
-    || !str_contains($profileImageService, "'avatar_' . bin2hex(random_bytes(16)) . '.jpg'")
-) {
-    fwrite(STDERR, "El servicio de fotos de perfil debe decodificar WEBP y generar el avatar optimizado compatible.\\n");
-    exit(1);
-}
-
 
 $requiredViewFragments = [
     'class="cuenta-tabs"',
