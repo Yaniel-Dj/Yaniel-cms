@@ -126,7 +126,7 @@
     if (!activeGlyphSlot || !glyphCatalog) return;
     const groups = glyphCatalog.classes[currentClass];
     const options = groups[activeGlyphSlot.type] || [];
-    const normalizeSearch = (value) => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('es');
+    const normalizeSearch = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
     const query = normalizeSearch($('talent-glyph-search').value).trim();
     const state = currentGlyphs();
     const used = [...state.major, ...state.minor].filter(Boolean).map(String);
