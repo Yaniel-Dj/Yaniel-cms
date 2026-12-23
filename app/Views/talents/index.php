@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid","druid","Druida"],["Hunter","hunter","Cazador"],["Mage","mage","Mago"],["Paladin","paladin","Paladín"],["Priest","priest","Sacerdote"],["Rogue","rogue","Pícaro"],["Shaman","shaman","Chamán"],["Warlock","warlock","Brujo"],["Warrior","warrior","Guerrero"]];
 ?>
-<section class="talent-calculator" id="yaniel-talent-calculator" data-data-url="<?= \Yaniel\Core\Http::escape($talentDataUrl ?? '/assets/data/wotlk-talent-data.json') ?>" data-glyph-data-url="<?= \Yaniel\Core\Http::escape($glyphDataUrl ?? '/assets/data/wotlk-glyph-data-335a-es.json') ?>">
+<section class="talent-calculator" id="yaniel-talent-calculator" data-data-url="<?= \Yaniel\Core\Http::escape($talentDataUrl ?? '/assets/data/wotlk-talent-data.json') ?>" data-glyph-data-url="<?= \Yaniel\Core\Http::escape($glyphDataUrl ?? '/assets/data/wotlk-glyph-data-335a-es.json') ?>" data-glyph-class-icons-url="<?= \Yaniel\Core\Http::escape($glyphClassIconsUrl ?? '/assets/data/wotlk-glyph-class-icons.json') ?>">
   <header class="talent-hero">
     <div>
       <span class="talent-eyebrow">YANIEL CMS · WRATH OF THE LICH KING</span>
