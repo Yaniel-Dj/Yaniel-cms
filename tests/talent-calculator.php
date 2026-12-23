@@ -12,6 +12,7 @@ $data = json_decode((string) file_get_contents($dataPath), true);
 $glyphClassIcons = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-class-icons.json'), true);
 $glyphCatalog = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-data-335a-es.json'), true);
 $glyphData = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-data-335a-es.json'), true);
+$glyphIconMap = json_decode((string) file_get_contents($root . '/assets/data/wotlk-glyph-icon-map-335a.json'), true);
 $js = (string) file_get_contents($jsPath);
 $css = (string) file_get_contents($cssPath);
 $view = (string) file_get_contents($viewPath);
@@ -105,7 +106,20 @@ $checks = [
     'javascript_allows_missing_individual_icons_without_remote_dependencies' => str_contains($js, 'glyph.icon || defaultGlyphIcon')
         && str_contains($js, 'glyph.icon && (typeof glyph.icon'),
 
-    'glyph_catalog_contains_345_wotlk_records_in_all_ten_classes' => (static function () use ($glyphData, $root): bool {
+        'glyph_icon_map_contains_all_21_client_rune_paths' => (static function () use ($glyphData, $glyphIconMap): bool {
+        if (($glyphIconMap['version'] ?? '') !== '3.3.5a' || count($glyphIconMap['icons'] ?? []) !== 21) return false;
+        $mapped = [];
+        foreach ($glyphIconMap['icons'] as $icon) {
+            if (!is_numeric($icon['id'] ?? null) || !is_string($icon['clientPath'] ?? null)
+                || !str_starts_with($icon['clientPath'], 'Interface\\Spellbook\\UI-Glyph-Rune')) return false;
+            $mapped[(string) $icon['id']] = true;
+        }
+        foreach (($glyphData['classes'] ?? []) as $classInfo) foreach (['major', 'minor'] as $type) foreach (($classInfo[$type] ?? []) as $glyph) {
+            if (!isset($mapped[(string) ($glyph['iconId'] ?? '')])) return false;
+        }
+        return true;
+    })(),
+'glyph_catalog_contains_345_wotlk_records_in_all_ten_classes' => (static function () use ($glyphData, $root): bool {
         if (($glyphData['version'] ?? '') !== '3.3.5a' || count($glyphData['classes'] ?? []) !== 10) return false;
         $total = 0;
         foreach ($glyphData['classes'] as $classInfo) {
