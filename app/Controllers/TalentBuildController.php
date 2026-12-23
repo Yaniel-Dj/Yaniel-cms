@@ -93,8 +93,10 @@ final class TalentBuildController
                 error_log('[talent-build:admin-glyphs] ' . $e->getMessage());
             }
             $token = $this->calculatorToken((string)$selected['class'], $level, $selected['ranks'], $specIndex, $glyphIds);
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $buildUrl = $scheme . '://' . (string)($_SERVER['HTTP_HOST'] ?? 'localhost') . '/calculador-talentos?build=' . $token;
+            $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+            $host = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
+            if (preg_match('/^(?:[a-z0-9.-]+|\\[[a-f0-9:]+\\])(?::\\d{1,5})?$/iD', $host) !== 1) $host = 'localhost';
+            $buildUrl = $scheme . '://' . $host . '/calculador-talentos?build=' . $token;
         }
         View::render('talents/build-admin', [
             'pageTitle' => 'Administrar builds',
