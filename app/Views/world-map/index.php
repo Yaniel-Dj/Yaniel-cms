@@ -116,6 +116,27 @@ $classNames = [
       <?php endif; ?>
     </section>
 
+    <section class="panel world-map-continent-zones" aria-labelledby="world-map-continent-zones-title">
+      <div class="world-map-directory-heading">
+        <div><span class="eyebrow">ATLAS DE AZEROTH</span><h2 id="world-map-continent-zones-title">Continentes</h2></div>
+        <span>Distribución de zonas</span>
+      </div>
+      <div class="world-map-continent-zone-grid">
+        <?php foreach ([
+            'Kalimdor' => 24,
+            'Rasganorte' => 11,
+            'Reinos del Este' => 30,
+            'Terrallende' => 8,
+        ] as $continentName => $zoneTotal): ?>
+          <article class="world-map-continent-zone-card">
+            <span><?= Http::escape($continentName) ?></span>
+            <strong><?= (int)$zoneTotal ?></strong>
+            <small><?= (int)$zoneTotal === 1 ? 'zona' : 'zonas' ?></small>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
+
     <section class="panel world-map-directory">
       <div class="world-map-directory-heading"><div><span class="eyebrow">ACTIVIDAD DEL REINO</span><h2>Jugadores conectados</h2></div><span><?= number_format($total) ?> en línea</span></div>
       <?php if ($zones === []): ?>
