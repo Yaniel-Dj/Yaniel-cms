@@ -20,6 +20,7 @@ $armory = new ArmoryController();
 $professions = new ProfessionsController();
 $teleport = new TeleportController();
 $talentCalculator = new TalentCalculatorController();
+$xpCalculator = new XpCalculatorController();
 $admin = new AdminController();
 
 $router->get('/', [$home, 'index']);
@@ -49,6 +50,7 @@ $router->get('/sanciones', [$pages, 'sanctions']);
 $router->get('/perfil', [$pages, 'profile']);
 $router->get('/armeria', [$armory, 'index']);
 $router->get('/calculador-talentos', [$talentCalculator, 'index']);
+$router->get('/calculador-xp', [$xpCalculator, 'index']);
 $router->get('/profesiones', [$professions, 'index']);
 $router->get('/teletransporte', [$teleport, 'index']);
 $router->post('/teletransporte/comprar', [$teleport, 'purchase']);
