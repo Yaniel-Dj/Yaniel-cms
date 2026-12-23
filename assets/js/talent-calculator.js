@@ -19,7 +19,7 @@
   const expectedGlyphCounts = {
     Warrior: { major: 27, minor: 7 }, Paladin: { major: 28, minor: 6 }, Hunter: { major: 27, minor: 6 },
     Rogue: { major: 28, minor: 6 }, Priest: { major: 27, minor: 6 }, Deathknight: { major: 27, minor: 6 },
-    Shaman: { major: 28, minor: 7 }, Mage: { major: 29, minor: 7 }, Warlock: { major: 29, minor: 6 },
+    Shaman: { major: 28, minor: 7 }, Mage: { major: 29, minor: 6 }, Warlock: { major: 29, minor: 6 },
     Druid: { major: 31, minor: 7 }
   };
   let activeGlyphSlot = null;
