@@ -25,7 +25,7 @@ $checks = [
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'g' => \$specs")
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'p' => \$firstRanks")
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'q' => \$secondRanks")
-        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'glyph_spec_index'");
+        && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), "'glyph_spec_index'"),
     'gm_build_manager_explains_automatic_glyph_import' => str_contains((string)file_get_contents($root . '/app/Views/talents/build-admin.php'), 'los glifos de la especialización activa'),
     'gm_build_import_validates_glyph_class_duplicates_and_unlock_levels' => str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), '$level < $unlocks[$type][$slot]')
         && str_contains((string)file_get_contents($root . '/app/Controllers/TalentBuildController.php'), 'isset($seen[$id])')
