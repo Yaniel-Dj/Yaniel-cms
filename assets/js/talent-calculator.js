@@ -1026,9 +1026,13 @@
       const remove = event.target.closest('[data-glyph-remove]');
       if (remove) {
         if (isBuildLocked()) return;
-        currentGlyphs()[remove.dataset.glyphRemove][Number(remove.dataset.glyphIndex)] = null;
+        const type = remove.dataset.glyphRemove;
+        const index = Number(remove.dataset.glyphIndex);
+        currentGlyphs()[type][index] = null;
         persistSpecs();
         renderGlyphs();
+        const slotButton = $(containerId).querySelector('[data-glyph-slot="' + type + '"][data-glyph-index="' + index + '"]');
+        if (slotButton && !slotButton.disabled) slotButton.focus();
         return;
       }
       const slot = event.target.closest('[data-glyph-slot]');
