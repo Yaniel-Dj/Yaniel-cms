@@ -76,6 +76,47 @@ $classNames = [
         <span class="world-map-visible-count" data-map-visible-count><?= $total ?> visibles</span>
       </div>
 
+      <section class="world-map-layer-panel" aria-label="Filtros y capas del mapa">
+        <div class="world-map-layer-topline">
+          <div class="world-map-faction-buttons" role="group" aria-label="Filtrar por facción">
+            <button type="button" class="is-active" data-map-faction-preset="all">Todos</button>
+            <button type="button" data-map-faction-preset="alliance">Alianza</button>
+            <button type="button" data-map-faction-preset="horde">Horda</button>
+          </div>
+          <label class="world-map-place-search">Buscar en el mapa
+            <input type="search" data-map-place-search placeholder="Zona, transporte o punto de interés…">
+          </label>
+        </div>
+
+        <div class="world-map-presets" role="group" aria-label="Filtros rápidos">
+          <button type="button" data-map-preset="leveling">Subir de nivel</button>
+          <button type="button" data-map-preset="travel">Viajes</button>
+          <button type="button" data-map-preset="instances">Mazmorras y bandas</button>
+          <button type="button" data-map-preset="everything" class="is-active">Todo</button>
+        </div>
+
+        <div class="world-map-layer-actions">
+          <strong>Capas visibles</strong>
+          <div>
+            <button type="button" data-map-layers-all>Mostrar todo</button>
+            <button type="button" data-map-layers-none>Ocultar todo</button>
+            <button type="button" data-map-fullscreen>Mapa completo</button>
+          </div>
+        </div>
+
+        <div class="world-map-layer-grid">
+          <label><input type="checkbox" data-map-layer="players" checked><img src="/assets/images/world-map/allia.gif" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
+          <label><input type="checkbox" data-map-layer="boat" checked><img src="/assets/img/world-map/markers/boat.png" alt=""> Barcos <small data-map-layer-count="boat"></small></label>
+          <label><input type="checkbox" data-map-layer="zepp" checked><img src="/assets/img/world-map/markers/zepp.png" alt=""> Zepelines <small data-map-layer-count="zepp"></small></label>
+          <label><input type="checkbox" data-map-layer="portal" checked><img src="/assets/img/world-map/markers/portal.png" alt=""> Portales <small data-map-layer-count="portal"></small></label>
+          <label><input type="checkbox" data-map-layer="tram" checked><img src="/assets/img/world-map/markers/tram.png" alt=""> Tranvía <small data-map-layer-count="tram"></small></label>
+          <label><input type="checkbox" data-map-layer="worldboss" checked><img src="/assets/img/world-map/markers/worldboss.png" alt=""> Jefes del mundo <small data-map-layer-count="worldboss"></small></label>
+          <label><input type="checkbox" data-map-layer="dungeon" checked><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorras <small data-map-layer-count="dungeon"></small></label>
+          <label><input type="checkbox" data-map-layer="raid" checked><img src="/assets/img/world-map/markers/raid.png" alt=""> Bandas <small data-map-layer-count="raid"></small></label>
+        </div>
+        <p class="world-map-layer-note">Las capas muestran los puntos de interés que ya tienen datos e iconos locales. Las capas de ciudades, pueblos, maestros de vuelo y entrenadores se incorporarán cuando estén disponibles sus iconos y coordenadas locales.</p>
+      </section>
+
       <nav class="world-map-tabs" aria-label="Seleccionar mapa">
         <button type="button" class="is-active" data-map-tab="azeroth" aria-pressed="true">Azeroth</button>
         <button type="button" data-map-tab="outland" aria-pressed="false">Terrallende</button>
