@@ -99,3 +99,45 @@
 .world-map-marker.is-world-marker.is-worldboss img{width:25px;height:25px}
 .world-map-marker.is-world-marker.is-portal img{width:21px;height:21px}
 .world-map-marker.is-world-marker.is-tram img{width:22px;height:22px}
+
+
+/* Atlas por niveles: continentes, zonas y mapas de detalle. */
+.world-map-breadcrumbs{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin:5px 0 10px;padding:8px 11px;
+  border:1px solid rgba(225,190,105,.18);border-radius:8px;
+  background:rgba(10,18,29,.72);color:#aebfd3;font-size:11px
+}
+.world-map-breadcrumbs[hidden],.world-map-map-zone-picker[hidden]{display:none!important}
+.world-map-breadcrumbs button{padding:0;border:0;background:transparent;color:#e8c979;font:inherit;font-weight:800;cursor:pointer}
+.world-map-breadcrumbs button:hover{color:#fff1c7;text-decoration:underline}
+.world-map-breadcrumbs strong{color:#eef3fa}
+.world-map-map-zone-picker{
+  display:flex;align-items:center;gap:10px;max-width:440px;
+  margin:0 0 10px;color:#d9c28d;font-size:11px;font-weight:800
+}
+.world-map-map-zone-picker select{
+  flex:1;min-width:0;min-height:36px;padding:7px 10px;
+  border:1px solid rgba(225,190,105,.25);border-radius:8px;
+  background:#0c1725;color:#edf3fa
+}
+.world-map-hotspots{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.world-map-hotspots:empty{display:none}
+.world-map-hotspot{
+  position:absolute;display:block;padding:0;border:1px solid transparent;
+  border-radius:50%;background:transparent;transform:translate(-50%,-50%);
+  cursor:zoom-in;pointer-events:auto;touch-action:manipulation
+}
+.world-map-hotspot.is-continent{border-radius:0;cursor:pointer}
+.world-map-hotspot:hover,.world-map-hotspot:focus-visible{
+  border-color:rgba(246,211,130,.72);background:rgba(246,211,130,.18);
+  box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 16px rgba(246,211,130,.25);
+  outline:none
+}
+.world-map-hotspot.is-city{border-radius:7px}
+.world-map-selection[hidden]{display:none!important}
+.world-map-viewport{touch-action:none}
+@media(max-width:600px){
+  .world-map-map-zone-picker{align-items:stretch;flex-direction:column;gap:6px;max-width:none}
+  .world-map-map-zone-picker select{width:100%}
+}
