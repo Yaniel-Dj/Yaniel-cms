@@ -156,7 +156,7 @@ $classNames = [
         <span><img src="/assets/img/world-map/markers/portal.png" alt=""> Portal</span>
         <span><img src="/assets/img/world-map/markers/worldboss.png" alt=""> Jefe del mundo</span>
       </div>
-      <p class="world-map-map-note" data-map-note>Haz clic sobre Kalimdor o Reinos del Este en el mapa de Azeroth para abrir el continente. Después pulsa una zona del mapa o selecciónala en el desplegable para abrir su imagen local. Usa la rueda o el doble clic para acercar, arrastra para moverte y haz clic derecho para volver al nivel anterior. Los marcadores de personajes conectados se muestran en la vista general.</p>
+      <p class="world-map-map-note" data-map-note>Haz clic sobre Kalimdor o Reinos del Este en el mapa de Azeroth para abrir el continente. Después pulsa una zona del mapa o selecciónala en el desplegable para abrir su imagen local. Usa la rueda o el doble clic para acercar, arrastra para moverte y haz clic derecho para volver al nivel anterior. Los marcadores de personajes conectados se muestran en la vista general. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. Las coordenadas normales de Terrallende se dibujan en su propio mapa. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
         <span class="world-map-selection-icon">⌖</span>
