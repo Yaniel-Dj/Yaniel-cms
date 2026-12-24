@@ -31,8 +31,12 @@ $checks=[
  'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($adminController,'NewsImageUploadService'),
  'homepage_news_uses_compact_blizzcms_style_horizontal_thumbnails'=>str_contains($css,'grid-template-columns:minmax(210px,30%) minmax(0,1fr)')&&str_contains($css,'aspect-ratio:2/1')&&str_contains($css,'.home-news-card.is-featured{grid-column:auto}'),
  'public_news_uses_compact_left_thumbnails'=>str_contains($contentList,'has-feature-image')&&str_contains($siteCss,'.public-content-card.has-feature-image')&&str_contains($siteCss,'max-height:190px'),
- 'homepage_server_uptime_is_separate_from_actions'=>substr_count($home,'data-server-uptime=')===2&&str_contains($css,'.home-page .home-server-uptime')&&str_contains($css,'margin:27px 0 0'),
+ 'homepage_server_uptime_is_single_and_highlighted'=>substr_count($home,'data-server-uptime=')===1&&str_contains($css,'.home-page .home-server-uptime')&&str_contains($css,'.home-server-uptime-display')&&str_contains($css,'.home-server-uptime-symbol'),
  'server_uptime_shows_and_updates_all_four_time_units'=>str_contains($home,'data-uptime-days')&&str_contains($home,'data-uptime-hours')&&str_contains($home,'data-uptime-minutes')&&str_contains($home,'data-uptime-seconds')&&str_contains($siteJs,"querySelectorAll('[data-server-uptime]')"),
+ 'guest_profile_menu_offers_login_and_registration'=>str_contains($layout,'data-open-auth="login"')&&str_contains($layout,'data-open-auth="register"')&&str_contains($layout,"class=\"user-menu\""),
+ 'login_and_registration_forms_live_in_global_dialog'=>str_contains($layout,'id="account-auth-dialog"')&&str_contains($layout,'id="login"')&&str_contains($layout,'id="register"')&&str_contains($layout,'Csrf::field()'),
+ 'homepage_no_longer_embeds_login_or_registration_forms'=>!str_contains($home,'action="/login"')&&!str_contains($home,'action="/register"')&&!str_contains($home,'auth-card'),
+ 'connected_home_has_only_one_account_shortcut'=>substr_count($home,'href="/cuenta"')===1&&!str_contains($home,'Abrir mi cuenta'),
 
 ];
 $failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));
