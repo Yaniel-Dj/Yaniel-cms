@@ -12,6 +12,10 @@
   const stage = root.querySelector('[data-map-stage]');
   const image = root.querySelector('[data-map-image]');
   const markersLayer = root.querySelector('[data-map-markers]');
+  const hotspotsLayer = root.querySelector('[data-map-hotspots]');
+  const breadcrumbs = root.querySelector('[data-map-breadcrumbs]');
+  const zonePicker = root.querySelector('[data-map-zone-picker]');
+  const zoneSelect = root.querySelector('[data-map-zone-select]');
   const selection = root.querySelector('[data-map-selection]');
   const search = root.querySelector('[data-map-search]');
   const factionFilter = root.querySelector('[data-map-faction]');
@@ -52,9 +56,63 @@
       'outland'
     );
   let zoom = 1;
+  let baseWidth = 966;
+  let baseHeight = 732;
+  let currentView = {level:'world', continent:'', zone:null};
+  const viewHistory = [];
   let dragging = false;
   let dragStart = null;
+  const activePointers = new Map();
+  let pinchDistance = 0;
+  let pinchZoom = 1;
   let filteredPlayers = players.slice();
+
+  // Las rutas apuntan solo a imágenes que ya están guardadas en el CMS.
+  const continentData = {
+    'eastern-kingdoms': {
+      label:'Reinos del Este',
+      zones:[
+        ['alterac-mountains','Montañas de Alterac',37,39],['arathi-highlands','Tierras Altas de Arathi',61,47],
+        ['badlands','Tierras Inhóspitas',64,61],['blasted-lands','Tierras Devastadas',59,88],
+        ['burning-steppes','Estepas Ardientes',53,65],['deadwind-pass-detail','Paso de la Muerte',57,74],
+        ['dun-morogh','Dun Morogh',37,57],['duskwood','Bosque del Ocaso',44,76],
+        ['eastern-plaguelands','Tierras de la Peste del Este',64,27],['elwynn-forest','Bosque de Elwynn',49,70],
+        ['eversong-woods','Bosque Canción Eterna',62,13],['ghostlands','Tierras Fantasma',57,22],
+        ['hillsbrad-foothills','Laderas de Trabalomas',46,43],['isle-of-quel-danas','Isla de Quel’Danas',73,7],
+        ['loch-modan','Loch Modan',65,54],['redridge-mountains','Montañas Crestagrana',65,69],
+        ['searing-gorge','Garganta de Fuego',48,60],['silverpine-forest','Bosque de Argénteos',29,40],
+        ['stranglethorn-vale','Vega de Tuercespina',42,88],['swamp-of-sorrows','Pantano de las Penas',64,80],
+        ['the-hinterlands','Tierras del Interior',72,35],['tirisfal-glades','Claros de Tirisfal',40,29],
+        ['western-plaguelands','Tierras de la Peste del Oeste',49,32],['westfall','Páramos de Poniente',36,73],
+        ['wetlands','Los Humedales',51,50]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'ironforge',label:'Forjaz',x:39,y:55,city:true},
+        {slug:'silvermoon-city',label:'Ciudad de Lunargenta',x:68,y:15,city:true},
+        {slug:'stormwind-city',label:'Ventormenta',x:49,y:69,city:true},
+        {slug:'undercity',label:'Entrañas',x:39,y:30,city:true}
+      ]
+    },
+    kalimdor: {
+      label:'Kalimdor',
+      zones:[
+        ['ashenvale','Vallefresno',49,38],['azshara','Azshara',74,39],['azuremyst-isle','Isla Bruma Azur',17,27],
+        ['bloodmyst-isle','Isla Bruma de Sangre',22,19],['darkshore','Costa Oscura',47,23],
+        ['desolace','Desolace',37,64],['durotar','Durotar',76,52],['dustwallow-marsh','Marjal Revolcafango',66,77],
+        ['felwood','Frondavil',54,30],['feralas','Feralas',39,79],['moonglade','Claro de la Luna',67,25],
+        ['mulgore','Mulgore',50,64],['silithus','Silithus',39,90],['stonetalon-mountains','Sierra Espolón',41,49],
+        ['tanaris','Tanaris',58,89],['teldrassil','Teldrassil',48,9],['the-barrens','Los Baldíos',58,53],
+        ['thousand-needles','Las Mil Agujas',59,73],['ungoro-crater','Cráter de Un’Goro',49,94],
+        ['winterspring','Cuna del Invierno',62,17]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'darnassus',label:'Darnassus',x:47,y:8,city:true},
+        {slug:'exodar',label:'El Exodar',x:16,y:30,city:true},
+        {slug:'orgrimmar',label:'Orgrimmar',x:75,y:50,city:true},
+        {slug:'thunder-bluff',label:'Cima del Trueno',x:50,y:63,city:true}
+      ]
+    }
+  };
 
   // Original DustinHendrickson/DustinsAzerothMap coordinate transform.
   function project(x, y, mapId) {
@@ -201,6 +259,13 @@
   function renderMarkers() {
     if (!markersLayer) return;
     markersLayer.replaceChildren();
+    const worldLevel = currentView.level === 'world';
+    markersLayer.hidden = !worldLevel;
+    if (selection) selection.hidden = !worldLevel;
+    if (!worldLevel) {
+      if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || continentData[currentView.continent]?.label || 'el mapa');
+      return;
+    }
     const current = filteredPlayers.filter(player => getMapKey(player) === activeMap);
     const groups = new Map();
     const noPosition = [];
@@ -296,32 +361,208 @@
     renderMarkers();
   }
 
-  function switchMap(map) {
-    if (!mapConfig[map]) return;
-    activeMap = map;
-    image.src = imageBase + mapConfig[map].src;
-    image.alt = 'Mapa de ' + mapConfig[map].label;
-    root.querySelector('[data-map-label]').textContent = mapConfig[map].label;
-    root.querySelectorAll('[data-map-tab]').forEach(button => {
-      const active = button.dataset.mapTab === map;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-    viewport.scrollTo({left:0,top:0,behavior:'smooth'});
-    renderMarkers();
-  }
-
   function setZoom(next) {
-    zoom = Math.min(2.4, Math.max(1, next));
-    stage.style.width = (966 * zoom) + 'px';
-    stage.style.height = (732 * zoom) + 'px';
+    zoom = Math.min(2.8, Math.max(1, next));
+    stage.style.width = (baseWidth * zoom) + 'px';
+    stage.style.height = (baseHeight * zoom) + 'px';
     stage.style.transform = 'none';
     image.style.width = '100%';
     image.style.height = '100%';
     markersLayer.style.width = '100%';
     markersLayer.style.height = '100%';
+    if (hotspotsLayer) {
+      hotspotsLayer.style.width = '100%';
+      hotspotsLayer.style.height = '100%';
+    }
     if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
   }
+
+  function setMapImage(src, label) {
+    const syncSize = () => {
+      if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+        baseWidth = 966;
+        baseHeight = Math.round(baseWidth * image.naturalHeight / image.naturalWidth);
+      }
+      setZoom(zoom);
+    };
+    image.addEventListener('load', syncSize, {once:true});
+    image.src = imageBase + src;
+    image.alt = 'Mapa de ' + label;
+    if (image.complete && image.naturalWidth > 0) syncSize();
+  }
+
+  function addHotspot(config, onClick, kind) {
+    if (!hotspotsLayer) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'world-map-hotspot is-' + kind;
+    button.style.left = config.x + '%';
+    button.style.top = config.y + '%';
+    button.style.width = (config.width || 5.2) + '%';
+    button.style.height = (config.height || 6.2) + '%';
+    if (config.clipPath) button.style.clipPath = config.clipPath;
+    button.setAttribute('aria-label', config.label);
+    button.title = config.label;
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      onClick();
+    });
+    hotspotsLayer.appendChild(button);
+  }
+
+  function renderHotspots() {
+    if (!hotspotsLayer) return;
+    hotspotsLayer.replaceChildren();
+    if (currentView.level === 'world' && activeMap === 'azeroth') {
+      addHotspot({
+        label:'Abrir Kalimdor',x:22,y:53,width:39,height:84,
+        clipPath:'polygon(37% 0,67% 5%,91% 24%,100% 52%,83% 82%,63% 100%,28% 94%,5% 72%,0 39%,14% 15%)'
+      }, () => openContinent('kalimdor'), 'continent');
+      addHotspot({
+        label:'Abrir Reinos del Este',x:82,y:48,width:34,height:96,
+        clipPath:'polygon(45% 0,74% 5%,100% 25%,93% 57%,77% 83%,53% 100%,23% 94%,0 66%,5% 31%,23% 8%)'
+      }, () => openContinent('eastern-kingdoms'), 'continent');
+      return;
+    }
+    if (currentView.level !== 'continent') return;
+    const continent = continentData[currentView.continent];
+    if (!continent) return;
+    continent.zones.forEach(zone => {
+      addHotspot({label:zone.label,x:zone.x,y:zone.y,width:5.5,height:6.8}, () => openZone(currentView.continent, zone), 'zone');
+    });
+    continent.cities.forEach(city => {
+      addHotspot({label:city.label,x:city.x,y:city.y,width:3.7,height:4.8}, () => openZone(currentView.continent, city), 'city');
+    });
+  }
+
+  function renderBreadcrumbs() {
+    if (!breadcrumbs) return;
+    breadcrumbs.replaceChildren();
+    if (currentView.level === 'world') {
+      breadcrumbs.hidden = true;
+      return;
+    }
+    breadcrumbs.hidden = false;
+    const addCrumb = (label, action, current) => {
+      if (breadcrumbs.childElementCount) {
+        const separator = document.createElement('span');
+        separator.textContent = '›';
+        separator.setAttribute('aria-hidden','true');
+        breadcrumbs.appendChild(separator);
+      }
+      if (current) {
+        const strong = document.createElement('strong');
+        strong.textContent = label;
+        strong.setAttribute('aria-current','page');
+        breadcrumbs.appendChild(strong);
+      } else {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', action);
+        breadcrumbs.appendChild(button);
+      }
+    };
+    addCrumb(mapConfig[activeMap].label, () => {
+      viewHistory.length = 0;
+      currentView = {level:'world',continent:'',zone:null};
+      renderCurrentView();
+    }, false);
+    if (currentView.level === 'continent') {
+      addCrumb(continentData[currentView.continent].label, null, true);
+    } else {
+      addCrumb(continentData[currentView.continent].label, () => {
+        currentView = {level:'continent',continent:currentView.continent,zone:null};
+        renderCurrentView();
+      }, false);
+      addCrumb(currentView.zone.label, null, true);
+    }
+  }
+
+  function renderZonePicker() {
+    if (!zonePicker || !zoneSelect) return;
+    const continent = continentData[currentView.continent];
+    const zones = continent ? continent.zones.concat(continent.cities) : [];
+    zonePicker.hidden = currentView.level !== 'continent' || zones.length === 0;
+    zoneSelect.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Selecciona una zona o ciudad…';
+    zoneSelect.appendChild(placeholder);
+    zones.forEach(zone => {
+      const option = document.createElement('option');
+      option.value = (zone.city ? 'city:' : 'zone:') + zone.slug;
+      option.textContent = zone.label;
+      zoneSelect.appendChild(option);
+    });
+    zoneSelect.value = '';
+  }
+
+  function renderCurrentView() {
+    let src = mapConfig[activeMap].src;
+    let label = mapConfig[activeMap].label;
+    if (currentView.level === 'continent') {
+      src = 'continents/' + currentView.continent + '.webp';
+      label = continentData[currentView.continent].label + ' · Zonas';
+    } else if (currentView.level === 'zone') {
+      const zone = currentView.zone;
+      src = 'areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp';
+      label = zone.label;
+    }
+    root.querySelector('[data-map-label]').textContent = label;
+    root.querySelectorAll('[data-map-tab]').forEach(button => {
+      const active = currentView.level === 'world' && button.dataset.mapTab === activeMap;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    renderBreadcrumbs();
+    renderZonePicker();
+    setMapImage(src, label);
+    renderMarkers();
+    renderHotspots();
+    zoom = 1;
+    setZoom(1);
+    viewport.scrollTo({left:0,top:0,behavior:'smooth'});
+  }
+
+  function openContinent(continent) {
+    if (!continentData[continent]) return;
+    viewHistory.push({...currentView});
+    currentView = {level:'continent',continent,zone:null};
+    renderCurrentView();
+  }
+
+  function openZone(continent, zone) {
+    if (!continentData[continent] || !zone) return;
+    viewHistory.push({...currentView});
+    currentView = {level:'zone',continent,zone};
+    renderCurrentView();
+  }
+
+  function goBack() {
+    if (!viewHistory.length) return;
+    currentView = viewHistory.pop();
+    renderCurrentView();
+  }
+
+  function switchMap(map) {
+    if (!mapConfig[map]) return;
+    activeMap = map;
+    viewHistory.length = 0;
+    currentView = {level:'world',continent:'',zone:null};
+    renderCurrentView();
+  }
+
+  zoneSelect?.addEventListener('change', () => {
+    const value = zoneSelect.value;
+    if (!value) return;
+    const isCity = value.startsWith('city:');
+    const slug = value.slice(value.indexOf(':') + 1);
+    const continent = continentData[currentView.continent];
+    const zone = continent?.zones.concat(continent.cities).find(item => item.slug === slug && Boolean(item.city) === isCity);
+    if (zone) openZone(currentView.continent, zone);
+  });
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
   [search, factionFilter, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
@@ -340,23 +581,52 @@
   root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => { setZoom(1); viewport.scrollTo({left:0,top:0,behavior:'smooth'}); });
 
   viewport?.addEventListener('wheel', event => {
-    if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
-    setZoom(zoom + (event.deltaY < 0 ? 0.1 : -0.1));
+    setZoom(zoom + (event.deltaY < 0 ? 0.12 : -0.12));
   }, {passive:false});
+  viewport?.addEventListener('dblclick', event => {
+    if (event.target.closest('.world-map-marker,.world-map-hotspot')) return;
+    event.preventDefault();
+    setZoom(zoom + 0.28);
+  });
+  viewport?.addEventListener('contextmenu', event => {
+    if (currentView.level === 'world') return;
+    event.preventDefault();
+    goBack();
+  });
 
   viewport?.addEventListener('pointerdown', event => {
-    if (event.target.closest('.world-map-marker')) return;
-    dragging = true;
-    dragStart = {x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+    if (event.target.closest('.world-map-marker,.world-map-hotspot')) return;
+    activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if (activePointers.size === 2) {
+      const points=[...activePointers.values()];
+      pinchDistance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+      pinchZoom=zoom;
+      dragging=false;
+      dragStart=null;
+    } else if (activePointers.size === 1) {
+      dragging=true;
+      dragStart={x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+    }
     viewport.setPointerCapture?.(event.pointerId);
   });
   viewport?.addEventListener('pointermove', event => {
+    if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if (activePointers.size === 2 && pinchDistance > 0) {
+      const points=[...activePointers.values()];
+      const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+      setZoom(pinchZoom*distance/pinchDistance);
+      return;
+    }
     if (!dragging || !dragStart) return;
-    viewport.scrollLeft = dragStart.left - (event.clientX - dragStart.x);
-    viewport.scrollTop = dragStart.top - (event.clientY - dragStart.y);
+    viewport.scrollLeft=dragStart.left-(event.clientX-dragStart.x);
+    viewport.scrollTop=dragStart.top-(event.clientY-dragStart.y);
   });
-  ['pointerup','pointercancel','lostpointercapture'].forEach(type => viewport?.addEventListener(type, () => { dragging = false; dragStart = null; }));
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type => viewport?.addEventListener(type, event => {
+    activePointers.delete(event.pointerId);
+    if (activePointers.size < 2) pinchDistance=0;
+    if (activePointers.size === 0) { dragging=false; dragStart=null; }
+  }));
 
   switchMap(activeMap);
   setZoom(1);
