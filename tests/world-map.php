@@ -178,7 +178,11 @@ $checks = [
     'direct_kalimdor_and_eastern_kingdoms_tabs_are_wired' => str_contains($view, 'data-map-open-continent="kalimdor"')
         && str_contains($view, 'data-map-open-continent="eastern-kingdoms"')
         && str_contains($js, "querySelectorAll('[data-map-open-continent]')")
-        && str_contains($js, 'openContinent(button.dataset.mapOpenContinent)'),
+        && str_contains($js, 'openContinent(button.dataset.mapOpenContinent)')
+        && str_contains($js, "querySelectorAll('[data-map-tab],[data-map-open-continent]')")
+        && str_contains($js, 'button.dataset.mapOpenContinent === currentView.continent'),
+    'new_kalimdor_zone_images_are_wired' => str_contains($js, "['silithus','Silithus'")
+        && str_contains($js, "['thousand-needles','Las Mil Agujas'"),
     'map_controls_and_marker_interaction_exist' => str_contains($view, 'data-map-tab')
         && str_contains($view, 'data-map-zoom-in')
         && str_contains($js, 'showSelection') && str_contains($js, 'pointerdown'),
