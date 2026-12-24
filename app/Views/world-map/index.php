@@ -138,7 +138,7 @@ $classNames = [
       </label>
       <div class="world-map-viewport" data-map-viewport tabindex="0" aria-label="Mapa interactivo. Puedes arrastrarlo y usar la rueda para acercar.">
         <div class="world-map-stage" data-map-stage>
-          <img class="world-map-background" data-map-image src="/assets/images/world-map/azeroth.jpg" alt="Mapa de Azeroth" draggable="false">
+          <img class="world-map-background" data-map-image src="/assets/images/world-map/continents/azeroth.webp" alt="Mapa de Azeroth" draggable="false">
           <div class="world-map-hotspots" data-map-hotspots></div>
           <div class="world-map-markers" data-map-markers></div>
         </div>
