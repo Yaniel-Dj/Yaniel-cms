@@ -197,3 +197,72 @@ document.addEventListener('change', function (event) {
     if (trigger instanceof HTMLElement) trigger.focus();
   });
 })();
+
+
+// Account access: open login/register from the global profile menu.
+(() => {
+  const dialog = document.getElementById('account-auth-dialog');
+  if (!(dialog instanceof HTMLDialogElement)) return;
+
+  const panels = [...dialog.querySelectorAll('[data-auth-panel]')];
+  const tabs = [...dialog.querySelectorAll('[data-switch-auth][role="tab"]')];
+
+  const setMode = (mode) => {
+    const selected = mode === 'register' ? 'register' : 'login';
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.authPanel !== selected;
+    });
+    tabs.forEach((tab) => {
+      const active = tab.dataset.switchAuth === selected;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    const form = dialog.querySelector('[data-auth-panel="' + selected + '"] form');
+    const firstInput = form?.querySelector('input:not([type="hidden"])');
+    if (firstInput instanceof HTMLElement) {
+      window.requestAnimationFrame(() => firstInput.focus({preventScroll:true}));
+    }
+  };
+
+  const openDialog = (mode) => {
+    setMode(mode);
+    if (!dialog.open) dialog.showModal();
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const openButton = target.closest('[data-open-auth]');
+    if (openButton) {
+      openButton.closest('details.user-menu')?.removeAttribute('open');
+      openDialog(openButton.dataset.openAuth);
+      return;
+    }
+
+    const switchButton = target.closest('[data-switch-auth]');
+    if (switchButton && dialog.contains(switchButton)) {
+      event.preventDefault();
+      setMode(switchButton.dataset.switchAuth);
+      return;
+    }
+
+    if (target.closest('[data-close-auth]')) {
+      dialog.close();
+    }
+  });
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog.addEventListener('close', () => {
+    if (window.location.hash === '#login' || window.location.hash === '#register') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  });
+
+  if (window.location.hash === '#login' || window.location.hash === '#register') {
+    openDialog(window.location.hash.slice(1));
+  }
+})();
