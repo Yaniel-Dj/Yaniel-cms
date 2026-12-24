@@ -19,7 +19,9 @@ if(Auth::check()){
     $displayName=$profileRepository->displayNameFor((int)Auth::id()) ?? $displayName;
   }catch(\Throwable $error){error_log('[layout:avatar] '.$error->getMessage());}
 }
-$navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg#'.Http::escape($name).'"></use></svg>';
+$navIconsFile=dirname(__DIR__,3).'/assets/icons/nav.svg';
+$navIconsVersion=is_file($navIconsFile)?(string)filemtime($navIconsFile):'1';
+$navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg?v='.Http::escape($navIconsVersion).'#'.Http::escape($name).'"></use></svg>';
 ?>
 <!doctype html>
 <html lang="es">
