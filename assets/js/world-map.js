@@ -313,7 +313,7 @@
       if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || continentData[currentView.continent]?.label || 'el mapa');
       return;
     }
-    const current = activeLayers.has('players') ? filteredPlayers.filter(player => getMapKey(player) === activeMap) : [];
+    const current = filteredPlayers.filter(player => getMapKey(player) === activeMap);
     const groups = new Map();
     const noPosition = [];
     current.forEach(player => {
@@ -345,18 +345,20 @@
       }
     });
 
-    groups.forEach(group => {
-      const names = group.players.map(player => player.name).join(', ');
-      if (group.players.length > 1) {
-        makeMarker(group, group.x, group.y, 'group-icon.gif', group.players.length + ' jugadores: ' + names,
-          () => showSelection(group.players.length + ' jugadores en este punto', 'Personajes agrupados en la misma posición.', group.players), 'is-group');
-      } else {
-        const player = group.players[0];
-        makeMarker(group, group.x, group.y, factionIcon(player.faction), player.name + ' · Nivel ' + player.level,
-          () => showSelection(player.name, player.zone + ' · Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida'), [player]),
-          player.faction === 'horde' ? 'is-horde' : 'is-alliance');
-      }
-    });
+    if (activeLayers.has('players')) {
+      groups.forEach(group => {
+        const names = group.players.map(player => player.name).join(', ');
+        if (group.players.length > 1) {
+          makeMarker(group, group.x, group.y, 'group-icon.gif', group.players.length + ' jugadores: ' + names,
+            () => showSelection(group.players.length + ' jugadores en este punto', 'Personajes agrupados en la misma posición.', group.players), 'is-group');
+        } else {
+          const player = group.players[0];
+          makeMarker(group, group.x, group.y, factionIcon(player.faction), player.name + ' · Nivel ' + player.level,
+            () => showSelection(player.name, player.zone + ' · Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida'), [player]),
+            player.faction === 'horde' ? 'is-horde' : 'is-alliance');
+        }
+      });
+    }
 
     const layerIndex = activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0;
     const instanceGroups = new Map();
@@ -366,6 +368,7 @@
       if (!instanceGroups.has(id)) instanceGroups.set(id, []);
       instanceGroups.get(id).push(player);
     });
+    let visibleInstanceMarkers = 0;
     instanceGroups.forEach((entries, id) => {
       const x = instanceX[layerIndex]?.[id];
       const y = instanceY[layerIndex]?.[id];
@@ -378,6 +381,7 @@
       makeMarker(entries, x, y, markerIcon, label,
         () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
         isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
+      visibleInstanceMarkers++;
     });
 
     const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === activeMap
@@ -388,8 +392,10 @@
         'is-world-marker is-' + marker.type);
     });
 
-    if (visibleCount) visibleCount.textContent = (current.length + visibleWorldMarkers.length) + ' elementos visibles';
-    if (!current.length && !visibleWorldMarkers.length) {
+    const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
+    const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + visibleWorldMarkers.length;
+    if (visibleCount) visibleCount.textContent = visibleTotal + ' elementos visibles';
+    if (!visibleTotal) {
       showSelection('No hay elementos visibles', 'Activa alguna capa o cambia los filtros para mostrar puntos en el mapa.', []);
     }
     refreshLayerCounts();
