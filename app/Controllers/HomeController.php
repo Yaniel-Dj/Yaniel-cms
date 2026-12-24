@@ -48,7 +48,7 @@ final class HomeController
 
         View::render('home/index',[
             'pageTitle'=>'Inicio',
-            'pageStylesheets'=>['/assets/css/home-dashboard.css'],
+            'pageStylesheets'=>['/assets/css/home-dashboard.css?v='.(is_file(YANIEL_ROOT.'/assets/css/home-dashboard.css') ? (string)filemtime(YANIEL_ROOT.'/assets/css/home-dashboard.css') : '1')],
             'characters'=>$characters,'factions'=>$factions,'newest'=>$newest,
             'news'=>array_slice($news,0,3),'topCharacters'=>$topCharacters,
             'guilds'=>$guilds,'classStats'=>$classStats,'topKills'=>$topKills,
