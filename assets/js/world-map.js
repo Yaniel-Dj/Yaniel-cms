@@ -26,9 +26,9 @@
   const visibleCount = root.querySelector('[data-map-visible-count]');
   const zoomLabel = root.querySelector('[data-map-zoom-reset]');
   const mapConfig = {
-    azeroth: { src: 'azeroth.jpg', label: 'Azeroth · Reinos del Este y Kalimdor', ids: [0, 1, 609] },
-    outland: { src: 'outland.jpg', label: 'Terrallende', ids: [530] },
-    northrend: { src: 'northrend.jpg', label: 'Rasganorte', ids: [571] }
+    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor y Rasganorte', ids: [0, 1, 609] },
+    outland: { src: 'continents/outland.webp', label: 'Terrallende', ids: [530] },
+    northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
   };
   const layerPresets = {
     players: ['players'],
@@ -474,6 +474,10 @@
         label:'Abrir Reinos del Este',x:82,y:48,width:34,height:96,
         clipPath:'polygon(45% 0,74% 5%,100% 25%,93% 57%,77% 83%,53% 100%,23% 94%,0 66%,5% 31%,23% 8%)'
       }, () => openContinent('eastern-kingdoms'), 'continent');
+      addHotspot({
+        label:'Abrir Rasganorte',x:53,y:19,width:38,height:35,
+        clipPath:'polygon(14% 17%,39% 0,73% 5%,100% 38%,87% 85%,53% 100%,18% 82%,0 49%)'
+      }, () => switchMap('northrend'), 'continent');
       return;
     }
     if (currentView.level !== 'continent') return;
