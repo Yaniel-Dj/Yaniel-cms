@@ -143,9 +143,15 @@ $checks = [
     'all_azeroth_instance_markers_have_a_backend_layer' => $sortedIds($jsAzerothX) === $sortedIds($phpAzerothIds),
     'all_outland_instance_markers_have_a_backend_layer' => $sortedIds($jsOutlandX) === $sortedIds($phpOutlandIds),
     'all_northrend_instance_markers_have_a_backend_layer' => $sortedIds($jsNorthrendX) === $sortedIds($phpNorthrendIds),
-    'original_map_assets_are_referenced' => str_contains($js, 'azeroth.jpg')
-        && str_contains($js, 'outland.jpg') && str_contains($js, 'northrend.jpg')
+    'original_map_assets_are_referenced' => str_contains($js, 'continents/azeroth.webp')
+        && str_contains($js, 'continents/outland.webp') && str_contains($js, 'continents/northrend.webp')
         && str_contains($js, 'group-icon.gif'),
+    'map_layer_controls_are_present_and_connected' => str_contains($view, 'data-map-layer="boat"')
+        && str_contains($view, 'data-map-layer="zepp"')
+        && str_contains($view, 'data-map-layer="portal"')
+        && str_contains($view, 'data-map-layer="tram"')
+        && str_contains($js, 'function setActiveLayers')
+        && str_contains($js, 'markerMatchesMapFilters'),
     'dungeon_and_raid_markers_use_local_png_assets' => str_contains($js, 'markerImageBase')
         && str_contains($js, "'dungeon.png'") && str_contains($js, "'raid.png'")
         && str_contains($view, '/assets/img/world-map/markers/dungeon.png')
