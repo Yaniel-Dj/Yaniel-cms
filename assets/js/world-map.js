@@ -20,12 +20,21 @@
   const search = root.querySelector('[data-map-search]');
   const factionFilter = root.querySelector('[data-map-faction]');
   const classFilter = root.querySelector('[data-map-class]');
+  const placeSearch = root.querySelector('[data-map-place-search]');
+  const layerInputs = [...root.querySelectorAll('[data-map-layer]')];
+  const activeLayers = new Set(layerInputs.filter(input => input.checked).map(input => input.dataset.mapLayer));
   const visibleCount = root.querySelector('[data-map-visible-count]');
   const zoomLabel = root.querySelector('[data-map-zoom-reset]');
   const mapConfig = {
     azeroth: { src: 'azeroth.jpg', label: 'Azeroth · Reinos del Este y Kalimdor', ids: [0, 1, 609] },
     outland: { src: 'outland.jpg', label: 'Terrallende', ids: [530] },
     northrend: { src: 'northrend.jpg', label: 'Rasganorte', ids: [571] }
+  };
+  const layerPresets = {
+    players: ['players'],
+    travel: ['boat','zepp','portal','tram'],
+    instances: ['dungeon','raid'],
+    everything: ['players','boat','zepp','portal','tram','worldboss','dungeon','raid']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
@@ -256,6 +265,44 @@
     selection.append(icon, content);
   }
 
+  function markerMatchesMapFilters(marker) {
+    const term = (placeSearch?.value || '').trim().toLocaleLowerCase();
+    const haystack = [marker.title, marker.detail, marker.type].join(' ').toLocaleLowerCase();
+    if (term && !haystack.includes(term)) return false;
+    const faction = factionFilter?.value || '';
+    if (faction && /alianza/i.test(marker.detail || '') && faction !== 'alliance') return false;
+    if (faction && /horda/i.test(marker.detail || '') && faction !== 'horde') return false;
+    return true;
+  }
+
+  function refreshLayerCounts() {
+    const currentPlayers = players.filter(player => getMapKey(player) === activeMap);
+    const counts = {
+      players: currentPlayers.length,
+      boat: worldMapMarkers.filter(marker => marker.type === 'boat' && marker.map === activeMap).length,
+      zepp: worldMapMarkers.filter(marker => marker.type === 'zepp' && marker.map === activeMap).length,
+      portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === activeMap).length,
+      tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === activeMap).length,
+      worldboss: worldMapMarkers.filter(marker => marker.type === 'worldboss' && marker.map === activeMap).length,
+      dungeon: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === (activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0) && !raidMapIds.has(Number(player.map_id))).length,
+      raid: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === (activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0) && raidMapIds.has(Number(player.map_id))).length
+    };
+    root.querySelectorAll('[data-map-layer-count]').forEach(node => {
+      node.textContent = String(counts[node.dataset.mapLayerCount] ?? 0);
+    });
+  }
+
+  function setActiveLayers(layers) {
+    activeLayers.clear();
+    layers.forEach(layer => activeLayers.add(layer));
+    layerInputs.forEach(input => { input.checked = activeLayers.has(input.dataset.mapLayer); });
+    root.querySelectorAll('[data-map-preset]').forEach(button => {
+      button.classList.toggle('is-active', (layerPresets[button.dataset.mapPreset] || []).every(layer => activeLayers.has(layer))
+        && (layerPresets[button.dataset.mapPreset] || []).length === activeLayers.size);
+    });
+    renderMarkers();
+  }
+
   function renderMarkers() {
     if (!markersLayer) return;
     markersLayer.replaceChildren();
@@ -266,7 +313,7 @@
       if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || continentData[currentView.continent]?.label || 'el mapa');
       return;
     }
-    const current = filteredPlayers.filter(player => getMapKey(player) === activeMap);
+    const current = activeLayers.has('players') ? filteredPlayers.filter(player => getMapKey(player) === activeMap) : [];
     const groups = new Map();
     const noPosition = [];
     current.forEach(player => {
@@ -324,6 +371,7 @@
       const y = instanceY[layerIndex]?.[id];
       if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return;
       const isRaid = raidMapIds.has(Number(id));
+      if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
       const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
       const markerKind = isRaid ? 'Banda' : 'Mazmorra';
       const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
@@ -332,16 +380,19 @@
         isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
     });
 
-    worldMapMarkers.filter(marker => marker.map === activeMap).forEach(marker => {
+    const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === activeMap
+      && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+    visibleWorldMarkers.forEach(marker => {
       makeMarker([], marker.x, marker.y, marker.icon, marker.title,
         () => showSelection(marker.title, marker.detail, []),
         'is-world-marker is-' + marker.type);
     });
 
-    if (visibleCount) visibleCount.textContent = current.length + ' en este mapa';
-    if (!current.length) {
-      showSelection('Sin jugadores en este mapa', 'Prueba con otro continente o cambia los filtros.', []);
+    if (visibleCount) visibleCount.textContent = (current.length + visibleWorldMarkers.length) + ' elementos visibles';
+    if (!current.length && !visibleWorldMarkers.length) {
+      showSelection('No hay elementos visibles', 'Activa alguna capa o cambia los filtros para mostrar puntos en el mapa.', []);
     }
+    refreshLayerCounts();
   }
 
   function applyFilters() {
@@ -566,6 +617,30 @@
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
   [search, factionFilter, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
+  placeSearch?.addEventListener('input', renderMarkers);
+  layerInputs.forEach(input => input.addEventListener('change', () => {
+    if (input.checked) activeLayers.add(input.dataset.mapLayer);
+    else activeLayers.delete(input.dataset.mapLayer);
+    renderMarkers();
+  }));
+  root.querySelectorAll('[data-map-preset]').forEach(button => button.addEventListener('click', () => {
+    const preset = layerPresets[button.dataset.mapPreset];
+    if (preset) setActiveLayers(preset);
+  }));
+  root.querySelector('[data-map-layers-all]')?.addEventListener('click', () => setActiveLayers(layerPresets.everything));
+  root.querySelector('[data-map-layers-none]')?.addEventListener('click', () => setActiveLayers([]));
+  root.querySelectorAll('[data-map-faction-preset]').forEach(button => button.addEventListener('click', () => {
+    if (factionFilter) factionFilter.value = button.dataset.mapFactionPreset === 'all' ? '' : button.dataset.mapFactionPreset;
+    root.querySelectorAll('[data-map-faction-preset]').forEach(item => item.classList.toggle('is-active', item === button));
+    applyFilters();
+  }));
+  root.querySelector('[data-map-fullscreen]')?.addEventListener('click', async () => {
+    const target = root.querySelector('.world-map-explorer');
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await target?.requestFullscreen?.();
+    } catch (_) { /* El navegador puede bloquear pantalla completa. */ }
+  });
   // Delegation keeps zone cards interactive after each live directory refresh.
   root.addEventListener('click', event => {
     const button = event.target.closest('.world-zone-toggle');
@@ -630,6 +705,7 @@
 
   switchMap(activeMap);
   setZoom(1);
+  refreshLayerCounts();
   applyFilters();
   // The original Playermap refreshes its live data every five seconds without
   // resetting the selected continent, zoom, search, or filters.
