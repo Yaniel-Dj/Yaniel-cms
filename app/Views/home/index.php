@@ -1,5 +1,5 @@
 <?php
-use Yaniel\Core\{Auth,Csrf,Http};
+use Yaniel\Core\{Auth,Http};
 $serverUptimeSeconds=max(0,(int)($uptime??0));
 $serverUptimeDays=intdiv($serverUptimeSeconds,86400);
 $serverUptimeHours=intdiv($serverUptimeSeconds%86400,3600);
@@ -7,156 +7,63 @@ $serverUptimeMinutes=intdiv($serverUptimeSeconds%3600,60);
 $serverUptimeRemainder=$serverUptimeSeconds%60;
 ?>
 <div class="home-page">
-<section class="hero auth-hero home-hero">
-  <?php if (!Auth::check()): ?>
-    <div class="auth-story">
-      <div class="auth-wordmark">
-        <span class="auth-sigil" aria-hidden="true">Y</span>
-        <span class="auth-wordmark-copy"><strong>YANIEL</strong><small>WORLD OF WARCRAFT · 3.3.5a</small></span>
-      </div>
-      <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
-      <h1>Tu aventura<br>comienza en <span>Azeroth.</span></h1>
-      <p>Entra en tu reino, reúne a tus aliados y escribe tu propia historia. Tu próxima aventura te está esperando.</p>
-      <div class="home-hero-actions">
-        <a class="button button-gold" href="#register">Crear cuenta</a>
-        <a class="home-hero-secondary" href="/armeria">Explorar el reino <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="auth-highlights home-hero-highlights" aria-label="Características del reino">
-        <div><span aria-hidden="true">⚔</span><strong>Un mundo por explorar</strong></div>
-        <div><span aria-hidden="true">✦</span><strong>Una comunidad de jugadores</strong></div>
-        <div><span aria-hidden="true">♛</span><strong>Tu leyenda comienza aquí</strong></div>
-      </div>
-<div class="home-server-uptime <?= !empty($serverOnline) ? 'is-online' : 'is-offline' ?>" data-server-uptime="<?= $serverUptimeSeconds ?>" aria-label="Estado y tiempo activo del servidor">
-        <div class="home-server-uptime-state">
-          <span class="home-server-uptime-indicator" aria-hidden="true"></span>
-          <div><strong><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?></strong><small>Tiempo activo del servidor</small></div>
+<section class="hero auth-hero home-hero <?= Auth::check() ? "is-connected" : "is-guest" ?>">
+  <div class="home-hero-primary">
+    <?php if (!Auth::check()): ?>
+      <div class="auth-story">
+        <div class="auth-wordmark">
+          <span class="auth-sigil" aria-hidden="true">Y</span>
+          <span class="auth-wordmark-copy"><strong>YANIEL</strong><small>WORLD OF WARCRAFT · 3.3.5a</small></span>
         </div>
-        <div class="home-server-uptime-clock" role="group" aria-label="Tiempo activo">
-          <span class="home-server-time-unit"><strong data-uptime-days><?= $serverUptimeDays ?></strong><small>Días</small></span>
-          <span class="home-server-time-unit"><strong data-uptime-hours><?= str_pad((string)$serverUptimeHours,2,'0',STR_PAD_LEFT) ?></strong><small>Horas</small></span>
-          <span class="home-server-time-unit"><strong data-uptime-minutes><?= str_pad((string)$serverUptimeMinutes,2,'0',STR_PAD_LEFT) ?></strong><small>Min</small></span>
-          <span class="home-server-time-unit"><strong data-uptime-seconds><?= str_pad((string)$serverUptimeRemainder,2,'0',STR_PAD_LEFT) ?></strong><small>Seg</small></span>
+        <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
+        <h1>Tu aventura<br>comienza en <span>Azeroth.</span></h1>
+        <p>Entra en tu reino, reúne a tus aliados y escribe tu propia historia. Tu próxima aventura te está esperando.</p>
+        <div class="home-hero-actions">
+          <a class="button button-gold" href="/armeria">Explorar personajes</a>
+          <a class="home-hero-secondary" href="/guias">Consultar guías <span aria-hidden="true">→</span></a>
         </div>
-      </div>
-    </div>
-
-    <section class="auth-card" aria-label="Acceso a la cuenta de Yaniel">
-      <div class="auth-card-heading">
-        <div class="auth-card-mark" aria-hidden="true">Y</div>
-        <div><span class="eyebrow">CUENTA DE JUGADOR</span><h2>Bienvenido a Yaniel</h2></div>
-      </div>
-
-      <nav class="auth-tabs" aria-label="Acceso o registro">
-        <a class="auth-tab auth-tab-login" href="#login">Iniciar sesión</a>
-        <a class="auth-tab auth-tab-register" href="#register">Crear cuenta</a>
-      </nav>
-
-      <div class="auth-forms">
-        <form class="form auth-form auth-login" method="post" action="/login" id="login">
-          <div class="auth-form-intro"><h3>Inicia tu aventura</h3><p>Introduce los datos de tu cuenta para continuar.</p></div>
-          <?= Csrf::field() ?>
-          <label>Nombre de cuenta
-            <input name="username" minlength="3" maxlength="16" required autocomplete="username" placeholder="Tu nombre de usuario">
-          </label>
-          <label>Contraseña
-            <input name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
-          </label>
-          <button class="button auth-submit" type="submit">Entrar al reino</button>
-          <p class="auth-form-footer">¿Todavía no tienes cuenta? <a href="#register">Crear cuenta</a></p>
-        </form>
-
-        <form class="form auth-form auth-register" method="post" action="/register" id="register">
-          <div class="auth-form-intro"><h3>Crea tu cuenta</h3><p>Prepárate para descubrir Azeroth.</p></div>
-          <?= Csrf::field() ?>
-          <label>Nombre de cuenta
-            <input name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9]+" required autocomplete="username" placeholder="Elige un nombre de usuario">
-          </label>
-          <label>Contraseña
-            <input name="password" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Crea una contraseña">
-          </label>
-          <label>Repetir contraseña
-            <input name="password_confirm" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Repite tu contraseña">
-          </label>
-          <button class="button auth-submit" type="submit">Crear mi cuenta</button>
-          <p class="auth-form-footer">¿Ya tienes una cuenta? <a href="#login">Iniciar sesión</a></p>
-        </form>
-      </div>
-      <div class="auth-security"><span aria-hidden="true">🔒</span> Acceso protegido · Autenticación SRP6 de WoW 3.3.5a</div>
-    </section>
-  <?php else: ?>
-    <div class="auth-story home-hero-story">
-      <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
-      <h1>El reino te espera.<br><span>Continúa tu leyenda.</span></h1>
-      <p>Tu comunidad, tus personajes y tus próximas aventuras están a un solo paso.</p>
-      <div class="home-hero-actions">
-        <a class="button button-gold" href="/cuenta">Ir a mi cuenta</a>
-        <a class="home-hero-secondary" href="/armeria">Explorar personajes <span aria-hidden="true">→</span></a>
-      </div>
-<div class="home-server-uptime <?= !empty($serverOnline) ? 'is-online' : 'is-offline' ?>" data-server-uptime="<?= $serverUptimeSeconds ?>" aria-label="Estado y tiempo activo del servidor">
-        <div class="home-server-uptime-state">
-          <span class="home-server-uptime-indicator" aria-hidden="true"></span>
-          <div><strong><?= !empty($serverOnline) ? 'Reino en línea' : 'Reino desconectado' ?></strong><small>Tiempo activo del servidor</small></div>
+        <div class="auth-highlights home-hero-highlights" aria-label="Características del reino">
+          <div><span aria-hidden="true">⚔</span><strong>Un mundo por explorar</strong></div>
+          <div><span aria-hidden="true">✦</span><strong>Una comunidad de jugadores</strong></div>
+          <div><span aria-hidden="true">♛</span><strong>Tu leyenda comienza aquí</strong></div>
         </div>
-        <div class="home-server-uptime-clock" role="group" aria-label="Tiempo activo">
-          <span class="home-server-time-unit"><strong data-uptime-days><?= $serverUptimeDays ?></strong><small>Días</small></span>
-          <span class="home-server-time-unit"><strong data-uptime-hours><?= str_pad((string)$serverUptimeHours,2,'0',STR_PAD_LEFT) ?></strong><small>Horas</small></span>
-          <span class="home-server-time-unit"><strong data-uptime-minutes><?= str_pad((string)$serverUptimeMinutes,2,'0',STR_PAD_LEFT) ?></strong><small>Min</small></span>
-          <span class="home-server-time-unit"><strong data-uptime-seconds><?= str_pad((string)$serverUptimeRemainder,2,'0',STR_PAD_LEFT) ?></strong><small>Seg</small></span>
-        </div>
-      </div>
-    </div>
-    <div class="panel welcome-card home-welcome-card"><div class="eyebrow">CUENTA CONECTADA</div><h2>Bienvenido, <?= Http::escape(Auth::username()) ?></h2><p>Gestiona tus personajes, compras, recompensas y actividad del reino.</p><div class="home-welcome-actions"><a class="button button-gold" href="/cuenta">Abrir mi cuenta</a><a href="/guias">Consultar guías →</a></div></div>
-  <?php endif; ?>
-</section>
-
-<?php
-$wintergraspAvailable = is_array($wintergrasp ?? null) && !empty($wintergrasp['available']);
-$wintergraspInBattle = $wintergraspAvailable && !empty($wintergrasp['inBattle']);
-$wintergraspSeconds = $wintergraspAvailable ? max(0, (int) ($wintergrasp['remainingSeconds'] ?? 0)) : 0;
-$wintergraspHours = intdiv($wintergraspSeconds, 3600);
-$wintergraspMinutes = intdiv($wintergraspSeconds % 3600, 60);
-$wintergraspRemainder = $wintergraspSeconds % 60;
-?>
-<section class="wintergrasp-widget panel<?= $wintergraspAvailable ? '' : ' is-unavailable' ?>" aria-labelledby="wintergrasp-title">
-  <div class="wintergrasp-intro">
-    <div class="wintergrasp-emblem" aria-hidden="true">❄</div>
-    <div>
-      <div class="eyebrow"><?= 'EVENTO DEL REINO · RASGANORTE' ?></div>
-      <h2 id="wintergrasp-title"><?= 'Conquista del Invierno' ?></h2>
-      <p class="wintergrasp-phase" data-wintergrasp-phase>
-        <?php if (!$wintergraspAvailable): ?>
-          <?= 'Temporizador sin sincronizar' ?>
-        <?php elseif ($wintergraspInBattle): ?>
-          <?= 'Batalla en curso' ?>
-        <?php else: ?>
-          <?= 'Próxima batalla' ?>
-        <?php endif; ?>
-      </p>
-    </div>
-  </div>
-  <div class="wintergrasp-clock">
-    <span class="wintergrasp-clock-caption" data-wintergrasp-caption>
-      <?php if (!$wintergraspAvailable): ?>
-        <?= 'Esperando datos del reino' ?>
-      <?php elseif ($wintergraspInBattle): ?>
-        <?= 'La batalla termina en' ?>
-      <?php else: ?>
-        <?= 'La batalla comienza en' ?>
-      <?php endif; ?>
-    </span>
-    <?php if ($wintergraspAvailable): ?>
-      <div class="wintergrasp-countdown" data-wintergrasp-countdown data-remaining-seconds="<?= $wintergraspSeconds ?>" role="timer" aria-label="<?= 'Cuenta atrás de Conquista del Invierno' ?>">
-        <span data-wg-hours><?= str_pad((string) $wintergraspHours, 2, '0', STR_PAD_LEFT) ?></span><i>:</i><span data-wg-minutes><?= str_pad((string) $wintergraspMinutes, 2, '0', STR_PAD_LEFT) ?></span><i>:</i><span data-wg-seconds><?= str_pad((string) $wintergraspRemainder, 2, '0', STR_PAD_LEFT) ?></span>
       </div>
     <?php else: ?>
-      <div class="wintergrasp-unavailable-value">--:--:--</div>
-      <span class="wintergrasp-clock-legend"><?= 'Se necesita conexión con el reino' ?></span>
+      <div class="auth-story home-hero-story">
+        <div class="eyebrow">AZEROTHCORE · LA IRA DEL REY EXÁNIME</div>
+        <h1>El reino te espera.<br><span>Continúa tu leyenda.</span></h1>
+        <p>Tu comunidad, tus personajes y tus próximas aventuras están a un solo paso.</p>
+        <div class="home-hero-actions">
+          <a class="button button-gold" href="/cuenta">Ir a mi cuenta</a>
+          <a class="home-hero-secondary" href="/armeria">Explorar personajes <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
     <?php endif; ?>
+    <div class="home-server-uptime <?= !empty($serverOnline) ? "is-online" : "is-offline" ?>" data-server-uptime="<?= $serverUptimeSeconds ?>" aria-label="Estado y tiempo activo del servidor">
+      <div class="home-server-uptime-state">
+        <span class="home-server-uptime-symbol" aria-hidden="true">◷</span>
+        <div><span class="eyebrow">ESTADO DEL REINO</span><strong><?= !empty($serverOnline) ? "Reino en línea" : "Reino desconectado" ?></strong><small>Tiempo de actividad del servidor</small></div>
+      </div>
+      <div class="home-server-uptime-display">
+        <span class="home-server-uptime-caption">TIEMPO EN LÍNEA</span>
+        <div class="home-server-uptime-clock" role="group" aria-label="Tiempo activo">
+          <span class="home-server-time-unit"><strong data-uptime-days><?= $serverUptimeDays ?></strong><small>Días</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-hours><?= str_pad((string)$serverUptimeHours,2,"0",STR_PAD_LEFT) ?></strong><small>Horas</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-minutes><?= str_pad((string)$serverUptimeMinutes,2,"0",STR_PAD_LEFT) ?></strong><small>Minutos</small></span>
+          <span class="home-server-time-unit"><strong data-uptime-seconds><?= str_pad((string)$serverUptimeRemainder,2,"0",STR_PAD_LEFT) ?></strong><small>Segundos</small></span>
+        </div>
+      </div>
+      <div class="home-server-uptime-foot"><span class="home-server-uptime-live-dot" aria-hidden="true"></span> Contador actualizado en tiempo real</div>
+    </div>
   </div>
-  <div class="wintergrasp-note">
-    <span aria-hidden="true">⚔</span>
-    <p><?php if (!$wintergraspAvailable): ?><?= 'El reino todavía no ha proporcionado los datos del temporizador.' ?><?php elseif ($wintergraspInBattle): ?><?= 'El campo de batalla está activo en Rasganorte.' ?><?php else: ?><?= 'Prepara a tu personaje para el próximo combate.' ?><?php endif; ?></p>
-  </div>
+  <?php if (Auth::check()): ?>
+    <div class="panel welcome-card home-welcome-card">
+      <div class="eyebrow">CUENTA CONECTADA</div>
+      <h2>Bienvenido, <?= Http::escape(Auth::username()) ?></h2>
+      <p>Gestiona tus personajes, compras, recompensas y actividad del reino.</p>
+      <div class="home-welcome-actions"><a href="/guias">Consultar guías →</a></div>
+    </div>
+  <?php endif; ?>
 </section>
 <?php
 $classNames=[1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida'];
