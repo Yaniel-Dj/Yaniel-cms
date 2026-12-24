@@ -561,8 +561,10 @@
       label = zone.label;
     }
     root.querySelector('[data-map-label]').textContent = label;
-    root.querySelectorAll('[data-map-tab]').forEach(button => {
-      const active = currentView.level === 'world' && button.dataset.mapTab === activeMap;
+    root.querySelectorAll('[data-map-tab],[data-map-open-continent]').forEach(button => {
+      const active = button.dataset.mapTab
+        ? currentView.level === 'world' && button.dataset.mapTab === activeMap
+        : currentView.level !== 'world' && button.dataset.mapOpenContinent === currentView.continent;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
