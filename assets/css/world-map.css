@@ -87,3 +87,7 @@
 .world-map-continent-zone-card strong{color:#f2d27b;font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums}
 .world-map-continent-zone-card small{align-self:end;padding-bottom:4px;color:var(--muted);font-size:11px}
 @media(max-width:700px){.world-map-continent-zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Iconos PNG de mazmorras y bandas del mapa WotLK. */
+.world-map-marker.is-dungeon img{width:20px;height:20px}
+.world-map-marker.is-raid img{width:23px;height:23px}

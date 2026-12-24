@@ -145,7 +145,14 @@ $checks = [
     'all_northrend_instance_markers_have_a_backend_layer' => $sortedIds($jsNorthrendX) === $sortedIds($phpNorthrendIds),
     'original_map_assets_are_referenced' => str_contains($js, 'azeroth.jpg')
         && str_contains($js, 'outland.jpg') && str_contains($js, 'northrend.jpg')
-        && str_contains($js, 'group-icon.gif') && str_contains($js, 'inst-icon.gif'),
+        && str_contains($js, 'group-icon.gif'),
+    'dungeon_and_raid_markers_use_local_png_assets' => str_contains($js, 'markerImageBase')
+        && str_contains($js, "'dungeon.png'") && str_contains($js, "'raid.png'")
+        && str_contains($view, '/assets/img/world-map/markers/dungeon.png')
+        && str_contains($view, '/assets/img/world-map/markers/raid.png'),
+    'raid_instances_are_distinguished_from_dungeons' => str_contains($js, 'const raidMapIds = new Set(')
+        && str_contains($js, 'isRaid ? \'raid.png\' : \'dungeon.png\'')
+        && str_contains($css, '.world-map-marker.is-raid img'),
     'map_controls_and_marker_interaction_exist' => str_contains($view, 'data-map-tab')
         && str_contains($view, 'data-map-zoom-in')
         && str_contains($js, 'showSelection') && str_contains($js, 'pointerdown'),

@@ -102,7 +102,8 @@ $classNames = [
         <span><img src="/assets/images/world-map/allia.gif" alt=""> Alianza</span>
         <span><img src="/assets/images/world-map/horde.gif" alt=""> Horda</span>
         <span><img src="/assets/images/world-map/group-icon.gif" alt=""> Grupo de jugadores</span>
-        <span><img src="/assets/images/world-map/inst-icon.gif" alt=""> Mazmorra / banda</span>
+        <span><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorra</span>
+        <span><img src="/assets/img/world-map/markers/raid.png" alt=""> Banda</span>
       </div>
       <p class="world-map-map-note" data-map-note>Los puntos se proyectan con la conversión de coordenadas del mapa original de Dustin Hendrickson. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. Las coordenadas normales de Terrallende se dibujan en su propio mapa. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth. Las ubicaciones de mazmorras se representan con sus posiciones originales.</p>
 

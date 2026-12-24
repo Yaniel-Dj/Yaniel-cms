@@ -4,6 +4,7 @@
   if (!root) return;
 
   const imageBase = root.dataset.imageBase || '/assets/images/world-map/';
+  const markerImageBase = root.dataset.markerBase || '/assets/img/world-map/markers/';
   let players = [];
   try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
 
@@ -36,6 +37,8 @@
   const outlandInstances = new Set([540,542,543,544,545,546,547,548,550,552,553,554,555,556,557,558,559,562,564,565]);
   const northrendInstances = new Set([533,574,575,576,578,599,600,601,602,603,604,608,615,616,617,619,624,631,632,649,650,658,668,724]);
   const instanceLayer = id => id === 530 || outlandInstances.has(id) ? 1 : id === 571 || northrendInstances.has(id) ? 2 : 0;
+  // WotLK raid map IDs; all other supported instance IDs use the dungeon marker.
+  const raidMapIds = new Set([249,309,409,469,509,531,532,534,568,580,544,548,550,564,565,533,603,615,616,624,631,649,724]);
   const initialMapCounts = {azeroth:0, outland:0, northrend:0};
   players.forEach(player => {
     if (Object.prototype.hasOwnProperty.call(initialMapCounts, player.layer)) {
@@ -120,7 +123,7 @@
     button.setAttribute('aria-label', label);
     button.title = label;
     const img = document.createElement('img');
-    img.src = imageBase + icon;
+    img.src = icon.endsWith('.png') ? markerImageBase + icon : imageBase + icon;
     img.alt = '';
     img.draggable = false;
     button.appendChild(img);
@@ -221,9 +224,13 @@
       const x = instanceX[layerIndex]?.[id];
       const y = instanceY[layerIndex]?.[id];
       if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return;
+      const isRaid = raidMapIds.has(Number(id));
+      const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
+      const markerKind = isRaid ? 'Banda' : 'Mazmorra';
       const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
-      makeMarker(entries, x, y, 'inst-icon.gif', label,
-        () => showSelection(entries[0].zone, 'Jugadores dentro de esta instancia.', entries), 'is-instance');
+      makeMarker(entries, x, y, markerIcon, label,
+        () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
+        isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
     });
 
     if (visibleCount) visibleCount.textContent = current.length + ' en este mapa';
