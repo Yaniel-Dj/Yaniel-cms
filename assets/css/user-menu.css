@@ -197,3 +197,63 @@ details.user-menu[open] .user-menu-caret{
   .user-menu-dropdown{animation:none}
   .user-menu-trigger,.user-menu-caret,.user-menu-item{transition:none}
 }
+
+
+/* Perfil disponible tanto para cuentas conectadas como para visitantes. */
+.user-menu-heading{display:grid;gap:3px;padding:8px 12px 10px}
+.user-menu-heading strong{color:#f3d58e;font-size:12px}
+.user-menu-heading small{color:#91a5bd;font-size:10px;line-height:1.45}
+.user-menu-auth-button{font-family:inherit}
+.user-menu-trigger .header-avatar-round .nav-icon{width:17px;height:17px;color:#e7c66c;stroke-width:1.9}
+.user-menu-trigger .header-avatar-round:has(.nav-icon){background:linear-gradient(145deg,#183653,#091725);border-color:rgba(143,199,255,.5)}
+.user-menu-dropdown .user-menu-auth-button:last-child .nav-icon{color:#91caff}
+
+/* Ventana de acceso abierta desde el menú de perfil en cualquier página. */
+.account-auth-dialog{
+  width:100%;max-width:none;height:100%;max-height:none;
+  margin:0;padding:24px;border:0;background:transparent;color:var(--text);
+  overflow:auto
+}
+.account-auth-dialog:not([open]){display:none}
+.account-auth-dialog[open]{display:grid;place-items:center}
+.account-auth-dialog::backdrop{
+  background:rgba(2,7,14,.82);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px)
+}
+.account-auth-dialog-card{
+  position:relative;width:min(100%,490px);max-width:490px;
+  max-height:min(790px,calc(100vh - 48px));margin:auto;
+  padding:28px 30px 20px;overflow-y:auto;
+  border-color:rgba(143,199,255,.3);
+  box-shadow:0 30px 90px rgba(0,0,0,.68),0 0 42px rgba(12,75,142,.15)
+}
+.account-auth-dialog-close{
+  position:absolute;top:12px;right:13px;z-index:2;
+  display:grid;place-items:center;width:34px;height:34px;
+  border:1px solid rgba(143,171,210,.18);border-radius:9px;
+  background:rgba(4,12,22,.7);color:#c6d4e5;
+  font:inherit;font-size:24px;line-height:1;cursor:pointer
+}
+.account-auth-dialog-close:hover{border-color:rgba(231,189,84,.55);color:#ffe39a}
+.account-auth-dialog .auth-card-heading{padding-right:34px}
+.account-auth-dialog .auth-forms{min-height:0}
+.account-auth-dialog [data-auth-panel][hidden]{display:none!important}
+.account-auth-dialog [data-auth-panel] .auth-form{display:grid!important}
+.account-auth-dialog .auth-tab{
+  width:100%;border:0;background:transparent;cursor:pointer;font:inherit;
+}
+.account-auth-dialog .auth-tab.is-active{
+  background:linear-gradient(135deg,#1d75c9,#12569e)!important;
+  color:#fff!important;box-shadow:0 4px 14px rgba(0,86,170,.28)
+}
+.account-auth-dialog .auth-form-footer-switch{
+  padding:0;border:0;background:transparent;color:#91caff;
+  font:inherit;font-size:inherit;font-weight:850;cursor:pointer
+}
+.account-auth-dialog .auth-form-footer-switch:hover{color:#ffe39a;text-decoration:underline}
+.account-auth-dialog .auth-security{margin-top:14px}
+@media(max-width:520px){
+  .account-auth-dialog{padding:10px}
+  .account-auth-dialog-card{max-height:calc(100vh - 20px);padding:23px 17px 16px}
+}
