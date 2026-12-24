@@ -91,9 +91,14 @@ $classNames = [
         </div>
       </div>
 
+      <nav class="world-map-breadcrumbs" data-map-breadcrumbs aria-label="Ruta del mapa" hidden></nav>
+      <label class="world-map-map-zone-picker" data-map-zone-picker hidden>Ir a una zona
+        <select data-map-zone-select><option value="">Selecciona una zona…</option></select>
+      </label>
       <div class="world-map-viewport" data-map-viewport tabindex="0" aria-label="Mapa interactivo. Puedes arrastrarlo y usar la rueda para acercar.">
         <div class="world-map-stage" data-map-stage>
           <img class="world-map-background" data-map-image src="/assets/images/world-map/azeroth.jpg" alt="Mapa de Azeroth" draggable="false">
+          <div class="world-map-hotspots" data-map-hotspots></div>
           <div class="world-map-markers" data-map-markers></div>
         </div>
       </div>
@@ -110,7 +115,7 @@ $classNames = [
         <span><img src="/assets/img/world-map/markers/portal.png" alt=""> Portal</span>
         <span><img src="/assets/img/world-map/markers/worldboss.png" alt=""> Jefe del mundo</span>
       </div>
-      <p class="world-map-map-note" data-map-note>Los puntos se proyectan con la conversión de coordenadas del mapa original de Dustin Hendrickson. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. Las coordenadas normales de Terrallende se dibujan en su propio mapa. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth. Las ubicaciones de mazmorras se representan con sus posiciones originales.</p>
+      <p class="world-map-map-note" data-map-note>Haz clic sobre Kalimdor o Reinos del Este en el mapa de Azeroth para abrir el continente. Después pulsa una zona del mapa o selecciónala en el desplegable para abrir su imagen local. Usa la rueda o el doble clic para acercar, arrastra para moverte y haz clic derecho para volver al nivel anterior. Los marcadores de personajes conectados se muestran en la vista general.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
         <span class="world-map-selection-icon">⌖</span>
