@@ -106,7 +106,6 @@ $classNames = [
 
         <div class="world-map-layer-grid">
           <label><input type="checkbox" data-map-layer="players" checked><img src="/assets/images/world-map/allia.gif" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
-          <label><input type="checkbox" data-map-layer="boat" checked><img src="/assets/img/world-map/markers/boat.png" alt=""> Barcos <small data-map-layer-count="boat"></small></label>
           <label><input type="checkbox" data-map-layer="zepp" checked><img src="/assets/img/world-map/markers/zepp.png" alt=""> Zepelines <small data-map-layer-count="zepp"></small></label>
           <label><input type="checkbox" data-map-layer="portal" checked><img src="/assets/img/world-map/markers/portal.png" alt=""> Portales <small data-map-layer-count="portal"></small></label>
           <label><input type="checkbox" data-map-layer="tram" checked><img src="/assets/img/world-map/markers/tram.png" alt=""> Tranvía <small data-map-layer-count="tram"></small></label>
@@ -114,11 +113,13 @@ $classNames = [
           <label><input type="checkbox" data-map-layer="dungeon" checked><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorras <small data-map-layer-count="dungeon"></small></label>
           <label><input type="checkbox" data-map-layer="raid" checked><img src="/assets/img/world-map/markers/raid.png" alt=""> Bandas <small data-map-layer-count="raid"></small></label>
         </div>
-        <p class="world-map-layer-note">Las capas muestran los puntos de interés que ya tienen datos e iconos locales. Las capas de ciudades, pueblos, maestros de vuelo y entrenadores se incorporarán cuando estén disponibles sus iconos y coordenadas locales.</p>
+        <p class="world-map-layer-note">Las capas activas usan datos e iconos guardados localmente. Los filtros de capitales, ciudades y pueblos, maestros de vuelo por facción, rutas de vuelo e instructores todavía requieren sus coordenadas y recursos locales.</p>
       </section>
 
-      <nav class="world-map-tabs" aria-label="Seleccionar mapa">
-        <button type="button" class="is-active" data-map-tab="azeroth" aria-pressed="true">Azeroth</button>
+      <nav class="world-map-tabs" aria-label="Seleccionar continente">
+        <button type="button" class="is-active" data-map-tab="azeroth" aria-pressed="true">Mundo</button>
+        <button type="button" data-map-open-continent="kalimdor" aria-pressed="false">Kalimdor</button>
+        <button type="button" data-map-open-continent="eastern-kingdoms" aria-pressed="false">Reinos del Este</button>
         <button type="button" data-map-tab="outland" aria-pressed="false">Terrallende</button>
         <button type="button" data-map-tab="northrend" aria-pressed="false">Rasganorte</button>
       </nav>
@@ -150,7 +151,6 @@ $classNames = [
         <span><img src="/assets/images/world-map/group-icon.gif" alt=""> Grupo de jugadores</span>
         <span><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorra</span>
         <span><img src="/assets/img/world-map/markers/raid.png" alt=""> Banda</span>
-        <span><img src="/assets/img/world-map/markers/boat.png" alt=""> Barco</span>
         <span><img src="/assets/img/world-map/markers/zepp.png" alt=""> Zepelín</span>
         <span><img src="/assets/img/world-map/markers/tram.png" alt=""> Tranvía</span>
         <span><img src="/assets/img/world-map/markers/portal.png" alt=""> Portal</span>
