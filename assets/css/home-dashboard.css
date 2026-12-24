@@ -459,3 +459,62 @@
   .home-server-time-unit strong{font-size:clamp(21px,7.4vw,30px)}
   .home-server-time-unit small{font-size:7px;letter-spacing:.6px}
 }
+
+
+/* Conquista del Invierno: widget local bajo el contador de actividad del reino. */
+.home-page .wintergrasp-widget{
+  position:relative;isolation:isolate;display:grid;
+  grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;
+  overflow:hidden;margin:12px 0 0;padding:16px 18px 13px;
+  border:1px solid rgba(117,174,225,.28);border-radius:14px;
+  background:
+    linear-gradient(100deg,rgba(5,13,24,.96) 0%,rgba(7,17,30,.91) 54%,rgba(8,19,32,.78) 100%),
+    url('/assets/images/wintergrasp.webp') center 43%/cover no-repeat;
+  box-shadow:0 12px 28px rgba(0,0,0,.2)
+}
+.home-page .wintergrasp-widget:before{
+  content:"";position:absolute;z-index:-1;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(79,137,190,.08) 100%);
+  pointer-events:none
+}
+.wintergrasp-intro{display:flex;align-items:center;gap:13px;min-width:0}
+.wintergrasp-emblem{
+  display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;
+  border:1px solid rgba(150,203,239,.3);border-radius:12px;
+  background:rgba(88,145,190,.13);color:#b8e2ff;font-size:27px;
+  text-shadow:0 0 18px rgba(117,190,238,.5)
+}
+.wintergrasp-copy{min-width:0}
+.wintergrasp-copy .eyebrow{color:#9fc8e8;font-size:8px;letter-spacing:1.45px}
+.wintergrasp-copy h2{margin:4px 0 3px;color:#f1d99c;font-size:clamp(15px,1.8vw,19px);line-height:1.2}
+.wintergrasp-phase{margin:0;color:#c1d2e2;font-size:10px;font-weight:700}
+.wintergrasp-clock{display:grid;gap:5px;justify-items:center;min-width:205px}
+.wintergrasp-clock-caption{color:#9fb5ca;font-size:8px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.wintergrasp-countdown{display:flex;align-items:center;justify-content:center;gap:5px}
+.wintergrasp-countdown>span{
+  display:grid;justify-items:center;gap:3px;min-width:48px;padding:6px 7px;
+  border:1px solid rgba(145,190,222,.2);border-radius:8px;
+  background:rgba(3,10,19,.73);font-variant-numeric:tabular-nums
+}
+.wintergrasp-countdown strong{color:#e9f4ff;font-size:23px;line-height:1;font-weight:800}
+.wintergrasp-countdown small{color:#8da9c3;font-size:7px;font-weight:800;letter-spacing:1px}
+.wintergrasp-countdown>i{color:#d7c18d;font-size:17px;font-style:normal;font-weight:800}
+.wintergrasp-unavailable-value{color:#b8c9d9;font-size:25px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.wintergrasp-unavailable-note{color:#8da9c3;font-size:9px}
+.wintergrasp-note{
+  grid-column:1/-1;display:flex;align-items:center;gap:7px;
+  margin:0;padding-top:9px;border-top:1px solid rgba(145,190,222,.13);
+  color:#9fb3c6;font-size:9px;line-height:1.4
+}
+.wintergrasp-note>span{color:#e0c17e;font-size:12px}
+.home-page .wintergrasp-widget.is-unavailable{border-color:rgba(150,170,190,.2)}
+@media(max-width:760px){
+  .home-page .wintergrasp-widget{grid-template-columns:1fr;gap:12px;padding:15px}
+  .wintergrasp-clock{justify-items:start;min-width:0}
+  .wintergrasp-note{grid-column:auto}
+}
+@media(max-width:420px){
+  .wintergrasp-countdown>span{min-width:43px;padding:6px 5px}
+  .wintergrasp-countdown strong{font-size:21px}
+  .wintergrasp-emblem{flex-basis:41px;width:41px;height:41px;font-size:24px}
+}
