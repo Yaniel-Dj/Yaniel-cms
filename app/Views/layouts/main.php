@@ -50,20 +50,22 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
     <?php endif; ?>
   </nav>
   <div class="header-actions">
-    <?php if(Auth::check()): ?>
-      <details class="user-menu" data-user-menu>
-        <summary class="user-menu-trigger" aria-label="Abrir menú de usuario">
-          <span class="header-avatar-round">
-            <?php if($avatarUrl): ?>
-              <img id="yaniel-header-avatar-img" width="32" height="32" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil">
-            <?php else: ?>
-              <span class="header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span>
-            <?php endif; ?>
-          </span>
-          <span class="signed-user"><?= Http::escape($displayName) ?></span>
-          <span class="user-menu-caret" aria-hidden="true"></span>
-        </summary>
-        <div class="user-menu-dropdown">
+    <details class="user-menu" data-user-menu>
+      <summary class="user-menu-trigger" aria-label="<?= Auth::check() ? 'Abrir menú de usuario' : 'Abrir menú de perfil' ?>">
+        <span class="header-avatar-round">
+          <?php if(Auth::check() && $avatarUrl): ?>
+            <img id="yaniel-header-avatar-img" width="32" height="32" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil">
+          <?php elseif(Auth::check()): ?>
+            <span class="header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span>
+          <?php else: ?>
+            <?= $navIcon('user') ?>
+          <?php endif; ?>
+        </span>
+        <span class="signed-user"><?= Auth::check() ? Http::escape($displayName) : 'Mi perfil' ?></span>
+        <span class="user-menu-caret" aria-hidden="true"></span>
+      </summary>
+      <div class="user-menu-dropdown">
+        <?php if(Auth::check()): ?>
           <a class="user-menu-item" href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a>
           <?php if(Auth::isAdmin()): ?>
             <a class="user-menu-item user-menu-gm" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a>
@@ -73,11 +75,68 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
             <?= Csrf::field() ?>
             <button class="user-menu-item user-menu-logout-button" type="submit"><?= $navIcon('log-out') ?><span>Cerrar sesión</span></button>
           </form>
-        </div>
-      </details>
-    <?php endif; ?>
+        <?php else: ?>
+          <div class="user-menu-heading">
+            <strong>Tu cuenta</strong>
+            <small>Entra al reino o crea tu cuenta.</small>
+          </div>
+          <button class="user-menu-item user-menu-auth-button" type="button" data-open-auth="login"><?= $navIcon('user') ?><span>Iniciar sesión</span></button>
+          <button class="user-menu-item user-menu-auth-button" type="button" data-open-auth="register"><?= $navIcon('user-plus') ?><span>Registrarse</span></button>
+        <?php endif; ?>
+      </div>
+    </details>
   </div>
 </header>
+<?php if(!Auth::check()): ?>
+<dialog class="account-auth-dialog" id="account-auth-dialog" aria-labelledby="account-auth-title">
+  <section class="auth-card account-auth-dialog-card">
+    <button class="account-auth-dialog-close" type="button" data-close-auth aria-label="Cerrar ventana">×</button>
+    <div class="auth-card-heading">
+      <div class="auth-card-mark" aria-hidden="true">Y</div>
+      <div><span class="eyebrow">CUENTA DE JUGADOR</span><h2 id="account-auth-title">Tu aventura comienza aquí</h2></div>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="Acceso o registro">
+      <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-switch-auth="login">Iniciar sesión</button>
+      <button class="auth-tab" type="button" role="tab" aria-selected="false" data-switch-auth="register">Registrarse</button>
+    </div>
+    <div class="auth-forms">
+      <div data-auth-panel="login">
+        <form class="form auth-form auth-login" method="post" action="/login" id="login">
+          <div class="auth-form-intro"><h3>Inicia tu aventura</h3><p>Introduce los datos de tu cuenta para continuar.</p></div>
+          <?= Csrf::field() ?>
+          <label>Nombre de cuenta
+            <input name="username" minlength="3" maxlength="16" required autocomplete="username" placeholder="Tu nombre de usuario">
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+          </label>
+          <button class="button auth-submit" type="submit">Entrar al reino</button>
+          <p class="auth-form-footer">¿Todavía no tienes cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="register">Registrarse</button></p>
+        </form>
+      </div>
+      <div data-auth-panel="register" hidden>
+        <form class="form auth-form auth-register" method="post" action="/register" id="register">
+          <div class="auth-form-intro"><h3>Crea tu cuenta</h3><p>Prepárate para descubrir Azeroth.</p></div>
+          <?= Csrf::field() ?>
+          <label>Nombre de cuenta
+            <input name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9]+" required autocomplete="username" placeholder="Elige un nombre de usuario">
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Crea una contraseña">
+          </label>
+          <label>Repetir contraseña
+            <input name="password_confirm" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Repite tu contraseña">
+          </label>
+          <button class="button auth-submit" type="submit">Crear mi cuenta</button>
+          <p class="auth-form-footer">¿Ya tienes una cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="login">Iniciar sesión</button></p>
+        </form>
+      </div>
+    </div>
+    <div class="auth-security"><span aria-hidden="true">🔒</span> Acceso protegido · Autenticación SRP6 de WoW 3.3.5a</div>
+  </section>
+</dialog>
+<?php endif; ?>
+
 <main class="container">
   <?php if($flash): ?><div class="alert <?= Http::escape($flash['type']??'info') ?>"><?= Http::escape($flash['message']??'') ?></div><?php endif; ?>
   <?= $content ?>
