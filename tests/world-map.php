@@ -146,12 +146,13 @@ $checks = [
     'original_map_assets_are_referenced' => str_contains($js, 'continents/azeroth.webp')
         && str_contains($js, 'continents/outland.webp') && str_contains($js, 'continents/northrend.webp')
         && str_contains($js, 'group-icon.gif'),
-    'map_layer_controls_are_present_and_connected' => str_contains($view, 'data-map-layer="boat"')
+    'map_layer_controls_are_present_and_connected' => !str_contains($view, 'data-map-layer="boat"')
         && str_contains($view, 'data-map-layer="zepp"')
         && str_contains($view, 'data-map-layer="portal"')
         && str_contains($view, 'data-map-layer="tram"')
         && str_contains($js, 'function setActiveLayers')
-        && str_contains($js, 'markerMatchesMapFilters'),
+        && str_contains($js, 'markerMatchesMapFilters')
+        && !str_contains($js, "type:'boat'"),
     'dungeon_and_raid_markers_use_local_png_assets' => str_contains($js, 'markerImageBase')
         && str_contains($js, "'dungeon.png'") && str_contains($js, "'raid.png'")
         && str_contains($view, '/assets/img/world-map/markers/dungeon.png')
@@ -163,17 +164,21 @@ $checks = [
         && str_contains($js, "map:'azeroth'")
         && str_contains($js, "map:'outland'")
         && str_contains($js, "map:'northrend'")
-        && str_contains($js, "icon:'boat.png'")
+        && !str_contains($js, "type:'boat'")
         && str_contains($js, "icon:'zepp.png'")
         && str_contains($js, "icon:'tram.png'")
         && str_contains($js, "icon:'portal.png'")
         && str_contains($js, "icon:'worldboss.png'")
         && str_contains($js, "marker.map === activeMap"),
-    'manual_world_map_marker_icons_are_listed' => str_contains($view, '/assets/img/world-map/markers/boat.png')
+    'manual_world_map_marker_icons_are_listed' => !str_contains($view, '/assets/img/world-map/markers/boat.png')
         && str_contains($view, '/assets/img/world-map/markers/zepp.png')
         && str_contains($view, '/assets/img/world-map/markers/tram.png')
         && str_contains($view, '/assets/img/world-map/markers/portal.png')
         && str_contains($view, '/assets/img/world-map/markers/worldboss.png'),
+    'direct_kalimdor_and_eastern_kingdoms_tabs_are_wired' => str_contains($view, 'data-map-open-continent="kalimdor"')
+        && str_contains($view, 'data-map-open-continent="eastern-kingdoms"')
+        && str_contains($js, "querySelectorAll('[data-map-open-continent]')")
+        && str_contains($js, 'openContinent(button.dataset.mapOpenContinent)'),
     'map_controls_and_marker_interaction_exist' => str_contains($view, 'data-map-tab')
         && str_contains($view, 'data-map-zoom-in')
         && str_contains($js, 'showSelection') && str_contains($js, 'pointerdown'),
