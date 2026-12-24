@@ -99,7 +99,41 @@
 
   const classNames = {1:'Guerrero',2:'Paladín',3:'Cazador',4:'Pícaro',5:'Sacerdote',6:'Caballero de la Muerte',7:'Chamán',8:'Mago',9:'Brujo',11:'Druida'};
   const raceNames = {1:'Humano',2:'Orco',3:'Enano',4:'Elfo de la Noche',5:'No-muerto',6:'Tauren',7:'Gnomo',8:'Trol',10:'Elfo de Sangre',11:'Draenei'};
+
   const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
+
+  // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
+  const worldMapMarkers = [
+    {map:'azeroth',x:151,y:165,icon:'boat.png',type:'boat',title:'Aldea Rut’theran',detail:'Barco hacia Auberdine · Alianza'},
+    {map:'azeroth',x:145,y:302,icon:'boat.png',type:'boat',title:'Auberdine',detail:'Conexiones marítimas hacia Rut’theran, Isla Bruma Azur y Menethil'},
+    {map:'azeroth',x:52,y:226,icon:'boat.png',type:'boat',title:'Isla Bruma Azur',detail:'Barco hacia Auberdine · Alianza'},
+    {map:'azeroth',x:310,y:530,icon:'boat.png',type:'boat',title:'Isla Theramore',detail:'Barco hacia el Puerto de Menethil · Alianza'},
+    {map:'azeroth',x:315,y:449,icon:'boat.png',type:'boat',title:'Trinquete',detail:'Barco hacia Bahía del Botín · Neutral'},
+    {map:'azeroth',x:310,y:414,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Rutas de zepelín hacia Cima del Trueno y Rasganorte · Horda'},
+    {map:'azeroth',x:330,y:360,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
+    {map:'azeroth',x:188,y:310,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Ashenvale'},
+    {map:'azeroth',x:225,y:558,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
+    {map:'azeroth',x:790,y:630,icon:'boat.png',type:'boat',title:'Bahía del Botín',detail:'Conexión marítima con Trinquete · Neutral'},
+    {map:'azeroth',x:778,y:280,icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Rutas hacia Auberdine, Theramore y Rasganorte · Alianza'},
+    {map:'azeroth',x:795,y:500,icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Conexión marítima con Rasganorte · Alianza'},
+    {map:'azeroth',x:790,y:560,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Zepelines hacia Orgrimmar y Rasganorte · Horda'},
+    {map:'azeroth',x:780,y:220,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Zepelines hacia Orgrimmar y Rasganorte · Horda'},
+    {map:'azeroth',x:865,y:280,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
+    {map:'azeroth',x:790,y:355,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
+    {map:'azeroth',x:805,y:485,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
+    {map:'azeroth',x:855,y:620,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso a la Península del Fuego Infernal'},
+    {map:'azeroth',x:780,y:75,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+    {map:'outland',x:485,y:470,icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
+    {map:'outland',x:480,y:300,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
+    {map:'outland',x:490,y:235,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
+    {map:'outland',x:685,y:505,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
+    {map:'northrend',x:260,y:375,icon:'boat.png',type:'boat',title:'Fortaleza de la Guardia Oeste',detail:'Barco hacia el Puerto de Ventormenta · Alianza'},
+    {map:'northrend',x:320,y:530,icon:'boat.png',type:'boat',title:'Puerto de Unu’pe',detail:'Ruta marítima hacia Moa’ki · Neutral'},
+    {map:'northrend',x:485,y:475,icon:'boat.png',type:'boat',title:'Puerto de Moa’ki',detail:'Conexiones con Unu’pe y Kamagua · Neutral'},
+    {map:'northrend',x:205,y:390,icon:'boat.png',type:'boat',title:'Kamagua',detail:'Barco hacia el Puerto de Moa’ki · Neutral'},
+    {map:'northrend',x:220,y:320,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
+    {map:'northrend',x:500,y:365,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'},
+  ];
 
   function playerMatches(player) {
     const term = (search?.value || '').trim().toLocaleLowerCase();
@@ -231,6 +265,12 @@
       makeMarker(entries, x, y, markerIcon, label,
         () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
         isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
+    });
+
+    worldMapMarkers.filter(marker => marker.map === activeMap).forEach(marker => {
+      makeMarker([], marker.x, marker.y, marker.icon, marker.title,
+        () => showSelection(marker.title, marker.detail, []),
+        'is-world-marker is-' + marker.type);
     });
 
     if (visibleCount) visibleCount.textContent = current.length + ' en este mapa';

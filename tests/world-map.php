@@ -153,6 +153,21 @@ $checks = [
     'raid_instances_are_distinguished_from_dungeons' => str_contains($js, 'const raidMapIds = new Set(')
         && str_contains($js, 'isRaid ? \'raid.png\' : \'dungeon.png\'')
         && str_contains($css, '.world-map-marker.is-raid img'),
+    'manual_image_coordinate_markers_cover_all_world_map_types' => str_contains($js, 'const worldMapMarkers = [')
+        && str_contains($js, "map:'azeroth'")
+        && str_contains($js, "map:'outland'")
+        && str_contains($js, "map:'northrend'")
+        && str_contains($js, "icon:'boat.png'")
+        && str_contains($js, "icon:'zepp.png'")
+        && str_contains($js, "icon:'tram.png'")
+        && str_contains($js, "icon:'portal.png'")
+        && str_contains($js, "icon:'worldboss.png'")
+        && str_contains($js, "marker.map === activeMap"),
+    'manual_world_map_marker_icons_are_listed' => str_contains($view, '/assets/img/world-map/markers/boat.png')
+        && str_contains($view, '/assets/img/world-map/markers/zepp.png')
+        && str_contains($view, '/assets/img/world-map/markers/tram.png')
+        && str_contains($view, '/assets/img/world-map/markers/portal.png')
+        && str_contains($view, '/assets/img/world-map/markers/worldboss.png'),
     'map_controls_and_marker_interaction_exist' => str_contains($view, 'data-map-tab')
         && str_contains($view, 'data-map-zoom-in')
         && str_contains($js, 'showSelection') && str_contains($js, 'pointerdown'),
