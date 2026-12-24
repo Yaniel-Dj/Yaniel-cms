@@ -13,7 +13,7 @@ final class AuthController
     {
         Guard::post();
         $username=trim((string)($_POST['username']??'')); $password=(string)($_POST['password']??'');
-        if ($username==='' || $password==='' || strlen($username)>16 || strlen($password)>128) { Flash::set('error',Translator::t('login_invalid')); Http::redirect('/'); }
+        if ($username==='' || $password==='' || strlen($username)>16 || strlen($password)>128) { Flash::set('error',Translator::t('login_invalid')); Http::redirect('/#login'); }
         try {
             $account=$this->accounts->findByUsername($username);
             if (!$account || !$this->srp->verify($username,$password,(string)$account['salt'],(string)$account['verifier']) || (int)($account['locked']??0)===1) {
@@ -24,7 +24,7 @@ final class AuthController
                         error_log('[auth:security-log] ' . $logError->getMessage());
                     }
                 }
-                Flash::set('error',Translator::t('login_invalid')); Http::redirect('/');
+                Flash::set('error',Translator::t('login_invalid')); Http::redirect('/#login');
             }
             $gmLevel=$this->accounts->gmLevel((int)$account['id']);
             Auth::login((int)$account['id'],(string)$account['username'],$gmLevel>=3);
@@ -35,7 +35,7 @@ final class AuthController
             }
             Flash::set('success','Bienvenido, '.(string)$account['username'].'.');
             Http::redirect('/');
-        } catch(Throwable $error) { error_log('[auth:login] '.$error->getMessage()); Flash::set('error',Translator::t('error')); Http::redirect('/'); }
+        } catch(Throwable $error) { error_log('[auth:login] '.$error->getMessage()); Flash::set('error',Translator::t('error')); Http::redirect('/#login'); }
     }
     public function register(): void
     {
