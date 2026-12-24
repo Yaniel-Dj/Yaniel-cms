@@ -1,0 +1,218 @@
+<?php
+declare(strict_types=1);
+
+namespace Yaniel\Services;
+
+use PDO;
+use Throwable;
+use Yaniel\Core\Database;
+
+final class WorldMapDataService
+{
+    public function load(): array
+    {
+        $empty = ['flightNodes' => [], 'flightRoutes' => [], 'services' => []];
+        try {
+            $world = Database::connection('world');
+            $nodes = $this->readTaxiNodes($world);
+            return [
+                'flightNodes' => $nodes,
+                'flightRoutes' => $this->readTaxiRoutes($world, $nodes),
+                'services' => $this->readServices($world),
+            ];
+        } catch (Throwable $error) {
+            error_log('[world-map:data] ' . $error->getMessage());
+            return $empty;
+        }
+    }
+
+    private function columns(PDO $db, string $table): array
+    {
+        $allowed = ['taxinodes_dbc', 'taxipath_dbc', 'taxipathnode_dbc', 'creature', 'creature_template'];
+        if (!in_array($table, $allowed, true)) return [];
+        $check = $db->prepare('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1');
+        $check->execute([$table]);
+        if (!$check->fetchColumn()) return [];
+        $result = [];
+        foreach ($db->query('SHOW COLUMNS FROM ' . $this->q($table))->fetchAll(PDO::FETCH_COLUMN, 0) as $column) {
+            $result[strtolower((string)$column)] = (string)$column;
+        }
+        return $result;
+    }
+
+    private function pick(array $columns, array $candidates): ?string
+    {
+        foreach ($candidates as $candidate) {
+            if (isset($columns[strtolower($candidate)])) return $columns[strtolower($candidate)];
+        }
+        return null;
+    }
+
+    private function q(string $identifier): string
+    {
+        if (!preg_match('/^[A-Za-z0-9_]+$/', $identifier)) {
+            throw new \RuntimeException('Identificador SQL no permitido.');
+        }
+        return chr(96) . $identifier . chr(96);
+    }
+
+    private function readTaxiNodes(PDO $db): array
+    {
+        $c = $this->columns($db, 'taxinodes_dbc');
+        $id = $this->pick($c, ['ID']);
+        $map = $this->pick($c, ['ContinentID', 'mapid']);
+        $x = $this->pick($c, ['Pos_X', 'PosX', 'x']);
+        $y = $this->pick($c, ['Pos_Y', 'PosY', 'y']);
+        $z = $this->pick($c, ['Pos_Z', 'PosZ', 'z']);
+        $a = $this->pick($c, ['MountCreatureID_0', 'MountCreatureID0', 'MountCreatureID1']);
+        $h = $this->pick($c, ['MountCreatureID_1', 'MountCreatureID1', 'MountCreatureID2']);
+        if (!$id || !$map || !$x || !$y || !$a || !$h) return [];
+
+        $names = [];
+        foreach (['Name_Lang_esES', 'Name_Lang_esMX', 'Name_Lang_enUS', 'Name_lang', 'Name'] as $candidate) {
+            $column = $this->pick($c, [$candidate]);
+            if ($column && !in_array($column, $names, true)) $names[] = $column;
+        }
+        $nameExpr = $names
+            ? 'COALESCE(' . implode(', ', array_map(fn($col) => "NULLIF(TRIM(" . $this->q($col) . "), '')", $names)) . ", CONCAT('Punto de vuelo #', " . $this->q($id) . '))'
+            : "CONCAT('Punto de vuelo #', " . $this->q($id) . ')';
+
+        $sql = 'SELECT ' . $this->q($id) . ' AS id, ' . $this->q($map) . ' AS map_id, '
+            . $this->q($x) . ' AS x, ' . $this->q($y) . ' AS y, '
+            . ($z ? $this->q($z) : '0') . ' AS z, ' . $nameExpr . ' AS name, '
+            . $this->q($a) . ' AS alliance_mount, ' . $this->q($h) . ' AS horde_mount '
+            . 'FROM taxinodes_dbc WHERE ' . $this->q($map) . ' IN (0,1,530,571) '
+            . 'AND (' . $this->q($a) . ' > 0 OR ' . $this->q($h) . ' > 0) ORDER BY ' . $this->q($id) . ' LIMIT 500';
+
+        $nodes = [];
+        foreach ($db->query($sql)->fetchAll() as $row) {
+            $nodes[] = [
+                'id' => (int)$row['id'], 'map_id' => (int)$row['map_id'],
+                'x' => (float)$row['x'], 'y' => (float)$row['y'], 'z' => (float)$row['z'],
+                'name' => trim((string)$row['name']),
+                'alliance' => (int)$row['alliance_mount'] > 0,
+                'horde' => (int)$row['horde_mount'] > 0,
+            ];
+        }
+        return $nodes;
+    }
+
+    private function readTaxiRoutes(PDO $db, array $nodes): array
+    {
+        if (!$nodes) return [];
+        $pc = $this->columns($db, 'taxipath_dbc');
+        $nc = $this->columns($db, 'taxipathnode_dbc');
+        $id = $this->pick($pc, ['ID']);
+        $from = $this->pick($pc, ['from', 'FromTaxiNode']);
+        $to = $this->pick($pc, ['to', 'ToTaxiNode']);
+        $path = $this->pick($nc, ['path', 'PathID']);
+        $index = $this->pick($nc, ['index', 'NodeIndex']);
+        $map = $this->pick($nc, ['mapid', 'ContinentID']);
+        $x = $this->pick($nc, ['x', 'Pos_X', 'LocX']);
+        $y = $this->pick($nc, ['y', 'Pos_Y', 'LocY']);
+        if (!$id || !$from || !$to || !$path || !$index || !$map || !$x || !$y) return [];
+
+        $nodeById = [];
+        foreach ($nodes as $node) $nodeById[$node['id']] = $node;
+        $routes = [];
+        $sql = 'SELECT ' . $this->q($id) . ' AS id, ' . $this->q($from) . ' AS source_id, ' . $this->q($to) . ' AS target_id FROM taxipath_dbc';
+        foreach ($db->query($sql)->fetchAll() as $row) {
+            $source = (int)$row['source_id'];
+            $target = (int)$row['target_id'];
+            if (!isset($nodeById[$source], $nodeById[$target])) continue;
+            $alliance = $nodeById[$source]['alliance'] && $nodeById[$target]['alliance'];
+            $horde = $nodeById[$source]['horde'] && $nodeById[$target]['horde'];
+            if (!$alliance && !$horde) continue;
+            $routeId = (int)$row['id'];
+            $routes[$routeId] = [
+                'id' => $routeId, 'from' => $source, 'to' => $target,
+                'alliance' => $alliance, 'horde' => $horde, 'points' => [],
+            ];
+        }
+        if (!$routes) return [];
+
+        $ids = array_keys($routes);
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $sql = 'SELECT ' . $this->q($path) . ' AS path_id, ' . $this->q($index) . ' AS node_index, '
+            . $this->q($map) . ' AS map_id, ' . $this->q($x) . ' AS x, ' . $this->q($y) . ' AS y '
+            . 'FROM taxipathnode_dbc WHERE ' . $this->q($path) . " IN ($placeholders) ORDER BY "
+            . $this->q($path) . ', ' . $this->q($index);
+        $statement = $db->prepare($sql);
+        $statement->execute($ids);
+        foreach ($statement->fetchAll() as $row) {
+            $routeId = (int)$row['path_id'];
+            $mapId = (int)$row['map_id'];
+            if (!isset($routes[$routeId]) || !in_array($mapId, [0,1,530,571,609], true)) continue;
+            $routes[$routeId]['points'][] = [
+                'map_id' => $mapId, 'x' => (float)$row['x'], 'y' => (float)$row['y'],
+            ];
+        }
+        return array_values(array_filter($routes, static fn($route) => count($route['points']) >= 2));
+    }
+
+    private function readServices(PDO $db): array
+    {
+        $c = $this->columns($db, 'creature');
+        $t = $this->columns($db, 'creature_template');
+        $guid = $this->pick($c, ['guid']);
+        $entry = $this->pick($c, ['id']);
+        $map = $this->pick($c, ['map']);
+        $x = $this->pick($c, ['position_x']);
+        $y = $this->pick($c, ['position_y']);
+        $spawnFlags = $this->pick($c, ['npcflag']);
+        $templateEntry = $this->pick($t, ['entry']);
+        $name = $this->pick($t, ['name']);
+        $subname = $this->pick($t, ['subname']);
+        $templateFlags = $this->pick($t, ['npcflag']);
+        $faction = $this->pick($t, ['faction']);
+        $zone = $this->pick($c, ['zoneId', 'zone_id']);
+        if (!$guid || !$entry || !$map || !$x || !$y || !$templateEntry || !$name || !$templateFlags) return [];
+
+        $flags = $spawnFlags
+            ? 'COALESCE(NULLIF(c.' . $this->q($spawnFlags) . ',0), ct.' . $this->q($templateFlags) . ')'
+            : 'ct.' . $this->q($templateFlags);
+        $sub = $subname ? 'ct.' . $this->q($subname) : "''";
+        $fac = $faction ? 'ct.' . $this->q($faction) : '0';
+        $zoneExpr = $zone ? 'c.' . $this->q($zone) : '0';
+        $mask = 16 | 32 | 64 | 65536 | 1048576;
+        $sql = 'SELECT c.' . $this->q($guid) . ' AS guid, c.' . $this->q($entry) . ' AS entry, '
+            . 'c.' . $this->q($map) . ' AS map_id, ' . $zoneExpr . ' AS zone_id, '
+            . 'c.' . $this->q($x) . ' AS x, c.' . $this->q($y) . ' AS y, '
+            . 'ct.' . $this->q($name) . ' AS name, ' . $sub . ' AS subname, '
+            . $fac . ' AS faction_id, ' . $flags . ' AS npcflag '
+            . 'FROM creature c INNER JOIN creature_template ct ON ct.' . $this->q($templateEntry) . ' = c.' . $this->q($entry)
+            . ' WHERE c.' . $this->q($map) . ' IN (0,1,530,571,609) AND ((' . $flags . ") & $mask) <> 0"
+            . ($subname ? ' OR LOWER(COALESCE(ct.' . $this->q($subname) . ",'')) LIKE '%weapon master%' OR LOWER(COALESCE(ct." . $this->q($subname) . ",'')) LIKE '%maestro de armas%'" : '')
+            . ' ORDER BY c.' . $this->q($map) . ', ct.' . $this->q($name) . ' LIMIT 1200';
+
+        $services = [];
+        foreach ($db->query($sql)->fetchAll() as $row) {
+            $bits = (int)$row['npcflag'];
+            $subnameText = trim((string)$row['subname']);
+            $lower = mb_strtolower($subnameText);
+            if (str_contains($lower, 'weapon master') || str_contains($lower, 'maestro de armas')) {
+                $type = 'weapon-master';
+            } elseif (($bits & 32) !== 0) {
+                $type = 'class-trainer';
+            } elseif (($bits & 64) !== 0) {
+                $type = 'profession-trainer';
+            } elseif (($bits & 16) !== 0) {
+                $type = 'trainer';
+            } elseif (($bits & 1048576) !== 0) {
+                $type = 'battlemaster';
+            } elseif (($bits & 65536) !== 0) {
+                $type = 'innkeeper';
+            } else {
+                continue;
+            }
+            $services[] = [
+                'id' => (int)$row['guid'], 'entry' => (int)$row['entry'],
+                'map_id' => (int)$row['map_id'], 'zone_id' => (int)$row['zone_id'],
+                'x' => (float)$row['x'], 'y' => (float)$row['y'],
+                'name' => trim((string)$row['name']), 'detail' => $subnameText,
+                'faction_id' => (int)$row['faction_id'], 'type' => $type,
+            ];
+        }
+        return $services;
+    }
+}
