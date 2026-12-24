@@ -55,6 +55,47 @@ $serverUptimeRemainder=$serverUptimeSeconds%60;
       </div>
       <div class="home-server-uptime-foot"><span class="home-server-uptime-live-dot" aria-hidden="true"></span> Contador actualizado en tiempo real</div>
     </div>
+    <?php
+      $wintergraspAvailable = is_array($wintergrasp ?? null) && !empty($wintergrasp['available']);
+      $wintergraspInBattle = $wintergraspAvailable && !empty($wintergrasp['inBattle']);
+      $wintergraspSeconds = $wintergraspAvailable ? max(0, (int)($wintergrasp['remainingSeconds'] ?? 0)) : 0;
+      $wintergraspHours = intdiv($wintergraspSeconds, 3600);
+      $wintergraspMinutes = intdiv($wintergraspSeconds % 3600, 60);
+      $wintergraspRemainder = $wintergraspSeconds % 60;
+    ?>
+    <section class="wintergrasp-widget panel<?= $wintergraspAvailable ? '' : ' is-unavailable' ?>" aria-labelledby="wintergrasp-title">
+      <div class="wintergrasp-intro">
+        <div class="wintergrasp-emblem" aria-hidden="true">❄</div>
+        <div class="wintergrasp-copy">
+          <div class="eyebrow">EVENTO DEL REINO · RASGANORTE</div>
+          <h2 id="wintergrasp-title">Conquista del Invierno</h2>
+          <p class="wintergrasp-phase" data-wintergrasp-phase>
+            <?= !$wintergraspAvailable ? 'Temporizador sin sincronizar' : ($wintergraspInBattle ? 'Batalla en curso' : 'Próxima batalla') ?>
+          </p>
+        </div>
+      </div>
+      <div class="wintergrasp-clock">
+        <span class="wintergrasp-clock-caption" data-wintergrasp-caption>
+          <?= !$wintergraspAvailable ? 'Esperando datos del reino' : ($wintergraspInBattle ? 'La batalla termina en' : 'La batalla comienza en') ?>
+        </span>
+        <?php if ($wintergraspAvailable): ?>
+          <div class="wintergrasp-countdown" data-wintergrasp-countdown data-remaining-seconds="<?= $wintergraspSeconds ?>" role="timer" aria-label="Cuenta atrás de Conquista del Invierno">
+            <span><strong data-wg-hours><?= str_pad((string)$wintergraspHours, 2, '0', STR_PAD_LEFT) ?></strong><small>HORAS</small></span>
+            <i>:</i>
+            <span><strong data-wg-minutes><?= str_pad((string)$wintergraspMinutes, 2, '0', STR_PAD_LEFT) ?></strong><small>MIN</small></span>
+            <i>:</i>
+            <span><strong data-wg-seconds><?= str_pad((string)$wintergraspRemainder, 2, '0', STR_PAD_LEFT) ?></strong><small>SEG</small></span>
+          </div>
+        <?php else: ?>
+          <div class="wintergrasp-unavailable-value">--:--:--</div>
+          <small class="wintergrasp-unavailable-note">Se necesita conexión con el reino</small>
+        <?php endif; ?>
+      </div>
+      <p class="wintergrasp-note">
+        <span aria-hidden="true">⚔</span>
+        <?= !$wintergraspAvailable ? 'El reino todavía no ha proporcionado los datos del temporizador.' : ($wintergraspInBattle ? 'El campo de batalla está activo en Rasganorte.' : 'Prepara a tu personaje para el próximo combate.') ?>
+      </p>
+    </section>
   </div>
   <?php if (Auth::check()): ?>
     <div class="panel welcome-card home-welcome-card">
