@@ -32,9 +32,9 @@
   };
   const layerPresets = {
     players: ['players'],
-    travel: ['boat','zepp','portal','tram'],
+    travel: ['zepp','portal','tram'],
     instances: ['dungeon','raid'],
-    everything: ['players','boat','zepp','portal','tram','worldboss','dungeon','raid']
+    everything: ['players','zepp','portal','tram','worldboss','dungeon','raid']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
@@ -60,10 +60,12 @@
   });
   let activeMap = initialMapCounts.azeroth > 0
     ? 'azeroth'
-    : ['outland', 'northrend'].reduce(
-      (selected, map) => initialMapCounts[map] > initialMapCounts[selected] ? map : selected,
-      'outland'
-    );
+    : (initialMapCounts.outland > 0 || initialMapCounts.northrend > 0)
+      ? ['outland', 'northrend'].reduce(
+        (selected, map) => initialMapCounts[map] > initialMapCounts[selected] ? map : selected,
+        'outland'
+      )
+      : 'azeroth';
   let zoom = 1;
   let baseWidth = 966;
   let baseHeight = 732;
@@ -171,18 +173,10 @@
 
   // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
   const worldMapMarkers = [
-    {map:'azeroth',x:151,y:165,icon:'boat.png',type:'boat',title:'Aldea Rut’theran',detail:'Barco hacia Auberdine · Alianza'},
-    {map:'azeroth',x:145,y:302,icon:'boat.png',type:'boat',title:'Auberdine',detail:'Conexiones marítimas hacia Rut’theran, Isla Bruma Azur y Menethil'},
-    {map:'azeroth',x:52,y:226,icon:'boat.png',type:'boat',title:'Isla Bruma Azur',detail:'Barco hacia Auberdine · Alianza'},
-    {map:'azeroth',x:310,y:530,icon:'boat.png',type:'boat',title:'Isla Theramore',detail:'Barco hacia el Puerto de Menethil · Alianza'},
-    {map:'azeroth',x:315,y:449,icon:'boat.png',type:'boat',title:'Trinquete',detail:'Barco hacia Bahía del Botín · Neutral'},
     {map:'azeroth',x:310,y:414,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Rutas de zepelín hacia Cima del Trueno y Rasganorte · Horda'},
     {map:'azeroth',x:330,y:360,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
     {map:'azeroth',x:188,y:310,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Ashenvale'},
     {map:'azeroth',x:225,y:558,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
-    {map:'azeroth',x:790,y:630,icon:'boat.png',type:'boat',title:'Bahía del Botín',detail:'Conexión marítima con Trinquete · Neutral'},
-    {map:'azeroth',x:778,y:280,icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Rutas hacia Auberdine, Theramore y Rasganorte · Alianza'},
-    {map:'azeroth',x:795,y:500,icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Conexión marítima con Rasganorte · Alianza'},
     {map:'azeroth',x:790,y:560,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Zepelines hacia Orgrimmar y Rasganorte · Horda'},
     {map:'azeroth',x:780,y:220,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Zepelines hacia Orgrimmar y Rasganorte · Horda'},
     {map:'azeroth',x:865,y:280,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
@@ -194,10 +188,6 @@
     {map:'outland',x:480,y:300,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
     {map:'outland',x:490,y:235,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
     {map:'outland',x:685,y:505,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
-    {map:'northrend',x:260,y:375,icon:'boat.png',type:'boat',title:'Fortaleza de la Guardia Oeste',detail:'Barco hacia el Puerto de Ventormenta · Alianza'},
-    {map:'northrend',x:320,y:530,icon:'boat.png',type:'boat',title:'Puerto de Unu’pe',detail:'Ruta marítima hacia Moa’ki · Neutral'},
-    {map:'northrend',x:485,y:475,icon:'boat.png',type:'boat',title:'Puerto de Moa’ki',detail:'Conexiones con Unu’pe y Kamagua · Neutral'},
-    {map:'northrend',x:205,y:390,icon:'boat.png',type:'boat',title:'Kamagua',detail:'Barco hacia el Puerto de Moa’ki · Neutral'},
     {map:'northrend',x:220,y:320,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
     {map:'northrend',x:500,y:365,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'},
   ];
@@ -279,7 +269,6 @@
     const currentPlayers = players.filter(player => getMapKey(player) === activeMap);
     const counts = {
       players: currentPlayers.length,
-      boat: worldMapMarkers.filter(marker => marker.type === 'boat' && marker.map === activeMap).length,
       zepp: worldMapMarkers.filter(marker => marker.type === 'zepp' && marker.map === activeMap).length,
       portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === activeMap).length,
       tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === activeMap).length,
@@ -626,6 +615,7 @@
   });
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
+  root.querySelectorAll('[data-map-open-continent]').forEach(button => button.addEventListener('click', () => openContinent(button.dataset.mapOpenContinent)));
   [search, factionFilter, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
   placeSearch?.addEventListener('input', renderMarkers);
   layerInputs.forEach(input => input.addEventListener('change', () => {
