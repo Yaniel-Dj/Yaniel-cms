@@ -10,9 +10,10 @@ local CHAT_TABLE = "yaniel_global_chat_messages"
 local QUEUE_TABLE = "yaniel_server_announcement_queue"
 local STATE_TABLE = "yaniel_global_bridge_state"
 
-local SCRIPT_VERSION = "1.0.1"
+local SCRIPT_VERSION = "1.0.2"
 local POLL_INTERVAL_MS = 2000
 local HEARTBEAT_INTERVAL_SECONDS = 10
+local CHAT_RETENTION_SECONDS = 24 * 60 * 60
 local MAX_CHAT_LENGTH = 255
 
 local initialized = false
@@ -20,6 +21,7 @@ local checkingSchema = false
 local queueQueryRunning = false
 local lastAnnouncementId = 0
 local lastHeartbeat = 0
+local lastChatCleanup = 0
 
 local function sqlText(value)
     value = tostring(value or "")
@@ -204,6 +206,19 @@ local function pulse()
     end
 
     local now = os.time()
+
+    -- Keep only the last 24 hours of Global chat history.
+    -- Run once at startup and then every 24 hours; the created_at index
+    -- keeps this cleanup efficient as the message table grows.
+    if lastChatCleanup == 0 or now - lastChatCleanup >= CHAT_RETENTION_SECONDS then
+        lastChatCleanup = now
+        CharDBExecute(
+            "DELETE FROM " .. CHAT_TABLE ..
+            " WHERE created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)"
+        )
+        print("[Yaniel CMS] Limpieza automática del Chat Global: mensajes con más de 24 horas eliminados.")
+    end
+
     if now - lastHeartbeat >= HEARTBEAT_INTERVAL_SECONDS then
         lastHeartbeat = now
         CharDBExecute(
