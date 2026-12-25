@@ -455,7 +455,7 @@ $checks = [
             && str_contains($mapDataService, "'WorldMapArea.dbc'")
             && str_contains($mapDataService, 'function readDbc')
             && str_contains($mapDataService, 'parent_area_id')
-            && str_contains($mapDataService, "'mapAreas' => $mapAreas");
+            && str_contains($mapDataService, "'mapAreas' => \\$mapAreas");
     })(),
     'boats_zeppelins_and_tram_show_their_real_route_endpoints' => str_contains($view, 'data-map-routes')
         && str_contains($js, 'function renderTransportRoutes(projectedPoints)')
