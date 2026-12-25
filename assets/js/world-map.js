@@ -217,26 +217,26 @@
   const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
 
   // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
+  // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
   const worldMapMarkers = [
-    {map:'azeroth',x:310,y:414,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Rutas de zepelín hacia Cima del Trueno y Rasganorte · Horda'},
-    {map:'azeroth',x:330,y:360,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
-    {map:'azeroth',x:188,y:310,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Ashenvale'},
-    {map:'azeroth',x:225,y:558,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
-    {map:'azeroth',x:790,y:560,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Zepelines hacia Orgrimmar y Rasganorte · Horda'},
-    {map:'azeroth',x:780,y:220,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Zepelines hacia Orgrimmar y Rasganorte · Horda'},
-    {map:'azeroth',x:865,y:280,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
-    {map:'azeroth',x:790,y:355,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
-    {map:'azeroth',x:805,y:485,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'azeroth',x:855,y:620,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso a la Península del Fuego Infernal'},
-    {map:'azeroth',x:780,y:75,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
-    {map:'outland',x:485,y:470,icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
-    {map:'outland',x:480,y:300,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
-    {map:'outland',x:490,y:235,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
-    {map:'outland',x:685,y:505,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
-    {map:'northrend',x:220,y:320,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
-    {map:'northrend',x:500,y:365,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'},
+    {map:'azeroth',x:31,y:51,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
+    {map:'azeroth',x:30,y:36,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
+    {map:'azeroth',x:23,y:43,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Ashenvale'},
+    {map:'azeroth',x:18,y:75,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
+    {map:'azeroth',x:80,y:82,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
+    {map:'azeroth',x:81,y:36,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
+    {map:'azeroth',x:84,y:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
+    {map:'azeroth',x:80,y:59,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
+    {map:'azeroth',x:81,y:76,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
+    {map:'azeroth',x:80,y:88,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
+    {map:'azeroth',x:84,y:22,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+    {map:'outland',x:51,y:63,icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
+    {map:'outland',x:64,y:45,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
+    {map:'outland',x:65,y:43,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
+    {map:'outland',x:63,y:80,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
+    {map:'northrend',x:74,y:78,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
+    {map:'northrend',x:49,y:46,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'}
   ];
-
   function getCurrentDataMapIds() {
     if (currentView.level === 'continent') {
       return ({
@@ -654,7 +654,7 @@
       visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === activeMap
         && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
       visibleWorldMarkers.forEach(marker => {
-        makeMarker([], marker.x, marker.y, marker.icon, marker.title,
+        makeMarker([], marker.x / 100 * MAP_WIDTH, marker.y / 100 * MAP_HEIGHT, marker.icon, marker.title,
           () => showSelection(marker.title, marker.detail, []),
           'is-world-marker is-' + marker.type);
       });
