@@ -130,18 +130,18 @@
     kalimdor: {
       label:'Kalimdor',
       zones:[
-        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',32,20],
-        ['bloodmyst-isle','Isla Bruma de Sangre',29,14],['darkshore','Costa Oscura',43,36],
+        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',34,27],
+        ['bloodmyst-isle','Isla Bruma de Sangre',31,17],['darkshore','Costa Oscura',43,36],
         ['desolace','Desolace',39,64],['durotar','Durotar',62,52],['dustwallow-marsh','Marjal Revolcafango',61,64],
         ['felwood','Frondavil',47,31],['feralas','Feralas',40,75],['moonglade','Claro de la Luna',62,27],
         ['mulgore','Mulgore',46,65],['silithus','Silithus',42,82],['stonetalon-mountains','Sierra Espolón',41,50],
-        ['tanaris','Tanaris',58,82],['teldrassil','Teldrassil',34,23],['the-barrens','Los Baldíos',53,53],
+        ['tanaris','Tanaris',58,82],['teldrassil','Teldrassil',43,11],['the-barrens','Los Baldíos',53,53],
         ['thousand-needles','Las Mil Agujas',57,74],['ungoro-crater','Cráter de Un’Goro',50,86],
         ['winterspring','Cuna del Invierno',58,22]
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
-        {slug:'darnassus',label:'Darnassus',x:34,y:16,city:true},
-        {slug:'exodar',label:'El Exodar',x:33,y:21,city:true},
+        {slug:'darnassus',label:'Darnassus',x:43,y:14,city:true},
+        {slug:'exodar',label:'El Exodar',x:34,y:27,city:true},
         {slug:'orgrimmar',label:'Orgrimmar',x:62,y:51,city:true},
         {slug:'thunder-bluff',label:'Cima del Trueno',x:46,y:65,city:true}
       ]
@@ -789,6 +789,8 @@
       const file = currentView.zone.imagePath.split('/').pop() || '';
       slug = file.toLowerCase().endsWith('.webp') ? file.slice(0, -5) : file;
     }
+    // Dalaran is a city/floor without its own WorldMapArea bounds; use Crystalsong.
+    if (slug === 'dalaran') slug = 'crystalsong-forest';
     const candidates = mapAreas.filter(area =>
       areaSlugById[Number(area.area_id)] === slug
       && areaRegion(area) === currentView.continent
@@ -1027,10 +1029,14 @@
     visibleWorldMarkers.forEach(marker => {
       const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId));
       const region = areaRegion(area);
-      if (zoneLevel && (!area || !getSelectedZoneArea() || Number(area.area_id) !== Number(getSelectedZoneArea().area_id))) return;
       if (!area) return;
       const centerX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
       const centerY = (Number(area.loc_left)+Number(area.loc_right))/2;
+      if (zoneLevel) {
+        const selectedArea = getSelectedZoneArea();
+        if (!selectedArea || Number(area.map_id) !== Number(selectedArea.map_id)
+            || !areaContainsWorldPoint(selectedArea,centerX,centerY)) return;
+      }
       const point = projectForCurrentView(centerX,centerY,Number(area.map_id),{
         map_id:Number(area.map_id),zone_id:Number(area.area_id),position_x:centerX,position_y:centerY,x:centerX,y:centerY
       });
