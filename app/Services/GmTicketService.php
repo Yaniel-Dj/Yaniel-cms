@@ -18,7 +18,7 @@ final class GmTicketService
         $row = $pdo->query(
             'SELECT
                 COALESCE(SUM(CASE WHEN type = 0 THEN 1 ELSE 0 END), 0) AS open_count,
-                COALESCE(SUM(CASE WHEN type = 0 AND viewed = 0 THEN 1 ELSE 0 END), 0) AS new_count,
+                COALESCE(SUM(CASE WHEN type = 0 AND (viewed = 0 OR needMoreHelp = 1) THEN 1 ELSE 0 END), 0) AS new_count,
                 COALESCE(SUM(CASE WHEN type = 1 THEN 1 ELSE 0 END), 0) AS closed_count,
                 COALESCE(SUM(CASE WHEN type = 0 AND needMoreHelp = 1 THEN 1 ELSE 0 END), 0) AS followup_count
              FROM gm_ticket'
@@ -45,7 +45,7 @@ final class GmTicketService
         $params = [];
 
         if ($filter === 'nuevas') {
-            $where[] = 't.type = 0 AND t.viewed = 0';
+            $where[] = 't.type = 0 AND (t.viewed = 0 OR t.needMoreHelp = 1)';
         } elseif ($filter === 'abiertas') {
             $where[] = 't.type = 0';
         } elseif ($filter === 'cerradas') {
@@ -77,7 +77,7 @@ final class GmTicketService
         }
 
         $sql .= ' ORDER BY
-                    CASE WHEN t.type = 0 AND t.viewed = 0 THEN 0 ELSE 1 END,
+                    CASE WHEN t.type = 0 AND (t.viewed = 0 OR t.needMoreHelp = 1) THEN 0 ELSE 1 END,
                     t.createTime DESC
                   LIMIT 100';
 
@@ -105,7 +105,15 @@ final class GmTicketService
             throw new RuntimeException('Escribe una respuesta de entre 1 y 400 caracteres.');
         }
 
-        (new SoapService())->execute(sprintf('.ticket response appendln %d %s', $ticketId, $message));
+        $soap = new SoapService();
+        $soap->execute(sprintf('.ticket response appendln %d %s', $ticketId, $message));
+
+        try {
+            // AzerothCore muestra la respuesta al jugador al completar el ticket.
+            $soap->execute('.ticket complete ' . $ticketId);
+        } catch (\Throwable $error) {
+            throw new RuntimeException('La respuesta quedó guardada, pero el servidor no pudo completar el ticket. Revisa el estado de la consulta.');
+        }
     }
 
     public function close(int $ticketId): void
