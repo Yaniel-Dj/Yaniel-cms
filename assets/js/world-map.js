@@ -16,14 +16,10 @@
   const MAP_WIDTH = 1002;
   const MAP_HEIGHT = 668;
   let players = [];
-  let flightNodes = [];
-  let flightRoutes = [];
   let mapServices = [];
   let mapPlaces = [];
   let mapAreas = [];
   try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
-  try { flightNodes = JSON.parse(root.dataset.flightNodes || '[]'); } catch (_) { flightNodes = []; }
-  try { flightRoutes = JSON.parse(root.dataset.flightRoutes || '[]'); } catch (_) { flightRoutes = []; }
   try { mapServices = JSON.parse(root.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
   try { mapPlaces = JSON.parse(root.dataset.mapPlaces || '[]'); } catch (_) { mapPlaces = []; }
   try { mapAreas = JSON.parse(root.dataset.mapAreas || '[]'); } catch (_) { mapAreas = []; }
@@ -51,11 +47,11 @@
     northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
   };
   const layerPresets = {
-    leveling: ['players','flight-alliance','flight-horde','flight-neutral'],
-    travel: ['flight-alliance','flight-horde','flight-neutral','boat','zepp','portal','tram'],
+    leveling: ['players'],
+    travel: ['boat','zepp','portal','tram'],
     services: ['class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper'],
     instances: ['dungeon','raid'],
-    everything: ['players','flight-alliance','flight-horde','flight-neutral','boat','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities','places']
+    everything: ['players','boat','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities','places']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
@@ -229,38 +225,6 @@
   const classNames = {1:'Guerrero',2:'Paladín',3:'Cazador',4:'Pícaro',5:'Sacerdote',6:'Caballero de la Muerte',7:'Chamán',8:'Mago',9:'Brujo',11:'Druida'};
   const raceNames = {1:'Humano',2:'Orco',3:'Enano',4:'Elfo de la Noche',5:'No-muerto',6:'Tauren',7:'Gnomo',8:'Trol',10:'Elfo de Sangre',11:'Draenei'};
 
-  const flightNodeNameById = new Map(flightNodes.map(node => [
-    Number(node.id),
-    String(node.name || ('Punto de vuelo #' + node.id))
-  ]));
-  const flightRoutesByNode = new Map();
-  flightRoutes.forEach(route => {
-    [Number(route.from), Number(route.to)].forEach(nodeId => {
-      if (!Number.isFinite(nodeId)) return;
-      if (!flightRoutesByNode.has(nodeId)) flightRoutesByNode.set(nodeId, []);
-      flightRoutesByNode.get(nodeId).push(route);
-    });
-  });
-
-  function flightNodeTooltip(node, faction) {
-    const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
-    const connections = flightRoutesByNode.get(Number(node.id)) || [];
-    const directions = [...new Set(connections
-      .filter(route => faction === 'neutral'
-        || (faction === 'alliance' && Boolean(route.alliance))
-        || (faction === 'horde' && Boolean(route.horde)))
-      .map(route => {
-        const from = flightNodeNameById.get(Number(route.from)) || ('Punto de vuelo #' + route.from);
-        const to = flightNodeNameById.get(Number(route.to)) || ('Punto de vuelo #' + route.to);
-        return from + ' → ' + to;
-      }))];
-    return [
-      node.name + ' · Maestro de vuelo ' + factionLabel,
-      directions.length ? 'Rutas disponibles:' : 'Sin conexiones registradas en TaxiPath.dbc.',
-      ...directions
-    ].join('\n');
-  }
-
   function playerTooltip(player) {
     return [
       player.name,
@@ -278,7 +242,7 @@
   // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
   // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
   // Travel and world-boss markers are attached to their real WotLK zone IDs.
-  // Their position is resolved through WorldMapArea.dbc like players and taxi nodes.
+  // Their position is resolved through the local WorldMapArea reference like players.
   const worldMapMarkers = [
     {map:'azeroth',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
     {map:'azeroth',areaId:16,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
@@ -648,9 +612,9 @@
     const areaId = Number(normalized.zone_id || normalized.area_id || area?.area_id || 0);
 
     if (currentView.level === 'world') {
-      // The Azeroth overview also contains Northrend. Its TaxiNodes.dbc coordinates
-      // belong to the standalone Northrend map, so project them through the
-      // Northrend zone anchors into the Northrend area of the combined artwork.
+      // The Azeroth overview also contains Northrend. Its coordinates belong to
+      // the standalone Northrend map, so project them through the Northrend zone
+      // anchors into the Northrend area of the combined artwork.
       if (activeMap === 'azeroth' && area && areaRegion(area) === 'northrend') {
         return areaPositionInContinent(area,normalized,'northrend');
       }
@@ -742,8 +706,8 @@
     return transform;
   }
 
-  // Flight masters and static travel markers use DBC world coordinates mapped
-  // through the smallest containing WorldMapArea rectangle for their zone.
+  // Static travel markers use world coordinates mapped through the smallest
+  // containing WorldMapArea rectangle for their zone.
   function projectMapFeature(x,y,mapId,record={}) {
     if (currentView.level==='zone') {
       return projectForCurrentView(x,y,mapId,record);
@@ -754,7 +718,7 @@
     if (![worldX,worldY,numericMapId].every(Number.isFinite)) return null;
 
     // Use the smallest known WorldMapArea rectangle that actually contains
-    // the taxi point. This same local-zone projection is used on the combined
+    // the feature position. This same local-zone projection is used on the combined
     // Azeroth overview and each continent, preventing old-map formula drift.
     const containing=mapAreas.filter(area =>
       Number(area.map_id)===numericMapId
@@ -893,44 +857,6 @@
     return activeLayers.has(type) && mapEntityMatchesCurrentView(service);
   }
 
-  function flightFaction(node) {
-    return Boolean(node.alliance) === Boolean(node.horde)
-      ? 'neutral'
-      : (node.horde ? 'horde' : 'alliance');
-  }
-
-  // TaxiNodes.dbc already identifies the continent. Do not infer it from a
-  // nearest-area guess: rounded DBC bounds can otherwise hide valid flight masters.
-  function flightNodeRegion(node) {
-    const mapId = Number(node.map_id);
-    if (mapId === 0 || mapId === 609) return 'eastern-kingdoms';
-    if (mapId === 1) return 'kalimdor';
-    if (mapId === 530) return 'outland';
-    if (mapId === 571) return 'northrend';
-    return '';
-  }
-
-  function flightNodeMatchesCurrentView(node) {
-    const region = flightNodeRegion(node);
-    if (!region) return false;
-
-    if (currentView.level === 'world') {
-      return activeMap === 'azeroth'
-        ? ['kalimdor','eastern-kingdoms','northrend'].includes(region)
-        : region === activeMap;
-    }
-
-    if (currentView.level === 'continent') {
-      return region === currentView.continent;
-    }
-
-    const selectedArea = getSelectedZoneArea();
-    if (!selectedArea || Number(node.map_id) !== Number(selectedArea.map_id)) return false;
-    const worldX = Number(node.position_x ?? node.x);
-    const worldY = Number(node.position_y ?? node.y);
-    return areaContainsWorldPoint(selectedArea,worldX,worldY);
-  }
-
   function showSelection(title, subtitle, entries) {
     selection.replaceChildren();
     const icon = document.createElement('span');
@@ -985,7 +911,6 @@
 
   function refreshLayerCounts() {
     const continentKey = getHotspotContinentKey();
-    const visibleNodes = flightNodes.filter(flightNodeMatchesCurrentView);
 
     const visibleServices = mapServices.filter(recordMatchesCurrentMap);
     const visiblePlaces = mapPlaces.filter(recordMatchesCurrentMap);
@@ -993,10 +918,6 @@
     const layerIndex = continentKey === 'outland' ? 1 : continentKey === 'northrend' ? 2 : 0;
     const counts = {
       players: currentPlayers.length,
-      'flight-alliance': visibleNodes.filter(node => flightFaction(node) === 'alliance').length,
-      'flight-horde': visibleNodes.filter(node => flightFaction(node) === 'horde').length,
-      'flight-neutral': visibleNodes.filter(node => flightFaction(node) === 'neutral').length,
-
       'class-trainer': visibleServices.filter(service => service.type === 'class-trainer').length,
       'profession-trainer': visibleServices.filter(service => service.type === 'profession-trainer').length,
       trainer: visibleServices.filter(service => service.type === 'trainer').length,
@@ -1140,12 +1061,11 @@
   function renderMarkers(liveOnly = false) {
     if (!markersLayer) return;
     if (liveOnly) {
-      // Player positions change on every poll; flight masters, instance locations,
-      // transports, services, and POIs do not. Keep those DOM nodes untouched.
+      // Player positions change on every poll; instance locations, transports,
+      // services, and POIs do not. Keep those DOM nodes untouched.
       markersLayer.querySelectorAll(
         '.world-map-marker.is-group, .world-map-marker.is-instance, ' +
-        '.world-map-marker.is-alliance:not(.is-flight-node), ' +
-        '.world-map-marker.is-horde:not(.is-flight-node)'
+        '.world-map-marker.is-alliance, .world-map-marker.is-horde'
       ).forEach(marker => marker.remove());
     } else {
       markersLayer.replaceChildren();
@@ -1266,30 +1186,11 @@
       });
     });
 
-    let visibleFlightMarkers = 0;
     let visibleServiceMarkers = 0;
     let visiblePlaceMarkers = 0;
     let visibleWorldMarkerCount = 0;
 
     if (!liveOnly) {
-      flightNodes.forEach(node => {
-      if (!flightNodeMatchesCurrentView(node)) return;
-      const faction = flightFaction(node);
-      if (!activeLayers.has('flight-' + faction)) return;
-      const factionFilterValue = factionFilter?.value || '';
-      if (factionFilterValue && faction !== 'neutral' && faction !== factionFilterValue) return;
-      const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
-      if (searchValue && !String(node.name || '').toLocaleLowerCase().includes(searchValue)) return;
-      const point = projectMapFeature(node.x, node.y, Number(node.map_id), node);
-      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
-      const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
-      const label = flightNodeTooltip(node, faction);
-      makeMarker([], point.x, point.y, 'taxinode_' + faction + '.png', label,
-        () => showSelection(node.name, 'Maestro de vuelo · ' + factionLabel + ' · ' + (flightRoutesByNode.get(Number(node.id)) || []).length + ' conexiones registradas. Pasa el cursor sobre el icono para ver los destinos.', []),
-        'is-flight-node is-' + faction);
-      visibleFlightMarkers++;
-    });
-
       mapServices.forEach(service => {
       if (!serviceMatchesLayer(service)) return;
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
@@ -1356,7 +1257,7 @@
       renderZoneAndCityButtons();
       visibleWorldMarkerCount = visibleWorldMarkers.length;
       lastStaticVisibleMarkerCount = visibleWorldMarkerCount
-        + visibleFlightMarkers + visibleServiceMarkers + visiblePlaceMarkers;
+        + visibleServiceMarkers + visiblePlaceMarkers;
     }
 
     const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
