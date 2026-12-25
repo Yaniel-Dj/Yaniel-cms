@@ -11,7 +11,7 @@ final class WorldMapDataService
 {
     public function load(): array
     {
-        $empty = ['flightNodes' => [], 'flightRoutes' => [], 'services' => []];
+        $empty = ['flightNodes' => [], 'flightRoutes' => [], 'services' => [], 'mapPlaces' => []];
         try {
             $world = Database::connection('world');
             $nodes = $this->readTaxiNodes($world);
@@ -19,6 +19,7 @@ final class WorldMapDataService
                 'flightNodes' => $nodes,
                 'flightRoutes' => $this->readTaxiRoutes($world, $nodes),
                 'services' => $this->readServices($world),
+                'mapPlaces' => $this->readAreaPointsOfInterest($world),
             ];
         } catch (Throwable $error) {
             error_log('[world-map:data] ' . $error->getMessage());
@@ -28,7 +29,7 @@ final class WorldMapDataService
 
     private function columns(PDO $db, string $table): array
     {
-        $allowed = ['taxinodes_dbc', 'taxipath_dbc', 'taxipathnode_dbc', 'creature', 'creature_template'];
+        $allowed = ['taxinodes_dbc', 'taxipath_dbc', 'taxipathnode_dbc', 'creature', 'creature_template', 'areapoi_dbc'];
         if (!in_array($table, $allowed, true)) return [];
         $check = $db->prepare('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1');
         $check->execute([$table]);
@@ -155,6 +156,71 @@ final class WorldMapDataService
             ];
         }
         return array_values(array_filter($routes, static fn($route) => count($route['points']) >= 2));
+    }
+
+    /**
+     * Reads capital-area and settlement POIs from AreaPOI.dbc.
+     * These records carry their own WotLK map ID, world coordinates and localized name.
+     *
+     * @return list<array{id:int,map_id:int,x:float,y:float,z:float,area_id:int,icon:int,importance:int,faction_id:int,name:string}>
+     */
+    private function readAreaPointsOfInterest(PDO $db): array
+    {
+        $c = $this->columns($db, 'areapoi_dbc');
+        $id = $this->pick($c, ['ID']);
+        $map = $this->pick($c, ['ContinentID', 'map_id']);
+        $x = $this->pick($c, ['Pos_X', 'x']);
+        $y = $this->pick($c, ['Pos_Y', 'y']);
+        $z = $this->pick($c, ['Pos_Z', 'z']);
+        $area = $this->pick($c, ['AreaID', 'area_id']);
+        $icon = $this->pick($c, ['Icon_0', 'Icon0', 'icon']);
+        $importance = $this->pick($c, ['Importance', 'importance']);
+        $faction = $this->pick($c, ['FactionID', 'faction_id']);
+        if (!$id || !$map || !$x || !$y) return [];
+
+        $names = [];
+        foreach (['Name_Lang_esES', 'Name_Lang_esMX', 'Name_0', 'Name_Lang_enUS', 'Name_1', 'Name_lang', 'Name'] as $candidate) {
+            $column = $this->pick($c, [$candidate]);
+            if ($column !== null && !in_array($column, $names, true)) $names[] = $column;
+        }
+        if ($names === []) return [];
+
+        $nameExpression = 'COALESCE(' . implode(', ', array_map(
+            fn(string $column): string => "NULLIF(TRIM(" . $this->q($column) . "), '')",
+            $names
+        )) . ", CONCAT('Lugar #', " . $this->q($id) . '))';
+
+        $sql = 'SELECT ' . $this->q($id) . ' AS id, '
+            . $this->q($map) . ' AS map_id, '
+            . $this->q($x) . ' AS x, '
+            . $this->q($y) . ' AS y, '
+            . ($z ? $this->q($z) : '0') . ' AS z, '
+            . ($area ? $this->q($area) : '0') . ' AS area_id, '
+            . ($icon ? $this->q($icon) : '0') . ' AS icon_id, '
+            . ($importance ? $this->q($importance) : '0') . ' AS importance, '
+            . ($faction ? $this->q($faction) : '0') . ' AS faction_id, '
+            . $nameExpression . ' AS name '
+            . 'FROM areapoi_dbc WHERE ' . $this->q($map) . ' IN (0,1,530,571) '
+            . 'ORDER BY ' . $this->q($map) . ', ' . $this->q($id) . ' LIMIT 1000';
+
+        $places = [];
+        foreach ($db->query($sql)->fetchAll() as $row) {
+            $name = trim((string)($row['name'] ?? ''));
+            if ($name === '') continue;
+            $places[] = [
+                'id' => (int)$row['id'],
+                'map_id' => (int)$row['map_id'],
+                'x' => (float)$row['x'],
+                'y' => (float)$row['y'],
+                'z' => (float)$row['z'],
+                'area_id' => (int)$row['area_id'],
+                'icon' => (int)$row['icon_id'],
+                'importance' => (int)$row['importance'],
+                'faction_id' => (int)$row['faction_id'],
+                'name' => $name,
+            ];
+        }
+        return $places;
     }
 
     private function readServices(PDO $db): array
