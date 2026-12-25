@@ -416,6 +416,8 @@ final class PublicPageController
             $continentCounts[$player['continent']]++;
         }
 
+        $mapData = (new WorldMapDataService())->load();
+
         View::render('world-map/index', [
             'pageTitle' => 'Mapa del reino',
             'pageStylesheets' => ['/assets/css/world-map.css'],
@@ -425,6 +427,9 @@ final class PublicPageController
             'worldMapTotal' => count($mapPlayers),
             'worldMapCounts' => $continentCounts,
             'worldMapFactionCounts' => $factionCounts,
+            'worldMapFlightNodes' => $mapData['flightNodes'],
+            'worldMapFlightRoutes' => $mapData['flightRoutes'],
+            'worldMapServices' => $mapData['services'],
             'worldMapDatabaseError' => $databaseError,
         ]);
     }
