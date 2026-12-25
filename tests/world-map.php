@@ -181,6 +181,15 @@ $checks = [
         && str_contains($js, 'setInterval(() => refreshMapData(false)')
         && str_contains($css, '.world-map-marker.is-minimap-player')
         && str_contains($view, 'data-map-visible-count'),
+    'stormwind_nested_area_is_selected_from_actual_player_coordinates' => str_contains($js, 'Prefer the smallest DBC rectangle that actually contains the live position.')
+        && str_contains($js, 'const containing = candidates.filter(area => areaContainsWorldPoint(area,worldX,worldY))')
+        && str_contains($js, 'return containing[0];')
+        && str_contains($js, "1519:'stormwind-city'"),
+    'map_zoom_keeps_the_cursor_point_fixed_and_supports_pinch_focus' => str_contains($js, 'function setZoom(next, focalX=null, focalY=null)')
+        && str_contains($js, 'const imagePointX = previousRect.width > 0')
+        && str_contains($js, 'viewport.scrollLeft += nextRect.left + imagePointX * nextRect.width - focusX')
+        && str_contains($js, 'event.clientX,event.clientY')
+        && str_contains($js, '(points[0].x+points[1].x)/2'),
     'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
