@@ -274,169 +274,217 @@ final class PublicPageController
      * Interactive realm map, using Dustin Hendrickson's AzerothCore Playermap
      * coordinate projection and the CMS' shared PDO/location services.
      */
-    public function worldMap(): void
+    /**
+     * Builds the current public map snapshot from the live characters database.
+     * The same snapshot feeds the initial HTML page and the lightweight polling endpoint.
+     */
+    private function loadWorldMapSnapshot(): array
     {
-        $characters = [];
-        $databaseError = false;
-        try {
-            // Load GM accounts first. If auth cannot be checked, fail closed:
-            // never risk exposing a GM character on the public map.
-            $auth = Database::connection('auth');
-            $gmRows = $auth->query(
-                "SELECT DISTINCT id FROM account_access
-                 WHERE gmlevel > 0 AND RealmID IN (-1, 1)"
-            )->fetchAll(\PDO::FETCH_COLUMN);
-            $gmAccountIds = array_fill_keys(array_map('intval', $gmRows), true);
-
-            $db = Database::connection('characters');
-            $characters = $db->query(
-                "SELECT c.guid, c.account AS account_id,
-                        c.name, c.race, c.class, c.gender, c.level,
-                        c.zone AS zone_id, c.map AS map_id,
-                        c.position_x, c.position_y,
-                        COALESCE(g.name, '') AS guild_name
-                 FROM characters c
-                 LEFT JOIN guild_member gm ON gm.guid = c.guid
-                 LEFT JOIN guild g ON g.guildid = gm.guildid
-                 WHERE c.online = 1
-                 ORDER BY c.name ASC
-                 LIMIT 1000"
-            )->fetchAll();
-            $characters = \Yaniel\Support\CharacterLocation::enrich($characters);
-
-            // All GM accounts are excluded, regardless of GM mode or visibility flags.
-            $characters = array_values(array_filter(
-                $characters,
-                static fn(array $character): bool =>
-                    !isset($gmAccountIds[(int) ($character['account_id'] ?? 0)])
-            ));
-        } catch (Throwable $error) {
-            $databaseError = true;
-            error_log('[world-map] ' . $error->getMessage());
-        }
-
-        $continentNames = [
-            0 => 'Reinos del Este',
-            1 => 'Kalimdor',
-            530 => 'Terrallende',
-            571 => 'Rasganorte',
-            609 => 'Reinos del Este',
-        ];
-        // Instance IDs share the same continent layers as the local Wowcalc-style map.
-        $outlandInstances = [540, 542, 543, 544, 545, 546, 547, 548, 550, 552, 553, 554, 555, 556, 557, 558, 559, 562, 564, 565];
-        $northrendInstances = [533, 574, 575, 576, 578, 599, 600, 601, 602, 603, 604, 608, 615, 616, 617, 619, 624, 631, 632, 649, 650, 658, 668, 724];
-        // These map IDs have fixed Azeroth marker coordinates in the adapted original map.
-        // Keep this list in sync with instanceX[0]/instanceY[0] in assets/js/world-map.js.
-        $azerothInstances = [2, 13, 17, 30, 33, 34, 35, 36, 37, 43, 44, 47, 48, 70, 90, 109, 129, 150, 169, 189, 209, 229, 230, 249, 269, 289, 309, 329, 349, 369, 389, 409, 429, 449, 450, 451, 469, 489, 509, 529, 531, 532, 534, 560, 568, 572, 580, 585, 595, 618];
-        $layers = [
-            0 => 'azeroth',
-            1 => 'azeroth',
-            571 => 'northrend',
-            609 => 'azeroth',
-        ];
-        foreach ($azerothInstances as $instanceId) {
-            $layers[$instanceId] = 'azeroth';
-        }
-        foreach ($outlandInstances as $instanceId) {
-            $layers[$instanceId] = 'outland';
-        }
-        foreach ($northrendInstances as $instanceId) {
-            $layers[$instanceId] = 'northrend';
-        }
-        $zones = [];
-        $mapPlayers = [];
-        $factionCounts = ['alliance' => 0, 'horde' => 0];
-
-        foreach ($characters as $character) {
-            $mapId = (int) ($character['map_id'] ?? -1);
-            $race = (int) ($character['race'] ?? 0);
-            $positionX = (float) ($character['position_x'] ?? 0);
-            $positionY = (float) ($character['position_y'] ?? 0);
-            // Map 530 is shared by Outland and the two starting-island groups.
-            // Classify by the authoritative WotLK AreaID (characters.zone), never by
-            // approximate world-coordinate thresholds.
-            $zoneId = (int) ($character['zone_id'] ?? 0);
-            $isBloodElfIsles = $mapId === 530
-                && in_array($zoneId, [3430, 3433, 3487, 4080], true);
-            $isDraeneiIsles = $mapId === 530
-                && in_array($zoneId, [3524, 3525, 3557], true);
-            $isAzerothStartingIsles = $isBloodElfIsles || $isDraeneiIsles;
-            $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
-            $factionCounts[$faction]++;
-            $continent = $isBloodElfIsles
-                ? 'Reinos del Este'
-                : ($isDraeneiIsles
-                    ? 'Kalimdor'
-                    : ($continentNames[$mapId] ?? 'Instancias y otras zonas'));
-            $layer = $isAzerothStartingIsles
-                ? 'azeroth'
-                : ($mapId === 530 ? 'outland' : ($layers[$mapId] ?? ''));
-            $zoneName = trim((string) ($character['location_name'] ?? 'Ubicación no disponible'));
-            $key = $mapId . ':' . $zoneName;
-
-            if (!isset($zones[$key])) {
-                $zones[$key] = [
-                    'key' => $key,
+    
+            $characters = [];
+            $databaseError = false;
+            try {
+                // Load GM accounts first. If auth cannot be checked, fail closed:
+                // never risk exposing a GM character on the public map.
+                $auth = Database::connection('auth');
+                $gmRows = $auth->query(
+                    "SELECT DISTINCT id FROM account_access
+                     WHERE gmlevel > 0 AND RealmID IN (-1, 1)"
+                )->fetchAll(\PDO::FETCH_COLUMN);
+                $gmAccountIds = array_fill_keys(array_map('intval', $gmRows), true);
+    
+                $db = Database::connection('characters');
+                $characters = $db->query(
+                    "SELECT c.guid, c.account AS account_id,
+                            c.name, c.race, c.class, c.gender, c.level,
+                            c.zone AS zone_id, c.map AS map_id,
+                            c.position_x, c.position_y,
+                            COALESCE(g.name, '') AS guild_name
+                     FROM characters c
+                     LEFT JOIN guild_member gm ON gm.guid = c.guid
+                     LEFT JOIN guild g ON g.guildid = gm.guildid
+                     WHERE c.online = 1
+                     ORDER BY c.name ASC
+                     LIMIT 1000"
+                )->fetchAll();
+                $characters = \Yaniel\Support\CharacterLocation::enrich($characters);
+    
+                // All GM accounts are excluded, regardless of GM mode or visibility flags.
+                $characters = array_values(array_filter(
+                    $characters,
+                    static fn(array $character): bool =>
+                        !isset($gmAccountIds[(int) ($character['account_id'] ?? 0)])
+                ));
+            } catch (Throwable $error) {
+                $databaseError = true;
+                error_log('[world-map] ' . $error->getMessage());
+            }
+    
+            $continentNames = [
+                0 => 'Reinos del Este',
+                1 => 'Kalimdor',
+                530 => 'Terrallende',
+                571 => 'Rasganorte',
+                609 => 'Reinos del Este',
+            ];
+            // Instance IDs share the same continent layers as the local Wowcalc-style map.
+            $outlandInstances = [540, 542, 543, 544, 545, 546, 547, 548, 550, 552, 553, 554, 555, 556, 557, 558, 559, 562, 564, 565];
+            $northrendInstances = [533, 574, 575, 576, 578, 599, 600, 601, 602, 603, 604, 608, 615, 616, 617, 619, 624, 631, 632, 649, 650, 658, 668, 724];
+            // These map IDs have fixed Azeroth marker coordinates in the adapted original map.
+            // Keep this list in sync with instanceX[0]/instanceY[0] in assets/js/world-map.js.
+            $azerothInstances = [2, 13, 17, 30, 33, 34, 35, 36, 37, 43, 44, 47, 48, 70, 90, 109, 129, 150, 169, 189, 209, 229, 230, 249, 269, 289, 309, 329, 349, 369, 389, 409, 429, 449, 450, 451, 469, 489, 509, 529, 531, 532, 534, 560, 568, 572, 580, 585, 595, 618];
+            $layers = [
+                0 => 'azeroth',
+                1 => 'azeroth',
+                571 => 'northrend',
+                609 => 'azeroth',
+            ];
+            foreach ($azerothInstances as $instanceId) {
+                $layers[$instanceId] = 'azeroth';
+            }
+            foreach ($outlandInstances as $instanceId) {
+                $layers[$instanceId] = 'outland';
+            }
+            foreach ($northrendInstances as $instanceId) {
+                $layers[$instanceId] = 'northrend';
+            }
+            $zones = [];
+            $mapPlayers = [];
+            $factionCounts = ['alliance' => 0, 'horde' => 0];
+    
+            foreach ($characters as $character) {
+                $mapId = (int) ($character['map_id'] ?? -1);
+                $race = (int) ($character['race'] ?? 0);
+                $positionX = (float) ($character['position_x'] ?? 0);
+                $positionY = (float) ($character['position_y'] ?? 0);
+                // Map 530 is shared by Outland and the two starting-island groups.
+                // Classify by the authoritative WotLK AreaID (characters.zone), never by
+                // approximate world-coordinate thresholds.
+                $zoneId = (int) ($character['zone_id'] ?? 0);
+                $isBloodElfIsles = $mapId === 530
+                    && in_array($zoneId, [3430, 3433, 3487, 4080], true);
+                $isDraeneiIsles = $mapId === 530
+                    && in_array($zoneId, [3524, 3525, 3557], true);
+                $isAzerothStartingIsles = $isBloodElfIsles || $isDraeneiIsles;
+                $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
+                $factionCounts[$faction]++;
+                $continent = $isBloodElfIsles
+                    ? 'Reinos del Este'
+                    : ($isDraeneiIsles
+                        ? 'Kalimdor'
+                        : ($continentNames[$mapId] ?? 'Instancias y otras zonas'));
+                $layer = $isAzerothStartingIsles
+                    ? 'azeroth'
+                    : ($mapId === 530 ? 'outland' : ($layers[$mapId] ?? ''));
+                $zoneName = trim((string) ($character['location_name'] ?? 'Ubicación no disponible'));
+                $key = $mapId . ':' . $zoneName;
+    
+                if (!isset($zones[$key])) {
+                    $zones[$key] = [
+                        'key' => $key,
+                        'map_id' => $mapId,
+                        'continent' => $continent,
+                        'zone' => $zoneName,
+                        'count' => 0,
+                        'players' => [],
+                    ];
+                }
+                $zones[$key]['count']++;
+                $zones[$key]['players'][] = $character;
+    
+                $mapPlayers[] = [
+                    'guid' => (int) ($character['guid'] ?? 0),
+                    'name' => (string) ($character['name'] ?? ''),
+                    'race' => $race,
+                    'class' => (int) ($character['class'] ?? 0),
+                    'gender' => (int) ($character['gender'] ?? 0),
+                    'level' => (int) ($character['level'] ?? 0),
                     'map_id' => $mapId,
-                    'continent' => $continent,
+                    'zone_id' => (int) ($character['zone_id'] ?? 0),
                     'zone' => $zoneName,
-                    'count' => 0,
-                    'players' => [],
+                    'map_name' => (string) ($character['location_map_name'] ?? ''),
+                    'position_x' => $positionX,
+                    'position_y' => $positionY,
+                    'guild' => (string) ($character['guild_name'] ?? ''),
+                    'faction' => $faction,
+                    'continent' => $continent,
+                    'layer' => $layer,
                 ];
             }
-            $zones[$key]['count']++;
-            $zones[$key]['players'][] = $character;
-
-            $mapPlayers[] = [
-                'guid' => (int) ($character['guid'] ?? 0),
-                'name' => (string) ($character['name'] ?? ''),
-                'race' => $race,
-                'class' => (int) ($character['class'] ?? 0),
-                'gender' => (int) ($character['gender'] ?? 0),
-                'level' => (int) ($character['level'] ?? 0),
-                'map_id' => $mapId,
-                'zone_id' => (int) ($character['zone_id'] ?? 0),
-                'zone' => $zoneName,
-                'map_name' => (string) ($character['location_map_name'] ?? ''),
-                'position_x' => $positionX,
-                'position_y' => $positionY,
-                'guild' => (string) ($character['guild_name'] ?? ''),
-                'faction' => $faction,
-                'continent' => $continent,
-                'layer' => $layer,
+    
+            uasort($zones, static fn(array $a, array $b): int => $b['count'] <=> $a['count']);
+            $continentCounts = [
+                'Reinos del Este' => 0,
+                'Kalimdor' => 0,
+                'Terrallende' => 0,
+                'Rasganorte' => 0,
+                'Instancias y otras zonas' => 0,
             ];
-        }
+            foreach ($mapPlayers as $player) {
+                $continentCounts[$player['continent']]++;
+            }
 
-        uasort($zones, static fn(array $a, array $b): int => $b['count'] <=> $a['count']);
-        $continentCounts = [
-            'Reinos del Este' => 0,
-            'Kalimdor' => 0,
-            'Terrallende' => 0,
-            'Rasganorte' => 0,
-            'Instancias y otras zonas' => 0,
-        ];
-        foreach ($mapPlayers as $player) {
-            $continentCounts[$player['continent']]++;
-        }
-
-        $mapData = (new WorldMapDataService())->load();
-
-        View::render('world-map/index', [
-            'pageTitle' => 'Mapa del reino',
-            'pageStylesheets' => ['/assets/css/world-map.css'],
-            'pageScripts' => ['/assets/js/world-map.js'],
+        return [
             'worldMapZones' => array_values($zones),
             'worldMapPlayers' => $mapPlayers,
             'worldMapTotal' => count($mapPlayers),
             'worldMapCounts' => $continentCounts,
             'worldMapFactionCounts' => $factionCounts,
+            'worldMapDatabaseError' => $databaseError,
+        ];
+    }
+
+    /** Full page: static map layers are loaded once, not on every position refresh. */
+    public function worldMap(): void
+    {
+        $snapshot = $this->loadWorldMapSnapshot();
+        $mapData = (new WorldMapDataService())->load();
+
+        View::render('world-map/index', array_merge($snapshot, [
+            'pageTitle' => 'Mapa del reino',
+            'pageStylesheets' => ['/assets/css/world-map.css'],
+            'pageScripts' => ['/assets/js/world-map.js'],
             'worldMapFlightNodes' => $mapData['flightNodes'],
             'worldMapFlightRoutes' => $mapData['flightRoutes'],
             'worldMapServices' => $mapData['services'],
             'worldMapPlaces' => $mapData['mapPlaces'],
             'worldMapAreas' => $mapData['mapAreas'],
-            'worldMapDatabaseError' => $databaseError,
-        ]);
+        ]));
+    }
+
+    /**
+     * Lightweight JSON endpoint used by the live map poller.
+     * It intentionally does not reload TaxiNodes, routes, services, POIs or map assets.
+     */
+    public function worldMapData(): void
+    {
+        $snapshot = $this->loadWorldMapSnapshot();
+        $payload = [
+            'ok' => empty($snapshot['worldMapDatabaseError']),
+            'error' => empty($snapshot['worldMapDatabaseError']) ? '' : 'No se pudo consultar la base de datos de personajes.',
+            'players' => $snapshot['worldMapPlayers'],
+            'total' => $snapshot['worldMapTotal'],
+            'counts' => $snapshot['worldMapCounts'],
+            'factions' => $snapshot['worldMapFactionCounts'],
+            'updatedAt' => date('d/m/Y H:i:s'),
+            'directoryHtml' => '',
+        ];
+
+        if ($payload['ok']) {
+            $zones = $snapshot['worldMapZones'];
+            $total = $snapshot['worldMapTotal'];
+            ob_start();
+            require YANIEL_ROOT . '/app/Views/world-map/online-directory.php';
+            $payload['directoryHtml'] = (string) ob_get_clean();
+        }
+
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        echo json_encode(
+            $payload,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
+        );
     }
 
     public function profile(): void
