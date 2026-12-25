@@ -23,8 +23,10 @@ jobs:
         run: php tests/profile-webp.php
       - name: Verify TrinityCore LK compatibility
         run: php tests/trinitycore.php
-      - name: Verify online player locations
-        run: php tests/online-players.php
+      - name: Verify online player locations and GM ticket tools
+        run: |
+          php tests/online-players.php
+          php tests/gm-tickets.php
       - name: Verify Global chat and owner-only server announcements
         run: |
           php tests/global-chat.php
