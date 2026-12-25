@@ -36,7 +36,7 @@ foreach (['azeroth','kalimdor','eastern-kingdoms','outland','northrend'] as $map
 }
 
 // The fixtures below are taken from AzerothCore WotLK playercreateinfo.sql.
-// Each point is checked against the original Playermap projection and 966x732 map bounds.
+// Each point is checked against the WotLK 3.3.5a coordinate projection and atlas canvas bounds.
 $projectStart = static function (int $mapId, float $x, float $y): array {
     $px = (int) round($x);
     $py = (int) round($y);
