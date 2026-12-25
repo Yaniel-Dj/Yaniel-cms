@@ -383,15 +383,6 @@
     return {x,y};
   }
 
-  // Detached Draenei starting islands are drawn at the upper-left of the
-  // Azeroth overview, outside the main Kalimdor continent footprint.
-  // Coordinates below are calibrated against the local Azeroth.webp artwork.
-  const draeneiWorldMapAnchors = {
-    3524:{x:.075,y:.275,scaleX:.72,scaleY:.82},
-    3525:{x:.050,y:.215,scaleX:.72,scaleY:.82},
-    3557:{x:.082,y:.285,scaleX:.42,scaleY:.55}
-  };
-
   function isDraeneiStartingArea(area) {
     return [3524,3525,3557].includes(Number(area?.area_id))
       && Number(area?.map_id) === 530
