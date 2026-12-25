@@ -13,9 +13,9 @@
     let visible = 0;
     cards.forEach(card => {
       const matchesSearch = !term || (card.dataset.name || '').includes(term);
-      const matchesRole = selected.role === 'all' || (card.dataset.roles || '').split(/\\s+/).includes(selected.role);
+      const matchesRole = selected.role === 'all' || (card.dataset.roles || '').split(/\s+/).includes(selected.role);
       const matchesArmor = selected.armor === 'all' || card.dataset.armor === selected.armor;
-      const matchesTrait = selected.trait === 'all' || (card.dataset.traits || '').split(/\\s+/).includes(selected.trait);
+      const matchesTrait = selected.trait === 'all' || (card.dataset.traits || '').split(/\s+/).includes(selected.trait);
       const show = matchesSearch && matchesRole && matchesArmor && matchesTrait;
       card.hidden = !show;
       if (show) visible++;
