@@ -204,7 +204,7 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
   <div class="section-heading">
     <div>
       <h2>Secuencia de avisos en pantalla</h2>
-      <p class="muted">Escribe un aviso por línea. Worldserver lo mostrará en rojo en el centro de la pantalla de los jugadores conectados, uno detrás de otro según el intervalo. Solo esta cuenta autorizada puede utilizar esta herramienta.</p>
+      <p class="muted">Escribe un aviso por línea. Worldserver lo mostrará en rojo en el centro de la pantalla y lo refrescará para mantenerlo visible. Los avisos se repetirán en rotación según el intervalo hasta que detengas la secuencia. Solo esta cuenta autorizada puede utilizar esta herramienta.</p>
     </div>
     <span class="tag"><?= !empty($announcementState['bridgeOnline']) ? 'Worldserver conectado' : 'Puente desconectado' ?></span>
   </div>
@@ -221,7 +221,7 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
     <label for="announcement-interval">Intervalo entre anuncios (segundos)
       <input id="announcement-interval" type="number" name="interval_seconds" min="1" max="3600" value="10" required>
     </label>
-    <small class="muted">Máximo 50 anuncios por secuencia y 240 caracteres por anuncio. El primero sale al llegar su turno; los siguientes se separan por el intervalo elegido. Si ya hay una secuencia pendiente, esta se añadirá detrás para que no se mezclen.</small>
+    <small class="muted">Máximo 50 anuncios por secuencia y 240 caracteres por anuncio. Con un solo anuncio, se repetirá cada intervalo indicado. Con varias líneas, se mostrarán en ese orden y volverán a empezar al terminar la lista. La secuencia continúa hasta que pulses “Detener secuencia”. Las nuevas secuencias se añaden detrás de las que ya están activas.</small>
     <button class="button button-gold" type="submit" <?= empty($announcementState['bridgeOnline']) ? 'disabled' : '' ?>>Programar avisos en pantalla</button>
   </form>
 </section>
@@ -241,7 +241,7 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
       <?php foreach(($announcementState['rows'] ?? []) as $announcement): ?>
         <?php
           $announcementStatus=(int)($announcement['status']??0);
-          $announcementStatusLabel=$announcementStatus===0?'Pendiente':($announcementStatus===1?'Publicado':'Cancelado');
+          $announcementStatusLabel=$announcementStatus===0?'Activo · se repite':($announcementStatus===1?'Publicado':'Cancelado');
           $announcementTime=strtotime((string)($announcement['send_at']??''));
         ?>
         <tr>
@@ -252,12 +252,12 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
           <td><?= Http::escape($announcementStatusLabel) ?></td>
           <td>
             <?php if($announcementStatus===0): ?>
-              <form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Cancelar los anuncios pendientes de esta secuencia?')">
+              <form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Detener la repetición de esta secuencia?')">
                 <?= Csrf::field() ?>
                 <input type="hidden" name="tab" value="anuncios">
                 <input type="hidden" name="action" value="announcement_cancel">
                 <input type="hidden" name="batch_id" value="<?= Http::escape($announcement['batch_id'] ?? '') ?>">
-                <button class="button button-small button-danger" type="submit">Cancelar secuencia</button>
+                <button class="button button-small button-danger" type="submit">Detener secuencia</button>
               </form>
             <?php else: ?>
               <form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Eliminar este anuncio del historial?')">
