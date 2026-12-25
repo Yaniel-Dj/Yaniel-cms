@@ -91,7 +91,11 @@ final class WorldMapDataService
             ];
         }
 
-        if ($mapAreas !== []) {\n            return ['mapAreas' => $mapAreas];\n        }\n\n        return ['mapAreas' => $fallback];
+        if ($mapAreas !== []) {
+            return ['mapAreas' => $mapAreas];
+        }
+
+        return ['mapAreas' => $fallback];
     }
 
     /**
