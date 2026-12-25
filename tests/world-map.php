@@ -25,6 +25,15 @@ $sortedIds = static function (array $ids): array {
     sort($ids, SORT_NUMERIC);
     return $ids;
 };
+$mapImagesAreFullSize = true;
+foreach (['azeroth','kalimdor','eastern-kingdoms','outland','northrend'] as $mapImage) {
+    $imagePath = $root . '/assets/images/world-map/continents/' . $mapImage . '.webp';
+    $size = is_file($imagePath) ? @getimagesize($imagePath) : false;
+    if ($size === false || $size[0] !== 1002 || $size[1] !== 668) {
+        $mapImagesAreFullSize = false;
+        break;
+    }
+}
 
 // The fixtures below are taken from AzerothCore WotLK playercreateinfo.sql.
 // Each point is checked against the original Playermap projection and 966x732 map bounds.
@@ -162,8 +171,10 @@ $checks = [
     'raid_instances_are_distinguished_from_dungeons' => str_contains($js, 'const raidMapIds = new Set(')
         && str_contains($js, 'isRaid ? \'raid.png\' : \'dungeon.png\'')
         && str_contains($css, '.world-map-marker.is-raid img'),
-    'manual_image_coordinate_markers_cover_all_world_map_types' => str_contains($js, 'const worldMapMarkers = [')
+    'manual_image_coordinate_markers_cover_all_map_views' => str_contains($js, 'const worldMapMarkers = [')
         && str_contains($js, "map:'azeroth'")
+        && str_contains($js, "map:'kalimdor'")
+        && str_contains($js, "map:'eastern-kingdoms'")
         && str_contains($js, "map:'outland'")
         && str_contains($js, "map:'northrend'")
         && !str_contains($js, "type:'boat'")
@@ -171,7 +182,7 @@ $checks = [
         && str_contains($js, "icon:'tram.png'")
         && str_contains($js, "icon:'portal.png'")
         && str_contains($js, "icon:'worldboss.png'")
-        && str_contains($js, "marker.map === activeMap"),
+        && str_contains($js, "marker.map === mapMarkerKey"),
     'manual_world_map_marker_icons_are_listed' => !str_contains($view, '/assets/img/world-map/markers/boat.png')
         && str_contains($view, '/assets/img/world-map/markers/zepp.png')
         && str_contains($view, '/assets/img/world-map/markers/tram.png')
@@ -244,6 +255,44 @@ $checks = [
         && str_contains($js, 'world-map-hotspot-label')
         && str_contains($js, "activeLayers.has('zones')")
         && str_contains($js, "activeLayers.has('cities')"),
+    'continent_zone_lists_cover_all_four_expansions' => str_contains($js, "label:'Terrallende'")
+        && str_contains($js, "label:'Rasganorte'")
+        && str_contains($js, "['sholazar-basin','Cuenca de Sholazar'")
+        && str_contains($js, "['blades-edge-mountains','Montañas Filospada'")
+        && str_contains($js, "['silithus','Silithus'")
+        && str_contains($js, "['alterac-mountains','Montañas de Alterac'"),
+    'all_five_continent_maps_are_full_resolution_and_fit_viewport' => $mapImagesAreFullSize
+        && str_contains($js, 'const MAP_WIDTH = 1002;')
+        && str_contains($js, 'const MAP_HEIGHT = 668;')
+        && str_contains($js, 'function fitMapToViewport()')
+        && str_contains($js, 'Math.max(0.1, calculated)')
+        && str_contains($css, 'height:min(72vh,760px)')
+        && str_contains($css, 'width:1002px;height:668px'),
+    'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid']")
+        && str_contains($mapDataService, "['MountCreatureID_0', 'MountCreatureID0']")
+        && str_contains($mapDataService, "['MountCreatureID_1', 'MountCreatureID1']")
+        && str_contains($mapDataService, 'AS horde_mount')
+        && str_contains($mapDataService, 'AS alliance_mount'),
+    'map_icons_use_local_svg_files_for_factions_and_services' => str_contains($view, 'flight-alliance.svg')
+        && str_contains($view, 'flight-horde.svg')
+        && str_contains($view, 'flight-neutral.svg')
+        && str_contains($js, "'flight-' + faction + '.svg'")
+        && str_contains($js, "(service.type || 'trainer') + '.svg'")
+        && str_contains($js, "kind === 'city' ? 'capital.svg' : 'zone.svg'"),
+    'all_local_map_marker_svg_assets_exist' => is_file($root . '/assets/img/world-map/markers/flight-alliance.svg')
+        && is_file($root . '/assets/img/world-map/markers/flight-horde.svg')
+        && is_file($root . '/assets/img/world-map/markers/flight-neutral.svg')
+        && is_file($root . '/assets/img/world-map/markers/capital.svg')
+        && is_file($root . '/assets/img/world-map/markers/zone.svg')
+        && is_file($root . '/assets/img/world-map/markers/class-trainer.svg')
+        && is_file($root . '/assets/img/world-map/markers/profession-trainer.svg')
+        && is_file($root . '/assets/img/world-map/markers/trainer.svg')
+        && is_file($root . '/assets/img/world-map/markers/weapon-master.svg')
+        && is_file($root . '/assets/img/world-map/markers/battlemaster.svg')
+        && is_file($root . '/assets/img/world-map/markers/innkeeper.svg'),
+    'dalaran_uses_existing_crystalsong_map_image' => str_contains($js, "imagePath:'areas/northrend/crystalsong-forest.webp'")
+        && str_contains($js, 'src = zone.imagePath ||'),
+
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
