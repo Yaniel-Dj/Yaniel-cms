@@ -6,7 +6,7 @@
 .class-guide-filter-group{display:grid;gap:8px}
 .class-guide-filter-group>span{color:#e8c66d;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.7px}
 .class-guide-filters{display:flex;flex-wrap:wrap;gap:7px}
-.class-guide-filter{padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:rgba(0,0,0,.18);color:#c4cede;font:700 11px inherit;cursor:pointer}
+.class-guide-filter{padding:8px 12px;border:1px solid var(--line);border-radius:20px;background:rgba(0,0,0,.18);color:#c4cede;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .class-guide-filter:hover,.class-guide-filter.is-active{border-color:var(--gold);background:rgba(231,189,84,.13);color:var(--gold)}
 .class-guide-filter:focus-visible,.class-guide-reset:focus-visible{outline:2px solid white;outline-offset:2px}
 .class-guide-result-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 2px 12px;color:var(--muted);font-size:12px}
