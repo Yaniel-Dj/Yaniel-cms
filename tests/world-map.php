@@ -172,14 +172,16 @@ $checks = [
         && str_contains($js, 'const containing = candidates.filter(area => areaContainsWorldPoint(area,worldX,worldY))')
         && str_contains($js, 'return containing[0];')
         && str_contains($js, "1519:'stormwind-city'"),
-    'map_zoom_keeps_the_cursor_point_fixed_and_supports_pinch_focus' => str_contains($js, 'function setZoom(next, focalX=null, focalY=null)')
+    'map_zoom_keeps_cursor_focus_and_uses_a_composited_plane' => str_contains($js, 'function setZoom(next, focalX=null, focalY=null)')
         && str_contains($js, 'const imagePointX = previousZoom > 0')
         && str_contains($js, 'viewport.scrollLeft = Math.max(0,imagePointX*zoom-focusLocalX)')
         && str_contains($js, 'viewport.scrollTop = Math.max(0,imagePointY*zoom-focusLocalY)')
-        && str_contains($js, 'stage.style.zoom = String(zoom)')
-        && str_contains($js, 'event.clientX,event.clientY')
+        && str_contains($js, "mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')'")
+        && str_contains($js, 'pendingDragPosition')
         && str_contains($js, 'window.requestAnimationFrame')
-        && str_contains($js, '(points[0].x+points[1].x)/2'),
+        && str_contains($js, '(points[0].x+points[1].x)/2')
+        && !str_contains($js, 'stage.style.zoom = String(zoom)')
+        && str_contains($view, 'data-map-content'),
     'characters_and_transports_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
@@ -337,7 +339,7 @@ $checks = [
         && str_contains($js, 'classNames[Number(player.class)]')
         && str_contains($js, 'player.zone || player.map_name ||')
         && str_contains($js, 'group.players.map(playerTooltip)'),
-    'boat_icons_cover_wotlk_ports_on_all_three_landmasses' => substr_count($js, "type:'boat'") === 20
+    'boat_icons_cover_wotlk_ports_on_all_three_landmasses' => substr_count($js, 'showInWorldOverview:true') === 20
         && str_contains($js, "zoneCoords:[54.9,97.1]")
         && str_contains($js, "zoneCoords:[21.7,56.5]")
         && str_contains($js, "zoneCoords:[59.9,69.7]")
@@ -401,7 +403,24 @@ $checks = [
         && !is_file($root . '/assets/img/world-map/markers/worldboss.png'),
     'dalaran_uses_existing_crystalsong_map_image' => str_contains($js, "imagePath:'areas/northrend/crystalsong-forest.webp'")
         && str_contains($js, 'src = zone.imagePath ||'),
-
+    'cursor_coordinates_follow_the_pointer_and_use_zone_local_projection' => str_contains($view, 'data-map-cursor-value')
+        && str_contains($js, 'function queueCursorCoordinates(event)')
+        && str_contains($js, 'function getCursorZoneCoordinates(point,area,region)')
+        && str_contains($js, 'const mapX') === false
+        && str_contains($js, 'getBoundingClientRect()')
+        && str_contains($js, 'result.x.toFixed(2)')
+        && str_contains($css, '.world-map-coordinates'),
+    'boats_zeppelins_and_tram_show_their_real_route_endpoints' => str_contains($view, 'data-map-routes')
+        && str_contains($js, 'function renderTransportRoutes(projectedPoints)')
+        && str_contains($js, "from:'boat-ruttheran'")
+        && str_contains($js, "from:'boat-moaki-unupe'")
+        && str_contains($js, "from:'zeppelin-gromgol'")
+        && str_contains($js, "to:'zeppelin-vengeance'")
+        && str_contains($js, "from:'tram-ironforge'")
+        && str_contains($js, "areaId:495,region:'northrend',zoneCoords:[77.5,28]")
+        && str_contains($js, "areaId:3537,region:'northrend',zoneCoords:[41.3,53.6]")
+        && str_contains($js, "areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7]")
+        && str_contains($js, "areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7]"),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
