@@ -14,17 +14,43 @@ final class WorldMapDataService
         $empty = ['flightNodes' => [], 'flightRoutes' => [], 'services' => [], 'mapPlaces' => []];
         try {
             $world = Database::connection('world');
-            $nodes = $this->readTaxiNodes($world);
-            return [
-                'flightNodes' => $nodes,
-                'flightRoutes' => $this->readTaxiRoutes($world, $nodes),
-                'services' => $this->readServices($world),
-                'mapPlaces' => $this->readAreaPointsOfInterest($world),
-            ];
         } catch (Throwable $error) {
             error_log('[world-map:data] ' . $error->getMessage());
             return $empty;
         }
+
+        // Optional DBC tables are isolated: one missing import must not disable other layers.
+        $nodes = [];
+        $routes = [];
+        $services = [];
+        $mapPlaces = [];
+        try {
+            $nodes = $this->readTaxiNodes($world);
+        } catch (Throwable $error) {
+            error_log('[world-map:taxinodes] ' . $error->getMessage());
+        }
+        try {
+            $routes = $this->readTaxiRoutes($world, $nodes);
+        } catch (Throwable $error) {
+            error_log('[world-map:taxipaths] ' . $error->getMessage());
+        }
+        try {
+            $services = $this->readServices($world);
+        } catch (Throwable $error) {
+            error_log('[world-map:services] ' . $error->getMessage());
+        }
+        try {
+            $mapPlaces = $this->readAreaPointsOfInterest($world);
+        } catch (Throwable $error) {
+            error_log('[world-map:areapoi] ' . $error->getMessage());
+        }
+
+        return [
+            'flightNodes' => $nodes,
+            'flightRoutes' => $routes,
+            'services' => $services,
+            'mapPlaces' => $mapPlaces,
+        ];
     }
 
     private function columns(PDO $db, string $table): array
