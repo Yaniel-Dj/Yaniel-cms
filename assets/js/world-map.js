@@ -248,8 +248,8 @@
     {map:'azeroth',areaId:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
     {map:'azeroth',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
     {map:'azeroth',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'azeroth',areaId:4,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
-    {map:'azeroth',areaId:3487,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+    {map:'azeroth',areaId:4,region:'eastern-kingdoms',zoneCoords:[58.6,58.7],icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
+    {map:'azeroth',areaId:3487,region:'eastern-kingdoms',zoneCoords:[49.5,14.8],icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
 
     {map:'kalimdor',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
     {map:'kalimdor',areaId:16,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
@@ -261,11 +261,11 @@
     {map:'eastern-kingdoms',areaId:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
     {map:'eastern-kingdoms',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
     {map:'eastern-kingdoms',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'eastern-kingdoms',areaId:4,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
-    {map:'eastern-kingdoms',areaId:3487,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+    {map:'eastern-kingdoms',areaId:4,region:'eastern-kingdoms',zoneCoords:[58.6,58.7],icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
+    {map:'eastern-kingdoms',areaId:3487,region:'eastern-kingdoms',zoneCoords:[49.5,14.8],icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
 
-    {map:'outland',areaId:3703,icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
-    {map:'outland',areaId:3483,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
+    {map:'outland',areaId:3703,region:'outland',zoneCoords:[54.6,45.1],icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
+    {map:'outland',areaId:3483,region:'outland',zoneCoords:[89.4,50.2],icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
     {map:'outland',areaId:3483,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
     {map:'outland',areaId:3520,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
 
@@ -617,6 +617,103 @@
     };
   }
 
+  const continentFeatureTransformCache = new Map();
+
+  function solveThreeByThree(matrix, vector) {
+    const rows = matrix.map((row,index) => [...row,vector[index]]);
+    for (let column=0;column<3;column++) {
+      let pivot = column;
+      for (let row=column+1;row<3;row++) {
+        if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) pivot=row;
+      }
+      if (Math.abs(rows[pivot][column]) < 1e-10) return null;
+      [rows[column],rows[pivot]]=[rows[pivot],rows[column]];
+      const divisor=rows[column][column];
+      for (let k=column;k<4;k++) rows[column][k]/=divisor;
+      for (let row=0;row<3;row++) {
+        if (row===column) continue;
+        const factor=rows[row][column];
+        for (let k=column;k<4;k++) rows[row][k]-=factor*rows[column][k];
+      }
+    }
+    return rows.map(row=>row[3]);
+  }
+
+  function getContinentFeatureTransform(region) {
+    if (continentFeatureTransformCache.has(region)) return continentFeatureTransformCache.get(region);
+    const continent=continentData[region];
+    if (!continent) return null;
+    const samples=[];
+    continent.zones.concat(continent.cities).forEach(anchor=>{
+      const area=getAreaForZoneSlug(anchor.slug,region);
+      if (!area) return;
+      const worldX=(Number(area.loc_top)+Number(area.loc_bottom))/2;
+      const worldY=(Number(area.loc_left)+Number(area.loc_right))/2;
+      const projected=project(worldX,worldY,Number(area.map_id),Number(area.area_id));
+      if (![projected.x,projected.y,anchor.x,anchor.y].every(Number.isFinite)) return;
+      samples.push({
+        source:[projected.x,projected.y,1],
+        targetX:anchor.x/100*MAP_WIDTH,
+        targetY:anchor.y/100*MAP_HEIGHT
+      });
+    });
+    if (samples.length<3) return null;
+    const normal=[
+      [0,0,0],
+      [0,0,0],
+      [0,0,0]
+    ];
+    const targetX=[0,0,0],targetY=[0,0,0];
+    samples.forEach(sample=>{
+      for(let row=0;row<3;row++){
+        targetX[row]+=sample.source[row]*sample.targetX;
+        targetY[row]+=sample.source[row]*sample.targetY;
+        for(let column=0;column<3;column++){
+          normal[row][column]+=sample.source[row]*sample.source[column];
+        }
+      }
+    });
+    const x=solveThreeByThree(normal,targetX);
+    const y=solveThreeByThree(normal,targetY);
+    const transform=x&&y?{x,y}:null;
+    continentFeatureTransformCache.set(region,transform);
+    return transform;
+  }
+
+  // Flight masters and static travel markers use the same DBC world coordinates
+  // as the client. Fit the DBC projection to the known zone anchors for each
+  // continent instead of offsetting from a guessed zone center and scale factor.
+  function projectMapFeature(x,y,mapId,record={}) {
+    if (currentView.level!=='continent') {
+      return projectForCurrentView(x,y,mapId,record);
+    }
+    const normalized={
+      ...record,map_id:Number(mapId),x:Number(x),y:Number(y),
+      position_x:Number(record.position_x??x),position_y:Number(record.position_y??y)
+    };
+    const area=findMapArea(normalized,Number(mapId));
+    const region=area?areaRegion(area):mapRegionFor(mapId,x,y,record.zone_id||record.area_id||0);
+    if (!region||region!==currentView.continent) return null;
+    const transform=getContinentFeatureTransform(region);
+    if (!transform) return projectForCurrentView(x,y,mapId,record);
+    const projected=project(Number(x),Number(y),Number(mapId),Number(area?.area_id||record.zone_id||record.area_id||0));
+    return {
+      x:transform.x[0]*projected.x+transform.x[1]*projected.y+transform.x[2],
+      y:transform.y[0]*projected.x+transform.y[1]*projected.y+transform.y[2]
+    };
+  }
+
+  function worldPointFromZonePercent(area, zoneX, zoneY) {
+    if (!area) return null;
+    const left=Number(area.loc_left),right=Number(area.loc_right);
+    const top=Number(area.loc_top),bottom=Number(area.loc_bottom);
+    if (![left,right,top,bottom,zoneX,zoneY].every(Number.isFinite)) return null;
+    return {
+      x:top+(bottom-top)*(Number(zoneY)/100),
+      y:left+(right-left)*(Number(zoneX)/100)
+    };
+  }
+
   function flightRouteViewKey() {
     return [
       currentView.level,
@@ -657,7 +754,7 @@
           flushSegment();
           return;
         }
-        const projected = projectForCurrentView(point.x, point.y, Number(point.map_id), point);
+        const projected = projectMapFeature(point.x, point.y, Number(point.map_id), point);
         if (!projected || !Number.isFinite(projected.x) || !Number.isFinite(projected.y)
             || projected.x < 0 || projected.x > MAP_WIDTH
             || projected.y < 0 || projected.y > MAP_HEIGHT) {
@@ -1213,7 +1310,7 @@
       if (factionFilterValue && faction !== 'neutral' && faction !== factionFilterValue) return;
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && !String(node.name || '').toLocaleLowerCase().includes(searchValue)) return;
-      const point = projectForCurrentView(node.x, node.y, Number(node.map_id), node);
+      const point = projectMapFeature(node.x, node.y, Number(node.map_id), node);
       if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
       const label = node.name + ' · Maestro de vuelo ' + factionLabel;
@@ -1227,7 +1324,7 @@
       if (!serviceMatchesLayer(service)) return;
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && ![service.name, service.detail, service.type].join(' ').toLocaleLowerCase().includes(searchValue)) return;
-      const point = projectForCurrentView(service.x, service.y, Number(service.map_id), service);
+      const point = projectMapFeature(service.x, service.y, Number(service.map_id), service);
       if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const detail = service.detail ? ' · ' + service.detail : '';
       const label = service.name + detail;
@@ -1242,7 +1339,7 @@
       mapPlaces.forEach(place => {
         if (!recordMatchesCurrentMap(place)) return;
         if (placeSearchTerm && !String(place.name || '').toLocaleLowerCase().includes(placeSearchTerm)) return;
-        const point = projectForCurrentView(place.x, place.y, Number(place.map_id), place);
+        const point = projectMapFeature(place.x, place.y, Number(place.map_id), place);
         if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
             || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
         const label = place.name + (place.area_id ? ' · Área #' + place.area_id : '');
@@ -1260,19 +1357,25 @@
       || (currentView.level === 'world' && activeMap === 'azeroth' && marker.map === 'northrend'))
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
     visibleWorldMarkers.forEach(marker => {
-      const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId));
+      const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId)
+        && (!marker.region || areaRegion(item) === marker.region));
       const region = areaRegion(area);
       if (!area) return;
-      const centerX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
-      const centerY = (Number(area.loc_left)+Number(area.loc_right))/2;
+      const zonePoint = Array.isArray(marker.zoneCoords)
+        ? worldPointFromZonePercent(area,Number(marker.zoneCoords[0]),Number(marker.zoneCoords[1]))
+        : null;
+      const centerX = zonePoint?.x ?? (Number(area.loc_top)+Number(area.loc_bottom))/2;
+      const centerY = zonePoint?.y ?? (Number(area.loc_left)+Number(area.loc_right))/2;
       if (zoneLevel) {
         const selectedArea = getSelectedZoneArea();
         if (!selectedArea || Number(area.map_id) !== Number(selectedArea.map_id)
             || !areaContainsWorldPoint(selectedArea,centerX,centerY)) return;
       }
-      const point = projectForCurrentView(centerX,centerY,Number(area.map_id),{
-        map_id:Number(area.map_id),zone_id:Number(area.area_id),position_x:centerX,position_y:centerY,x:centerX,y:centerY
-      });
+      const featureRecord={
+        map_id:Number(area.map_id),zone_id:Number(area.area_id),
+        position_x:centerX,position_y:centerY,x:centerX,y:centerY
+      };
+      const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord);
       if (!point) return;
       makeMarker([], point.x, point.y, marker.icon, marker.title,
         () => showSelection(marker.title, marker.detail, []),
