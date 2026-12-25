@@ -352,6 +352,14 @@ $checks = [
         && str_contains($view, '$mapAssetUrl')
         && str_contains($js, 'localAssetUrl')
         && !str_contains($js, 'markerImageBase + icon'),
+    'map_fullscreen_uses_only_the_map_and_refits_centered_images' => str_contains($view, 'data-map-fullscreen-target')
+        && str_contains($view, 'data-map-fullscreen')
+        && str_contains($js, "querySelector('[data-map-fullscreen-target]')")
+        && str_contains($js, "document.addEventListener('fullscreenchange'")
+        && str_contains($js, 'Math.min(availableWidth / baseWidth, availableHeight / baseHeight)')
+        && str_contains($css, 'object-fit:contain')
+        && str_contains($css, '.world-map-map-fullscreen:fullscreen')
+        && str_contains($css, 'align-items:center;justify-content:center'),
     'map_no_longer_loads_old_jpg_or_boat_markers' => !str_contains($view, 'azeroth.jpg')
         && !str_contains($js, 'azeroth.jpg')
         && !str_contains($view, 'boat.png')
