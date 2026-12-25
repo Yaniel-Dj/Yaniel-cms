@@ -82,7 +82,7 @@ final class WorldMapDataService
             . ($z ? $this->q($z) : '0') . ' AS z, ' . $nameExpr . ' AS name, '
             . $this->q($a) . ' AS alliance_mount, ' . $this->q($h) . ' AS horde_mount '
             . 'FROM taxinodes_dbc WHERE ' . $this->q($map) . ' IN (0,1,530,571) '
-            . 'AND (' . $this->q($a) . ' > 0 OR ' . $this->q($h) . ' > 0) ORDER BY ' . $this->q($id) . ' LIMIT 500';
+            . 'ORDER BY ' . $this->q($id) . ' LIMIT 500';
 
         $nodes = [];
         foreach ($db->query($sql)->fetchAll() as $row) {
@@ -120,8 +120,12 @@ final class WorldMapDataService
             $source = (int)$row['source_id'];
             $target = (int)$row['target_id'];
             if (!isset($nodeById[$source], $nodeById[$target])) continue;
-            $alliance = $nodeById[$source]['alliance'] && $nodeById[$target]['alliance'];
-            $horde = $nodeById[$source]['horde'] && $nodeById[$target]['horde'];
+            $sourceNeutral = !$nodeById[$source]['alliance'] && !$nodeById[$source]['horde'];
+            $targetNeutral = !$nodeById[$target]['alliance'] && !$nodeById[$target]['horde'];
+            $alliance = ($nodeById[$source]['alliance'] || $sourceNeutral)
+                && ($nodeById[$target]['alliance'] || $targetNeutral);
+            $horde = ($nodeById[$source]['horde'] || $sourceNeutral)
+                && ($nodeById[$target]['horde'] || $targetNeutral);
             if (!$alliance && !$horde) continue;
             $routeId = (int)$row['id'];
             $routes[$routeId] = [
