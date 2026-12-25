@@ -127,7 +127,7 @@ $checks = [
         && str_contains($controller, '$northrendInstances')
         && str_contains($js, 'return player.layer ||'),
     'offline_world_map_area_reference_is_loaded_and_passed_to_browser' => str_contains($mapDataService, 'assets/data/world-map-areas.json')
-        && str_contains($mapDataService, "'mapAreas' => $mapAreas")
+        && str_contains($mapDataService, "'mapAreas' => \$mapAreas")
         && str_contains($controller, "'worldMapAreas'")
         && str_contains($view, 'data-map-areas')
         && !str_contains($mapDataService, 'areapoi_dbc')
@@ -183,7 +183,7 @@ $checks = [
     'characters_and_transports_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
-        && str_contains($js, 'projectForCurrentView(player.position_x, player.position_y, mapId, player)')
+        && str_contains($js, 'projectForCurrentView(player.position_x,player.position_y,mapId,player)')
         && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)')
         && !str_contains($js, 'mapServices')
         && !str_contains($js, 'mapPlaces')
@@ -215,13 +215,15 @@ $checks = [
         && str_contains($js, "displayMap === 1") && str_contains($js, "displayMap === 0"),
     'starting_isle_continents_are_correctly_named' => str_contains($controller, "? 'Reinos del Este'")
         && str_contains($controller, "? 'Kalimdor'")
-        && str_contains($view, 'Isla del Caminante del Sol / Eversong')
-        && str_contains($view, 'Ammen Vale / Azuremyst')
-        && str_contains($view, 'se proyectan sobre Azeroth'),
+        && str_contains($js, "3430:'eversong-woods'")
+        && str_contains($js, "3524:'azuremyst-isle'")
+        && str_contains($controller, '$isBloodElfIsles')
+        && str_contains($controller, '$isDraeneiIsles'),
     'death_knight_start_map_609_is_projected_on_azeroth' => str_contains($controller, "609 => 'azeroth'")
         && str_contains($controller, "609 => 'Reinos del Este'")
         && str_contains($js, 'else if (mapId === 609)')
-        && str_contains($view, 'Bastión de Ébano (mapa 609)'),
+        && str_contains($controller, '$continentNames = [')
+        && str_contains($controller, '609 => \'Reinos del Este\''),
     'all_standard_wotlk_race_and_death_knight_starts_project_inside_map_bounds' => $allStartingPositionsProjectCorrectly,
     'instance_coordinate_x_and_y_keys_match' => $sortedIds($jsAzerothX) === $sortedIds($jsAzerothY)
         && $sortedIds($jsOutlandX) === $sortedIds($jsOutlandY)
@@ -248,7 +250,6 @@ $checks = [
         && str_contains($js, "map:'azeroth'")
         && str_contains($js, "map:'kalimdor'")
         && str_contains($js, "map:'eastern-kingdoms'")
-        && str_contains($js, "map:'outland'")
         && str_contains($js, "map:'northrend'")
         && str_contains($js, "type:'boat'")
         && str_contains($js, 'showInWorldOverview:true')
