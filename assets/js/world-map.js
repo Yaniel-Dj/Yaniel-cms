@@ -182,7 +182,7 @@
     }
   };
 
-  // Original DustinHendrickson/DustinsAzerothMap coordinate transform.
+  // WotLK 3.3.5a world-coordinate projection for the local Wowcalc map artwork.
   function project(x, y, mapId, areaId=0) {
     let px = Number(x) || 0;
     let py = Number(y) || 0;
