@@ -99,7 +99,7 @@ final class AdminController
                 case 'raffle_finish': $this->raffleFinish((int)($_POST['id']??0)); break;
                 case 'raffle_delete': $this->raffleDelete((int)($_POST['id']??0)); break;
                 case 'ticket_view': (new GmTicketService())->markViewed((int)($_POST['id']??0)); $successMessage='Consulta marcada como revisada.'; break;
-                case 'ticket_reply': (new GmTicketService())->reply((int)($_POST['id']??0),(string)($_POST['message']??'')); $successMessage='Respuesta enviada al jugador desde el servidor.'; break;
+                case 'ticket_reply': (new GmTicketService())->reply((int)($_POST['id']??0),(string)($_POST['message']??'')); $successMessage='Respuesta enviada al jugador y ticket marcado como completado.'; break;
                 case 'ticket_close': (new GmTicketService())->close((int)($_POST['id']??0)); $successMessage='Consulta cerrada correctamente.'; break;
                 case 'announcement_schedule': $successMessage=$this->scheduleServerAnnouncements(); break;
                 case 'announcement_cancel': $successMessage=$this->cancelServerAnnouncementBatch((string)($_POST['batch_id']??'')); break;
