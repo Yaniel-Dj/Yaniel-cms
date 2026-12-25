@@ -51,6 +51,7 @@ $router->get('/guias/campos-de-batalla', [$pages, 'battlegroundGuides']);
 $router->get('/facciones', [$pages, 'factions']);
 $router->get('/ranking', [$pages, 'ranking']);
 $router->get('/mapa', [$pages, 'worldMap']);
+$router->get('/mapa/datos', [$pages, 'worldMapData']);
 $router->get('/hermandades', [$pages, 'guilds']);
 $router->get('/hermandad', [$pages, 'guild']);
 $router->get('/sanciones', [$pages, 'sanctions']);
