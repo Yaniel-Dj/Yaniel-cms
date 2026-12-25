@@ -284,7 +284,16 @@
     const allowedMaps = getCurrentDataMapIds();
     const svgNamespace = 'http://www.w3.org/2000/svg';
     flightRoutes.forEach(route => {
-      const faction = route.alliance && route.horde ? 'neutral' : (route.horde ? 'horde' : 'alliance');
+      const showAlliance = Boolean(route.alliance) && activeLayers.has('flight-alliance');
+      const showHorde = Boolean(route.horde) && activeLayers.has('flight-horde');
+      if (!showAlliance && !showHorde) return;
+      const faction = showAlliance && showHorde ? 'neutral' : (showHorde ? 'horde' : 'alliance');
+      if (placeSearch?.value) {
+        const term = placeSearch.value.trim().toLocaleLowerCase();
+        const endpointIds = new Set([Number(route.from), Number(route.to)]);
+        const names = flightNodes.filter(node => endpointIds.has(Number(node.id))).map(node => node.name).join(' ').toLocaleLowerCase();
+        if (term && !names.includes(term)) return;
+      }
       let segment = [];
       const drawSegment = () => {
         if (segment.length < 2) { segment = []; return; }
@@ -523,6 +532,10 @@
       if (!mapEntityMatchesCurrentView(node.map_id)) return;
       const faction = flightFaction(node);
       if (!activeLayers.has('flight-' + faction)) return;
+      const factionFilterValue = factionFilter?.value || '';
+      if (factionFilterValue && faction !== 'neutral' && faction !== factionFilterValue) return;
+      const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
+      if (searchValue && !String(node.name || '').toLocaleLowerCase().includes(searchValue)) return;
       const point = projectForCurrentView(node.x, node.y, Number(node.map_id));
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) return;
       const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
@@ -539,6 +552,8 @@
     let visibleServiceMarkers = 0;
     mapServices.forEach(service => {
       if (!serviceMatchesLayer(service)) return;
+      const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
+      if (searchValue && ![service.name, service.detail, service.type].join(' ').toLocaleLowerCase().includes(searchValue)) return;
       const point = projectForCurrentView(service.x, service.y, Number(service.map_id));
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) return;
       const detail = service.detail ? ' · ' + service.detail : '';
@@ -812,11 +827,17 @@
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
   root.querySelectorAll('[data-map-open-continent]').forEach(button => button.addEventListener('click', () => openContinent(button.dataset.mapOpenContinent)));
   [search, factionFilter, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
-  placeSearch?.addEventListener('input', renderMarkers);
+  placeSearch?.addEventListener('input', () => {
+    renderMarkers();
+    renderFlightRoutes();
+  });
   layerInputs.forEach(input => input.addEventListener('change', () => {
     if (input.checked) activeLayers.add(input.dataset.mapLayer);
     else activeLayers.delete(input.dataset.mapLayer);
     renderMarkers();
+    renderHotspots();
+    renderFlightRoutes();
+    refreshLayerCounts();
   }));
   root.querySelectorAll('[data-map-preset]').forEach(button => button.addEventListener('click', () => {
     const preset = layerPresets[button.dataset.mapPreset];
