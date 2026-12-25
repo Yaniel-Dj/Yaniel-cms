@@ -236,12 +236,15 @@ final class WorldMapDataService
             $column = $this->pick($c, [$candidate]);
             if ($column !== null && !in_array($column, $names, true)) $names[] = $column;
         }
-        if ($names === []) return [];
-
-        $nameExpression = 'COALESCE(' . implode(', ', array_map(
-            fn(string $column): string => "NULLIF(TRIM(" . $this->q($column) . "), '')",
-            $names
-        )) . ", CONCAT('Lugar #', " . $this->q($id) . '))';
+        // AreaPOI.dbc has no localized name fields in the WotLK core struct.
+        // Use a localized name when a DBC-to-SQL import exposes one; otherwise
+        // keep the actual POI record visible with a deterministic local label.
+        $nameExpression = $names
+            ? 'COALESCE(' . implode(', ', array_map(
+                fn(string $column): string => "NULLIF(TRIM(" . $this->q($column) . "), '')",
+                $names
+            )) . ", CONCAT('Punto de interés #', " . $this->q($id) . '))'
+            : "CONCAT('Punto de interés #', " . $this->q($id) . ')';
 
         $sql = 'SELECT ' . $this->q($id) . ' AS id, '
             . $this->q($map) . ' AS map_id, '
