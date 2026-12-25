@@ -16,8 +16,8 @@
 .global-chat-count{display:grid;justify-items:end;gap:1px}
 .global-chat-count strong{color:var(--gold);font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
 .global-chat-count span{color:var(--muted);font-size:10px}
-.global-chat-feed{display:flex;flex-direction:column;gap:0;min-height:260px;max-height:620px;overflow:auto;padding:5px 21px;background:linear-gradient(180deg,rgba(5,12,21,.3),rgba(5,12,21,.08))}
-.global-chat-message{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.global-chat-feed{display:flex;flex-direction:column;gap:0;flex:0 0 auto;width:100%;height:min(460px,58vh);min-height:260px;max-height:460px;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:5px 21px;background:linear-gradient(180deg,rgba(5,12,21,.3),rgba(5,12,21,.08));contain:layout paint}
+.global-chat-message{flex:0 0 auto;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.055)}
 .global-chat-message:last-child{border-bottom:0}
 .global-chat-message-meta{display:flex;align-items:center;gap:10px}
 .global-chat-message-meta strong{color:#e6c36e;font-size:12px;font-weight:800}
@@ -45,4 +45,4 @@
 .global-chat-announcement-actions small,.global-chat-offline-note,.global-chat-permission-note{color:var(--muted);font-size:10px}
 .global-chat-offline-note{margin:0;color:#e6bd6b}
 .global-chat-permission-note{margin:0;text-align:center}
-@media(max-width:650px){.global-chat-heading{align-items:flex-start;flex-direction:column}.global-chat-live{align-self:flex-start}.global-chat-feed{padding-right:14px;padding-left:14px}.global-chat-panel-head{padding:15px}.global-chat-panel-foot{padding:10px 14px}.global-chat-announcement{padding:16px}.global-chat-announcement-actions{align-items:stretch;flex-direction:column}.global-chat-announcement-actions .button{width:100%}}
+@media(max-width:650px){.global-chat-heading{align-items:flex-start;flex-direction:column}.global-chat-live{align-self:flex-start}.global-chat-feed{height:min(420px,55vh);min-height:240px;max-height:420px;padding-right:14px;padding-left:14px}.global-chat-panel-head{padding:15px}.global-chat-panel-foot{padding:10px 14px}.global-chat-announcement{padding:16px}.global-chat-announcement-actions{align-items:stretch;flex-direction:column}.global-chat-announcement-actions .button{width:100%}}
