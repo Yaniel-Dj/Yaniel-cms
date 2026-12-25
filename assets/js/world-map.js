@@ -32,7 +32,6 @@
   const stage = root.querySelector('[data-map-stage]');
   const image = root.querySelector('[data-map-image]');
   const markersLayer = root.querySelector('[data-map-markers]');
-  const routesLayer = root.querySelector('[data-map-routes]');
   const hotspotsLayer = root.querySelector('[data-map-hotspots]');
   const breadcrumbs = root.querySelector('[data-map-breadcrumbs]');
   const zonePicker = root.querySelector('[data-map-zone-picker]');
@@ -52,11 +51,11 @@
     northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
   };
   const layerPresets = {
-    leveling: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes'],
-    travel: ['flight-alliance','flight-horde','flight-neutral','flight-routes','zepp','portal','tram'],
+    leveling: ['players','flight-alliance','flight-horde','flight-neutral'],
+    travel: ['flight-alliance','flight-horde','flight-neutral','boat','zepp','portal','tram'],
     services: ['class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper'],
     instances: ['dungeon','raid'],
-    everything: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities','places']
+    everything: ['players','flight-alliance','flight-horde','flight-neutral','boat','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities','places']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
@@ -102,8 +101,6 @@
   let filteredPlayers = players.slice();
   // Route geometry is static during live player refreshes. Cache projected paths per map view
   // so the expensive WotLK coordinate conversion runs only when the user changes the map.
-  const flightRouteGeometryCache = new Map();
-  const FLIGHT_ROUTE_CACHE_LIMIT = 8;
   let lastStaticVisibleMarkerCount = 0;
 
   // Las rutas apuntan solo a imágenes que ya están guardadas en el CMS.
@@ -232,6 +229,50 @@
   const classNames = {1:'Guerrero',2:'Paladín',3:'Cazador',4:'Pícaro',5:'Sacerdote',6:'Caballero de la Muerte',7:'Chamán',8:'Mago',9:'Brujo',11:'Druida'};
   const raceNames = {1:'Humano',2:'Orco',3:'Enano',4:'Elfo de la Noche',5:'No-muerto',6:'Tauren',7:'Gnomo',8:'Trol',10:'Elfo de Sangre',11:'Draenei'};
 
+  const flightNodeNameById = new Map(flightNodes.map(node => [
+    Number(node.id),
+    String(node.name || ('Punto de vuelo #' + node.id))
+  ]));
+  const flightRoutesByNode = new Map();
+  flightRoutes.forEach(route => {
+    [Number(route.from), Number(route.to)].forEach(nodeId => {
+      if (!Number.isFinite(nodeId)) return;
+      if (!flightRoutesByNode.has(nodeId)) flightRoutesByNode.set(nodeId, []);
+      flightRoutesByNode.get(nodeId).push(route);
+    });
+  });
+
+  function flightNodeTooltip(node, faction) {
+    const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
+    const connections = flightRoutesByNode.get(Number(node.id)) || [];
+    const directions = [...new Set(connections
+      .filter(route => faction === 'neutral'
+        || (faction === 'alliance' && Boolean(route.alliance))
+        || (faction === 'horde' && Boolean(route.horde)))
+      .map(route => {
+        const from = flightNodeNameById.get(Number(route.from)) || ('Punto de vuelo #' + route.from);
+        const to = flightNodeNameById.get(Number(route.to)) || ('Punto de vuelo #' + route.to);
+        return from + ' → ' + to;
+      }))];
+    return [
+      node.name + ' · Maestro de vuelo ' + factionLabel,
+      directions.length ? 'Rutas disponibles:' : 'Sin conexiones registradas en TaxiPath.dbc.',
+      ...directions
+    ].join('\n');
+  }
+
+  function playerTooltip(player) {
+    return [
+      player.name,
+      'Nivel ' + player.level,
+      raceNames[Number(player.race)] || 'Raza desconocida',
+      classNames[Number(player.class)] || 'Clase desconocida',
+      player.faction === 'horde' ? 'Horda' : 'Alianza',
+      player.zone || player.map_name || ''
+    ].filter(Boolean).join(' · ');
+  }
+
+
   const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
 
   // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
@@ -270,7 +311,28 @@
     {map:'outland',areaId:3520,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
 
     {map:'northrend',areaId:3537,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
-    {map:'northrend',areaId:4395,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'}
+    {map:'northrend',areaId:4395,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'},
+
+    {map:'kalimdor',areaId:141,region:'kalimdor',zoneCoords:[54.9,97.1],icon:'boat.png',type:'boat',title:'Aldea Rut’theran',detail:'Barco · Aldea Rut’theran → Auberdine · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[33.2,39.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Aldea Rut’theran · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[30.6,40.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Amarre de Valaar · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:3524,region:'kalimdor',zoneCoords:[20.1,54.2],icon:'boat.png',type:'boat',title:'Amarre de Valaar',detail:'Barco · Amarre de Valaar → Auberdine · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[32.3,44.1],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[31.1,39.6],icon:'boat.png',type:'boat',title:'Fortaleza Plumaluna',detail:'Barco · Fortaleza Plumaluna → Costa Olvidada · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[43.2,42.9],icon:'boat.png',type:'boat',title:'Costa Olvidada',detail:'Barco · Costa Olvidada → Fortaleza Plumaluna · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:15,region:'kalimdor',zoneCoords:[71,56],icon:'boat.png',type:'boat',title:'Isla Theramore',detail:'Barco · Isla Theramore → Puerto de Menethil · Alianza',showInWorldOverview:true},
+    {map:'kalimdor',areaId:17,region:'kalimdor',zoneCoords:[63.8,38.8],icon:'boat.png',type:'boat',title:'Trinquete',detail:'Barco · Trinquete → Bahía del Botín · Neutral',showInWorldOverview:true},
+    {map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[21.7,56.5],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Auberdine · Alianza',showInWorldOverview:true},
+    {map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[17.2,25.3],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Fortaleza Denuedo · Alianza',showInWorldOverview:true},
+    {map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.7,63.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Isla Theramore · Alianza',showInWorldOverview:true},
+    {map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.4,56.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Valgarde · Alianza',showInWorldOverview:true},
+    {map:'eastern-kingdoms',areaId:33,region:'eastern-kingdoms',zoneCoords:[25.7,73.1],icon:'boat.png',type:'boat',title:'Bahía del Botín',detail:'Barco · Bahía del Botín → Trinquete · Neutral',showInWorldOverview:true},
+    {map:'northrend',areaId:3537,region:'northrend',zoneCoords:[59.9,69.7],icon:'boat.png',type:'boat',title:'Fortaleza Denuedo',detail:'Barco · Fortaleza Denuedo → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
+    {map:'northrend',areaId:495,region:'northrend',zoneCoords:[61.5,62.8],icon:'boat.png',type:'boat',title:'Valgarde',detail:'Barco · Valgarde → Puerto de Menethil · Alianza',showInWorldOverview:true},
+    {map:'northrend',areaId:495,region:'northrend',zoneCoords:[23.1,57.7],icon:'boat.png',type:'boat',title:'Komawa',detail:'Barco · Komawa → Puerto Moa’ki · Neutral',showInWorldOverview:true},
+    {map:'northrend',areaId:65,region:'northrend',zoneCoords:[50,78.6],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Komawa · Neutral',showInWorldOverview:true},
+    {map:'northrend',areaId:65,region:'northrend',zoneCoords:[47.6,79.1],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Unu’pe · Neutral',showInWorldOverview:true},
+    {map:'northrend',areaId:3537,region:'northrend',zoneCoords:[79,54.1],icon:'boat.png',type:'boat',title:'Unu’pe',detail:'Barco · Unu’pe → Puerto Moa’ki · Neutral',showInWorldOverview:true},
   ]; // WorldMapArea.dbc is the authoritative bridge between zone IDs, world positions
   // and the map image on which a zone is displayed. It is shipped locally with the CMS.
   const areaSlugById = {
@@ -731,117 +793,6 @@
     };
   }
 
-  function flightRouteViewKey() {
-    return [
-      currentView.level,
-      activeMap,
-      currentView.continent || '',
-      currentView.zone?.slug || '',
-      currentView.zone?.imagePath || ''
-    ].join('|');
-  }
-
-  function getFlightRouteGeometry() {
-    const key = flightRouteViewKey();
-    const cached = flightRouteGeometryCache.get(key);
-    if (cached) return cached;
-
-    // Build the taxi-node name index once. The previous implementation searched the
-    // complete node array for every route, multiplying the work on every refresh.
-    const nodeNames = new Map(flightNodes.map(node => [
-      Number(node.id),
-      String(node.name || '').toLocaleLowerCase()
-    ]));
-    const geometry = [];
-
-    flightRoutes.forEach(route => {
-      const segments = [];
-      let segment = [];
-      const flushSegment = () => {
-        if (segment.length >= 2) {
-          segments.push(segment.map((point, index) =>
-            (index ? 'L ' : 'M ') + point.x.toFixed(1) + ' ' + point.y.toFixed(1)
-          ).join(' '));
-        }
-        segment = [];
-      };
-
-      route.points.forEach(point => {
-        if (!flightNodeMatchesCurrentView(point)) {
-          flushSegment();
-          return;
-        }
-        const projected = projectMapFeature(point.x, point.y, Number(point.map_id), point);
-        if (!projected || !Number.isFinite(projected.x) || !Number.isFinite(projected.y)
-            || projected.x < 0 || projected.x > MAP_WIDTH
-            || projected.y < 0 || projected.y > MAP_HEIGHT) {
-          flushSegment();
-          return;
-        }
-        segment.push(projected);
-      });
-      flushSegment();
-
-      if (segments.length) {
-        geometry.push({
-          alliance: Boolean(route.alliance),
-          horde: Boolean(route.horde),
-          names: [
-            nodeNames.get(Number(route.from)) || '',
-            nodeNames.get(Number(route.to)) || ''
-          ].join(' '),
-          d: segments.join(' ')
-        });
-      }
-    });
-
-    flightRouteGeometryCache.set(key, geometry);
-    if (flightRouteGeometryCache.size > FLIGHT_ROUTE_CACHE_LIMIT) {
-      const oldestKey = flightRouteGeometryCache.keys().next().value;
-      flightRouteGeometryCache.delete(oldestKey);
-    }
-    return geometry;
-  }
-
-  function renderFlightRoutes() {
-    if (!routesLayer) return;
-    routesLayer.replaceChildren();
-    routesLayer.hidden = !activeLayers.has('flight-routes');
-    if (routesLayer.hidden) return;
-
-    const factionFilterValue = factionFilter?.value || '';
-    const searchTerm = (placeSearch?.value || '').trim().toLocaleLowerCase();
-    const pathData = {alliance: [], horde: [], neutral: []};
-
-    getFlightRouteGeometry().forEach(route => {
-      const sharedRoute = route.alliance && route.horde;
-      const showAlliance = route.alliance && activeLayers.has('flight-alliance')
-        && (!factionFilterValue || factionFilterValue === 'alliance');
-      const showHorde = route.horde && activeLayers.has('flight-horde')
-        && (!factionFilterValue || factionFilterValue === 'horde');
-      const showNeutral = sharedRoute && activeLayers.has('flight-neutral') && !factionFilterValue;
-      if (!showAlliance && !showHorde && !showNeutral) return;
-      if (searchTerm && !route.names.includes(searchTerm)) return;
-
-      const faction = showNeutral || (showAlliance && showHorde)
-        ? 'neutral'
-        : (showHorde ? 'horde' : 'alliance');
-      pathData[faction].push(route.d);
-    });
-
-    // Three SVG paths replace potentially hundreds of individual path elements.
-    // This dramatically reduces style, paint, and DOM work for the flight network.
-    const svgNamespace = 'http://www.w3.org/2000/svg';
-    Object.entries(pathData).forEach(([faction, segments]) => {
-      if (!segments.length) return;
-      const path = document.createElementNS(svgNamespace, 'path');
-      path.setAttribute('d', segments.join(' '));
-      path.setAttribute('class', 'world-map-flight-route is-' + faction);
-      path.setAttribute('aria-label', 'Rutas de vuelo ' + faction);
-      routesLayer.appendChild(path);
-    });
-  }
-
   function playerMatches(player) {
     const term = (search?.value || '').trim().toLocaleLowerCase();
     const searchable = [player.name, player.zone, player.guild, player.continent].join(' ').toLocaleLowerCase();
@@ -1001,7 +952,7 @@
         const name = document.createElement('strong');
         name.textContent = player.name;
         const details = document.createElement('small');
-        details.textContent = 'Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida') + ' · ' + (player.faction === 'horde' ? 'Horda' : 'Alianza');
+        details.textContent = playerTooltip(player).replace(player.name + ' · ', '');
         link.append(name, details);
         list.appendChild(link);
       });
@@ -1035,7 +986,7 @@
   function refreshLayerCounts() {
     const continentKey = getHotspotContinentKey();
     const visibleNodes = flightNodes.filter(flightNodeMatchesCurrentView);
-    const visibleRouteCount = getFlightRouteGeometry().length;
+
     const visibleServices = mapServices.filter(recordMatchesCurrentMap);
     const visiblePlaces = mapPlaces.filter(recordMatchesCurrentMap);
     const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
@@ -1045,7 +996,7 @@
       'flight-alliance': visibleNodes.filter(node => flightFaction(node) === 'alliance').length,
       'flight-horde': visibleNodes.filter(node => flightFaction(node) === 'horde').length,
       'flight-neutral': visibleNodes.filter(node => flightFaction(node) === 'neutral').length,
-      'flight-routes': visibleRouteCount,
+
       'class-trainer': visibleServices.filter(service => service.type === 'class-trainer').length,
       'profession-trainer': visibleServices.filter(service => service.type === 'profession-trainer').length,
       trainer: visibleServices.filter(service => service.type === 'trainer').length,
@@ -1056,6 +1007,9 @@
       zepp: worldMapMarkers.filter(marker => marker.type === 'zepp' && marker.map === (continentKey || activeMap)).length,
       portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === (continentKey || activeMap)).length,
       tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === (continentKey || activeMap)).length,
+      boat: worldMapMarkers.filter(marker => marker.type === 'boat'
+        && (marker.map === (continentKey || activeMap)
+          || (!continentKey && activeMap === 'azeroth' && marker.showInWorldOverview === true))).length,
       worldboss: worldMapMarkers.filter(marker => marker.type === 'worldboss' && marker.map === (continentKey || activeMap)).length,
       dungeon: countInstanceLocations(layerIndex,false),
       raid: countInstanceLocations(layerIndex,true),
@@ -1077,7 +1031,7 @@
     });
     renderMarkers();
     renderHotspots();
-    renderFlightRoutes();
+
     refreshLayerCounts();
   }
 
@@ -1161,15 +1115,15 @@
       const names = group.players.map(player => player.name).join(', ');
       if (group.players.length > 1) {
         makeMarker(group,group.x,group.y,'group-icon.gif',
-          group.players.length + ' jugadores: ' + names,
+          group.players.length + ' personajes\n' + group.players.map(playerTooltip).join('\n'),
           () => showSelection(group.players.length + ' jugadores en ' + currentView.zone.label,
             'Personajes agrupados en esta zona.',group.players),'is-group is-minimap-player');
       } else {
         const player = group.players[0];
         makeMarker(group,group.x,group.y,factionIcon(player.faction),
-          player.name + ' · Nivel ' + player.level,
+          playerTooltip(player),
           () => showSelection(player.name,
-            currentView.zone.label + ' · Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida'),
+            currentView.zone.label + ' · ' + playerTooltip(player).replace(player.name + ' · ', ''),
             [player]),player.faction === 'horde' ? 'is-horde is-minimap-player' : 'is-alliance is-minimap-player');
       }
     });
@@ -1242,8 +1196,8 @@
             () => showSelection(group.players.length + ' jugadores en este punto', 'Personajes agrupados en la misma posición.', group.players), 'is-group');
         } else {
           const player = group.players[0];
-          makeMarker(group, group.x, group.y, factionIcon(player.faction), player.name + ' · Nivel ' + player.level,
-            () => showSelection(player.name, player.zone + ' · Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida'), [player]),
+          makeMarker(group, group.x, group.y, factionIcon(player.faction), playerTooltip(player),
+            () => showSelection(player.name, playerTooltip(player).replace(player.name + ' · ', ''), [player]),
             player.faction === 'horde' ? 'is-horde' : 'is-alliance');
         }
       });
@@ -1330,9 +1284,9 @@
       const point = projectMapFeature(node.x, node.y, Number(node.map_id), node);
       if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
-      const label = node.name + ' · Maestro de vuelo ' + factionLabel;
+      const label = flightNodeTooltip(node, faction);
       makeMarker([], point.x, point.y, 'taxinode_' + faction + '.png', label,
-        () => showSelection(node.name, 'Maestro de vuelo · ' + factionLabel + ' · Punto de vuelo #' + node.id, []),
+        () => showSelection(node.name, 'Maestro de vuelo · ' + factionLabel + ' · ' + (flightRoutesByNode.get(Number(node.id)) || []).length + ' conexiones registradas. Pasa el cursor sobre el icono para ver los destinos.', []),
         'is-flight-node is-' + faction);
       visibleFlightMarkers++;
     });
@@ -1371,7 +1325,8 @@
       ? currentView.continent
       : activeMap;
     const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
-      || (currentView.level === 'world' && activeMap === 'azeroth' && marker.map === 'northrend'))
+      || (currentView.level === 'world' && activeMap === 'azeroth'
+        && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
     visibleWorldMarkers.forEach(marker => {
       const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId)
@@ -1394,7 +1349,7 @@
       };
       const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord);
       if (!point) return;
-      makeMarker([], point.x, point.y, marker.icon, marker.title,
+      makeMarker([], point.x, point.y, marker.icon, marker.title + '\n' + marker.detail,
         () => showSelection(marker.title, marker.detail, []),
         'is-world-marker is-' + marker.type);
     });
@@ -1672,7 +1627,7 @@
     setMapImage(src, label);
     renderMarkers();
     renderHotspots();
-    renderFlightRoutes();
+
     refreshLayerCounts();
     viewport.scrollTo({left:0,top:0,behavior:'auto'});
   }
@@ -1722,18 +1677,18 @@
   [search, classFilter].forEach(control => control?.addEventListener('input', () => applyFilters()));
   factionFilter?.addEventListener('input', () => {
     applyFilters();
-    renderFlightRoutes();
+
   });
   placeSearch?.addEventListener('input', () => {
     renderMarkers();
-    renderFlightRoutes();
+
   });
   layerInputs.forEach(input => input.addEventListener('change', () => {
     if (input.checked) activeLayers.add(input.dataset.mapLayer);
     else activeLayers.delete(input.dataset.mapLayer);
     renderMarkers();
     renderHotspots();
-    renderFlightRoutes();
+
     refreshLayerCounts();
   }));
   root.querySelectorAll('[data-map-preset]').forEach(button => button.addEventListener('click', () => {
