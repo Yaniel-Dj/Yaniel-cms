@@ -239,6 +239,10 @@ $checks = [
     'raid_instances_are_distinguished_from_dungeons' => str_contains($js, 'const raidMapIds = new Set(')
         && str_contains($js, 'isRaid ? \'raid.png\' : \'dungeon.png\'')
         && str_contains($css, '.world-map-marker.is-raid img'),
+    'dungeon_and_raid_locations_render_without_online_players' => str_contains($js, 'const instanceIds = new Set([')
+        && str_contains($js, '...Object.keys(instanceX[layerIndex] || {})')
+        && str_contains($js, 'const entries = instanceGroups.get(Number(id))')
+        && str_contains($js, 'Ubicación de la instancia. No hay jugadores conectados dentro.'),
     'manual_image_coordinate_markers_cover_all_map_views' => str_contains($js, 'const worldMapMarkers = [')
         && str_contains($js, "map:'azeroth'")
         && str_contains($js, "map:'kalimdor'")
@@ -311,6 +315,8 @@ $checks = [
         && str_contains($view, 'data-flight-routes')
         && str_contains($view, 'data-map-routes')
         && str_contains($js, 'function renderFlightRoutes')
+        && str_contains($js, 'function flightNodeRegion(node)')
+        && str_contains($js, 'function flightNodeMatchesCurrentView(node)')
         && str_contains($js, 'visibleFlightMarkers'),
     'trainer_and_service_categories_have_controls_and_markers' => str_contains($view, 'data-map-layer="class-trainer"')
         && str_contains($view, 'data-map-layer="profession-trainer"')
@@ -348,9 +354,12 @@ $checks = [
         && str_contains($css, 'height:min(72vh,760px)')
         && str_contains($css, 'width:1002px;height:668px')
         && str_contains($view, 'viewBox="0 0 1002 668"'),
-    'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid']")
+    'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid', 'MapID']")
         && str_contains($mapDataService, "['MountCreatureID_0', 'MountCreatureID0']")
         && str_contains($mapDataService, "['MountCreatureID_1', 'MountCreatureID1']")
+        && str_contains($mapDataService, "'0') . ' AS horde_mount'")
+        && str_contains($mapDataService, "'0') . ' AS alliance_mount'")
+        && str_contains($mapDataService, 'IN (0,1,530,571,609)')
         && str_contains($mapDataService, 'AS horde_mount')
         && str_contains($mapDataService, 'AS alliance_mount'),
     'map_flight_and_service_icons_use_local_assets' => str_contains($view, 'taxinode_alliance.png')
