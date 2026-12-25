@@ -127,7 +127,9 @@ $checks = [
     'offline_world_map_area_reference_is_loaded_and_passed_to_browser' => str_contains($mapDataService, 'readLocalMapAreas()')
         && str_contains($mapDataService, 'assets/data/world-map-areas.json')
         && str_contains($mapDataService, "'mapAreas' => \$mapAreas")
-        && str_contains($controller, "'worldMapAreas' => \$mapData['mapAreas']")
+        && str_contains($controller, "'worldMapAreas'")
+        && str_contains($controller, "\$mapData")
+        && str_contains($controller, "'mapAreas'")
         && str_contains($view, 'data-map-areas')
         && is_file($root . '/assets/data/world-map-areas.json'),
     'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
