@@ -143,7 +143,6 @@ $checks = [
         && str_contains($js, 'applyFilters(true);')
         && str_contains($js, 'function playerTooltip(player)')
         && str_contains($js, 'raceNames[Number(player.race)]')
-        && !str_contains($js, 'function renderFlightRoutes()')
         && str_contains($js, 'setInterval(() => refreshMapData(false)'),
     'map_530_draenei_are_included_on_the_world_overview_and_use_original_offset' => str_contains($js, 'ids: [0, 1, 530, 609]')
         && str_contains($js, 'const legacy = project(Number(x),Number(y),Number(mapId),areaId)')
@@ -167,15 +166,6 @@ $checks = [
         && str_contains($js, "const [continentKey,kind,slug] = value.split('|')")
         && str_contains($js, "src = zone.imagePath || ('areas/' + currentView.continent")
         && str_contains($js, 'hotspotsLayer.hidden = true'),
-    'flight_nodes_use_hover_connections_without_drawing_route_lines' => str_contains($js, 'function flightNodeTooltip(node, faction)')
-        && str_contains($js, 'flightRoutesByNode.get(Number(node.id))')
-        && str_contains($js, "return from + ' → ' + to")
-        && !str_contains($js, 'renderFlightRoutes')
-        && !str_contains($view, 'data-map-routes')
-        && str_contains($js, "mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')")
-        && str_contains($js, 'const point = projectMapFeature(node.x, node.y, Number(node.map_id), node)')
-        && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)'),
-
     'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
         && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
         && str_contains($js, 'const mapX = (worldY-left)/(right-left)*100')
@@ -197,11 +187,10 @@ $checks = [
         && str_contains($js, 'event.clientX,event.clientY')
         && str_contains($js, 'window.requestAnimationFrame')
         && str_contains($js, '(points[0].x+points[1].x)/2'),
-    'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
+    'characters_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
         && str_contains($js, 'projectForCurrentView(player.position_x, player.position_y, mapId, player)')
-        && str_contains($js, 'projectMapFeature(node.x, node.y, Number(node.map_id), node)')
         && str_contains($js, 'projectMapFeature(service.x, service.y, Number(service.map_id), service)')
         && str_contains($js, 'projectMapFeature(place.x, place.y, Number(place.map_id), place)')
         && !str_contains($js, 'computeContinentProjectionTransform'),
@@ -256,7 +245,7 @@ $checks = [
         && str_contains($js, 'function setActiveLayers')
         && str_contains($js, 'markerMatchesMapFilters')
         && str_contains($js, "type:'boat'")
-        && !str_contains($view, 'data-map-layer="flight-routes"'),
+,
     'dungeon_and_raid_markers_use_local_png_assets' => str_contains($js, 'localAssetUrl(markerImageBase, icon)')
         && str_contains($js, "'dungeon.png'") && str_contains($js, "'raid.png'")
         && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/dungeon.png')")
@@ -326,10 +315,9 @@ $checks = [
     'live_refresh_fails_closed_on_database_error' => str_contains($js, 'data.ok !== true')
         && str_contains($js, 'players = [];')
         && str_contains($js, 'Se han ocultado las posiciones anteriores.'),
-    'local_flight_and_service_data_is_passed_from_controller' => str_contains($controller, 'WorldMapDataService')
-        && str_contains($controller, "'worldMapFlightNodes' => \$mapData['flightNodes']")
-        && str_contains($controller, "'worldMapFlightRoutes' => \$mapData['flightRoutes']")
-        && str_contains($controller, "'worldMapServices' => \$mapData['services']"),
+    'local_service_and_poi_data_is_passed_from_controller' => str_contains($controller, 'WorldMapDataService')
+        && str_contains($controller, "'worldMapServices' => \$mapData['services']")
+        && str_contains($controller, "'worldMapPlaces' => \$mapData['mapPlaces']"),
     'live_positions_use_dedicated_lightweight_json_endpoint' => str_contains($index, "get('/mapa/datos'")
         && str_contains($controller, 'public function worldMapData(): void')
         && str_contains($controller, 'private function loadWorldMapSnapshot(): array')
@@ -337,24 +325,7 @@ $checks = [
         && str_contains($js, "fetch(refreshUrl")
         && !str_contains($js, "fetch(window.location.href")
         && str_contains($controller, 'online-directory.php'),
-    'taxi_nodes_and_routes_are_read_from_local_world_dbc_or_server_dbc_files' => str_contains($mapDataService, "Database::connection('world')")
-        && str_contains($mapDataService, "'taxinodes_dbc'")
-        && str_contains($mapDataService, "'taxipath_dbc'")
-        && str_contains($mapDataService, "'taxipathnode_dbc'")
-        && str_contains($mapDataService, 'readTaxiNodesFromLocalDbc')
-        && str_contains($mapDataService, 'readTaxiRoutesFromLocalDbc'),
-    'wotlk_dbc_reader_checks_header_field_count_and_loads_taxi_file_formats' => str_contains($mapDataService, 'substr($contents, 0, 4) !== \'WDBC\'')
-        && str_contains($mapDataService, "TaxiNodes.dbc', 24")
-        && str_contains($mapDataService, "TaxiPath.dbc', 4")
-        && str_contains($mapDataService, "TaxiPathNode.dbc', 11")
-        && str_contains($mapDataService, "'horde' => (int) (\$record[23] ?? 0) > 0")
-        && str_contains($mapDataService, "'alliance' => (int) (\$record[24] ?? 0) > 0")
-        && str_contains($mapDataService, "Env::get('WORLD_DBC_PATH'"),
-    'world_dbc_path_defaults_to_private_storage_folder_and_documented_override_is_optional' => str_contains($mapDataService, "'storage' . DIRECTORY_SEPARATOR . 'dbc'")
-        && str_contains($envExample, 'WORLD_DBC_PATH=')
-        && is_file($root . '/storage/dbc/README.txt')
-        && is_file($root . '/storage/dbc/.htaccess'),
-    'azeroth_world_overview_includes_northrend_flight_nodes_services_and_pois' => str_contains($js, "['kalimdor','eastern-kingdoms','northrend']")
+    'azeroth_world_overview_includes_northrend_players_services_and_pois' => str_contains($js, "['kalimdor','eastern-kingdoms','northrend']")
         && str_contains($js, "['kalimdor','eastern-kingdoms','northrend'].includes(region)")
         && str_contains($js, "playerLayer === 'northrend'")
         && str_contains($js, "marker.map === 'northrend'")
@@ -362,26 +333,18 @@ $checks = [
     'azeroth_world_overview_includes_northrend_instances' => str_contains($js, '? [0,2]')
         && str_contains($js, 'instanceGroupsByLayer')
         && str_contains($js, "currentView.level === 'world' && activeMap === 'azeroth'"),
-    'flight_nodes_and_routes_use_containing_world_map_area_projection' => str_contains($js, 'function projectMapFeature(x,y,mapId,record={})')
+    'static_services_pois_and_transport_use_containing_world_map_area_projection' => str_contains($js, 'function projectMapFeature(x,y,mapId,record={})')
         && str_contains($js, 'const containing=mapAreas.filter(area =>')
         && str_contains($js, 'if (!area) return null;')
         && str_contains($js, 'return areaPositionInContinent(area,{')
-        && str_contains($js, 'const point = projectMapFeature(node.x, node.y, Number(node.map_id), node)')
-        && !str_contains($js, 'const projected = projectMapFeature(point.x, point.y, Number(point.map_id), point)'),
+        && str_contains($js, 'const point = projectMapFeature(service.x, service.y, Number(service.map_id), service)')
+        && str_contains($js, 'const point = projectMapFeature(place.x, place.y, Number(place.map_id), place)')
+        && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)'),
     'travel_portals_use_exact_zone_coordinates_not_zone_centers' => str_contains($js, 'function worldPointFromZonePercent(area, zoneX, zoneY)')
         && str_contains($js, "zoneCoords:[58.6,58.7]")
         && str_contains($js, "zoneCoords:[49.5,14.8]")
         && str_contains($js, "zoneCoords:[54.6,45.1]")
         && str_contains($js, "zoneCoords:[89.4,50.2]"),
-    'flight_nodes_and_connections_are_hover_only_without_svg_paths' => str_contains($view, 'data-flight-nodes')
-        && str_contains($view, 'data-flight-routes')
-        && !str_contains($view, 'data-map-routes')
-        && !str_contains($js, 'function renderFlightRoutes')
-        && str_contains($js, 'function flightNodeTooltip(node, faction)')
-        && str_contains($view, '$flightRouteConnections')
-        && str_contains($js, 'function flightNodeRegion(node)')
-        && str_contains($js, 'function flightNodeMatchesCurrentView(node)')
-        && str_contains($js, 'visibleFlightMarkers'),
     'connected_player_hover_exposes_name_level_race_class_and_zone' => str_contains($js, 'function playerTooltip(player)')
         && str_contains($js, "'Nivel ' + player.level")
         && str_contains($js, 'raceNames[Number(player.race)]')
@@ -415,14 +378,13 @@ $checks = [
         && str_contains($css, 'object-fit:contain')
         && str_contains($css, '.world-map-map-fullscreen:fullscreen')
         && str_contains($css, 'align-items:center;justify-content:center'),
-    'map_uses_local_boat_markers_and_has_no_flight_route_lines' => !str_contains($view, 'azeroth.jpg')
+    'map_keeps_local_boat_markers_and_other_transport_icons' => !str_contains($view, 'azeroth.jpg')
         && !str_contains($js, 'azeroth.jpg')
         && str_contains($view, 'assets/img/world-map/markers/boat.png')
         && str_contains($js, "type:'boat'")
-        && !str_contains($js, 'renderFlightRoutes')
-        && !str_contains($js, 'flight-routes')
-        && !str_contains($view, 'data-map-routes')
-        && !str_contains($css, '.world-map-flight-route'),
+        && str_contains($js, "icon:'zepp.png'")
+        && str_contains($js, "icon:'portal.png'")
+        && str_contains($js, "icon:'tram.png'"),
     'zone_and_city_markers_are_visible_and_filterable' => str_contains($view, 'data-map-layer="zones"')
         && str_contains($view, 'data-map-layer="cities"')
         && str_contains($js, 'world-map-hotspot-label')
@@ -445,23 +407,11 @@ $checks = [
         && str_contains($css, 'height:min(72vh,760px)')
         && str_contains($css, 'width:1002px;height:668px')
         && str_contains($view, 'data-map-stage'),
-    'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid', 'MapID']")
-        && str_contains($mapDataService, "['MountCreatureID_0', 'MountCreatureID0']")
-        && str_contains($mapDataService, "['MountCreatureID_1', 'MountCreatureID1']")
-        && str_contains($mapDataService, "(\$hordeMount ? \$this->q(\$hordeMount) : '0')")
-        && str_contains($mapDataService, "(\$allianceMount ? \$this->q(\$allianceMount) : '0')")
-        && str_contains($mapDataService, 'IN (0,1,530,571,609)')
-        && str_contains($mapDataService, 'AS horde_mount')
-        && str_contains($mapDataService, 'AS alliance_mount'),
-    'map_flight_and_service_icons_use_local_assets' => str_contains($view, 'taxinode_alliance.png')
-        && str_contains($view, 'taxinode_horde.png')
-        && str_contains($view, 'taxinode_neutral.png')
-        && str_contains($js, "'taxinode_' + faction + '.png'")
-        && str_contains($js, "(service.type || 'trainer') + '.svg'")
+    'map_service_icons_use_local_assets' => str_contains($js, "(service.type || 'trainer') + '.svg'")
         && str_contains($js, "kind === 'city' ? 'capital.svg' : 'zone.svg'")
-        && is_file($root . '/assets/img/world-map/markers/taxinode_alliance.png')
-        && is_file($root . '/assets/img/world-map/markers/taxinode_horde.png')
-        && is_file($root . '/assets/img/world-map/markers/taxinode_neutral.png'),
+        && is_file($root . '/assets/img/world-map/markers/class-trainer.svg')
+        && is_file($root . '/assets/img/world-map/markers/profession-trainer.svg')
+        && is_file($root . '/assets/img/world-map/markers/trainer.svg'),
     'areapoi_points_are_loaded_using_wotlk_areapoi_fields_even_without_localized_names' => str_contains($mapDataService, "'areapoi_dbc'")
         && str_contains($mapDataService, 'private function readAreaPointsOfInterest')
         && str_contains($mapDataService, "['mapId', 'map_id', 'mapid', 'ContinentID']")
@@ -486,10 +436,7 @@ $checks = [
     'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
         && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/city.svg')")
         && is_file($root . '/assets/img/world-map/markers/city.svg'),
-    'all_local_map_marker_svg_assets_exist' => is_file($root . '/assets/img/world-map/markers/flight-alliance.svg')
-        && is_file($root . '/assets/img/world-map/markers/flight-horde.svg')
-        && is_file($root . '/assets/img/world-map/markers/flight-neutral.svg')
-        && is_file($root . '/assets/img/world-map/markers/capital.svg')
+    'all_local_map_marker_svg_assets_exist' => is_file($root . '/assets/img/world-map/markers/capital.svg')
         && is_file($root . '/assets/img/world-map/markers/zone.svg')
         && is_file($root . '/assets/img/world-map/markers/class-trainer.svg')
         && is_file($root . '/assets/img/world-map/markers/profession-trainer.svg')
