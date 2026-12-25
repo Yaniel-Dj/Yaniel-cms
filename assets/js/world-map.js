@@ -1187,7 +1187,6 @@
 
     if (!liveOnly) {
       flightNodes.forEach(node => {
-    flightNodes.forEach(node => {
       if (!flightNodeMatchesCurrentView(node)) return;
       const faction = flightFaction(node);
       if (!activeLayers.has('flight-' + faction)) return;
