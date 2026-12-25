@@ -2,8 +2,12 @@
 <div class="admin-page">
 <section class="page-heading"><div class="eyebrow">GESTIÓN DEL REINO</div><h1>Panel GM</h1><p>Administra los artículos, el contenido web, las cuentas, los personajes, los códigos de regalo y las rifas.</p><p class="muted admin-permission-note">Después de cambiar tu nivel GM o actualizar permisos, cierra sesión y vuelve a entrar para renovar los permisos del panel.</p></section>
 <nav class="admin-tabs" aria-label="Secciones del Panel GM">
-<?php $adminTabIcons=['items'=>'▣','noticias'=>'✦','reglas'=>'⚑','usuarios'=>'♙','personajes'=>'⚔','codigos'=>'✧','rifas'=>'🎟','monturas'=>'♞','teletransporte'=>'⌖']; ?>
-<?php foreach(['items'=>'Tienda','noticias'=>'Noticias','reglas'=>'Reglas','usuarios'=>'Cuentas','personajes'=>'Personajes','codigos'=>'Códigos','rifas'=>'Rifas','monturas'=>'Monturas','teletransporte'=>'Teletransporte'] as $key=>$label): ?>
+<?php
+$adminTabIcons=['items'=>'▣','noticias'=>'✦','reglas'=>'⚑','usuarios'=>'♙','personajes'=>'⚔','codigos'=>'✧','rifas'=>'🎟','monturas'=>'♞','teletransporte'=>'⌖','anuncios'=>'📢'];
+$adminTabs=['items'=>'Tienda','noticias'=>'Noticias','reglas'=>'Reglas','usuarios'=>'Cuentas','personajes'=>'Personajes','codigos'=>'Códigos','rifas'=>'Rifas','monturas'=>'Monturas','teletransporte'=>'Teletransporte'];
+if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Anuncios del servidor';
+?>
+<?php foreach($adminTabs as $key=>$label): ?>
 <a class="chip <?= $tab===$key?'active':'' ?>" href="/admin?tab=<?= $key ?>" <?= $tab===$key?'aria-current="page"':'' ?>><span class="admin-tab-icon" aria-hidden="true"><?= $adminTabIcons[$key] ?></span><span><?= $label ?></span></a>
 <?php endforeach; ?>
 </nav>
@@ -195,6 +199,80 @@
   <?php endforeach; ?>
   <?php if(empty($teleportDestinations)): ?><div class="empty">No hay destinos configurados.</div><?php endif; ?>
 </section>
+<?php elseif($tab==='anuncios'): ?>
+<section class="panel admin-panel">
+  <div class="section-heading">
+    <div>
+      <h2>Secuencia de anuncios del servidor</h2>
+      <p class="muted">Escribe un anuncio por línea. Worldserver los difundirá en orden, respetando el intervalo en segundos. Solo esta cuenta autorizada puede utilizar esta herramienta.</p>
+    </div>
+    <span class="tag"><?= !empty($announcementState['bridgeOnline']) ? 'Worldserver conectado' : 'Puente desconectado' ?></span>
+  </div>
+  <?php if(empty($announcementState['bridgeOnline'])): ?>
+    <div class="alert error">El puente Lua no está conectado o todavía no tiene creada la tabla de programación. Instala la versión actualizada de yaniel_global_chat.lua y reinicia Worldserver.</div>
+  <?php endif; ?>
+  <form method="post" action="/admin/accion" class="form admin-form">
+    <?= Csrf::field() ?>
+    <input type="hidden" name="tab" value="anuncios">
+    <input type="hidden" name="action" value="announcement_schedule">
+    <label for="announcement-messages">Anuncios (uno por línea)
+      <textarea id="announcement-messages" name="announcement_messages" rows="8" maxlength="15000" required placeholder="¡Bienvenidos al reino!&#10;Evento de mazmorras en 10 minutos.&#10;Recordatorio: revisa las noticias del servidor."></textarea>
+    </label>
+    <label for="announcement-interval">Intervalo entre anuncios (segundos)
+      <input id="announcement-interval" type="number" name="interval_seconds" min="1" max="3600" value="10" required>
+    </label>
+    <small class="muted">Máximo 50 anuncios por secuencia y 240 caracteres por anuncio. El primero sale al llegar su turno; los siguientes se separan por el intervalo elegido. Si ya hay una secuencia pendiente, esta se añadirá detrás para que no se mezclen.</small>
+    <button class="button button-gold" type="submit" <?= empty($announcementState['bridgeOnline']) ? 'disabled' : '' ?>>Añadir secuencia al servidor</button>
+  </form>
+</section>
+
+<section class="panel admin-panel">
+  <div class="section-heading">
+    <div>
+      <h2>Cola de anuncios</h2>
+      <p class="muted">Los anuncios pendientes se pueden cancelar antes de que Worldserver los publique.</p>
+    </div>
+    <span class="tag"><?= count($announcementState['rows'] ?? []) ?> registros</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Secuencia</th><th>Anuncio</th><th>Programado para</th><th>Intervalo</th><th>Estado</th><th>Acción</th></tr></thead>
+      <tbody>
+      <?php foreach(($announcementState['rows'] ?? []) as $announcement): ?>
+        <?php
+          $announcementStatus=(int)($announcement['status']??0);
+          $announcementStatusLabel=$announcementStatus===0?'Pendiente':($announcementStatus===1?'Publicado':'Cancelado');
+          $announcementTime=strtotime((string)($announcement['send_at']??''));
+        ?>
+        <tr>
+          <td>#<?= (int)$announcement['sequence_no'] ?></td>
+          <td><?= Http::escape($announcement['message'] ?? '') ?></td>
+          <td><?= $announcementTime ? date('d/m/Y H:i:s',$announcementTime) : '—' ?></td>
+          <td><?= (int)$announcement['interval_seconds'] ?> s</td>
+          <td><?= Http::escape($announcementStatusLabel) ?></td>
+          <td>
+            <?php if($announcementStatus===0): ?>
+              <form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Cancelar los anuncios pendientes de esta secuencia?')">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="tab" value="anuncios">
+                <input type="hidden" name="action" value="announcement_cancel">
+                <input type="hidden" name="batch_id" value="<?= Http::escape($announcement['batch_id'] ?? '') ?>">
+                <button class="button button-small button-danger" type="submit">Cancelar secuencia</button>
+              </form>
+            <?php else: ?>
+              <span class="muted">—</span>
+            <?php endif; ?>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      <?php if(empty($announcementState['rows'])): ?>
+        <tr><td colspan="6">Todavía no hay anuncios programados.</td></tr>
+      <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <?php elseif($tab==='codigos'): ?>
 <section class="panel admin-panel"><h2>Crear código de canje</h2><p class="muted">Tipo Oro: entrega oro al personaje elegido. Tipo Objeto: envía el ID del objeto por SOAP al correo del personaje.</p><form method="post" action="/admin/accion" class="form admin-form"><?= Csrf::field() ?><input type="hidden" name="tab" value="codigos"><input type="hidden" name="action" value="gift_create"><label>Código<input name="code" pattern="[A-Za-z0-9-]{4,50}" maxlength="50" placeholder="YANIEL-2026" required></label><label>Recompensa<select name="reward_type"><option value="oro">Oro</option><option value="item">Objeto (ID de item_template)</option></select></label><label>Valor (oro o ID de objeto)<input type="number" name="value" min="1" max="2147483647" required></label><small class="muted">Para recompensas en oro, límite: 429 496 de oro (campo money del emulador WotLK).</small><label>Usos máximos<input type="number" name="max_uses" min="1" max="100000" value="1" required></label><label>Fecha de expiración (opcional)<input type="datetime-local" name="expires_at"></label><button class="button button-gold">Crear código</button></form></section>
 <div class="table-wrap"><table><thead><tr><th>Código</th><th>Recompensa</th><th>Valor</th><th>Usos</th><th>Vence</th><th>Estado</th><th>Acciones</th></tr></thead><tbody><?php foreach(($codes??[]) as $code): ?><tr><td><?= Http::escape($code['codigo']) ?></td><td><?= Http::escape($code['tipo']) ?></td><td><?= number_format((int)$code['valor']) ?></td><td><?= (int)$code['usos_actuales'] ?>/<?= (int)$code['usos_maximos'] ?></td><td><?= Http::escape($code['fecha_expiracion']??'Sin vencimiento') ?></td><td><?= (int)$code['activo']?'Activo':'Inactivo' ?></td><td><form method="post" action="/admin/accion" class="inline-form"><?= Csrf::field() ?><input type="hidden" name="tab" value="codigos"><input type="hidden" name="id" value="<?= (int)$code['id'] ?>"><button class="button button-small" name="action" value="gift_toggle">Activar / desactivar</button><button class="button button-small button-danger" name="action" value="gift_delete" data-confirm="¿Eliminar código?">Eliminar</button></form></td></tr><?php endforeach; ?><?php if(empty($codes)): ?><tr><td colspan="7">Todavía no hay códigos creados.</td></tr><?php endif; ?></tbody></table></div>
