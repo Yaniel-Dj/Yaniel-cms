@@ -25,7 +25,8 @@ $sortedIds = static function (array $ids): array {
     sort($ids, SORT_NUMERIC);
     return $ids;
 };
-// The original artwork files may have different intrinsic heights; the viewer fixes the 966x732 canvas.\n$mapImagesAreFullSize = true;
+// The original artwork files may have different intrinsic heights; the viewer fixes the 966x732 canvas.
+$mapImagesAreFullSize = true;
 foreach (['azeroth','outland','northrend'] as $mapImage) {
     $imagePath = $root . '/assets/images/world-map/' . $mapImage . '.jpg';
     $size = is_file($imagePath) ? @getimagesize($imagePath) : false;
