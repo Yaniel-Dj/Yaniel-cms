@@ -413,16 +413,75 @@
     };
   }
 
+  function getKalimdorLegacyProjectionTransform() {
+    const rows = mapAreas
+      .filter(area => Number(area.map_id) === 1 && Number(area.area_id) > 0)
+      .map(area => {
+        const anchor = areaAnchor(area,'kalimdor');
+        if (!anchor) return null;
+        const worldX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+        const worldY = (Number(area.loc_left)+Number(area.loc_right))/2;
+        const legacy = project(worldX,worldY,1,Number(area.area_id));
+        return {
+          sourceX:legacy.x,sourceY:legacy.y,
+          targetX:Number(anchor.x)/100*MAP_WIDTH,
+          targetY:Number(anchor.y)/100*MAP_HEIGHT
+        };
+      })
+      .filter(Boolean);
+
+    if (rows.length < 3) return null;
+    const fitAxis = (sourceKey,targetKey) => {
+      const sourceMean = rows.reduce((sum,row)=>sum+row[sourceKey],0)/rows.length;
+      const targetMean = rows.reduce((sum,row)=>sum+row[targetKey],0)/rows.length;
+      const covariance = rows.reduce((sum,row)=>
+        sum+(row[sourceKey]-sourceMean)*(row[targetKey]-targetMean),0);
+      const variance = rows.reduce((sum,row)=>sum+(row[sourceKey]-sourceMean)**2,0);
+      if (!variance) return null;
+      const scale = covariance/variance;
+      return {scale,offset:targetMean-scale*sourceMean};
+    };
+    const x = fitAxis('sourceX','targetX');
+    const y = fitAxis('sourceY','targetY');
+    return x && y ? {x,y,samples:rows.length} : null;
+  }
+
   function mapPointForArea(area, region, anchor, record) {
     if (!area || !anchor) return null;
-    const specialWorld = currentView.level === 'world' && activeMap === 'azeroth'
-      && isDraeneiStartingArea(area);
-    const specialAnchor = specialWorld ? draeneiWorldMapAnchors[Number(area.area_id)] : null;
-    const point = specialAnchor
-      ? {x:specialAnchor.x*MAP_WIDTH,y:specialAnchor.y*MAP_HEIGHT}
-      : mapPointForRegion(region,anchor);
+
+    if (isDraeneiStartingArea(area) && record) {
+      const worldX = Number(record.position_x ?? record.x);
+      const worldY = Number(record.position_y ?? record.y);
+      if (Number.isFinite(worldX) && Number.isFinite(worldY)) {
+        // Keep the original WotLK Playermap projection for the combined Azeroth
+        // overview. Its map-530 Draenei offset is calibrated to the detached islands.
+        const legacy = project(worldX,worldY,Number(area.map_id),Number(area.area_id));
+        if (currentView.level === 'world' && activeMap === 'azeroth') {
+          return {
+            x:legacy.x*(MAP_WIDTH/966),
+            y:legacy.y*(MAP_HEIGHT/732)
+          };
+        }
+
+        // The standalone Kalimdor artwork has a different crop. Derive its affine
+        // transform from the native Kalimdor WorldMapArea centres and their atlas
+        // anchors instead of reusing the overview coordinates or guessing a zone centre.
+        if (currentView.level === 'continent' && currentView.continent === 'kalimdor') {
+          const transform = getKalimdorLegacyProjectionTransform();
+          if (transform) {
+            return {
+              x:legacy.x*transform.x.scale+transform.x.offset,
+              y:legacy.y*transform.y.scale+transform.y.offset
+            };
+          }
+        }
+      }
+    }
+
+    const point = mapPointForRegion(region,anchor);
     if (!point || !record) return point;
 
+    // For normal continent maps, move the icon within the exact WorldMapArea rectangle.
     const worldX = Number(record.position_x ?? record.x);
     const worldY = Number(record.position_y ?? record.y);
     const left = Number(area.loc_left), right = Number(area.loc_right);
@@ -442,10 +501,7 @@
     const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH;
     const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT;
     let scaleX = 1, scaleY = 1;
-    if (specialWorld && specialAnchor) {
-      scaleX = specialAnchor.scaleX;
-      scaleY = specialAnchor.scaleY;
-    } else if (currentView.level === 'world' && activeMap === 'azeroth') {
+    if (currentView.level === 'world' && activeMap === 'azeroth') {
       const worldBounds = regionTargetBounds(region);
       if (worldBounds) {
         scaleX = worldBounds.width;
