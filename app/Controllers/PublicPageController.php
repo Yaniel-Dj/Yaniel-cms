@@ -5,6 +5,7 @@ use Throwable;
 use Yaniel\Core\{Auth,Flash,Guard,Translator,View,Database};
 use Yaniel\Models\{CharacterRepository,ContentRepository,GuideRepository,MacroRepository,BattlegroundRepository};
 use Yaniel\Core\Env;
+use Yaniel\Services\WorldMapDataService;
 
 final class PublicPageController
 {
