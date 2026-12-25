@@ -5,6 +5,14 @@
 
   const imageBase = root.dataset.imageBase || '/assets/images/world-map/';
   const markerImageBase = root.dataset.markerBase || '/assets/img/world-map/markers/';
+  const assetVersion = root.dataset.assetVersion || '';
+  const localAssetUrl = (base, file) => {
+    const baseUrl = new URL(base, document.baseURI);
+    if (!baseUrl.pathname.endsWith('/')) baseUrl.pathname += '/';
+    const url = new URL(String(file).replace(/^\\/+/, ''), baseUrl);
+    if (assetVersion) url.searchParams.set('v', assetVersion);
+    return url.href;
+  };
   const MAP_WIDTH = 1002;
   const MAP_HEIGHT = 668;
   let players = [];
@@ -772,7 +780,7 @@
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
       const label = node.name + ' · Maestro de vuelo ' + factionLabel;
-      makeMarker([], point.x, point.y, 'flight-' + faction + '.svg', label,
+      makeMarker([], point.x, point.y, 'taxinode_' + faction + '.png', label,
         () => showSelection(node.name, 'Maestro de vuelo · ' + factionLabel + ' · Punto de vuelo #' + node.id, []),
         'is-flight-node is-' + faction);
       visibleFlightMarkers++;
@@ -898,7 +906,7 @@
       fitMapToViewport();
     };
     image.addEventListener('load', syncSize, {once:true});
-    image.src = imageBase + src;
+    image.src = localAssetUrl(imageBase, src);
     image.alt = 'Mapa de ' + label;
     if (image.complete && image.naturalWidth > 0) syncSize();
   }
@@ -924,7 +932,7 @@
       button.appendChild(label);
     } else {
       const icon = document.createElement('img');
-      icon.src = markerImageBase + (kind === 'city' ? 'capital.svg' : 'zone.svg');
+      icon.src = localAssetUrl(markerImageBase, kind === 'city' ? 'capital.svg' : 'zone.svg');
       icon.alt = '';
       icon.draggable = false;
       button.appendChild(icon);
