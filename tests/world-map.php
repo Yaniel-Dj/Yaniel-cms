@@ -3,6 +3,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $controller = (string) file_get_contents($root . '/app/Controllers/PublicPageController.php');
 $view = (string) file_get_contents($root . '/app/Views/world-map/index.php');
+$directoryView = (string) file_get_contents($root . '/app/Views/world-map/online-directory.php');
 $css = (string) file_get_contents($root . '/assets/css/world-map.css');
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
 $index = (string) file_get_contents($root . '/index.php');
@@ -267,7 +268,7 @@ $checks = [
         && str_contains($view, 'data-map-zoom-in')
         && str_contains($js, 'showSelection') && str_contains($js, 'pointerdown'),
     'filters_and_armory_links_exist' => str_contains($view, 'data-map-faction')
-        && str_contains($view, '/armeria?guid='),
+        && str_contains($directoryView, '/armeria?guid='),
     'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
     'original_spatial_grouping_is_preserved' => str_contains($js, 'Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3')
         && str_contains($js, "'group-icon.gif'"),
@@ -378,9 +379,10 @@ $checks = [
         && str_contains($js, 'places: visiblePlaces.length'),
     'city_and_town_layer_is_single_and_in_everything_preset' => substr_count($view, 'data-map-layer="places"') === 1
         && str_contains($js, "'zones','cities','places']"),
-    'area_poi_coordinates_use_the_same_zone_area_projection_and_live_refresh' => str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
-        && str_contains($js, "root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]'")
-        && str_contains($js, "activeLayers.has('places')"),
+    'area_poi_coordinates_use_the_same_zone_area_projection_and_static_map_refresh' => str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
+        && str_contains($view, 'data-map-places=')
+        && str_contains($js, "activeLayers.has('places')")
+        && str_contains($js, "fetch(refreshUrl"),
     'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
         && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/city.svg')")
         && is_file($root . '/assets/img/world-map/markers/city.svg'),
