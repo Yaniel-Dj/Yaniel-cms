@@ -27,6 +27,32 @@ $classNames = [
     5 => 'Sacerdote', 6 => 'Caballero de la Muerte', 7 => 'Chamán',
     8 => 'Mago', 9 => 'Brujo', 11 => 'Druida',
 ];
+
+$scriptName = (string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php');
+$webRoot = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+if ($webRoot === '.' || $webRoot === '/') $webRoot = '';
+
+$mapAssetVersion = 1;
+foreach ([
+    YANIEL_ROOT . '/assets/img/world-map/markers',
+    YANIEL_ROOT . '/assets/images/world-map',
+] as $assetDirectory) {
+    if (!is_dir($assetDirectory)) continue;
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($assetDirectory, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($iterator as $assetFile) {
+        if ($assetFile->isFile()) {
+            $mapAssetVersion = max($mapAssetVersion, $assetFile->getMTime());
+        }
+    }
+}
+$mapAssetUrl = static function (string $path) use ($webRoot, $mapAssetVersion): string {
+    $url = ($webRoot !== '' ? $webRoot : '') . '/' . ltrim($path, '/');
+    return $url . '?v=' . $mapAssetVersion;
+};
+$mapImageBase = ($webRoot !== '' ? $webRoot : '') . '/assets/images/world-map/';
+$mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/markers/';
 ?>
 <section class="world-map-page" data-world-map
          data-players="<?= Http::escape($playerJson) ?>"
