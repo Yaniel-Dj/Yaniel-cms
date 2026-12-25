@@ -130,8 +130,8 @@
     kalimdor: {
       label:'Kalimdor',
       zones:[
-        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',29,28],
-        ['bloodmyst-isle','Isla Bruma de Sangre',33,22],['darkshore','Costa Oscura',43,36],
+        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',34,27],
+        ['bloodmyst-isle','Isla Bruma de Sangre',30,20],['darkshore','Costa Oscura',43,36],
         ['desolace','Desolace',39,64],['durotar','Durotar',62,52],['dustwallow-marsh','Marjal Revolcafango',61,64],
         ['felwood','Frondavil',47,31],['feralas','Feralas',40,75],['moonglade','Claro de la Luna',62,27],
         ['mulgore','Mulgore',46,65],['silithus','Silithus',42,82],['stonetalon-mountains','Sierra Espolón',41,50],
@@ -141,7 +141,7 @@
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
         {slug:'darnassus',label:'Darnassus',x:34,y:24,city:true},
-        {slug:'exodar',label:'El Exodar',x:29,y:28,city:true},
+        {slug:'exodar',label:'El Exodar',x:35,y:29,city:true},
         {slug:'orgrimmar',label:'Orgrimmar',x:62,y:51,city:true},
         {slug:'thunder-bluff',label:'Cima del Trueno',x:46,y:65,city:true}
       ]
@@ -383,6 +383,80 @@
     return {x,y};
   }
 
+  // Detached Draenei starting islands are drawn at the upper-left of the
+  // Azeroth overview, outside the main Kalimdor continent footprint.
+  // Coordinates below are calibrated against the local Azeroth.webp artwork.
+  const draeneiWorldMapAnchors = {
+    3524:{x:.075,y:.275,scaleX:.72,scaleY:.82},
+    3525:{x:.050,y:.215,scaleX:.72,scaleY:.82},
+    3557:{x:.082,y:.285,scaleX:.42,scaleY:.55}
+  };
+
+  function isDraeneiStartingArea(area) {
+    return [3524,3525,3557].includes(Number(area?.area_id))
+      && Number(area?.map_id) === 530
+      && Number(area?.display_map_id) === 1;
+  }
+
+  function getRegionWorldBounds(region) {
+    const entries = mapAreas.filter(area => areaRegion(area) === region
+      && Number(area.area_id) > 0
+      && [area.loc_left,area.loc_right,area.loc_top,area.loc_bottom].every(value => Number.isFinite(Number(value)))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom));
+    if (!entries.length) return null;
+    const worldYs = entries.flatMap(area => [Number(area.loc_left),Number(area.loc_right)]);
+    const worldXs = entries.flatMap(area => [Number(area.loc_top),Number(area.loc_bottom)]);
+    return {
+      minWorldY:Math.min(...worldYs),maxWorldY:Math.max(...worldYs),
+      minWorldX:Math.min(...worldXs),maxWorldX:Math.max(...worldXs)
+    };
+  }
+
+  function mapPointForArea(area, region, anchor, record) {
+    if (!area || !anchor) return null;
+    const specialWorld = currentView.level === 'world' && activeMap === 'azeroth'
+      && isDraeneiStartingArea(area);
+    const specialAnchor = specialWorld ? draeneiWorldMapAnchors[Number(area.area_id)] : null;
+    const point = specialAnchor
+      ? {x:specialAnchor.x*MAP_WIDTH,y:specialAnchor.y*MAP_HEIGHT}
+      : mapPointForRegion(region,anchor);
+    if (!point || !record) return point;
+
+    const worldX = Number(record.position_x ?? record.x);
+    const worldY = Number(record.position_y ?? record.y);
+    const left = Number(area.loc_left), right = Number(area.loc_right);
+    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+    if (![worldX,worldY,left,right,top,bottom].every(Number.isFinite)
+        || left === right || top === bottom
+        || !areaContainsWorldPoint(area,worldX,worldY)) return point;
+
+    const bounds = getRegionWorldBounds(region);
+    if (!bounds) return point;
+    const spanY = bounds.maxWorldY-bounds.minWorldY;
+    const spanX = bounds.maxWorldX-bounds.minWorldX;
+    if (spanY <= 0 || spanX <= 0) return point;
+
+    const localX = (worldY-left)/(right-left);
+    const localY = (worldX-top)/(bottom-top);
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT;
+    let scaleX = 1, scaleY = 1;
+    if (specialWorld && specialAnchor) {
+      scaleX = specialAnchor.scaleX;
+      scaleY = specialAnchor.scaleY;
+    } else if (currentView.level === 'world' && activeMap === 'azeroth') {
+      const worldBounds = regionTargetBounds(region);
+      if (worldBounds) {
+        scaleX = worldBounds.width;
+        scaleY = worldBounds.height;
+      }
+    }
+    point.x += (localX-.5)*areaWidth*scaleX;
+    point.y += (localY-.5)*areaHeight*scaleY;
+    return point;
+  }
+
   function getAreaForRecord(record) {
     return findMapArea(record);
   }
@@ -495,6 +569,7 @@
       };
       anchor = fallbacks[region];
     }
+    if (area && anchor) return mapPointForArea(area,region,anchor,normalized);
     return mapPointForRegion(region,anchor);
   }
 
