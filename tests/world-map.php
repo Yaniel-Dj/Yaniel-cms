@@ -139,7 +139,7 @@ $checks = [
         && str_contains($js, 'markersLayer.hidden = !mapLevel')
         && str_contains($js, 'function renderMarkers()')
         && str_contains($js, 'function renderFlightRoutes()')
-        && str_contains($js, 'setInterval(refreshMapData'),
+        && str_contains($js, 'setInterval(() => refreshMapData(false)'),
     'map_530_draenei_are_included_on_the_world_overview_and_use_original_offset' => str_contains($js, 'ids: [0, 1, 530, 609]')
         && str_contains($js, 'const legacy = project(Number(x),Number(y),Number(mapId),areaId)')
         && str_contains($js, 'return { x: 103 - mapY, y: 261 - mapX }')
@@ -170,7 +170,7 @@ $checks = [
         && str_contains($js, 'const mapY = (worldX-top)/(bottom-top)*100')
         && str_contains($js, 'is-minimap-player'),
     'minimap_player_markers_refresh_with_live_character_data' => str_contains($js, 'applyFilters();')
-        && str_contains($js, 'setInterval(refreshMapData')
+        && str_contains($js, 'setInterval(() => refreshMapData(false)')
         && str_contains($css, '.world-map-marker.is-minimap-player')
         && str_contains($view, 'data-map-visible-count'),
     'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
@@ -271,30 +271,37 @@ $checks = [
     'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
     'original_spatial_grouping_is_preserved' => str_contains($js, 'Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3')
         && str_contains($js, "'group-icon.gif'"),
-    'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="5"')
-        && str_contains($js, 'setInterval(refreshMapData')
+    'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="3"')
+        && str_contains($js, 'setInterval(() => refreshMapData(false)')
         && str_contains($js, 'new DOMParser()')
         && !str_contains($js, 'window.setTimeout(() => window.location.reload()'),
     'continent_counters_use_controller_keys' => str_contains($controller, "'Reinos del Este' => 0")
         && str_contains($controller, "'Terrallende' => 0")
         && str_contains($controller, "'Rasganorte' => 0")
         && str_contains($view, '$counts[$name] ?? 0'),
-    'live_refresh_updates_all_statistics_and_directory' => str_contains($js, "querySelector('.world-map-stats')")
-        && str_contains($js, "querySelector('.world-map-faction-summary')")
+    'live_refresh_updates_stats_directory_and_timestamp_from_json' => str_contains($js, "querySelector('[data-map-stat-total]')")
+        && str_contains($js, "querySelectorAll('[data-map-stat-continent]')")
+        && str_contains($js, "querySelectorAll('[data-map-faction-count]')")
         && str_contains($js, "querySelector('.world-map-directory')")
         && str_contains($js, "querySelector('.world-map-updated')"),
-    'manual_refresh_uses_live_refresh_without_reloading' => str_contains($js, "refreshButton?.addEventListener('click'")
-        && str_contains($js, 'refreshMapData();')
+    'manual_refresh_uses_live_json_refresh_without_reloading' => str_contains($js, "refreshButton?.addEventListener('click'")
+        && str_contains($js, 'refreshMapData(true)')
         && !str_contains($js, "addEventListener('click', () => window.location.reload())"),
-    'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 5 segundos'),
-    'live_refresh_fails_closed_on_database_error' => str_contains($js, "const freshError = freshRoot.querySelector('.alert.error')")
-        && str_contains($js, "root.querySelector('.world-map-directory')?.remove()")
-        && str_contains($js, "root.querySelector('.world-map-explorer')?.remove()")
-        && str_contains($js, 'players = [];'),
+    'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 3 segundos'),
+    'live_refresh_fails_closed_on_database_error' => str_contains($js, 'data.ok !== true')
+        && str_contains($js, 'players = [];')
+        && str_contains($js, 'Se han ocultado las posiciones anteriores.'),
     'local_flight_and_service_data_is_passed_from_controller' => str_contains($controller, 'WorldMapDataService')
         && str_contains($controller, "'worldMapFlightNodes' => \$mapData['flightNodes']")
         && str_contains($controller, "'worldMapFlightRoutes' => \$mapData['flightRoutes']")
         && str_contains($controller, "'worldMapServices' => \$mapData['services']"),
+    'live_positions_use_dedicated_lightweight_json_endpoint' => str_contains($index, "$router->get('/mapa/datos'")
+        && str_contains($controller, 'public function worldMapData(): void')
+        && str_contains($controller, 'private function loadWorldMapSnapshot(): array')
+        && str_contains($view, 'data-refresh-url=')
+        && str_contains($js, "fetch(refreshUrl")
+        && !str_contains($js, "fetch(window.location.href")
+        && str_contains($controller, 'online-directory.php'),
     'taxi_nodes_and_routes_are_read_from_local_world_dbc' => str_contains($mapDataService, "Database::connection('world')")
         && str_contains($mapDataService, "'taxinodes_dbc'")
         && str_contains($mapDataService, "'taxipath_dbc'")
