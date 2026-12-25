@@ -295,7 +295,7 @@ $checks = [
         && str_contains($controller, "'worldMapFlightNodes' => \$mapData['flightNodes']")
         && str_contains($controller, "'worldMapFlightRoutes' => \$mapData['flightRoutes']")
         && str_contains($controller, "'worldMapServices' => \$mapData['services']"),
-    'live_positions_use_dedicated_lightweight_json_endpoint' => str_contains($index, "$router->get('/mapa/datos'")
+    'live_positions_use_dedicated_lightweight_json_endpoint' => str_contains($index, "get('/mapa/datos'")
         && str_contains($controller, 'public function worldMapData(): void')
         && str_contains($controller, 'private function loadWorldMapSnapshot(): array')
         && str_contains($view, 'data-refresh-url=')
