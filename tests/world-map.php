@@ -393,8 +393,9 @@ $checks = [
         && str_contains($js, 'renderZoneAreaHotspots(region)')
         && str_contains($js, "activeLayers.has('zones')")
         && str_contains($js, "activeLayers.has('cities')")
-        && str_contains($css, '.world-map-zone-shape:hover')
-        && str_contains($js, "polygon.setAttribute('data-label',item.label)"),
+        && str_contains($js, 'shape.setAttribute(\'data-label\', item.label)')
+        && str_contains($js, 'loadZmpZoneGrids()')
+        && str_contains($css, '.world-map-zone-shape:hover .world-map-zone-fill'),
     'continent_zone_lists_cover_all_four_expansions' => str_contains($js, "label:'Terrallende'")
         && str_contains($js, "label:'Rasganorte'")
         && str_contains($js, "['sholazar-basin','Cuenca de Sholazar'")
