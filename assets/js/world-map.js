@@ -736,7 +736,7 @@
     const availableWidth = Math.max(240, viewport?.clientWidth || MAP_WIDTH);
     const availableHeight = Math.max(240, viewport?.clientHeight || Math.min(560, MAP_HEIGHT));
     const calculated = Math.min(1, availableWidth / baseWidth, availableHeight / baseHeight);
-    return Math.max(0.45, calculated);
+    return Math.max(0.1, calculated);
   }
 
   function setZoom(next) {
