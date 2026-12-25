@@ -1244,12 +1244,6 @@
       label.textContent = config.shortLabel || config.label;
       label.setAttribute('aria-hidden', 'true');
       button.appendChild(label);
-    } else {
-      const icon = document.createElement('img');
-      icon.src = localAssetUrl(markerImageBase, kind === 'city' ? 'capital.svg' : 'zone.svg');
-      icon.alt = '';
-      icon.draggable = false;
-      button.appendChild(icon);
     }
     button.addEventListener('click', event => {
       event.preventDefault();
@@ -1265,12 +1259,85 @@
     return '';
   }
 
+  function renderZoneAreaHotspots(region) {
+    const continent = continentData[region];
+    if (!continent || !hotspotsLayer || !activeLayers.has('zones')) return 0;
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNs,'svg');
+    svg.setAttribute('class','world-map-zone-overlay');
+    svg.setAttribute('viewBox','0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('aria-label','Zonas seleccionables de ' + continent.label);
+
+    // Draw larger zones first so a smaller nested area remains clickable above them.
+    const zones = continent.zones.map(zone => {
+      const area = getAreaForZoneSlug(zone.slug,region);
+      if (!area) return null;
+      const width = Math.abs(Number(area.loc_right)-Number(area.loc_left));
+      const height = Math.abs(Number(area.loc_bottom)-Number(area.loc_top));
+      return {zone,area,areaSize:width*height};
+    }).filter(Boolean).sort((a,b) => b.areaSize-a.areaSize);
+
+    let rendered = 0;
+    zones.forEach(({zone,area}) => {
+      const left = Number(area.loc_left), right = Number(area.loc_right);
+      const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+      const corners = [[top,left],[bottom,left],[bottom,right],[top,right]];
+      const points = corners.map(([worldX,worldY]) => areaPositionInContinent(area,{
+        map_id:Number(area.map_id),
+        zone_id:Number(area.area_id),
+        position_x:worldX,
+        position_y:worldY,
+        x:worldX,
+        y:worldY
+      },region)).filter(point => point && Number.isFinite(point.x) && Number.isFinite(point.y));
+      if (points.length !== 4) return;
+
+      const polygon = document.createElementNS(svgNs,'polygon');
+      polygon.setAttribute('points',points.map(point => point.x.toFixed(1)+','+point.y.toFixed(1)).join(' '));
+      polygon.setAttribute('class','world-map-zone-shape');
+      polygon.setAttribute('tabindex','0');
+      polygon.setAttribute('role','button');
+      polygon.setAttribute('aria-label','Abrir minimapa de ' + zone.label);
+      polygon.setAttribute('data-zone-slug',zone.slug);
+      polygon.setAttribute('data-label',zone.label);
+      const title = document.createElementNS(svgNs,'title');
+      title.textContent = 'Abrir minimapa de ' + zone.label;
+      polygon.appendChild(title);
+      polygon.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        openZone(region,zone);
+      });
+      polygon.addEventListener('keydown',event=>{
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        openZone(region,zone);
+      });
+      svg.appendChild(polygon);
+      rendered++;
+    });
+
+    if (rendered) hotspotsLayer.appendChild(svg);
+    return rendered;
+  }
+
   function renderHotspots() {
     if (!hotspotsLayer) return;
     hotspotsLayer.replaceChildren();
     hotspotsLayer.hidden = true;
 
-    // On the Azeroth world map, the continent silhouettes themselves are
+    const region = currentView.level === 'continent'
+      ? currentView.continent
+      : (currentView.level === 'world' && ['outland','northrend'].includes(activeMap) ? activeMap : '');
+    if (region) {
+      hotspotsLayer.hidden = false;
+      renderZoneAreaHotspots(region);
+      return;
+    }
+
+    // On the Azeroth overview, the continent silhouettes themselves are
     // clickable. Labels appear on hover/focus (and remain visible on touch).
     if (currentView.level !== 'world' || activeMap !== 'azeroth') return;
 
@@ -1292,9 +1359,8 @@
         clipPath:'polygon(12% 22%, 28% 4%, 49% 0%, 69% 7%, 87% 20%, 100% 41%, 90% 67%, 76% 88%, 55% 100%, 36% 92%, 14% 78%, 0% 56%)'
       }
     ];
-
     continents.forEach(continent => {
-      addHotspot(continent, () => openContinent(continent.key), 'continent');
+      addHotspot(continent,() => openContinent(continent.key),'continent');
     });
   }
 
