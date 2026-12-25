@@ -174,12 +174,19 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
       <label class="world-map-map-zone-picker" data-map-zone-picker hidden>Ir a una zona
         <select data-map-zone-select><option value="">Selecciona una zona…</option></select>
       </label>
-      <div class="world-map-viewport" data-map-viewport tabindex="0" aria-label="Mapa interactivo. Puedes arrastrarlo y usar la rueda para acercar.">
+      <div class="world-map-viewport" data-map-viewport tabindex="0" aria-label="Mapa interactivo. Arrastra para moverte, gira la rueda o pellizca para acercar.">
         <div class="world-map-stage" data-map-stage>
-          <img class="world-map-background" data-map-image src="<?= Http::escape($mapAssetUrl('assets/images/world-map/continents/azeroth.webp')) ?>" alt="Mapa de Azeroth" draggable="false">
-          <div class="world-map-hotspots" data-map-hotspots></div>
-          <div class="world-map-markers" data-map-markers></div>
+          <div class="world-map-content" data-map-content>
+            <img class="world-map-background" data-map-image src="<?= Http::escape($mapAssetUrl('assets/images/world-map/continents/azeroth.webp')) ?>" alt="Mapa de Azeroth" draggable="false">
+            <svg class="world-map-routes" data-map-routes viewBox="0 0 1002 668" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="world-map-hotspots" data-map-hotspots></div>
+            <div class="world-map-markers" data-map-markers></div>
+          </div>
         </div>
+      </div>
+      <div class="world-map-coordinates" aria-live="off">
+        <span>Coordenadas bajo el cursor</span>
+        <strong data-map-cursor-value>X: — · Y: —</strong>
       </div>
 
       <div class="world-map-legend">
@@ -191,6 +198,9 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/boat.png')) ?>" alt=""> Barco</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/zepp.png')) ?>" alt=""> Zepelín</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/tram.png')) ?>" alt=""> Tranvía</span>
+        <span><i class="world-map-route-swatch is-boat" aria-hidden="true"></i> Ruta de barco</span>
+        <span><i class="world-map-route-swatch is-zepp" aria-hidden="true"></i> Ruta de zepelín</span>
+        <span><i class="world-map-route-swatch is-tram" aria-hidden="true"></i> Ruta del tranvía</span>
       </div>
       </section>
       <p class="world-map-map-note" data-map-note>En Mundo, pasa el cursor sobre Kalimdor o Reinos del Este y pulsa para abrir el continente. Dentro del continente, pasa el cursor sobre cualquier zona: se iluminará en amarillo; al pulsarla se abrirá su minimapa ampliado. Las capitales conservan su marcador propio. Los personajes conectados, barcos, zepelines y el tranvía se muestran en capas independientes. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todos los mapas e iconos se cargan desde archivos locales del CMS, sin depender de Internet.</p>
