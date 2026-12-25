@@ -1,0 +1,261 @@
+-- Yaniel CMS - Global chat viewer and owner announcement bridge
+-- Install this file in the worldserver lua_scripts directory.
+-- Requires the Eluna module to be enabled.
+--
+-- Captures only the custom in-game channel named Global.
+-- Website announcements are delivered to all online players as server messages.
+
+local CHAT_CHANNEL_NAME = "Global"
+local CHAT_TABLE = "yaniel_global_chat_messages"
+local QUEUE_TABLE = "yaniel_server_announcement_queue"
+local STATE_TABLE = "yaniel_global_bridge_state"
+
+local SCRIPT_VERSION = "1.0.0"
+local POLL_INTERVAL_MS = 2000
+local HEARTBEAT_INTERVAL_SECONDS = 10
+local MAX_CHAT_LENGTH = 255
+
+local initialized = false
+local checkingSchema = false
+local queueQueryRunning = false
+local lastAnnouncementId = 0
+local lastHeartbeat = 0
+
+local function sqlText(value)
+    value = tostring(value or "")
+    if value == "" then
+        return "''"
+    end
+
+    local bytes = {}
+    for index = 1, #value do
+        bytes[#bytes + 1] = string.format("%02X", string.byte(value, index))
+    end
+
+    -- Hex encoding avoids SQL quote escaping issues and preserves UTF-8 bytes.
+    return "CONVERT(0x" .. table.concat(bytes) .. " USING utf8mb4)"
+end
+
+local function createBridgeTables()
+    CharDBExecute([[
+        CREATE TABLE IF NOT EXISTS yaniel_global_chat_messages (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            channel_id INT UNSIGNED NOT NULL,
+            channel_name VARCHAR(64) NOT NULL,
+            character_name VARCHAR(12) NOT NULL,
+            message VARCHAR(255) NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY idx_yaniel_global_chat_created (created_at),
+            KEY idx_yaniel_global_chat_channel (channel_id, id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+
+    CharDBExecute([[
+        CREATE TABLE IF NOT EXISTS yaniel_server_announcement_queue (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            message VARCHAR(240) NOT NULL,
+            created_by INT UNSIGNED NOT NULL,
+            status TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 pending, 1 sent, 2 expired',
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            sent_at DATETIME NULL DEFAULT NULL,
+            PRIMARY KEY (id),
+            KEY idx_yaniel_announcement_pending (status, id),
+            KEY idx_yaniel_announcement_creator (created_by, id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+
+    CharDBExecute([[
+        CREATE TABLE IF NOT EXISTS yaniel_global_bridge_state (
+            id TINYINT UNSIGNED NOT NULL,
+            heartbeat_at DATETIME NOT NULL,
+            script_version VARCHAR(20) NOT NULL,
+            PRIMARY KEY (id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+end
+
+local function saveGlobalMessage(player, message, channelId)
+    if not initialized or not player or type(message) ~= "string" or message == "" then
+        return
+    end
+
+    if #message > MAX_CHAT_LENGTH then
+        message = string.sub(message, 1, MAX_CHAT_LENGTH)
+    end
+
+    local characterName = player:GetName()
+    local query = string.format(
+        "INSERT INTO %s (channel_id, channel_name, character_name, message, created_at) VALUES (%d, %s, %s, %s, NOW())",
+        CHAT_TABLE,
+        channelId,
+        sqlText(CHAT_CHANNEL_NAME),
+        sqlText(characterName),
+        sqlText(message)
+    )
+    CharDBExecute(query)
+end
+
+local function onChannelChat(_, player, message, _, _, channelId)
+    if not initialized then
+        return
+    end
+
+    local signedChannelId = tonumber(channelId) or 0
+
+    -- Eluna reports player-created/custom channel IDs as negative values.
+    -- Built-in system channels are intentionally excluded.
+    if signedChannelId >= 0 then
+        return
+    end
+
+    local databaseChannelId = math.abs(signedChannelId)
+    if databaseChannelId < 1 then
+        return
+    end
+
+    CharDBQueryAsync(
+        "SELECT name FROM channels WHERE channelId = " .. databaseChannelId .. " LIMIT 1",
+        function(query)
+            if not query then
+                return
+            end
+
+            local channelName = query:GetString(0)
+            if type(channelName) == "string"
+                and string.lower(channelName) == string.lower(CHAT_CHANNEL_NAME) then
+                saveGlobalMessage(player, message, databaseChannelId)
+            end
+        end
+    )
+end
+
+local function sendNextAnnouncement()
+    if not initialized or queueQueryRunning then
+        return
+    end
+
+    queueQueryRunning = true
+    local ok = pcall(function()
+        CharDBQueryAsync(
+            "SELECT id, message FROM " .. QUEUE_TABLE ..
+            " WHERE status = 0 AND id > " .. tostring(lastAnnouncementId) ..
+            " ORDER BY id ASC LIMIT 1",
+            function(query)
+                if query then
+                    local id = query:GetUInt64(0)
+                    local message = query:GetString(1)
+
+                    if id > lastAnnouncementId then
+                        local sent = pcall(function()
+                            SendWorldMessage("|cffffcc00[Servidor]|r " .. tostring(message))
+                        end)
+
+                        if sent then
+                            lastAnnouncementId = id
+                            CharDBExecute(
+                                "UPDATE " .. QUEUE_TABLE ..
+                                " SET status = 1, sent_at = NOW() WHERE id = " ..
+                                tostring(id) .. " AND status = 0"
+                            )
+                        else
+                            print("[Yaniel CMS] No se pudo difundir un anuncio del servidor.")
+                        end
+                    end
+                end
+
+                queueQueryRunning = false
+            end
+        )
+    end)
+
+    if not ok then
+        queueQueryRunning = false
+    end
+end
+
+local function pulse()
+    if not initialized then
+        return
+    end
+
+    local now = os.time()
+    if now - lastHeartbeat >= HEARTBEAT_INTERVAL_SECONDS then
+        lastHeartbeat = now
+        CharDBExecute(
+            "INSERT INTO " .. STATE_TABLE ..
+            " (id, heartbeat_at, script_version) VALUES (1, NOW(), " ..
+            sqlText(SCRIPT_VERSION) ..
+            ") ON DUPLICATE KEY UPDATE heartbeat_at = NOW(), script_version = " ..
+            sqlText(SCRIPT_VERSION)
+        )
+    end
+
+    sendNextAnnouncement()
+end
+
+local function tryInitialize()
+    if initialized or checkingSchema then
+        return
+    end
+
+    checkingSchema = true
+    local ok = pcall(function()
+        CharDBQueryAsync(
+            "SHOW TABLES LIKE '" .. QUEUE_TABLE .. "'",
+            function(query)
+                if not query then
+                    checkingSchema = false
+                    return
+                end
+
+                CharDBQueryAsync(
+                    "SELECT COALESCE(MAX(id), 0) FROM " .. QUEUE_TABLE,
+                    function(maxQuery)
+                        if maxQuery then
+                            lastAnnouncementId = maxQuery:GetUInt64(0)
+                        end
+
+                        -- Do not replay messages that were queued while the
+                        -- worldserver/bridge was stopped.
+                        CharDBExecute(
+                            "UPDATE " .. QUEUE_TABLE ..
+                            " SET status = 2 WHERE status = 0 AND id <= " ..
+                            tostring(lastAnnouncementId)
+                        )
+
+                        CharDBExecute(
+                            "INSERT INTO " .. STATE_TABLE ..
+                            " (id, heartbeat_at, script_version) VALUES (1, NOW(), " ..
+                            sqlText(SCRIPT_VERSION) ..
+                            ") ON DUPLICATE KEY UPDATE heartbeat_at = NOW(), script_version = " ..
+                            sqlText(SCRIPT_VERSION)
+                        )
+
+                        initialized = true
+                        checkingSchema = false
+                        lastHeartbeat = os.time()
+                        print("[Yaniel CMS] Puente Global iniciado. Canal configurado: " .. CHAT_CHANNEL_NAME)
+                    end
+                )
+            end
+        )
+    end)
+
+    if not ok then
+        checkingSchema = false
+    end
+end
+
+createBridgeTables()
+
+-- The DDL above is queued asynchronously. Retry the schema check until the
+-- tables are visible, then start the chat hook and announcement worker.
+CreateLuaEvent(tryInitialize, 3000, 0)
+
+-- Register immediately; messages are only saved once the tables exist.
+RegisterPlayerEvent(22, onChannelChat)
+
+CreateLuaEvent(pulse, POLL_INTERVAL_MS, 0)
+
+print("[Yaniel CMS] Script de Chat Global cargado; preparando tablas de integración.")
