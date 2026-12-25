@@ -42,7 +42,9 @@ $checks = [
     'focused_map_contains_coordinates_and_online_state' =>
         str_contains($mapView, 'data-focus-player-guid')
         && str_contains($mapView, 'world-map-focus-summary')
-        && str_contains($mapView, 'Coordenadas X · Y · Z'),
+        && str_contains($mapView, 'Coordenadas X · Y · Z')
+        && str_contains($mapView, 'if (!$focusedPlayer)')
+        && str_contains($mapView, 'Jugador localizado'),
     'map_focus_opens_correct_continent_and_stops_public_player_polling' =>
         str_contains($mapJs, 'const focusGuid = Number(root.dataset.focusPlayerGuid || 0)')
         && str_contains($mapJs, 'focusRegion')

@@ -231,7 +231,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
         <span class="world-map-selection-icon">⌖</span>
-        <div><strong>Selecciona un marcador</strong><p>Los personajes conectados aparecerán sobre el mapa. Pulsa un punto para ver sus datos.</p></div>
+        <div><strong><?= $focusedPlayer ? 'Jugador localizado' : 'Selecciona un marcador' ?></strong><p><?= $focusedPlayer ? 'El marcador indica la última posición guardada del personaje.' : 'Los personajes conectados aparecerán sobre el mapa. Pulsa un punto para ver sus datos.' ?></p></div>
       </aside>
 
       <?php if ($players === []): ?>
@@ -260,6 +260,8 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
       </div>
     </section>
 
-    <?php require YANIEL_ROOT . '/app/Views/world-map/online-directory.php'; ?>
+    <?php if (!$focusedPlayer): ?>
+      <?php require YANIEL_ROOT . '/app/Views/world-map/online-directory.php'; ?>
+    <?php endif; ?>
   <?php endif; ?>
 </section>
