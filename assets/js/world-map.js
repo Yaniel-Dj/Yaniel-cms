@@ -6,12 +6,19 @@
   const imageBase = root.dataset.imageBase || '/assets/images/world-map/';
   const markerImageBase = root.dataset.markerBase || '/assets/img/world-map/markers/';
   let players = [];
+  let flightNodes = [];
+  let flightRoutes = [];
+  let mapServices = [];
   try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
+  try { flightNodes = JSON.parse(root.dataset.flightNodes || '[]'); } catch (_) { flightNodes = []; }
+  try { flightRoutes = JSON.parse(root.dataset.flightRoutes || '[]'); } catch (_) { flightRoutes = []; }
+  try { mapServices = JSON.parse(root.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
 
   const viewport = root.querySelector('[data-map-viewport]');
   const stage = root.querySelector('[data-map-stage]');
   const image = root.querySelector('[data-map-image]');
   const markersLayer = root.querySelector('[data-map-markers]');
+  const routesLayer = root.querySelector('[data-map-routes]');
   const hotspotsLayer = root.querySelector('[data-map-hotspots]');
   const breadcrumbs = root.querySelector('[data-map-breadcrumbs]');
   const zonePicker = root.querySelector('[data-map-zone-picker]');
@@ -31,10 +38,11 @@
     northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
   };
   const layerPresets = {
-    players: ['players'],
-    travel: ['zepp','portal','tram'],
+    leveling: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes'],
+    travel: ['flight-alliance','flight-horde','flight-neutral','flight-routes','zepp','portal','tram'],
+    services: ['class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper'],
     instances: ['dungeon','raid'],
-    everything: ['players','zepp','portal','tram','worldboss','dungeon','raid']
+    everything: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
