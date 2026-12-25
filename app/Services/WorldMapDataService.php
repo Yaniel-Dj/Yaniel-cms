@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Services;
+namespace Yaniel\Services;
 
 final class WorldMapDataService
 {
@@ -187,7 +187,7 @@ final class WorldMapDataService
 
         try {
             $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        } catch (\\JsonException $error) {
+        } catch (\JsonException $error) {
             error_log('[world-map:areas] ' . $error->getMessage());
             return [];
         }
