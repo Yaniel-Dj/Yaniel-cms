@@ -423,12 +423,12 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'world-map-marker ' + extraClass;
-    button.style.left = (x / 966 * 100) + '%';
-    button.style.top = (y / 732 * 100) + '%';
+    button.style.left = (x / MAP_WIDTH * 100) + '%';
+    button.style.top = (y / MAP_HEIGHT * 100) + '%';
     button.setAttribute('aria-label', label);
     button.title = label;
     const img = document.createElement('img');
-    img.src = icon.endsWith('.png') ? markerImageBase + icon : imageBase + icon;
+    img.src = /\.(?:png|svg)$/i.test(icon) ? markerImageBase + icon : imageBase + icon;
     img.alt = '';
     img.draggable = false;
     button.appendChild(img);
@@ -555,7 +555,7 @@
       const mapId = Number(player.map_id);
       if (!mapIds.has(mapId)) { noPosition.push(player); return; }
       const point = projectForCurrentView(player.position_x, player.position_y, mapId);
-      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) {
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
         noPosition.push(player);
         return;
       }
@@ -625,30 +625,27 @@
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && !String(node.name || '').toLocaleLowerCase().includes(searchValue)) return;
       const point = projectForCurrentView(node.x, node.y, Number(node.map_id));
-      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) return;
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
       const label = node.name + ' · Maestro de vuelo ' + factionLabel;
-      makeTextMarker(point.x, point.y, '✈', label, 'is-flight-node is-' + faction,
-        () => showSelection(node.name, 'Maestro de vuelo · ' + factionLabel + ' · Punto de vuelo #' + node.id, []));
+      makeMarker([], point.x, point.y, 'flight-' + faction + '.svg', label,
+        () => showSelection(node.name, 'Maestro de vuelo · ' + factionLabel + ' · Punto de vuelo #' + node.id, []),
+        'is-flight-node is-' + faction);
       visibleFlightMarkers++;
     });
 
-    const serviceGlyphs = {
-      'class-trainer':'CT','profession-trainer':'PT','trainer':'T',
-      'weapon-master':'WM','battlemaster':'BM','innkeeper':'I'
-    };
     let visibleServiceMarkers = 0;
     mapServices.forEach(service => {
       if (!serviceMatchesLayer(service)) return;
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && ![service.name, service.detail, service.type].join(' ').toLocaleLowerCase().includes(searchValue)) return;
       const point = projectForCurrentView(service.x, service.y, Number(service.map_id));
-      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) return;
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const detail = service.detail ? ' · ' + service.detail : '';
       const label = service.name + detail;
-      makeTextMarker(point.x, point.y, serviceGlyphs[service.type] || '•', label,
-        'is-service is-' + service.type,
-        () => showSelection(service.name, (service.detail || 'Servicio del reino') + ' · NPC #' + service.entry, []));
+      makeMarker([], point.x, point.y, (service.type || 'trainer') + '.svg', label,
+        () => showSelection(service.name, (service.detail || 'Servicio del reino') + ' · NPC #' + service.entry, []),
+        'is-service is-' + service.type);
       visibleServiceMarkers++;
     });
 
