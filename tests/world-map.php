@@ -11,6 +11,22 @@ $mapDataService = (string) file_get_contents($root . '/app/Services/WorldMapData
 $envExample = (string) file_get_contents($root . '/.env.example');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 
+$zmpZonesPath = $root . '/assets/data/world-map/zmp-zones.json';
+$zmpZonesRaw = is_file($zmpZonesPath) ? (string) file_get_contents($zmpZonesPath) : '';
+$zmpZones = json_decode($zmpZonesRaw, true);
+$zmpGridsValid = is_array($zmpZones)
+    && ($zmpZones['schema'] ?? null) === 1
+    && ($zmpZones['width'] ?? null) === 128
+    && ($zmpZones['height'] ?? null) === 128;
+foreach (['eastern-kingdoms', 'kalimdor', 'outland', 'northrend'] as $region) {
+    $encodedGrid = $zmpZones['regions'][$region] ?? null;
+    $decodedGrid = is_string($encodedGrid) ? base64_decode($encodedGrid, true) : false;
+    if (!is_string($decodedGrid) || strlen($decodedGrid) !== 128 * 128 * 2) {
+        $zmpGridsValid = false;
+        break;
+    }
+}
+
 $extractPhpIds = static function (string $variable) use ($controller): array {
     $pattern = '/\$' . preg_quote($variable, '/') . '\s*=\s*\[([^\]]*)\]/s';
     if (!preg_match($pattern, $controller, $matches)) return [];
@@ -149,16 +165,18 @@ $checks = [
         && str_contains($js, "if (currentView.level === 'world')")
         && str_contains($js, "if (currentView.level === 'zone')")
         && str_contains($js, 'return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea())'),
-    'wowcalc_style_zone_selector_uses_hoverable_zone_and_capital_areas' => str_contains($js, 'function renderZoneAreaHotspots(region)')
-        && str_contains($js, 'continent.zones.concat(continent.cities)')
-        && str_contains($js, 'world-map-zone-shape')
-        && str_contains($js, "openZone(region,item)")
-        && str_contains($js, "polygon.setAttribute('role','button')")
-        && str_contains($js, "polygon.setAttribute('tabindex','0')")
-        && str_contains($js, "const [continentKey,kind,slug] = value.split('|')")
-        && str_contains($js, "src = zone.imagePath || ('areas/' + currentView.continent")
-        && str_contains($css, '.world-map-zone-shape:hover')
-        && str_contains($css, 'fill:rgba(255,205,69,.38)'),
+    'wotlk_zmp_grids_render_real_zone_silhouettes_instead_of_dbc_rectangles' => str_contains($js, 'function decodeZmpUint16Grid(base64)')
+        && str_contains($js, "fetch(localAssetUrl(mapDataBase, 'zmp-zones.json')")
+        && str_contains($js, 'function renderZoneAreaHotspots(region)')
+        && str_contains($js, 'grid[row * gridSize + column]')
+        && str_contains($js, 'group.fillParts.push(')
+        && str_contains($js, 'group.edgeParts.push(')
+        && str_contains($js, 'world-map-zone-fill')
+        && !str_contains($js, "polygon.setAttribute('points'")
+        && str_contains($view, 'data-map-data-base')
+        && str_contains($css, '.world-map-zone-shape:hover .world-map-zone-fill')
+        && str_contains($css, 'fill:rgba(255,205,69,.38)')
+        && $zmpGridsValid,
     'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
         && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
         && str_contains($js, 'const mapX = (worldY-left)/(right-left)*100')
