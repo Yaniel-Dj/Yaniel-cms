@@ -1014,7 +1014,9 @@
     }
 
     let visibleInstanceMarkers = 0;
-    const currentMapKey = currentView.level === 'continent' ? currentView.continent : activeMap;
+    const currentMapKey = (currentView.level === 'continent' || currentView.level === 'zone')
+      ? currentView.continent
+      : activeMap;
     const layerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
     const instanceGroups = new Map();
     noPosition.forEach(player => {
@@ -1094,7 +1096,9 @@
       });
     }
 
-    const mapMarkerKey = currentView.level === 'continent' ? currentView.continent : activeMap;
+    const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
+      ? currentView.continent
+      : activeMap;
     const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
     visibleWorldMarkers.forEach(marker => {
