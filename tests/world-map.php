@@ -8,6 +8,7 @@ $css = (string) file_get_contents($root . '/assets/css/world-map.css');
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
 $index = (string) file_get_contents($root . '/index.php');
 $mapDataService = (string) file_get_contents($root . '/app/Services/WorldMapDataService.php');
+$envExample = (string) file_get_contents($root . '/.env.example');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 
 $extractPhpIds = static function (string $variable) use ($controller): array {
@@ -314,10 +315,18 @@ $checks = [
         && str_contains($js, "fetch(refreshUrl")
         && !str_contains($js, "fetch(window.location.href")
         && str_contains($controller, 'online-directory.php'),
-    'taxi_nodes_and_routes_are_read_from_local_world_dbc' => str_contains($mapDataService, "Database::connection('world')")
+    'taxi_nodes_and_routes_are_read_from_local_world_dbc_or_server_dbc_files' => str_contains($mapDataService, "Database::connection('world')")
         && str_contains($mapDataService, "'taxinodes_dbc'")
         && str_contains($mapDataService, "'taxipath_dbc'")
-        && str_contains($mapDataService, "'taxipathnode_dbc'"),
+        && str_contains($mapDataService, "'taxipathnode_dbc'")
+        && str_contains($mapDataService, 'readTaxiNodesFromLocalDbc')
+        && str_contains($mapDataService, 'readTaxiRoutesFromLocalDbc'),
+    'wotlk_dbc_reader_checks_header_field_count_and_loads_taxi_file_formats' => str_contains($mapDataService, "substr($contents, 0, 4) !== 'WDBC'")
+        && str_contains($mapDataService, "TaxiNodes.dbc', 24")
+        && str_contains($mapDataService, "TaxiPath.dbc', 4")
+        && str_contains($mapDataService, "TaxiPathNode.dbc', 11")
+        && str_contains($mapDataService, "Env::get('WORLD_DBC_PATH'"),
+    'world_dbc_path_is_documented_as_a_local_offline_setting' => str_contains($envExample, 'WORLD_DBC_PATH=')
     'flight_nodes_and_routes_are_rendered_as_interactive_map_layers' => str_contains($view, 'data-flight-nodes')
         && str_contains($view, 'data-flight-routes')
         && str_contains($view, 'data-map-routes')
