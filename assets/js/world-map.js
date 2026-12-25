@@ -1261,26 +1261,29 @@
 
   function renderZoneAreaHotspots(region) {
     const continent = continentData[region];
-    if (!continent || !hotspotsLayer || !activeLayers.has('zones')) return 0;
+    if (!continent || !hotspotsLayer
+        || (!activeLayers.has('zones') && !activeLayers.has('cities'))) return 0;
 
     const svgNs = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNs,'svg');
     svg.setAttribute('class','world-map-zone-overlay');
     svg.setAttribute('viewBox','0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
     svg.setAttribute('preserveAspectRatio','none');
-    svg.setAttribute('aria-label','Zonas seleccionables de ' + continent.label);
+    svg.setAttribute('aria-label','Zonas y capitales seleccionables de ' + continent.label);
 
-    // Draw larger zones first so a smaller nested area remains clickable above them.
-    const zones = continent.zones.map(zone => {
-      const area = getAreaForZoneSlug(zone.slug,region);
+    // Draw larger areas first so nested capital districts stay clickable above their zones.
+    const mapItems = continent.zones.concat(continent.cities);
+    const areas = mapItems.map(item => {
+      if (item.city ? !activeLayers.has('cities') : !activeLayers.has('zones')) return null;
+      const area = getAreaForZoneSlug(item.slug,region);
       if (!area) return null;
       const width = Math.abs(Number(area.loc_right)-Number(area.loc_left));
       const height = Math.abs(Number(area.loc_bottom)-Number(area.loc_top));
-      return {zone,area,areaSize:width*height};
+      return {item,area,areaSize:width*height};
     }).filter(Boolean).sort((a,b) => b.areaSize-a.areaSize);
 
     let rendered = 0;
-    zones.forEach(({zone,area}) => {
+    areas.forEach(({item,area}) => {
       const left = Number(area.loc_left), right = Number(area.loc_right);
       const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
       const corners = [[top,left],[bottom,left],[bottom,right],[top,right]];
@@ -1296,24 +1299,24 @@
 
       const polygon = document.createElementNS(svgNs,'polygon');
       polygon.setAttribute('points',points.map(point => point.x.toFixed(1)+','+point.y.toFixed(1)).join(' '));
-      polygon.setAttribute('class','world-map-zone-shape');
+      polygon.setAttribute('class','world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
       polygon.setAttribute('tabindex','0');
       polygon.setAttribute('role','button');
-      polygon.setAttribute('aria-label','Abrir minimapa de ' + zone.label);
-      polygon.setAttribute('data-zone-slug',zone.slug);
-      polygon.setAttribute('data-label',zone.label);
+      polygon.setAttribute('aria-label','Abrir minimapa de ' + item.label);
+      polygon.setAttribute('data-zone-slug',item.slug);
+      polygon.setAttribute('data-label',item.label);
       const title = document.createElementNS(svgNs,'title');
-      title.textContent = 'Abrir minimapa de ' + zone.label;
+      title.textContent = 'Abrir minimapa de ' + item.label;
       polygon.appendChild(title);
       polygon.addEventListener('click',event=>{
         event.preventDefault();
         event.stopPropagation();
-        openZone(region,zone);
+        openZone(region,item);
       });
       polygon.addEventListener('keydown',event=>{
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        openZone(region,zone);
+        openZone(region,item);
       });
       svg.appendChild(polygon);
       rendered++;
