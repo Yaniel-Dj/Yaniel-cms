@@ -11,10 +11,12 @@
   let flightNodes = [];
   let flightRoutes = [];
   let mapServices = [];
+  let mapPlaces = [];
   try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
   try { flightNodes = JSON.parse(root.dataset.flightNodes || '[]'); } catch (_) { flightNodes = []; }
   try { flightRoutes = JSON.parse(root.dataset.flightRoutes || '[]'); } catch (_) { flightRoutes = []; }
   try { mapServices = JSON.parse(root.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
+  try { mapPlaces = JSON.parse(root.dataset.mapPlaces || '[]'); } catch (_) { mapPlaces = []; }
 
   const viewport = root.querySelector('[data-map-viewport]');
   const stage = root.querySelector('[data-map-stage]');
@@ -44,7 +46,7 @@
     travel: ['flight-alliance','flight-horde','flight-neutral','flight-routes','zepp','portal','tram'],
     services: ['class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper'],
     instances: ['dungeon','raid'],
-    everything: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities']
+    everything: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities','places']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
@@ -339,6 +341,7 @@
 
     flightNodes.forEach(node => addSample(node.map_id,node.x,node.y));
     mapServices.forEach(service => addSample(service.map_id,service.x,service.y));
+    mapPlaces.forEach(place => addSample(place.map_id,place.x,place.y));
     flightRoutes.forEach(route => route.points.forEach(point => addSample(point.map_id,point.x,point.y)));
     players.forEach(player => addSample(player.map_id,player.position_x,player.position_y));
     Object.entries(instanceX[0] || {}).forEach(([id,x]) => {
@@ -535,6 +538,7 @@
     const visibleNodes = flightNodes.filter(recordMatchesCurrentMap);
     const visibleRoutes = flightRoutes.filter(route => route.points.some(recordMatchesCurrentMap));
     const visibleServices = mapServices.filter(recordMatchesCurrentMap);
+    const visiblePlaces = mapPlaces.filter(recordMatchesCurrentMap);
     const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
     const layerIndex = continentKey === 'outland' ? 1 : continentKey === 'northrend' ? 2 : 0;
     const counts = {
@@ -549,6 +553,7 @@
       'weapon-master': visibleServices.filter(service => service.type === 'weapon-master').length,
       battlemaster: visibleServices.filter(service => service.type === 'battlemaster').length,
       innkeeper: visibleServices.filter(service => service.type === 'innkeeper').length,
+      places: visiblePlaces.length,
       zepp: worldMapMarkers.filter(marker => marker.type === 'zepp' && marker.map === (continentKey || activeMap)).length,
       portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === (continentKey || activeMap)).length,
       tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === (continentKey || activeMap)).length,
@@ -694,6 +699,23 @@
       visibleServiceMarkers++;
     });
 
+    let visiblePlaceMarkers = 0;
+    if (activeLayers.has('places')) {
+      const placeSearchTerm = (placeSearch?.value || '').trim().toLocaleLowerCase();
+      mapPlaces.forEach(place => {
+        if (!recordMatchesCurrentMap(place)) return;
+        if (placeSearchTerm && !String(place.name || '').toLocaleLowerCase().includes(placeSearchTerm)) return;
+        const point = projectForCurrentView(place.x, place.y, Number(place.map_id));
+        if (!Number.isFinite(point.x) || !Number.isFinite(point.y)
+            || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+        const label = place.name + (place.area_id ? ' · Área #' + place.area_id : '');
+        makeMarker([], point.x, point.y, 'city.svg', label,
+          () => showSelection(place.name, 'Ciudad o pueblo · Punto de interés #' + place.id, []),
+          'is-place');
+        visiblePlaceMarkers++;
+      });
+    }
+
     const mapMarkerKey = currentView.level === 'continent' ? currentView.continent : activeMap;
     const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
@@ -705,7 +727,7 @@
 
     const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
     const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + visibleWorldMarkers.length
-      + visibleFlightMarkers + visibleServiceMarkers;
+      + visibleFlightMarkers + visibleServiceMarkers + visiblePlaceMarkers;
     if (visibleCount) visibleCount.textContent = visibleTotal + ' elementos visibles';
     if (!visibleTotal) {
       showSelection('No hay elementos visibles', 'Activa alguna capa o cambia los filtros para mostrar puntos en el mapa.', []);
@@ -1138,9 +1160,11 @@
       try { flightNodes = JSON.parse(freshRoot.dataset.flightNodes || '[]'); } catch (_) { flightNodes = []; }
       try { flightRoutes = JSON.parse(freshRoot.dataset.flightRoutes || '[]'); } catch (_) { flightRoutes = []; }
       try { mapServices = JSON.parse(freshRoot.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
+      try { mapPlaces = JSON.parse(freshRoot.dataset.mapPlaces || '[]'); } catch (_) { mapPlaces = []; }
       root.dataset.flightNodes = freshRoot.dataset.flightNodes || '[]';
       root.dataset.flightRoutes = freshRoot.dataset.flightRoutes || '[]';
       root.dataset.mapServices = freshRoot.dataset.mapServices || '[]';
+      root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]';
       continentProjectionTransform = computeContinentProjectionTransform();
       // Refresh every server-rendered statistic and the directory, not only markers.
       // Replacing these data regions keeps the active map, zoom and filter controls intact.
