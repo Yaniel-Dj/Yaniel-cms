@@ -183,19 +183,20 @@
   };
 
   // Original DustinHendrickson/DustinsAzerothMap coordinate transform.
-  function project(x, y, mapId) {
+  function project(x, y, mapId, areaId=0) {
     let px = Number(x) || 0;
     let py = Number(y) || 0;
     let outlandRegion = 0;
     px = Math.round(px);
     py = Math.round(py);
     if (mapId === 530) {
-      if (py < -1000 && py > -10000 && px > 5000) {
-        px -= 10349; py += 6357; outlandRegion = 1; // Blood Elf starting area
-      } else if (py < -7000 && px < 0) {
-        px += 3961; py += 13931; outlandRegion = 2; // Draenei starting area
+      const id = Number(areaId);
+      if ([3430,3433,3487,4080].includes(id)) {
+        px -= 10349; py += 6357; outlandRegion = 1; // Blood Elf areas on Eastern Kingdoms
+      } else if ([3524,3525,3557].includes(id)) {
+        px += 3961; py += 13931; outlandRegion = 2; // Draenei areas on Kalimdor
       } else {
-        px -= 3070; py -= 1265; outlandRegion = 3;
+        px -= 3070; py -= 1265; outlandRegion = 3; // Outland
       }
     } else if (mapId === 609) {
       px -= 2355; py += 5662;
@@ -345,9 +346,12 @@
     const worldX = Number(record.position_x ?? record.x);
     const worldY = Number(record.position_y ?? record.y);
     if (Number.isFinite(worldX) && Number.isFinite(worldY)) {
-      const containing = mapAreas.filter(area => Number(area.map_id) === mapId
+      const candidates = mapAreas.filter(area => Number(area.map_id) === mapId
         && Number(area.area_id) > 0
-        && areaContainsWorldPoint(area, worldX, worldY));
+        && [area.loc_left,area.loc_right,area.loc_top,area.loc_bottom].every(value => Number.isFinite(Number(value)))
+        && Number(area.loc_left) !== Number(area.loc_right)
+        && Number(area.loc_top) !== Number(area.loc_bottom));
+      const containing = candidates.filter(area => areaContainsWorldPoint(area,worldX,worldY));
       if (containing.length) {
         containing.sort((a,b) => {
           const sizeA = Math.abs((Number(a.loc_right)-Number(a.loc_left))
@@ -358,6 +362,16 @@
         });
         return containing[0];
       }
+      // Taxi nodes occasionally sit just outside rounded zone bounds; use the nearest
+      // authoritative zone rectangle instead of placing the marker in open water.
+      let nearest = null, nearestDistance = Infinity;
+      candidates.forEach(area => {
+        const centerX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+        const centerY = (Number(area.loc_left)+Number(area.loc_right))/2;
+        const distance = Math.hypot(worldX-centerX,worldY-centerY);
+        if (distance < nearestDistance) {nearest=area;nearestDistance=distance;}
+      });
+      if (nearest && nearestDistance < 6500) return nearest;
     }
     return null;
   }
@@ -477,7 +491,7 @@
       const mapId = Number(area.map_id);
       const worldX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
       const worldY = (Number(area.loc_left)+Number(area.loc_right))/2;
-      const projected = project(worldX,worldY,mapId);
+      const projected = project(worldX,worldY,mapId,Number(area.area_id));
       const distance = Math.hypot(projected.x-oldX,projected.y-oldY);
       if (distance < bestDistance) {best=area;bestDistance=distance;}
     });
