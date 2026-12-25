@@ -202,9 +202,8 @@
   overflow:visible;pointer-events:none
 }
 .world-map-flight-route{
-  fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
-  stroke-dasharray:7 5;opacity:.88;vector-effect:non-scaling-stroke;
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))
+  fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+  opacity:.72;vector-effect:non-scaling-stroke
 }
 .world-map-flight-route.is-alliance{stroke:#65b9ff}
 .world-map-flight-route.is-horde{stroke:#ff7168}
