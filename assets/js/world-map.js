@@ -667,7 +667,10 @@
       const rect = mapContent.getBoundingClientRect();
       if (!rect.width || !rect.height
           || pending.clientX < rect.left || pending.clientX > rect.right
-          || pending.clientY < rect.top || pending.clientY > rect.bottom) return;
+          || pending.clientY < rect.top || pending.clientY > rect.bottom) {
+        cursorValue.textContent = 'X: — · Y: —';
+        return;
+      }
       const point = {
         x:(pending.clientX-rect.left)/rect.width*MAP_WIDTH,
         y:(pending.clientY-rect.top)/rect.height*MAP_HEIGHT
