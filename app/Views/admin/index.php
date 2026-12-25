@@ -230,7 +230,7 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
   <div class="section-heading">
     <div>
       <h2>Cola de avisos</h2>
-      <p class="muted">Los avisos pendientes se pueden cancelar antes de que Worldserver los muestre.</p>
+      <p class="muted">Las secuencias activas continúan repitiéndose hasta que las detengas. Después podrás eliminar los anuncios del historial.</p>
     </div>
     <span class="tag"><?= count($announcementState['rows'] ?? []) ?> registros</span>
   </div>
