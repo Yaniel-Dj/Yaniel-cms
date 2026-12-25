@@ -18,7 +18,19 @@ $encodeMapJson = static function (array $value): string {
 };
 $playerJson = $encodeMapJson($players);
 $flightNodesJson = $encodeMapJson($flightNodes);
-$flightRoutesJson = $encodeMapJson($flightRoutes);
+$flightRouteConnections = array_map(
+    static fn (array $route): array => [
+        'from' => (int) ($route['from'] ?? 0),
+        'to' => (int) ($route['to'] ?? 0),
+        'alliance' => (bool) ($route['alliance'] ?? false),
+        'horde' => (bool) ($route['horde'] ?? false),
+    ],
+    array_values(array_filter(
+        $flightRoutes,
+        static fn ($route): bool => is_array($route) && isset($route['from'], $route['to'])
+    ))
+);
+$flightRoutesJson = $encodeMapJson($flightRouteConnections);
 $servicesJson = $encodeMapJson($services);
 $mapPlacesJson = $encodeMapJson($mapPlaces);
 $mapAreasJson = $encodeMapJson($mapAreas);
@@ -160,13 +172,13 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
           <label><input type="checkbox" data-map-layer="flight-alliance" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/taxinode_alliance.png')) ?>" alt=""> Maestros de vuelo Alianza <small data-map-layer-count="flight-alliance"></small></label>
           <label><input type="checkbox" data-map-layer="flight-horde" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/taxinode_horde.png')) ?>" alt=""> Maestros de vuelo Horda <small data-map-layer-count="flight-horde"></small></label>
           <label><input type="checkbox" data-map-layer="flight-neutral" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/taxinode_neutral.png')) ?>" alt=""> Maestros de vuelo neutrales <small data-map-layer-count="flight-neutral"></small></label>
-          <label><input type="checkbox" data-map-layer="flight-routes" checked><span class="world-map-layer-glyph is-route">〰</span> Rutas de vuelo <small data-map-layer-count="flight-routes"></small></label>
           <label><input type="checkbox" data-map-layer="class-trainer"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/class-trainer.svg')) ?>" alt=""> Instructores de clase <small data-map-layer-count="class-trainer"></small></label>
           <label><input type="checkbox" data-map-layer="profession-trainer"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/profession-trainer.svg')) ?>" alt=""> Instructores de profesión <small data-map-layer-count="profession-trainer"></small></label>
           <label><input type="checkbox" data-map-layer="trainer"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/trainer.svg')) ?>" alt=""> Instructores <small data-map-layer-count="trainer"></small></label>
           <label><input type="checkbox" data-map-layer="weapon-master"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/weapon-master.svg')) ?>" alt=""> Maestros de armas <small data-map-layer-count="weapon-master"></small></label>
           <label><input type="checkbox" data-map-layer="battlemaster"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/battlemaster.svg')) ?>" alt=""> Maestros de batalla <small data-map-layer-count="battlemaster"></small></label>
           <label><input type="checkbox" data-map-layer="innkeeper"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/innkeeper.svg')) ?>" alt=""> Taberneros <small data-map-layer-count="innkeeper"></small></label>
+          <label><input type="checkbox" data-map-layer="boat" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/boat.png')) ?>" alt=""> Barcos <small data-map-layer-count="boat"></small></label>
           <label><input type="checkbox" data-map-layer="zepp" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/zepp.png')) ?>" alt=""> Zepelines <small data-map-layer-count="zepp"></small></label>
           <label><input type="checkbox" data-map-layer="portal" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/portal.png')) ?>" alt=""> Portales <small data-map-layer-count="portal"></small></label>
           <label><input type="checkbox" data-map-layer="tram" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/tram.png')) ?>" alt=""> Tranvía <small data-map-layer-count="tram"></small></label>
@@ -175,7 +187,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
           <label><input type="checkbox" data-map-layer="raid" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/raid.png')) ?>" alt=""> Bandas <small data-map-layer-count="raid"></small></label>
         </div>
         <p class="world-map-layer-note" data-map-data-status>
-          <?= count($mapPlaces) ?> ciudades y pueblos, <?= count($flightNodes) ?> maestros de vuelo y <?= count($flightRoutes) ?> rutas leídas de las tablas DBC locales.
+          <?= count($mapPlaces) ?> ciudades y pueblos, <?= count($flightNodes) ?> maestros de vuelo y <?= count($flightRouteConnections) ?> conexiones de vuelo disponibles al pasar el cursor.
           <?php if (empty($mapPlaces)): ?> No se encontraron lugares en areapoi_dbc: importa AreaPOI.dbc en la base world.<?php endif; ?>
           <?php if (empty($flightNodes)): ?> No se encontraron vuelos en taxinodes_dbc: importa TaxiNodes.dbc, TaxiPath.dbc y TaxiPathNode.dbc en la base world.<?php endif; ?>
           Los instructores y servicios se cargan desde los NPC del reino cuando tienen los flags correspondientes.
@@ -208,7 +220,6 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
       <div class="world-map-viewport" data-map-viewport tabindex="0" aria-label="Mapa interactivo. Puedes arrastrarlo y usar la rueda para acercar.">
         <div class="world-map-stage" data-map-stage>
           <img class="world-map-background" data-map-image src="<?= Http::escape($mapAssetUrl('assets/images/world-map/continents/azeroth.webp')) ?>" alt="Mapa de Azeroth" draggable="false">
-          <svg class="world-map-routes" data-map-routes viewBox="0 0 1002 668" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div class="world-map-hotspots" data-map-hotspots></div>
           <div class="world-map-markers" data-map-markers></div>
         </div>
@@ -221,7 +232,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/taxinode_alliance.png')) ?>" alt=""> Vuelo Alianza</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/taxinode_horde.png')) ?>" alt=""> Vuelo Horda</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/taxinode_neutral.png')) ?>" alt=""> Vuelo neutral</span>
-        <span><span class="world-map-route-swatch"></span> Ruta de vuelo</span>
+        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/boat.png')) ?>" alt=""> Barco</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/class-trainer.svg')) ?>" alt=""> Instructor</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/dungeon.png')) ?>" alt=""> Mazmorra</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/raid.png')) ?>" alt=""> Banda</span>
@@ -231,7 +242,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/worldboss.png')) ?>" alt=""> Jefe del mundo</span>
       </div>
       </section>
-      <p class="world-map-map-note" data-map-note>Elige Mundo, Kalimdor, Reinos del Este, Terrallende o Rasganorte. En cada mapa, los iconos de zonas y ciudades abren su imagen local; también puedes usar el selector. Los maestros de vuelo, sus rutas, transportes, jefes e instructores se muestran en capas independientes y se pueden seleccionar. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todo el atlas y sus iconos se sirven desde el CMS, sin cargar imágenes externas. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth.</p>
+      <p class="world-map-map-note" data-map-note>Elige Mundo, Kalimdor, Reinos del Este, Terrallende o Rasganorte. En cada mapa, los iconos de zonas y ciudades abren su imagen local; también puedes usar el selector. Los maestros de vuelo muestran sus conexiones de origen a destino al pasar el cursor, sin dibujar líneas. Los personajes conectados muestran nombre, nivel, raza y clase; los puertos de barcos aparecen como iconos con su ruta al pasar el cursor. Los zepelines, portales, jefes e instructores se muestran en capas independientes y se pueden seleccionar. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todo el atlas y sus iconos se sirven desde el CMS, sin cargar imágenes externas. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
         <span class="world-map-selection-icon">⌖</span>
