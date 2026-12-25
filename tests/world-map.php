@@ -272,7 +272,7 @@ $checks = [
     'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
     'original_spatial_grouping_is_preserved' => str_contains($js, 'Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3')
         && str_contains($js, "'group-icon.gif'"),
-    'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="3"')
+    'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="10"')
         && str_contains($js, 'setInterval(() => refreshMapData(false)')
         && str_contains($js, 'new DOMParser()')
         && !str_contains($js, 'window.setTimeout(() => window.location.reload()'),
@@ -288,7 +288,7 @@ $checks = [
     'manual_refresh_uses_live_json_refresh_without_reloading' => str_contains($js, "refreshButton?.addEventListener('click'")
         && str_contains($js, 'refreshMapData(true)')
         && !str_contains($js, "addEventListener('click', () => window.location.reload())"),
-    'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 3 segundos'),
+    'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 10 segundos'),
     'live_refresh_fails_closed_on_database_error' => str_contains($js, 'data.ok !== true')
         && str_contains($js, 'players = [];')
         && str_contains($js, 'Se han ocultado las posiciones anteriores.'),
