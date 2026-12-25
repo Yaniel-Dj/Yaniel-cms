@@ -983,15 +983,13 @@
   function renderMarkers(liveOnly = false) {
     if (!markersLayer) return;
     if (liveOnly) {
-      // Player positions change on every poll; instance locations, transports,
-      // services, and POIs do not. Keep those DOM nodes untouched.
       markersLayer.querySelectorAll(
-        '.world-map-marker.is-group, .world-map-marker.is-instance, ' +
-        '.world-map-marker.is-alliance, .world-map-marker.is-horde'
+        '.world-map-marker.is-group, .world-map-marker.is-alliance, .world-map-marker.is-horde'
       ).forEach(marker => marker.remove());
     } else {
       markersLayer.replaceChildren();
     }
+
     const mapLevel = currentView.level === 'world'
       || currentView.level === 'continent'
       || currentView.level === 'zone';
@@ -1010,188 +1008,142 @@
     current.forEach(player => {
       const mapId = Number(player.map_id);
       if (!mapIds.has(mapId)) { noPosition.push(player); return; }
-      const point = projectForCurrentView(player.position_x, player.position_y, mapId, player);
-      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
+      const point = projectForCurrentView(player.position_x,player.position_y,mapId,player);
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
+          || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
         noPosition.push(player);
         return;
       }
       let group = null;
       for (const candidate of groups.values()) {
-        if (candidate.mapId === mapId && Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3) {
+        if (candidate.mapId === mapId && Math.hypot(candidate.x-point.x,candidate.y-point.y) < 3) {
           group = candidate;
           break;
         }
       }
       if (!group) {
-        const key = mapId + ':' + groups.size;
-        group = {mapId, x:point.x, y:point.y, players:[]};
-        groups.set(key, group);
+        group = {mapId,x:point.x,y:point.y,players:[]};
+        groups.set(mapId + ':' + groups.size,group);
       }
       group.players.push(player);
     });
 
+    let visiblePlayerMarkers = 0;
     if (activeLayers.has('players')) {
       groups.forEach(group => {
         if (group.players.length > 1) {
-          makeMarker(group, group.x, group.y, 'group-icon.gif', group.players.length + ' personajes\\n' + group.players.map(playerTooltip).join('\\n'),
-            () => showSelection(group.players.length + ' jugadores en este punto', 'Personajes agrupados en la misma posición.', group.players), 'is-group');
+          makeMarker(group,group.x,group.y,'group-icon.gif',
+            group.players.length + ' personajes\\n' + group.players.map(playerTooltip).join('\\n'),
+            () => showSelection(group.players.length + ' jugadores en este punto',
+              'Personajes agrupados en la misma posición.',group.players),'is-group');
         } else {
           const player = group.players[0];
-          makeMarker(group, group.x, group.y, factionIcon(player.faction), playerTooltip(player),
-            () => showSelection(player.name, playerTooltip(player).replace(player.name + ' · ', ''), [player]),
+          makeMarker(group,group.x,group.y,factionIcon(player.faction),playerTooltip(player),
+            () => showSelection(player.name,playerTooltip(player).replace(player.name + ' · ',''),[player]),
             player.faction === 'horde' ? 'is-horde' : 'is-alliance');
         }
+        visiblePlayerMarkers++;
       });
     }
 
-    let visibleInstanceMarkers = 0;
+    // Characters inside instances remain visible as character markers only.
+    // No static dungeon, raid, portal or world-boss markers are rendered.
+    let visibleInstancePlayerMarkers = 0;
     const currentMapKey = (currentView.level === 'continent' || currentView.level === 'zone')
       ? currentView.continent
       : activeMap;
     const defaultLayerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
-    // The combined Azeroth overview contains both the old-world instances and Northrend.
     const instanceLayerIndices = currentView.level === 'world' && activeMap === 'azeroth'
       ? [0,2]
       : [defaultLayerIndex];
     const instanceGroupsByLayer = new Map(instanceLayerIndices.map(index => [index,new Map()]));
     noPosition.forEach(player => {
       const id = Number(player.map_id);
-      const index = instanceLayer(id);
-      const groupsForLayer = instanceGroupsByLayer.get(index);
+      const groupsForLayer = instanceGroupsByLayer.get(instanceLayer(id));
       if (!groupsForLayer) return;
-      if (!groupsForLayer.has(id)) groupsForLayer.set(id, []);
+      if (!groupsForLayer.has(id)) groupsForLayer.set(id,[]);
       groupsForLayer.get(id).push(player);
     });
-    // Draw every supported dungeon/raid location even when nobody is inside.
-    // Do not place continent coordinates on a selected zone minimap.
-    // If online characters are present in an instance, attach them to the same icon.
-    instanceLayerIndices.forEach(layerIndex => {
-      const instanceGroups = instanceGroupsByLayer.get(layerIndex);
-      const instanceIds = new Set(currentView.level === 'zone' ? [] : [
-        ...Object.keys(instanceX[layerIndex] || {}),
-        ...instanceGroups.keys()
-      ]);
-      instanceIds.forEach(id => {
-        const oldX = instanceX[layerIndex]?.[id];
-        const oldY = instanceY[layerIndex]?.[id];
-        if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
-
-        const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
-        const region = areaRegion(area);
-        if (!area || !region || !getActiveRegionKeys().includes(region)) return;
-
-        // On the combined Azeroth artwork, Northrend must use its own region
-        // bounds rather than standalone-continent pixel coordinates.
-        const point = currentView.level === 'world' && activeMap === 'azeroth'
-          ? mapPointForRegion(region,areaAnchor(area,region))
-          : currentView.level === 'world'
-            ? {x:oldX*(MAP_WIDTH/966),y:oldY*(MAP_HEIGHT/732)}
-            : mapPointForRegion(region,areaAnchor(area,region));
-        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
-
-        const isRaid = raidMapIds.has(Number(id));
-        if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
-        const entries = instanceGroups.get(Number(id)) || instanceGroups.get(String(id)) || [];
-        const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
-        const markerKind = isRaid ? 'Banda' : 'Mazmorra';
-        const locationName = entries[0]?.zone || area.name || ('Instancia #' + id);
-        const label = locationName + ' · ' + markerKind
-          + (entries.length ? ' · ' + entries.length + ' jugador(es)' : '');
-        makeMarker(entries, point.x, point.y, markerIcon, label,
-          () => showSelection(locationName,
-            entries.length
-              ? markerKind + ' · ' + entries.length + ' jugador(es) dentro de esta instancia.'
-              : markerKind + ' · Ubicación de la instancia. No hay jugadores conectados dentro.',
-            entries),
-          isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
-        visibleInstanceMarkers++;
+    if (activeLayers.has('players') && !zoneLevel) {
+      instanceLayerIndices.forEach(layerIndex => {
+        const instanceGroups = instanceGroupsByLayer.get(layerIndex);
+        instanceGroups.forEach((entries,id) => {
+          const oldX = instanceX[layerIndex]?.[id];
+          const oldY = instanceY[layerIndex]?.[id];
+          if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
+          const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
+          const region = areaRegion(area);
+          if (!area || !region || !getActiveRegionKeys().includes(region)) return;
+          const point = currentView.level === 'world' && activeMap === 'azeroth'
+            ? mapPointForRegion(region,areaAnchor(area,region))
+            : currentView.level === 'world'
+              ? {x:oldX*(MAP_WIDTH/966),y:oldY*(MAP_HEIGHT/732)}
+              : mapPointForRegion(region,areaAnchor(area,region));
+          if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+          if (entries.length > 1) {
+            makeMarker(entries,point.x,point.y,'group-icon.gif',
+              entries.length + ' personajes\\n' + entries.map(playerTooltip).join('\\n'),
+              () => showSelection(entries.length + ' jugadores en instancia',
+                'Personajes conectados en esta instancia.',entries),'is-group is-instance-player');
+          } else {
+            const player = entries[0];
+            makeMarker(entries,point.x,point.y,factionIcon(player.faction),playerTooltip(player),
+              () => showSelection(player.name,playerTooltip(player).replace(player.name + ' · ',''),[player]),
+              (player.faction === 'horde' ? 'is-horde' : 'is-alliance') + ' is-instance-player');
+          }
+          visibleInstancePlayerMarkers++;
+        });
       });
-    });
-
-    let visibleServiceMarkers = 0;
-    let visiblePlaceMarkers = 0;
-    let visibleWorldMarkerCount = 0;
+    }
 
     if (!liveOnly) {
-      mapServices.forEach(service => {
-      if (!serviceMatchesLayer(service)) return;
-      const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
-      if (searchValue && ![service.name, service.detail, service.type].join(' ').toLocaleLowerCase().includes(searchValue)) return;
-      const point = projectMapFeature(service.x, service.y, Number(service.map_id), service);
-      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
-      const detail = service.detail ? ' · ' + service.detail : '';
-      const label = service.name + detail;
-      makeMarker([], point.x, point.y, (service.type || 'trainer') + '.svg', label,
-        () => showSelection(service.name, (service.detail || 'Servicio del reino') + ' · NPC #' + service.entry, []),
-        'is-service is-' + service.type);
-      visibleServiceMarkers++;
-    });
-
-      if (activeLayers.has('places')) {
-      const placeSearchTerm = (placeSearch?.value || '').trim().toLocaleLowerCase();
-      mapPlaces.forEach(place => {
-        if (!recordMatchesCurrentMap(place)) return;
-        if (placeSearchTerm && !String(place.name || '').toLocaleLowerCase().includes(placeSearchTerm)) return;
-        const point = projectMapFeature(place.x, place.y, Number(place.map_id), place);
-        if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
-            || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
-        const label = place.name + (place.area_id ? ' · Área #' + place.area_id : '');
-        makeMarker([], point.x, point.y, 'city.svg', label,
-          () => showSelection(place.name, 'Ciudad o pueblo · Punto de interés #' + place.id, []),
-          'is-place');
-        visiblePlaceMarkers++;
-      });
-    }
-
       const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
-      ? currentView.continent
-      : activeMap;
-    const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
-      || (currentView.level === 'world' && activeMap === 'azeroth'
-        && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
-      && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
-    visibleWorldMarkers.forEach(marker => {
-      const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId)
-        && (!marker.region || areaRegion(item) === marker.region));
-      const region = areaRegion(area);
-      if (!area) return;
-      const zonePoint = Array.isArray(marker.zoneCoords)
-        ? worldPointFromZonePercent(area,Number(marker.zoneCoords[0]),Number(marker.zoneCoords[1]))
-        : null;
-      const centerX = zonePoint?.x ?? (Number(area.loc_top)+Number(area.loc_bottom))/2;
-      const centerY = zonePoint?.y ?? (Number(area.loc_left)+Number(area.loc_right))/2;
-      if (zoneLevel) {
-        const selectedArea = getSelectedZoneArea();
-        if (!selectedArea || Number(area.map_id) !== Number(selectedArea.map_id)
-            || !areaContainsWorldPoint(selectedArea,centerX,centerY)) return;
-      }
-      const featureRecord={
-        map_id:Number(area.map_id),zone_id:Number(area.area_id),
-        position_x:centerX,position_y:centerY,x:centerX,y:centerY
-      };
-      const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord);
-      if (!point) return;
-      makeMarker([], point.x, point.y, marker.icon, marker.title + '\n' + marker.detail,
-        () => showSelection(marker.title, marker.detail, []),
-        'is-world-marker is-' + marker.type);
-    });
-
-      renderZoneAndCityButtons();
-      visibleWorldMarkerCount = visibleWorldMarkers.length;
-      lastStaticVisibleMarkerCount = visibleWorldMarkerCount
-        + visibleServiceMarkers + visiblePlaceMarkers;
+        ? currentView.continent
+        : activeMap;
+      const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
+        || (currentView.level === 'world' && activeMap === 'azeroth'
+          && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
+        && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+      let visibleTransportMarkers = 0;
+      visibleWorldMarkers.forEach(marker => {
+        const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId)
+          && (!marker.region || areaRegion(item) === marker.region));
+        if (!area) return;
+        const zonePoint = Array.isArray(marker.zoneCoords)
+          ? worldPointFromZonePercent(area,Number(marker.zoneCoords[0]),Number(marker.zoneCoords[1]))
+          : null;
+        const centerX = zonePoint?.x ?? (Number(area.loc_top)+Number(area.loc_bottom))/2;
+        const centerY = zonePoint?.y ?? (Number(area.loc_left)+Number(area.loc_right))/2;
+        if (zoneLevel) {
+          const selectedArea = getSelectedZoneArea();
+          if (!selectedArea || Number(area.map_id) !== Number(selectedArea.map_id)
+              || !areaContainsWorldPoint(selectedArea,centerX,centerY)) return;
+        }
+        const featureRecord = {
+          map_id:Number(area.map_id),zone_id:Number(area.area_id),
+          position_x:centerX,position_y:centerY,x:centerX,y:centerY
+        };
+        const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord);
+        if (!point) return;
+        makeMarker([],point.x,point.y,marker.icon,marker.title + '\\n' + marker.detail,
+          () => showSelection(marker.title,marker.detail,[]),
+          'is-world-marker is-' + marker.type);
+        visibleTransportMarkers++;
+      });
+      const visibleCapitals = renderZoneAndCityButtons();
+      lastStaticVisibleMarkerCount = visibleTransportMarkers + visibleCapitals;
     }
 
-    const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
-    const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + lastStaticVisibleMarkerCount;
+    const visibleTotal = visiblePlayerMarkers + visibleInstancePlayerMarkers + lastStaticVisibleMarkerCount;
     if (visibleCount) visibleCount.textContent = visibleTotal + ' elementos visibles';
     if (!visibleTotal) {
-      showSelection('No hay elementos visibles', 'Activa alguna capa o cambia los filtros para mostrar puntos en el mapa.', []);
+      showSelection('No hay elementos visibles',
+        'Activa alguna de las capas disponibles o cambia los filtros del mapa.',[]);
     }
     refreshLayerCounts();
   }
 
-    function applyFilters(liveOnly = false) {
+  function applyFilters(liveOnly = false) {
     filteredPlayers = players.filter(playerMatches);
     root.querySelectorAll('[data-player]').forEach(link => {
       const name = link.dataset.name || '';
