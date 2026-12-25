@@ -452,7 +452,8 @@
   function regionTargetBounds(region) {
     const bounds = {
       kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},
-      'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80}
+      'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},
+      northrend:{left:0.355,top:0.025,width:0.32,height:0.36}
     };
     return bounds[region] || null;
   }
@@ -728,18 +729,14 @@
       });
     }
 
-    if (activeLayers.has('cities')) {
+    if (currentView.level === 'continent' && activeLayers.has('cities')) {
       continent.cities.forEach(city => {
         const area = getAreaForZoneSlug(city.slug,region);
-        if (!area) return;
-        if (currentView.level === 'zone') {
-          const selected = getSelectedZoneArea();
-          const x = (Number(area.loc_top)+Number(area.loc_bottom))/2;
-          const y = (Number(area.loc_left)+Number(area.loc_right))/2;
-          if (!selected || Number(area.map_id) !== Number(selected.map_id)
-              || !areaContainsWorldPoint(selected,x,y)) return;
-        }
-        const point = projectAreaCenter(area);
+        // Prefer the DBC-derived position; use the curated local map position
+        // if a city has no WorldMapArea row in the installed client data.
+        const point = area
+          ? projectAreaCenter(area)
+          : {x:Number(city.x)/100*MAP_WIDTH,y:Number(city.y)/100*MAP_HEIGHT};
         if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
         makeMarker([],point.x,point.y,'capital.svg',city.label,
           () => openZone(region,city),'is-city-pin');
@@ -1235,11 +1232,36 @@
   }
 
   function renderHotspots() {
-    // Zone navigation follows Wowcalc: continent tabs plus a real zone selector.
-    // The previous polygon/percentage hotspots did not match the local map artwork.
     if (!hotspotsLayer) return;
     hotspotsLayer.replaceChildren();
     hotspotsLayer.hidden = true;
+
+    // On the Azeroth world map, the continent silhouettes themselves are
+    // clickable. Labels appear on hover/focus (and remain visible on touch).
+    if (currentView.level !== 'world' || activeMap !== 'azeroth') return;
+
+    hotspotsLayer.hidden = false;
+    const continents = [
+      {
+        key:'kalimdor', label:'Kalimdor', shortLabel:'KALIMDOR',
+        x:23.5, y:58.5, width:30, height:67,
+        clipPath:'polygon(35% 0%, 68% 2%, 84% 10%, 91% 22%, 84% 35%, 91% 48%, 83% 63%, 88% 77%, 72% 90%, 56% 100%, 35% 95%, 17% 98%, 5% 86%, 0% 65%, 8% 43%, 6% 23%, 20% 7%)'
+      },
+      {
+        key:'eastern-kingdoms', label:'Reinos del Este', shortLabel:'REINOS DEL ESTE',
+        x:82.5, y:57, width:27, height:72,
+        clipPath:'polygon(36% 0%, 65% 4%, 83% 17%, 96% 32%, 88% 49%, 96% 64%, 84% 80%, 76% 95%, 48% 100%, 24% 93%, 5% 76%, 0% 55%, 12% 34%, 18% 16%)'
+      },
+      {
+        key:'northrend', label:'Rasganorte', shortLabel:'RASGANORTE',
+        x:51.5, y:20.8, width:33, height:36,
+        clipPath:'polygon(12% 22%, 28% 4%, 49% 0%, 69% 7%, 87% 20%, 100% 41%, 90% 67%, 76% 88%, 55% 100%, 36% 92%, 14% 78%, 0% 56%)'
+      }
+    ];
+
+    continents.forEach(continent => {
+      addHotspot(continent, () => openContinent(continent.key), 'continent');
+    });
   }
 
     function renderBreadcrumbs() {
