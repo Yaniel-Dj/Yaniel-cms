@@ -305,9 +305,11 @@ local function tryInitialize()
     checkingSchema = true
     local ok = pcall(function()
         CharDBQueryAsync(
-            "SHOW TABLES LIKE '" .. QUEUE_TABLE .. "'",
+            "SELECT COUNT(*) FROM information_schema.tables " ..
+            "WHERE table_schema = DATABASE() AND table_name IN (" ..
+            sqlText(QUEUE_TABLE) .. ", " .. sqlText(SCHEDULE_TABLE) .. ", " .. sqlText(STATE_TABLE) .. ")",
             function(query)
-                if not query then
+                if not query or query:GetUInt32(0) < 3 then
                     checkingSchema = false
                     return
                 end
