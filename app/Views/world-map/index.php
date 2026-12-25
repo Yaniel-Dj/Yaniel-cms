@@ -183,6 +183,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         </p>
       </section>
 
+      <section class="world-map-map-fullscreen" data-map-fullscreen-target aria-label="Mapa interactivo del reino">
       <nav class="world-map-tabs" aria-label="Seleccionar continente">
         <button type="button" class="is-active" data-map-tab="azeroth" aria-pressed="true">Mundo</button>
         <button type="button" data-map-open-continent="kalimdor" aria-pressed="false">Kalimdor</button>
@@ -229,6 +230,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/portal.png')) ?>" alt=""> Portal</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/worldboss.png')) ?>" alt=""> Jefe del mundo</span>
       </div>
+      </section>
       <p class="world-map-map-note" data-map-note>Elige Mundo, Kalimdor, Reinos del Este, Terrallende o Rasganorte. En cada mapa, los iconos de zonas y ciudades abren su imagen local; también puedes usar el selector. Los maestros de vuelo, sus rutas, transportes, jefes e instructores se muestran en capas independientes y se pueden seleccionar. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todo el atlas y sus iconos se sirven desde el CMS, sin cargar imágenes externas. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
