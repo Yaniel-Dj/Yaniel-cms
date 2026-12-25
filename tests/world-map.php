@@ -430,6 +430,33 @@ $checks = [
         && str_contains($js, 'getBoundingClientRect()')
         && str_contains($js, 'result.x.toFixed(2)')
         && str_contains($css, '.world-map-coordinates'),
+    'local_wotlk_dbc_metadata_is_valid_and_used_before_json_fallback' => (function () use ($root, $mapDataService): bool {
+        $schemas = [
+            'AreaTable.dbc' => [36, 144],
+            'WorldMapArea.dbc' => [11, 44],
+            'WorldMapOverlay.dbc' => [17, 68],
+        ];
+        foreach ($schemas as $file => [$fields, $recordSize]) {
+            $path = $root . '/assets/data/world-map/dbc/' . $file;
+            $bytes = is_file($path) ? file_get_contents($path) : false;
+            if (!is_string($bytes) || strlen($bytes) < 20 || substr($bytes, 0, 4) !== 'WDBC') {
+                return false;
+            }
+            $header = unpack('Vrecords/Vfields/VrecordSize/VstringSize', substr($bytes, 4, 16));
+            if (!is_array($header)
+                || (int) $header['fields'] !== $fields
+                || (int) $header['recordSize'] !== $recordSize
+                || strlen($bytes) < 20 + ((int) $header['records'] * $recordSize) + (int) $header['stringSize']
+            ) {
+                return false;
+            }
+        }
+        return str_contains($mapDataService, "'AreaTable.dbc'")
+            && str_contains($mapDataService, "'WorldMapArea.dbc'")
+            && str_contains($mapDataService, 'function readDbc')
+            && str_contains($mapDataService, 'parent_area_id')
+            && str_contains($mapDataService, "'mapAreas' => $mapAreas");
+    })(),
     'boats_zeppelins_and_tram_show_their_real_route_endpoints' => str_contains($view, 'data-map-routes')
         && str_contains($js, 'function renderTransportRoutes(projectedPoints)')
         && str_contains($js, "from:'boat-ruttheran'")
