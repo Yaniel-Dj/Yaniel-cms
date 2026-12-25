@@ -7,8 +7,17 @@ $players = $worldMapPlayers ?? [];
 $total = (int) ($worldMapTotal ?? 0);
 $counts = $worldMapCounts ?? [];
 $factions = $worldMapFactionCounts ?? ['alliance' => 0, 'horde' => 0];
-$playerJson = json_encode($players, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$playerJson = is_string($playerJson) ? $playerJson : '[]';
+$flightNodes = $worldMapFlightNodes ?? [];
+$flightRoutes = $worldMapFlightRoutes ?? [];
+$services = $worldMapServices ?? [];
+$encodeMapJson = static function (array $value): string {
+    $json = json_encode($value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+    return is_string($json) ? $json : '[]';
+};
+$playerJson = $encodeMapJson($players);
+$flightNodesJson = $encodeMapJson($flightNodes);
+$flightRoutesJson = $encodeMapJson($flightRoutes);
+$servicesJson = $encodeMapJson($services);
 $classNames = [
     1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro',
     5 => 'Sacerdote', 6 => 'Caballero de la Muerte', 7 => 'Chamán',
@@ -17,6 +26,9 @@ $classNames = [
 ?>
 <section class="world-map-page" data-world-map
          data-players="<?= Http::escape($playerJson) ?>"
+         data-flight-nodes="<?= Http::escape($flightNodesJson) ?>"
+         data-flight-routes="<?= Http::escape($flightRoutesJson) ?>"
+         data-map-services="<?= Http::escape($servicesJson) ?>"
          data-image-base="/assets/images/world-map/"
          data-refresh-seconds="5">
   <header class="page-heading world-map-heading">
@@ -90,7 +102,8 @@ $classNames = [
 
         <div class="world-map-presets" role="group" aria-label="Filtros rápidos">
           <button type="button" data-map-preset="leveling">Subir de nivel</button>
-          <button type="button" data-map-preset="travel">Viajes</button>
+          <button type="button" data-map-preset="travel">Vuelos y transportes</button>
+          <button type="button" data-map-preset="services">Instructores y servicios</button>
           <button type="button" data-map-preset="instances">Mazmorras y bandas</button>
           <button type="button" data-map-preset="everything" class="is-active">Todo</button>
         </div>
@@ -106,6 +119,16 @@ $classNames = [
 
         <div class="world-map-layer-grid">
           <label><input type="checkbox" data-map-layer="players" checked><img src="/assets/images/world-map/allia.gif" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
+          <label><input type="checkbox" data-map-layer="flight-alliance" checked><span class="world-map-layer-glyph is-alliance">✈</span> Maestros de vuelo Alianza <small data-map-layer-count="flight-alliance"></small></label>
+          <label><input type="checkbox" data-map-layer="flight-horde" checked><span class="world-map-layer-glyph is-horde">✈</span> Maestros de vuelo Horda <small data-map-layer-count="flight-horde"></small></label>
+          <label><input type="checkbox" data-map-layer="flight-neutral" checked><span class="world-map-layer-glyph is-neutral">✈</span> Maestros de vuelo neutrales <small data-map-layer-count="flight-neutral"></small></label>
+          <label><input type="checkbox" data-map-layer="flight-routes" checked><span class="world-map-layer-glyph is-route">〰</span> Rutas de vuelo <small data-map-layer-count="flight-routes"></small></label>
+          <label><input type="checkbox" data-map-layer="class-trainer"><span class="world-map-layer-glyph is-service">CT</span> Instructores de clase <small data-map-layer-count="class-trainer"></small></label>
+          <label><input type="checkbox" data-map-layer="profession-trainer"><span class="world-map-layer-glyph is-service">PT</span> Instructores de profesión <small data-map-layer-count="profession-trainer"></small></label>
+          <label><input type="checkbox" data-map-layer="trainer"><span class="world-map-layer-glyph is-service">T</span> Instructores <small data-map-layer-count="trainer"></small></label>
+          <label><input type="checkbox" data-map-layer="weapon-master"><span class="world-map-layer-glyph is-service">WM</span> Maestros de armas <small data-map-layer-count="weapon-master"></small></label>
+          <label><input type="checkbox" data-map-layer="battlemaster"><span class="world-map-layer-glyph is-service">BM</span> Maestros de batalla <small data-map-layer-count="battlemaster"></small></label>
+          <label><input type="checkbox" data-map-layer="innkeeper"><span class="world-map-layer-glyph is-service">I</span> Taberneros <small data-map-layer-count="innkeeper"></small></label>
           <label><input type="checkbox" data-map-layer="zepp" checked><img src="/assets/img/world-map/markers/zepp.png" alt=""> Zepelines <small data-map-layer-count="zepp"></small></label>
           <label><input type="checkbox" data-map-layer="portal" checked><img src="/assets/img/world-map/markers/portal.png" alt=""> Portales <small data-map-layer-count="portal"></small></label>
           <label><input type="checkbox" data-map-layer="tram" checked><img src="/assets/img/world-map/markers/tram.png" alt=""> Tranvía <small data-map-layer-count="tram"></small></label>
@@ -113,7 +136,7 @@ $classNames = [
           <label><input type="checkbox" data-map-layer="dungeon" checked><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorras <small data-map-layer-count="dungeon"></small></label>
           <label><input type="checkbox" data-map-layer="raid" checked><img src="/assets/img/world-map/markers/raid.png" alt=""> Bandas <small data-map-layer-count="raid"></small></label>
         </div>
-        <p class="world-map-layer-note">Las capas activas usan datos e iconos guardados localmente. Los filtros de capitales, ciudades y pueblos, maestros de vuelo por facción, rutas de vuelo e instructores todavía requieren sus coordenadas y recursos locales.</p>
+        <p class="world-map-layer-note">Los maestros de vuelo, sus rutas e instructores se leen de los DBC y de la base de datos local del reino. Las capitales y zonas tienen accesos directos visibles sobre los mapas guardados en el CMS.</p>
       </section>
 
       <nav class="world-map-tabs" aria-label="Seleccionar continente">
@@ -140,6 +163,7 @@ $classNames = [
       <div class="world-map-viewport" data-map-viewport tabindex="0" aria-label="Mapa interactivo. Puedes arrastrarlo y usar la rueda para acercar.">
         <div class="world-map-stage" data-map-stage>
           <img class="world-map-background" data-map-image src="/assets/images/world-map/continents/azeroth.webp" alt="Mapa de Azeroth" draggable="false">
+          <svg class="world-map-routes" data-map-routes viewBox="0 0 966 732" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div class="world-map-hotspots" data-map-hotspots></div>
           <div class="world-map-markers" data-map-markers></div>
         </div>
