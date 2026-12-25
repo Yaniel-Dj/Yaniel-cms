@@ -527,7 +527,10 @@
     } else {
       const imageContentScale = {
         'kalimdor':{x:0.52,y:0.88},
-        'eastern-kingdoms':{x:0.49,y:0.90},
+        // The Eastern Kingdoms artwork uses a narrow central landmass (~29% of
+        // the 1002px canvas). A 0.49 width factor spreads in-zone positions too far
+        // horizontally, even though world overview and zone minimap projections are correct.
+        'eastern-kingdoms':{x:0.29,y:0.90},
         'outland':{x:0.82,y:0.86},
         'northrend':{x:0.88,y:0.90}
       }[region] || {x:1,y:1};
