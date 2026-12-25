@@ -124,6 +124,29 @@ $checks = [
     'instance_layer_mapping_is_enabled' => str_contains($controller, '$outlandInstances')
         && str_contains($controller, '$northrendInstances')
         && str_contains($js, 'return player.layer ||'),
+    'offline_world_map_area_reference_is_loaded_and_passed_to_browser' => str_contains($mapDataService, 'readLocalMapAreas()')
+        && str_contains($mapDataService, 'assets/data/world-map-areas.json')
+        && str_contains($mapDataService, "'mapAreas' => $mapAreas")
+        && str_contains($controller, "'worldMapAreas' => $mapData['mapAreas']")
+        && str_contains($view, 'data-map-areas')
+        && is_file($root . '/assets/data/world-map-areas.json'),
+    'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
+        && str_contains($js, 'function areaAnchor(area')
+        && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
+        && str_contains($js, 'projectForCurrentView(player.position_x, player.position_y, mapId, player)')
+        && str_contains($js, 'projectForCurrentView(node.x, node.y, Number(node.map_id), node)')
+        && str_contains($js, 'projectForCurrentView(service.x, service.y, Number(service.map_id), service)')
+        && str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
+        && !str_contains($js, 'computeContinentProjectionTransform'),
+    'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'const instanceAreaById =')
+        && str_contains($js, 'const areaId = instanceAreaById[Number(id)]')
+        && str_contains($js, "areaId:1637")
+        && str_contains($js, "areaId:3520")
+        && str_contains($js, 'const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId))'),
+    'draenei_and_blood_elf_map_530_layers_are_not_guessed_from_coordinates' => !str_contains($controller, '$positionY < -1000')
+        && !str_contains($controller, '$positionY < -7000')
+        && !str_contains($js, 'py < -1000 && py > -10000')
+        && !str_contains($js, 'py < -7000 && px < 0'),
     'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId)')
         && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140')
         && str_contains($js, 'px -= 10349') && str_contains($js, 'py += 6357')
@@ -133,11 +156,11 @@ $checks = [
     'initial_map_prefers_azeroth_when_starting_isles_are_populated' => str_contains($js, 'initialMapCounts.azeroth > 0')
         && str_contains($js, "? 'azeroth'")
         && str_contains($js, 'switchMap(activeMap);'),
-    'map_530_separates_blood_elf_draenei_and_outland_coordinates' => str_contains($controller, '$positionY < -1000 && $positionY > -10000 && $positionX > 5000')
-        && str_contains($controller, '$positionY < -7000 && $positionX < 0')
-        && str_contains($controller, '$layer = $isAzerothStartingIsles')
-        && str_contains($js, 'py < -1000 && py > -10000 && px > 5000')
-        && str_contains($js, 'py < -7000 && px < 0'),
+    'map_530_starting_zones_use_exact_wotlk_area_ids' => str_contains($controller, 'in_array($zoneId, [3430, 3433, 3487, 4080], true)')
+        && str_contains($controller, 'in_array($zoneId, [3524, 3525, 3557], true)')
+        && str_contains($js, "3430,3433,3487,4080")
+        && str_contains($js, "3524,3525,3557")
+        && str_contains($js, "displayMap === 1") && str_contains($js, "displayMap === 0"),
     'starting_isle_continents_are_correctly_named' => str_contains($controller, "? 'Reinos del Este'")
         && str_contains($controller, "? 'Kalimdor'")
         && str_contains($view, 'Isla del Caminante del Sol / Eversong')
@@ -295,7 +318,7 @@ $checks = [
         && str_contains($js, 'places: visiblePlaces.length'),
     'city_and_town_layer_is_single_and_in_everything_preset' => substr_count($view, 'data-map-layer="places"') === 1
         && str_contains($js, "'zones','cities','places']"),
-    'area_poi_coordinates_are_used_for_projection_and_live_refresh' => str_contains($js, 'mapPlaces.forEach(place => addSample(place.map_id,place.x,place.y))')
+    'area_poi_coordinates_use_the_same_zone_area_projection_and_live_refresh' => str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
         && str_contains($js, "root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]'")
         && str_contains($js, "activeLayers.has('places')"),
     'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
