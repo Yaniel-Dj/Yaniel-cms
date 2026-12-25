@@ -394,15 +394,31 @@
   }
 
   function refreshLayerCounts() {
-    const currentPlayers = players.filter(player => getMapKey(player) === activeMap);
+    const allowedMaps = getCurrentDataMapIds();
+    const visibleNodes = flightNodes.filter(node => allowedMaps.includes(Number(node.map_id)));
+    const visibleRoutes = flightRoutes.filter(route => route.points.some(point => allowedMaps.includes(Number(point.map_id))));
+    const visibleServices = mapServices.filter(service => allowedMaps.includes(Number(service.map_id)));
+    const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
     const counts = {
       players: currentPlayers.length,
+      'flight-alliance': visibleNodes.filter(node => flightFaction(node) === 'alliance').length,
+      'flight-horde': visibleNodes.filter(node => flightFaction(node) === 'horde').length,
+      'flight-neutral': visibleNodes.filter(node => flightFaction(node) === 'neutral').length,
+      'flight-routes': visibleRoutes.length,
+      'class-trainer': visibleServices.filter(service => service.type === 'class-trainer').length,
+      'profession-trainer': visibleServices.filter(service => service.type === 'profession-trainer').length,
+      trainer: visibleServices.filter(service => service.type === 'trainer').length,
+      'weapon-master': visibleServices.filter(service => service.type === 'weapon-master').length,
+      battlemaster: visibleServices.filter(service => service.type === 'battlemaster').length,
+      innkeeper: visibleServices.filter(service => service.type === 'innkeeper').length,
       zepp: worldMapMarkers.filter(marker => marker.type === 'zepp' && marker.map === activeMap).length,
       portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === activeMap).length,
       tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === activeMap).length,
       worldboss: worldMapMarkers.filter(marker => marker.type === 'worldboss' && marker.map === activeMap).length,
       dungeon: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === (activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0) && !raidMapIds.has(Number(player.map_id))).length,
-      raid: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === (activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0) && raidMapIds.has(Number(player.map_id))).length
+      raid: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === (activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0) && raidMapIds.has(Number(player.map_id))).length,
+      zones: continentData[currentView.continent]?.zones.length || 0,
+      cities: continentData[currentView.continent]?.cities.length || 0
     };
     root.querySelectorAll('[data-map-layer-count]').forEach(node => {
       node.textContent = String(counts[node.dataset.mapLayerCount] ?? 0);
@@ -418,48 +434,47 @@
         && (layerPresets[button.dataset.mapPreset] || []).length === activeLayers.size);
     });
     renderMarkers();
+    renderHotspots();
+    renderFlightRoutes();
+    refreshLayerCounts();
   }
 
   function renderMarkers() {
     if (!markersLayer) return;
     markersLayer.replaceChildren();
-    const worldLevel = currentView.level === 'world';
-    markersLayer.hidden = !worldLevel;
-    if (selection) selection.hidden = !worldLevel;
-    if (!worldLevel) {
-      if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || continentData[currentView.continent]?.label || 'el mapa');
+    const mapLevel = currentView.level === 'world' || currentView.level === 'continent';
+    markersLayer.hidden = !mapLevel;
+    if (selection) selection.hidden = !mapLevel;
+    if (!mapLevel) {
+      if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || 'el mapa');
       return;
     }
-    const current = filteredPlayers.filter(player => getMapKey(player) === activeMap);
+
+    const current = filteredPlayers.filter(playerMatchesCurrentView)
+      .filter(player => getCurrentDataMapIds().includes(Number(player.map_id)));
     const groups = new Map();
     const noPosition = [];
     current.forEach(player => {
       const mapId = Number(player.map_id);
       if (!mapIds.has(mapId)) { noPosition.push(player); return; }
-      if ([0, 1, 530, 571, 609].includes(mapId)) {
-        const point = project(player.position_x, player.position_y, mapId);
-        if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) {
-          noPosition.push(player);
-          return;
-        }
-        // Dustin's original groups markers by Euclidean distance (< 3 map pixels),
-        // not by fixed grid cells. This also catches players on opposite cell edges.
-        let group = null;
-        for (const candidate of groups.values()) {
-          if (candidate.mapId === mapId && Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3) {
-            group = candidate;
-            break;
-          }
-        }
-        if (!group) {
-          const key = mapId + ':' + groups.size;
-          group = {mapId, x:point.x, y:point.y, players:[]};
-          groups.set(key, group);
-        }
-        group.players.push(player);
-      } else {
+      const point = projectForCurrentView(player.position_x, player.position_y, mapId);
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) {
         noPosition.push(player);
+        return;
       }
+      let group = null;
+      for (const candidate of groups.values()) {
+        if (candidate.mapId === mapId && Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3) {
+          group = candidate;
+          break;
+        }
+      }
+      if (!group) {
+        const key = mapId + ':' + groups.size;
+        group = {mapId, x:point.x, y:point.y, players:[]};
+        groups.set(key, group);
+      }
+      group.players.push(player);
     });
 
     if (activeLayers.has('players')) {
@@ -477,40 +492,77 @@
       });
     }
 
-    const layerIndex = activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0;
-    const instanceGroups = new Map();
-    noPosition.forEach(player => {
-      const id = Number(player.map_id);
-      if (instanceLayer(id) !== layerIndex) return;
-      if (!instanceGroups.has(id)) instanceGroups.set(id, []);
-      instanceGroups.get(id).push(player);
-    });
     let visibleInstanceMarkers = 0;
-    instanceGroups.forEach((entries, id) => {
-      const x = instanceX[layerIndex]?.[id];
-      const y = instanceY[layerIndex]?.[id];
-      if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return;
-      const isRaid = raidMapIds.has(Number(id));
-      if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
-      const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
-      const markerKind = isRaid ? 'Banda' : 'Mazmorra';
-      const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
-      makeMarker(entries, x, y, markerIcon, label,
-        () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
-        isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
-      visibleInstanceMarkers++;
+    if (currentView.level === 'world') {
+      const layerIndex = activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0;
+      const instanceGroups = new Map();
+      noPosition.forEach(player => {
+        const id = Number(player.map_id);
+        if (instanceLayer(id) !== layerIndex) return;
+        if (!instanceGroups.has(id)) instanceGroups.set(id, []);
+        instanceGroups.get(id).push(player);
+      });
+      instanceGroups.forEach((entries, id) => {
+        const x = instanceX[layerIndex]?.[id];
+        const y = instanceY[layerIndex]?.[id];
+        if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return;
+        const isRaid = raidMapIds.has(Number(id));
+        if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
+        const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
+        const markerKind = isRaid ? 'Banda' : 'Mazmorra';
+        const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
+        makeMarker(entries, x, y, markerIcon, label,
+          () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
+          isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
+        visibleInstanceMarkers++;
+      });
+    }
+
+    let visibleFlightMarkers = 0;
+    flightNodes.forEach(node => {
+      if (!mapEntityMatchesCurrentView(node.map_id)) return;
+      const faction = flightFaction(node);
+      if (!activeLayers.has('flight-' + faction)) return;
+      const point = projectForCurrentView(node.x, node.y, Number(node.map_id));
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) return;
+      const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
+      const label = node.name + ' · Maestro de vuelo ' + factionLabel;
+      makeTextMarker(point.x, point.y, '✈', label, 'is-flight-node is-' + faction,
+        () => showSelection(node.name, 'Maestro de vuelo · ' + factionLabel + ' · Punto de vuelo #' + node.id, []));
+      visibleFlightMarkers++;
     });
 
-    const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === activeMap
-      && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
-    visibleWorldMarkers.forEach(marker => {
-      makeMarker([], marker.x, marker.y, marker.icon, marker.title,
-        () => showSelection(marker.title, marker.detail, []),
-        'is-world-marker is-' + marker.type);
+    const serviceGlyphs = {
+      'class-trainer':'CT','profession-trainer':'PT','trainer':'T',
+      'weapon-master':'WM','battlemaster':'BM','innkeeper':'I'
+    };
+    let visibleServiceMarkers = 0;
+    mapServices.forEach(service => {
+      if (!serviceMatchesLayer(service)) return;
+      const point = projectForCurrentView(service.x, service.y, Number(service.map_id));
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > 966 || point.y < 0 || point.y > 732) return;
+      const detail = service.detail ? ' · ' + service.detail : '';
+      const label = service.name + detail;
+      makeTextMarker(point.x, point.y, serviceGlyphs[service.type] || '•', label,
+        'is-service is-' + service.type,
+        () => showSelection(service.name, (service.detail || 'Servicio del reino') + ' · NPC #' + service.entry, []));
+      visibleServiceMarkers++;
     });
+
+    let visibleWorldMarkers = [];
+    if (currentView.level === 'world') {
+      visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === activeMap
+        && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+      visibleWorldMarkers.forEach(marker => {
+        makeMarker([], marker.x, marker.y, marker.icon, marker.title,
+          () => showSelection(marker.title, marker.detail, []),
+          'is-world-marker is-' + marker.type);
+      });
+    }
 
     const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
-    const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + visibleWorldMarkers.length;
+    const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + visibleWorldMarkers.length
+      + visibleFlightMarkers + visibleServiceMarkers;
     if (visibleCount) visibleCount.textContent = visibleTotal + ' elementos visibles';
     if (!visibleTotal) {
       showSelection('No hay elementos visibles', 'Activa alguna capa o cambia los filtros para mostrar puntos en el mapa.', []);
@@ -518,7 +570,7 @@
     refreshLayerCounts();
   }
 
-  function applyFilters() {
+    function applyFilters() {
     filteredPlayers = players.filter(playerMatches);
     root.querySelectorAll('[data-player]').forEach(link => {
       const name = link.dataset.name || '';
