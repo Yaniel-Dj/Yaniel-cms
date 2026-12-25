@@ -1,4 +1,4 @@
-<?php use Yaniel\\Core\\Http; ?>
+<?php use Yaniel\Core\Http; ?>
 <section class="page-heading">
   <div class="eyebrow">CENTRO DE GUÍAS · WOTLK 3.3.5a</div>
   <h1>Elegir una clase</h1>
@@ -62,7 +62,7 @@ $armorLabels = ['cloth'=>'Tela','leather'=>'Cuero','mail'=>'Malla','plate'=>'Pla
     <?php foreach ($classes as $class): ?>
       <article class="class-guide-card"
         data-class-card
-        data-name="<?= Http::escape(mb_strtolower($class['name'].' '.$class['specs'].' '.$class['races'], 'UTF-8')) ?>"
+        data-name="<?= Http::escape((function_exists('mb_strtolower') ? mb_strtolower($class['name'].' '.$class['specs'].' '.$class['races'], 'UTF-8') : strtolower($class['name'].' '.$class['specs'].' '.$class['races']))) ?>"
         data-roles="<?= Http::escape(implode(' ', $class['roles'])) ?>"
         data-armor="<?= Http::escape($class['armor']) ?>"
         data-traits="<?= Http::escape(implode(' ', $class['traits'])) ?>"
@@ -82,7 +82,7 @@ $armorLabels = ['cloth'=>'Tela','leather'=>'Cuero','mail'=>'Malla','plate'=>'Pla
           <div><dt>Armadura</dt><dd><?= Http::escape($class['armorName']) ?></dd></div>
           <div><dt>Razas disponibles</dt><dd><?= Http::escape($class['races']) ?></dd></div>
         </dl>
-        <a class="class-guide-talents" href="/calculador-talentos?clase=<?= Http::escape($class['id']) ?>">Abrir calculadora de talentos <span aria-hidden="true">→</span></a>
+        <a class="class-guide-talents" href="/calculador-talentos">Abrir calculadora de talentos <span aria-hidden="true">→</span></a>
       </article>
     <?php endforeach; ?>
     <p class="class-guide-empty" data-class-empty hidden>No hay clases que coincidan con esos filtros. Prueba con otra combinación.</p>
