@@ -47,7 +47,7 @@
   const visibleCount = root.querySelector('[data-map-visible-count]');
   const zoomLabel = root.querySelector('[data-map-zoom-reset]');
   const mapConfig = {
-    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor y Rasganorte', ids: [0, 1, 609] },
+    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor y Rasganorte', ids: [0, 1, 530, 609] },
     outland: { src: 'continents/outland.webp', label: 'Terrallende', ids: [530] },
     northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
   };
@@ -130,8 +130,8 @@
     kalimdor: {
       label:'Kalimdor',
       zones:[
-        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',29,28],
-        ['bloodmyst-isle','Isla Bruma de Sangre',33,22],['darkshore','Costa Oscura',43,36],
+        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',32,20],
+        ['bloodmyst-isle','Isla Bruma de Sangre',29,14],['darkshore','Costa Oscura',43,36],
         ['desolace','Desolace',39,64],['durotar','Durotar',62,52],['dustwallow-marsh','Marjal Revolcafango',61,64],
         ['felwood','Frondavil',47,31],['feralas','Feralas',40,75],['moonglade','Claro de la Luna',62,27],
         ['mulgore','Mulgore',46,65],['silithus','Silithus',42,82],['stonetalon-mountains','Sierra Espolón',41,50],
@@ -140,8 +140,8 @@
         ['winterspring','Cuna del Invierno',58,22]
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
-        {slug:'darnassus',label:'Darnassus',x:34,y:24,city:true},
-        {slug:'exodar',label:'El Exodar',x:29,y:28,city:true},
+        {slug:'darnassus',label:'Darnassus',x:34,y:16,city:true},
+        {slug:'exodar',label:'El Exodar',x:33,y:21,city:true},
         {slug:'orgrimmar',label:'Orgrimmar',x:62,y:51,city:true},
         {slug:'thunder-bluff',label:'Cima del Trueno',x:46,y:65,city:true}
       ]
@@ -410,17 +410,32 @@
   }
 
   function getActiveRegionKeys() {
-    if (currentView.level === 'continent') return [currentView.continent];
+    if (currentView.level === 'continent' || currentView.level === 'zone') return [currentView.continent];
     if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms'];
     if (activeMap === 'outland' || activeMap === 'northrend') return [activeMap];
     return [];
+  }
+
+  function getSelectedZoneArea() {
+    return currentView.level === 'zone'
+      ? getZoneMinimapArea()
+      : null;
   }
 
   function recordMatchesCurrentMap(record) {
     const area = getAreaForRecord(record);
     const region = area ? areaRegion(area)
       : mapRegionFor(record.map_id,record.position_x ?? record.x,record.position_y ?? record.y,record.zone_id || record.area_id);
-    return getActiveRegionKeys().includes(region);
+    if (!getActiveRegionKeys().includes(region)) return false;
+    if (currentView.level !== 'zone') return true;
+
+    const selectedArea = getSelectedZoneArea();
+    if (!selectedArea || Number(record.map_id) !== Number(selectedArea.map_id)) return false;
+    const recordZone = Number(record.zone_id || record.area_id || 0);
+    if (recordZone && recordZone === Number(selectedArea.area_id)) return true;
+    const worldX = Number(record.position_x ?? record.x);
+    const worldY = Number(record.position_y ?? record.y);
+    return areaContainsWorldPoint(selectedArea,worldX,worldY);
   }
 
   function mapEntityMatchesCurrentView(record) {
@@ -428,8 +443,9 @@
   }
 
   function playerMatchesCurrentView(player) {
-    if (currentView.level === 'world') return getMapKey(player) === activeMap && recordMatchesCurrentMap(player);
-    if (currentView.level !== 'continent') return false;
+    if (currentView.level === 'world') {
+      return getMapKey(player) === activeMap && recordMatchesCurrentMap(player);
+    }
     return recordMatchesCurrentMap(player);
   }
 
@@ -441,24 +457,87 @@
     return bounds[region] || null;
   }
 
-  function pointNearAreaCenter(area, record) {
-    const anchor = areaAnchor(area);
-    const region = areaRegion(area);
+  function getPrimaryMapIdForRegion(region) {
+    return ({
+      'kalimdor':1,
+      'eastern-kingdoms':0,
+      'outland':530,
+      'northrend':571
+    })[region] ?? -1;
+  }
+
+  function getRegionCoordinateBounds(region) {
+    const mapId = getPrimaryMapIdForRegion(region);
+    if (mapId < 0) return null;
+    const entries = mapAreas.filter(area =>
+      Number(area.map_id) === mapId
+      && Number(area.area_id) > 0
+      && [area.loc_left,area.loc_right,area.loc_top,area.loc_bottom].every(value => Number.isFinite(Number(value)))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom)
+    );
+    if (!entries.length) return null;
+    const worldYs = entries.flatMap(area => [Number(area.loc_left),Number(area.loc_right)]);
+    const worldXs = entries.flatMap(area => [Number(area.loc_top),Number(area.loc_bottom)]);
+    return {
+      minWorldY:Math.min(...worldYs),maxWorldY:Math.max(...worldYs),
+      minWorldX:Math.min(...worldXs),maxWorldX:Math.max(...worldXs)
+    };
+  }
+
+  function areaPositionInContinent(area, record, region) {
+    const anchor = areaAnchor(area,region);
     const point = mapPointForRegion(region,anchor);
-    if (!point) return null;
+    if (!point || !record) return point;
+
     const worldX = Number(record.position_x ?? record.x);
     const worldY = Number(record.position_y ?? record.y);
     const left = Number(area.loc_left), right = Number(area.loc_right);
     const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
-    if ([worldX,worldY,left,right,top,bottom].every(Number.isFinite)
-        && left !== right && top !== bottom) {
-      const localX = (worldY-top)/(bottom-top);
-      const localY = (worldX-left)/(right-left);
-      if (Number.isFinite(localX) && Number.isFinite(localY)) {
-        point.x += Math.max(-9,Math.min(9,(localX-.5)*18));
-        point.y += Math.max(-9,Math.min(9,(localY-.5)*18));
-      }
+    if (![worldX,worldY,left,right,top,bottom].every(Number.isFinite)
+        || left === right || top === bottom
+        || !areaContainsWorldPoint(area,worldX,worldY)) return point;
+
+    const bounds = getRegionCoordinateBounds(region);
+    if (!bounds) return point;
+    const spanY = bounds.maxWorldY-bounds.minWorldY;
+    const spanX = bounds.maxWorldX-bounds.minWorldX;
+    if (spanY <= 0 || spanX <= 0) return point;
+
+    // Convert the real WotLK world position into the correct position inside
+    // its WorldMapArea rectangle. The axes are swapped by Map2ZoneCoordinates.
+    const localX = (worldY-left)/(right-left);
+    const localY = (worldX-top)/(bottom-top);
+
+    const isDraeneiStart = Number(area.map_id) === 530
+      && [3524,3525,3557].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 1;
+    const isBloodElfStart = Number(area.map_id) === 530
+      && [3430,3433,3487,4080].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 0;
+    let widthFactor = 1;
+    let heightFactor = 1;
+    if (isDraeneiStart) {
+      widthFactor = 0.56;
+      heightFactor = 1.05;
+    } else if (isBloodElfStart) {
+      widthFactor = 0.60;
+      heightFactor = 1.0;
+    } else {
+      const imageContentScale = {
+        'kalimdor':{x:0.52,y:0.88},
+        'eastern-kingdoms':{x:0.49,y:0.90},
+        'outland':{x:0.82,y:0.86},
+        'northrend':{x:0.88,y:0.90}
+      }[region] || {x:1,y:1};
+      widthFactor = imageContentScale.x;
+      heightFactor = imageContentScale.y;
     }
+
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*widthFactor;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*heightFactor;
+    point.x += (localX-.5)*areaWidth;
+    point.y += (localY-.5)*areaHeight;
     return point;
   }
 
@@ -482,26 +561,47 @@
   }
 
   function projectForCurrentView(x, y, mapId, record={}) {
-    const normalized = {...record,map_id:Number(mapId),x:Number(x),y:Number(y)};
-    const area = findMapArea(normalized,Number(mapId))
-      || findMapArea({...normalized,zone_id:Number(normalized.zone_id || normalized.area_id || 0)},Number(mapId));
-    const region = area ? areaRegion(area)
-      : mapRegionFor(mapId,x,y,normalized.zone_id || normalized.area_id);
-    let anchor = areaAnchor(area,region);
-    if (!anchor && region) {
-      const fallbacks = {
-        kalimdor:{x:52,y:56},'eastern-kingdoms':{x:50,y:54},
-        outland:{x:51,y:55},northrend:{x:49,y:52}
+    const normalized = {
+      ...record,
+      map_id:Number(mapId),
+      x:Number(x),
+      y:Number(y),
+      position_x:Number(record.position_x ?? x),
+      position_y:Number(record.position_y ?? y)
+    };
+    const area = findMapArea(normalized,Number(mapId));
+    const areaId = Number(normalized.zone_id || normalized.area_id || area?.area_id || 0);
+
+    if (currentView.level === 'world') {
+      const legacy = project(Number(x),Number(y),Number(mapId),areaId);
+      if (!Number.isFinite(legacy.x) || !Number.isFinite(legacy.y)) return null;
+      // The original coordinate formula is 966x732; the local Wowcalc art is 1002x668.
+      return {
+        x:legacy.x*(MAP_WIDTH/966),
+        y:legacy.y*(MAP_HEIGHT/732)
       };
-      anchor = fallbacks[region];
     }
-    return mapPointForRegion(region,anchor);
+
+    if (currentView.level === 'zone') {
+      return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea());
+    }
+
+    const region = area ? areaRegion(area)
+      : mapRegionFor(mapId,x,y,areaId);
+    if (!region || region !== currentView.continent) return null;
+    if (area) return areaPositionInContinent(area,normalized,region);
+
+    const legacy = project(Number(x),Number(y),Number(mapId),areaId);
+    return {
+      x:legacy.x*(MAP_WIDTH/966),
+      y:legacy.y*(MAP_HEIGHT/732)
+    };
   }
 
     function renderFlightRoutes() {
     if (!routesLayer) return;
     routesLayer.replaceChildren();
-    routesLayer.hidden = !activeLayers.has('flight-routes') || currentView.level === 'zone';
+    routesLayer.hidden = !activeLayers.has('flight-routes');
     if (routesLayer.hidden) return;
 
     const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -704,8 +804,8 @@
 
   function projectPlayerToZoneMinimap(player, area) {
     if (!area || Number(player.map_id) !== Number(area.map_id)) return null;
-    const worldX = Number(player.position_x);
-    const worldY = Number(player.position_y);
+    const worldX = Number(player.position_x ?? player.x);
+    const worldY = Number(player.position_y ?? player.y);
     if (!Number.isFinite(worldX) || !Number.isFinite(worldY)
         || !areaContainsWorldPoint(area,worldX,worldY)) return null;
 
@@ -783,14 +883,12 @@
   function renderMarkers() {
     if (!markersLayer) return;
     markersLayer.replaceChildren();
-    const mapLevel = currentView.level === 'world' || currentView.level === 'continent';
+    const mapLevel = currentView.level === 'world'
+      || currentView.level === 'continent'
+      || currentView.level === 'zone';
     const zoneLevel = currentView.level === 'zone';
-    markersLayer.hidden = !(mapLevel || zoneLevel);
-    if (selection) selection.hidden = !(mapLevel || zoneLevel);
-    if (zoneLevel) {
-      renderZoneMinimapPlayers();
-      return;
-    }
+    markersLayer.hidden = !mapLevel;
+    if (selection) selection.hidden = !mapLevel;
     if (!mapLevel) {
       if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || 'el mapa');
       return;
@@ -839,7 +937,9 @@
     }
 
     let visibleInstanceMarkers = 0;
-    const currentMapKey = currentView.level === 'continent' ? currentView.continent : activeMap;
+    const currentMapKey = (currentView.level === 'continent' || currentView.level === 'zone')
+      ? currentView.continent
+      : activeMap;
     const layerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
     const instanceGroups = new Map();
     noPosition.forEach(player => {
@@ -919,13 +1019,21 @@
       });
     }
 
-    const mapMarkerKey = currentView.level === 'continent' ? currentView.continent : activeMap;
+    const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
+      ? currentView.continent
+      : activeMap;
     const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
     visibleWorldMarkers.forEach(marker => {
       const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId));
       const region = areaRegion(area);
-      const point = mapPointForRegion(region, areaAnchor(area,region));
+      if (zoneLevel && (!area || !getSelectedZoneArea() || Number(area.area_id) !== Number(getSelectedZoneArea().area_id))) return;
+      if (!area) return;
+      const centerX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+      const centerY = (Number(area.loc_left)+Number(area.loc_right))/2;
+      const point = projectForCurrentView(centerX,centerY,Number(area.map_id),{
+        map_id:Number(area.map_id),zone_id:Number(area.area_id),position_x:centerX,position_y:centerY,x:centerX,y:centerY
+      });
       if (!point) return;
       makeMarker([], point.x, point.y, marker.icon, marker.title,
         () => showSelection(marker.title, marker.detail, []),
