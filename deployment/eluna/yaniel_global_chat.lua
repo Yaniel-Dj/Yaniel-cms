@@ -11,7 +11,7 @@ local QUEUE_TABLE = "yaniel_server_announcement_queue"
 local SCHEDULE_TABLE = "yaniel_server_announcement_schedule"
 local STATE_TABLE = "yaniel_global_bridge_state"
 
-local SCRIPT_VERSION = "1.1.0"
+local SCRIPT_VERSION = "1.2.0"
 local POLL_INTERVAL_MS = 1000
 local HEARTBEAT_INTERVAL_SECONDS = 10
 local CHAT_RETENTION_SECONDS = 24 * 60 * 60
@@ -177,6 +177,31 @@ local function onChannelChat(event, player, message, chatType, language, channel
     )
 end
 
+-- Send the red center-screen notification to every online player.
+-- Player objects are obtained fresh and used synchronously; none are captured
+-- by an asynchronous database callback or retained between Lua events.
+local function sendCenterScreenNotification(message)
+    local ok, players = pcall(function()
+        return GetPlayersInWorld()
+    end)
+
+    if not ok or type(players) ~= "table" then
+        return false, 0
+    end
+
+    local sentCount = 0
+    for _, player in pairs(players) do
+        local sent = pcall(function()
+            player:SendNotification(tostring(message))
+        end)
+        if sent then
+            sentCount = sentCount + 1
+        end
+    end
+
+    return sentCount > 0, sentCount
+end
+
 local function sendNextAnnouncement()
     if not initialized or queueQueryRunning then
         return
@@ -194,9 +219,7 @@ local function sendNextAnnouncement()
                     local message = query:GetString(1)
 
                     if id > lastAnnouncementId then
-                        local sent = pcall(function()
-                            SendWorldMessage("|cffffcc00[Servidor]|r " .. tostring(message))
-                        end)
+                        local sent = sendCenterScreenNotification(message)
 
                         if sent then
                             lastAnnouncementId = id
@@ -206,7 +229,7 @@ local function sendNextAnnouncement()
                                 tostring(id) .. " AND status = 0"
                             )
                         else
-                            print("[Yaniel CMS] No se pudo difundir un anuncio del servidor.")
+                            print("[Yaniel CMS] No se pudo mostrar el aviso en pantalla: no hay jugadores válidos conectados.")
                         end
                     end
                 end
@@ -229,23 +252,15 @@ local function sendNextScheduledAnnouncement()
     scheduleQueryRunning = true
     local ok = pcall(function()
         CharDBQueryAsync(
-            "SELECT pending.id, pending.message FROM " .. SCHEDULE_TABLE .. " pending" ..
-            " WHERE pending.status = 0 AND pending.send_at <= NOW()" ..
-            " AND COALESCE((" ..
-                "SELECT DATE_ADD(sent.sent_at, INTERVAL sent.interval_seconds SECOND)" ..
-                " FROM " .. SCHEDULE_TABLE .. " sent" ..
-                " WHERE sent.status = 1 AND sent.sent_at IS NOT NULL" ..
-                " ORDER BY sent.sent_at DESC, sent.id DESC LIMIT 1" ..
-            "), NOW()) <= NOW()" ..
-            " ORDER BY pending.send_at ASC, pending.id ASC LIMIT 1",
+            "SELECT id, message FROM " .. SCHEDULE_TABLE ..
+            " WHERE status = 0 AND send_at <= NOW()" ..
+            " ORDER BY send_at ASC, id ASC LIMIT 1",
             function(query)
                 if query then
                     local id = query:GetUInt64(0)
                     local message = query:GetString(1)
 
-                    local sent = pcall(function()
-                        SendWorldMessage("|cffffcc00[Servidor]|r " .. tostring(message))
-                    end)
+                    local sent, recipientCount = sendCenterScreenNotification(message)
 
                     if sent then
                         CharDBExecute(
@@ -253,9 +268,9 @@ local function sendNextScheduledAnnouncement()
                             " SET status = 1, sent_at = NOW() WHERE id = " ..
                             tostring(id) .. " AND status = 0"
                         )
-                        print("[Yaniel CMS] Anuncio programado publicado (ID " .. tostring(id) .. ").")
+                        print("[Yaniel CMS] Aviso en pantalla enviado a " .. tostring(recipientCount) .. " jugador(es) (ID " .. tostring(id) .. ").")
                     else
-                        print("[Yaniel CMS] No se pudo publicar el anuncio programado (ID " .. tostring(id) .. ").")
+                        print("[Yaniel CMS] No se pudo mostrar el aviso programado; no hay jugadores válidos conectados (ID " .. tostring(id) .. ").")
                     end
                 end
 
