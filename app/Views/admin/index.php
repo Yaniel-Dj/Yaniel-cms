@@ -260,7 +260,13 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
                 <button class="button button-small button-danger" type="submit">Cancelar secuencia</button>
               </form>
             <?php else: ?>
-              <span class="muted">—</span>
+              <form method="post" action="/admin/accion" class="inline-form" onsubmit="return confirm('¿Eliminar este anuncio del historial?')">
+                <?= Csrf::field() ?>
+                <input type="hidden" name="tab" value="anuncios">
+                <input type="hidden" name="action" value="announcement_delete">
+                <input type="hidden" name="id" value="<?= (int)$announcement['id'] ?>">
+                <button class="button button-small button-danger" type="submit">Eliminar</button>
+              </form>
             <?php endif; ?>
           </td>
         </tr>
