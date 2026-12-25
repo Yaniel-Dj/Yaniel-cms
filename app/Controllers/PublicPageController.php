@@ -444,8 +444,6 @@ final class PublicPageController
             'pageTitle' => 'Mapa del reino',
             'pageStylesheets' => ['/assets/css/world-map.css'],
             'pageScripts' => ['/assets/js/world-map.js'],
-            'worldMapFlightNodes' => $mapData['flightNodes'],
-            'worldMapFlightRoutes' => $mapData['flightRoutes'],
             'worldMapServices' => $mapData['services'],
             'worldMapPlaces' => $mapData['mapPlaces'],
             'worldMapAreas' => $mapData['mapAreas'],
@@ -454,7 +452,7 @@ final class PublicPageController
 
     /**
      * Lightweight JSON endpoint used by the live map poller.
-     * It intentionally does not reload TaxiNodes, routes, services, POIs or map assets.
+     * It intentionally does not reload static services, POIs or map assets.
      */
     public function worldMapData(): void
     {
