@@ -180,7 +180,9 @@
 }
 .world-map-layer-grid label:has(input:checked){border-color:rgba(229,193,111,.3);background:rgba(126,91,33,.12)}
 .world-map-layer-grid input{flex:0 0 auto;margin:0;accent-color:#d9b75e}
-.world-map-layer-grid img{width:18px;height:18px;flex:0 0 18px;object-fit:contain}
+.world-map-layer-grid img{display:block;width:20px;height:20px;flex:0 0 20px;object-fit:contain}
+.world-map-legend img{display:block;flex:0 0 19px;width:19px;height:19px;object-fit:contain}
+.world-map-marker.is-flight-node img{display:block;width:26px;height:26px;object-fit:contain}
 .world-map-layer-grid small{margin-left:auto;color:#d5bd83;font-size:9px;font-variant-numeric:tabular-nums}
 .world-map-layer-note{margin:0;color:var(--muted);font-size:9px;line-height:1.5}
 @media(max-width:900px){.world-map-layer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
