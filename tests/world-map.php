@@ -153,6 +153,10 @@ $checks = [
         && str_contains($js, "{slug:'exodar',label:'El Exodar',x:34,y:27,city:true}")
         && str_contains($js, 'const localX = (worldY-left)/(right-left)')
         && str_contains($js, 'const localY = (worldX-top)/(bottom-top)'),
+    'eastern_kingdoms_continent_positions_use_local_artwork_width_without_changing_world_or_minimap' => str_contains($js, "'eastern-kingdoms':{x:0.29,y:0.90}")
+        && str_contains($js, "if (currentView.level === 'world')")
+        && str_contains($js, "if (currentView.level === 'zone')")
+        && str_contains($js, 'return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea())'),
     'wowcalc_style_zone_selector_uses_real_area_pins_and_local_zone_images' => str_contains($js, 'function renderZoneAndCityButtons()')
         && str_contains($js, 'function getAreaForZoneSlug(slug, region)')
         && str_contains($js, "regionKey + '|' + (zone.city ? 'city' : 'zone') + '|' + zone.slug")
