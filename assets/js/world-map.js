@@ -218,6 +218,7 @@
 
   // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
   // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
+  // Coordenadas en porcentaje para los mapas general y de cada continente.
   const worldMapMarkers = [
     {map:'azeroth',x:31,y:51,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
     {map:'azeroth',x:30,y:36,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
@@ -230,14 +231,28 @@
     {map:'azeroth',x:81,y:76,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
     {map:'azeroth',x:80,y:88,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
     {map:'azeroth',x:84,y:22,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+
+    {map:'kalimdor',x:62,y:52,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
+    {map:'kalimdor',x:61,y:35,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
+    {map:'kalimdor',x:49,y:43,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Ashenvale'},
+    {map:'kalimdor',x:40,y:75,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
+
+    {map:'eastern-kingdoms',x:41,y:88,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
+    {map:'eastern-kingdoms',x:42,y:36,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
+    {map:'eastern-kingdoms',x:61,y:45,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
+    {map:'eastern-kingdoms',x:43,y:63,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
+    {map:'eastern-kingdoms',x:48,y:76,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
+    {map:'eastern-kingdoms',x:50,y:89,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
+    {map:'eastern-kingdoms',x:54,y:20,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+
     {map:'outland',x:51,y:63,icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
     {map:'outland',x:64,y:45,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
     {map:'outland',x:65,y:43,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
     {map:'outland',x:63,y:80,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
+
     {map:'northrend',x:74,y:78,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
     {map:'northrend',x:49,y:46,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'}
-  ];
-  function getCurrentDataMapIds() {
+  ];  function getCurrentDataMapIds() {
     if (currentView.level === 'continent') {
       return ({
         kalimdor:[1,530],
@@ -676,16 +691,14 @@
       visibleServiceMarkers++;
     });
 
-    let visibleWorldMarkers = [];
-    if (currentView.level === 'world') {
-      visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === activeMap
-        && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
-      visibleWorldMarkers.forEach(marker => {
-        makeMarker([], marker.x / 100 * MAP_WIDTH, marker.y / 100 * MAP_HEIGHT, marker.icon, marker.title,
-          () => showSelection(marker.title, marker.detail, []),
-          'is-world-marker is-' + marker.type);
-      });
-    }
+    const mapMarkerKey = currentView.level === 'continent' ? currentView.continent : activeMap;
+    const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
+      && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+    visibleWorldMarkers.forEach(marker => {
+      makeMarker([], marker.x / 100 * MAP_WIDTH, marker.y / 100 * MAP_HEIGHT, marker.icon, marker.title,
+        () => showSelection(marker.title, marker.detail, []),
+        'is-world-marker is-' + marker.type);
+    });
 
     const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
     const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + visibleWorldMarkers.length
