@@ -173,8 +173,8 @@ $checks = [
         && !str_contains($js, 'renderFlightRoutes')
         && !str_contains($view, 'data-map-routes')
         && str_contains($js, "mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')")
-        && str_contains($js, 'projectForCurrentView(point.x, point.y, Number(point.map_id), point)')
-        && str_contains($js, 'projectForCurrentView(centerX,centerY,Number(area.map_id)'),
+        && str_contains($js, 'const point = projectMapFeature(node.x, node.y, Number(node.map_id), node)')
+        && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)'),
 
     'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
         && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
