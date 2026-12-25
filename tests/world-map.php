@@ -132,6 +132,22 @@ $checks = [
         && str_contains($controller, "'mapAreas'")
         && str_contains($view, 'data-map-areas')
         && is_file($root . '/assets/data/world-map-areas.json'),
+    'zone_minimaps_show_live_players_inside_the_selected_area' => str_contains($js, 'function getZoneMinimapArea()')
+        && str_contains($js, 'function projectPlayerToZoneMinimap(player, area)')
+        && str_contains($js, 'function renderZoneMinimapPlayers()')
+        && str_contains($js, 'renderZoneMinimapPlayers();')
+        && str_contains($js, "currentView.level === 'zone'")
+        && str_contains($js, "markersLayer.hidden = !(mapLevel || zoneLevel)")
+        && str_contains($js, 'playerCount + (playerCount === 1'),
+    'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
+        && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
+        && str_contains($js, 'const mapX = (worldY-left)/(right-left)*100')
+        && str_contains($js, 'const mapY = (worldX-top)/(bottom-top)*100')
+        && str_contains($js, "'is-minimap-player'"),
+    'minimap_player_markers_refresh_with_live_character_data' => str_contains($js, 'applyFilters();')
+        && str_contains($js, 'setInterval(refreshMapData')
+        && str_contains($css, '.world-map-marker.is-minimap-player')
+        && str_contains($view, 'data-map-visible-count'),
     'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
