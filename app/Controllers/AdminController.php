@@ -24,6 +24,7 @@ final class AdminController
         try{
             $ticketService=new GmTicketService();
             $data['ticketCounts']=$ticketService->counts();
+            $data['ticketNotifications']=$ticketService->notificationSnapshot();
             if($tab==='consultas'){
                 $data['ticketFilter']=(string)($_GET['estado']??'abiertas');
                 if(!in_array($data['ticketFilter'],['nuevas','abiertas','cerradas','todas'],true))$data['ticketFilter']='abiertas';
@@ -56,11 +57,130 @@ final class AdminController
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         try {
-            echo json_encode(['ok'=>true,'counts'=>(new GmTicketService())->counts()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $service = new GmTicketService();
+            echo json_encode([
+                'ok' => true,
+                'counts' => $service->counts(),
+                'notifications' => $service->notificationSnapshot(),
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         } catch (Throwable $e) {
             error_log('[admin:gm-tickets:summary] '.$e->getMessage());
             http_response_code(503);
             echo json_encode(['ok'=>false,'message'=>'No se pudo consultar el estado de los tickets.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+    }
+
+    /** Private GM-only map focused on the player's last saved character position. */
+    public function ticketMapAction(): void
+    {
+        Guard::admin();
+        try {
+            $ticket = (new GmTicketService())->ticketLocation((int) ($_GET['id'] ?? 0));
+            if (!$ticket) {
+                Flash::set('error', 'No se encontró la consulta solicitada.');
+                Http::redirect('/admin?tab=consultas');
+                return;
+            }
+
+            $mapId = (int) ($ticket['currentMapId'] ?? $ticket['mapId'] ?? 0);
+            $zoneId = (int) ($ticket['currentZoneId'] ?? 0);
+            $x = (float) ($ticket['currentPosX'] ?? $ticket['posX'] ?? 0);
+            $y = (float) ($ticket['currentPosY'] ?? $ticket['posY'] ?? 0);
+            $z = (float) ($ticket['currentPosZ'] ?? $ticket['posZ'] ?? 0);
+            $bloodElfIsles = $mapId === 530 && in_array($zoneId, [3430, 3433, 3487, 4080], true);
+            $draeneiIsles = $mapId === 530 && in_array($zoneId, [3524, 3525, 3557], true);
+
+            $outlandInstances = [540,542,543,544,545,546,547,548,550,552,553,554,555,556,557,558,559,562,564,565];
+            $northrendInstances = [533,574,575,576,578,599,600,601,602,603,604,608,615,616,617,619,624,631,632,649,650,658,668,724];
+            $azerothInstances = [2,13,17,30,33,34,35,36,37,43,44,47,48,70,90,109,129,150,169,189,209,229,230,249,269,289,309,329,349,369,389,409,429,449,450,451,469,489,509,529,531,532,534,560,568,572,580,585,595,618];
+
+            if ($draeneiIsles || $mapId === 1) {
+                $region = 'kalimdor';
+            } elseif ($bloodElfIsles || $mapId === 0 || $mapId === 609 || in_array($mapId, $azerothInstances, true)) {
+                $region = 'eastern-kingdoms';
+            } elseif ($mapId === 571 || in_array($mapId, $northrendInstances, true)) {
+                $region = 'northrend';
+            } elseif ($mapId === 530 || in_array($mapId, $outlandInstances, true)) {
+                $region = 'outland';
+            } else {
+                $region = 'eastern-kingdoms';
+            }
+
+            $layer = in_array($region, ['kalimdor', 'eastern-kingdoms'], true) ? 'azeroth' : $region;
+            $continentNames = [
+                'kalimdor' => 'Kalimdor',
+                'eastern-kingdoms' => 'Reinos del Este',
+                'outland' => 'Terrallende',
+                'northrend' => 'Rasganorte',
+            ];
+            $continentName = $continentNames[$region] ?? 'Reinos del Este';
+            $race = (int) ($ticket['characterRace'] ?? 0);
+            $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
+            $playerName = (string) ($ticket['characterName'] ?: $ticket['name'] ?: 'Personaje');
+
+            $mapPlayer = [
+                'guid' => (int) ($ticket['playerGuid'] ?? 0),
+                'name' => $playerName,
+                'race' => $race,
+                'class' => (int) ($ticket['characterClass'] ?? 0),
+                'gender' => (int) ($ticket['characterGender'] ?? 0),
+                'level' => (int) ($ticket['characterLevel'] ?? 0),
+                'map_id' => $mapId,
+                'zone_id' => $zoneId,
+                'zone' => (string) ($ticket['currentLocationName'] ?? 'Ubicación no disponible'),
+                'map_name' => (string) ($ticket['currentMapName'] ?? ''),
+                'position_x' => $x,
+                'position_y' => $y,
+                'guild' => '',
+                'faction' => $faction,
+                'continent' => $continentName,
+                'layer' => $layer,
+            ];
+
+            $counts = [
+                'Reinos del Este' => 0,
+                'Kalimdor' => 0,
+                'Terrallende' => 0,
+                'Rasganorte' => 0,
+                'Instancias y otras zonas' => 0,
+            ];
+            $counts[$continentName] = 1;
+            $mapData = (new \Yaniel\Services\WorldMapDataService())->load();
+
+            View::render('world-map/index', [
+                'pageTitle' => 'Ubicación de ' . $playerName,
+                'pageStylesheets' => ['/assets/css/world-map.css'],
+                'pageScripts' => ['/assets/js/world-map.js'],
+                'worldMapZones' => [],
+                'worldMapPlayers' => [$mapPlayer],
+                'worldMapTotal' => 1,
+                'worldMapCounts' => $counts,
+                'worldMapFactionCounts' => [
+                    'alliance' => $faction === 'alliance' ? 1 : 0,
+                    'horde' => $faction === 'horde' ? 1 : 0,
+                ],
+                'worldMapDatabaseError' => false,
+                'worldMapAreas' => $mapData['mapAreas'],
+                'worldMapFocusGuid' => (int) ($ticket['playerGuid'] ?? 0),
+                'worldMapFocusedPlayer' => [
+                    'ticketId' => (int) $ticket['id'],
+                    'name' => $playerName,
+                    'online' => (int) ($ticket['characterOnline'] ?? 0) === 1,
+                    'locationName' => (string) ($ticket['currentLocationName'] ?? 'Ubicación no disponible'),
+                    'mapName' => (string) ($ticket['currentMapName'] ?? ''),
+                    'mapId' => $mapId,
+                    'zoneId' => $zoneId,
+                    'x' => $x,
+                    'y' => $y,
+                    'z' => $z,
+                    'source' => (string) ($ticket['locationSource'] ?? 'ticket'),
+                    'searchName' => $playerName,
+                ],
+            ]);
+        } catch (Throwable $error) {
+            error_log('[admin:gm-ticket-map] ' . $error->getMessage());
+            Flash::set('error', 'No se pudo cargar la ubicación de ese personaje. Comprueba la base de datos characters.');
+            Http::redirect('/admin?tab=consultas');
         }
     }
 
