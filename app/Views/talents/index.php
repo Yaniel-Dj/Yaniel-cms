@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid","druid","Druida"],["Hunter","hunter","Cazador"],["Mage","mage","Mago"],["Paladin","paladin","Paladín"],["Priest","priest","Sacerdote"],["Rogue","rogue","Pícaro"],["Shaman","shaman","Chamán"],["Warlock","warlock","Brujo"],["Warrior","warrior","Guerrero"]];
 ?>
-<section class="talent-calculator" id="yaniel-talent-calculator" data-data-url="<?= \Yaniel\Core\Http::escape($talentDataUrl ?? '/assets/data/wotlk-talent-data.json') ?>" data-glyph-data-url="<?= \Yaniel\Core\Http::escape($glyphDataUrl ?? '/assets/data/wotlk-glyph-data-335a-es.json') ?>" data-glyph-class-icons-url="<?= \Yaniel\Core\Http::escape($glyphClassIconsUrl ?? '/assets/data/wotlk-glyph-class-icons.json') ?>">
+<section class="talent-calculator" id="yaniel-talent-calculator" data-data-url="<?= \Yaniel\Core\Http::escape($talentDataUrl ?? '/assets/data/wotlk-talent-data.json') ?>" data-glyph-data-url="<?= \Yaniel\Core\Http::escape($glyphDataUrl ?? '/assets/data/wotlk-glyph-data-335a-es.json') ?>" data-glyph-class-icons-url="<?= \Yaniel\Core\Http::escape($glyphClassIconsUrl ?? '/assets/data/wotlk-glyph-class-icons.json') ?>" data-character-data-url="<?= \Yaniel\Core\Http::escape($characterDataUrl ?? '/assets/data/wotlk-character-data-335a.json') ?>">
   <header class="talent-hero">
     <div>
       <span class="talent-eyebrow">YANIEL CMS · WRATH OF THE LICH KING</span>
@@ -27,6 +27,35 @@ $talentClasses = [["Deathknight","deathknight","Caballero de la Muerte"],["Druid
       </button>
     <?php endforeach; ?>
   </div>
+
+  <section class="talent-character-panel" aria-label="Raza y atributos del personaje">
+    <section class="talent-race-panel" aria-labelledby="talent-race-title">
+      <header class="talent-character-panel-head">
+        <div>
+          <span class="talent-benefits-eyebrow">PERSONAJE · WOTLK 3.3.5a</span>
+          <h2 id="talent-race-title">Raza y facultades raciales</h2>
+        </div>
+        <span class="talent-race-faction" id="talent-race-faction">Alianza</span>
+      </header>
+      <label class="talent-race-label" for="talent-race">Selecciona la raza</label>
+      <select id="talent-race" class="talent-race-select" aria-describedby="talent-race-help"></select>
+      <p class="talent-character-help" id="talent-race-help">Solo aparecen las razas que pueden elegir esta clase en Wrath of the Lich King.</p>
+      <div class="talent-racials-list" id="talent-racials-list" aria-live="polite"></div>
+    </section>
+
+    <section class="talent-attributes-panel" aria-labelledby="talent-attributes-title">
+      <header class="talent-character-panel-head">
+        <div>
+          <span class="talent-benefits-eyebrow">ATRIBUTOS BASE</span>
+          <h2 id="talent-attributes-title">Estadísticas del personaje</h2>
+          <p id="talent-attributes-level">Nivel 80 · Guerrero · Humano</p>
+        </div>
+        <span class="talent-attributes-version">3.3.5a</span>
+      </header>
+      <div class="talent-attributes-grid" id="talent-attributes-grid"></div>
+      <p class="talent-attributes-note" id="talent-attributes-note">Valores base sin equipo. Incluyen modificadores raciales; las bonificaciones de talentos se describen en el resumen de configuración.</p>
+    </section>
+  </section>
 
   <div class="talent-spec-controls" aria-label="Especializaciones de talentos">
     <div class="talent-spec-tabs" role="group" aria-label="Seleccionar especialización">
