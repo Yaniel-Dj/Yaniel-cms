@@ -687,20 +687,30 @@
     if (currentView.level!=='continent') {
       return projectForCurrentView(x,y,mapId,record);
     }
-    const normalized={
-      ...record,map_id:Number(mapId),x:Number(x),y:Number(y),
-      position_x:Number(record.position_x??x),position_y:Number(record.position_y??y)
-    };
-    const area=findMapArea(normalized,Number(mapId));
-    const region=area?areaRegion(area):mapRegionFor(mapId,x,y,record.zone_id||record.area_id||0);
+    const worldX=Number(record.position_x??x);
+    const worldY=Number(record.position_y??y);
+    const numericMapId=Number(mapId);
+    if (![worldX,worldY,numericMapId].every(Number.isFinite)) return null;
+
+    // A taxi node must be inside a real WorldMapArea rectangle before it is
+    // placed on the continent artwork. The former continent-wide affine fit
+    // could pull edge nodes away from their zone and into lakes or the sea.
+    const containing=mapAreas.filter(area =>
+      Number(area.map_id)===numericMapId
+      && Number(area.area_id)>0
+      && areaContainsWorldPoint(area,worldX,worldY)
+    ).sort((a,b) =>
+      Math.abs((Number(a.loc_right)-Number(a.loc_left))*(Number(a.loc_bottom)-Number(a.loc_top)))
+      - Math.abs((Number(b.loc_right)-Number(b.loc_left))*(Number(b.loc_bottom)-Number(b.loc_top)))
+    );
+    const area=containing[0];
+    if (!area) return null;
+    const region=areaRegion(area);
     if (!region||region!==currentView.continent) return null;
-    const transform=getContinentFeatureTransform(region);
-    if (!transform) return projectForCurrentView(x,y,mapId,record);
-    const projected=project(Number(x),Number(y),Number(mapId),Number(area?.area_id||record.zone_id||record.area_id||0));
-    return {
-      x:transform.x[0]*projected.x+transform.x[1]*projected.y+transform.x[2],
-      y:transform.y[0]*projected.x+transform.y[1]*projected.y+transform.y[2]
-    };
+    return areaPositionInContinent(area,{
+      ...record,map_id:numericMapId,x:worldX,y:worldY,
+      position_x:worldX,position_y:worldY
+    },region);
   }
 
   function worldPointFromZonePercent(area, zoneX, zoneY) {
@@ -1426,37 +1436,32 @@
 
   function setZoom(next, focalX=null, focalY=null) {
     const previousZoom = zoom;
-    const previousRect = stage.getBoundingClientRect();
     const viewportRect = viewport.getBoundingClientRect();
-    const focusX = Number.isFinite(focalX) ? focalX : viewportRect.left + viewport.clientWidth / 2;
-    const focusY = Number.isFinite(focalY) ? focalY : viewportRect.top + viewport.clientHeight / 2;
-    const imagePointX = previousRect.width > 0 ? (focusX - previousRect.left) / previousRect.width : 0.5;
-    const imagePointY = previousRect.height > 0 ? (focusY - previousRect.top) / previousRect.height : 0.5;
+    const focusLocalX = (Number.isFinite(focalX) ? focalX : viewportRect.left + viewport.clientWidth / 2) - viewportRect.left;
+    const focusLocalY = (Number.isFinite(focalY) ? focalY : viewportRect.top + viewport.clientHeight / 2) - viewportRect.top;
+    const wasZoomed = previousZoom > fitZoom + 0.001;
+    const oldOriginX = wasZoomed ? 0 : Math.max(0,(viewport.clientWidth-baseWidth*previousZoom)/2);
+    const oldOriginY = wasZoomed ? 0 : Math.max(0,(viewport.clientHeight-baseHeight*previousZoom)/2);
+    const imagePointX = previousZoom > 0 ? (focusLocalX + viewport.scrollLeft - oldOriginX) / previousZoom : baseWidth/2;
+    const imagePointY = previousZoom > 0 ? (focusLocalY + viewport.scrollTop - oldOriginY) / previousZoom : baseHeight/2;
 
     zoom = Math.min(2.8, Math.max(fitZoom, next));
-    viewport.classList.toggle('is-map-zoomed', zoom > fitZoom + 0.001);
-    stage.style.width = (baseWidth * zoom) + 'px';
-    stage.style.height = (baseHeight * zoom) + 'px';
-    stage.style.transform = 'none';
-    image.style.width = '100%';
-    image.style.height = '100%';
-    markersLayer.style.width = '100%';
-    markersLayer.style.height = '100%';
-    if (hotspotsLayer) {
-      hotspotsLayer.style.width = '100%';
-      hotspotsLayer.style.height = '100%';
-    }
-    if (routesLayer) {
-      routesLayer.style.width = '100%';
-      routesLayer.style.height = '100%';
-      routesLayer.setAttribute('viewBox', '0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
-    }
+    const isZoomed = zoom > fitZoom + 0.001;
+    viewport.classList.toggle('is-map-zoomed',isZoomed);
 
-    // Keep the exact map point beneath the cursor after resizing, as in the WotLK map.
-    if (zoom > fitZoom + 0.001 && previousZoom > 0) {
-      const nextRect = stage.getBoundingClientRect();
-      viewport.scrollLeft += nextRect.left + imagePointX * nextRect.width - focusX;
-      viewport.scrollTop += nextRect.top + imagePointY * nextRect.height - focusY;
+    // CSS zoom scales the existing map layers together. Keeping their native
+    // dimensions avoids resizing every marker and image on every wheel tick.
+    stage.style.width = baseWidth + 'px';
+    stage.style.height = baseHeight + 'px';
+    stage.style.transform = 'none';
+    stage.style.zoom = String(zoom);
+
+    if (isZoomed) {
+      viewport.scrollLeft = Math.max(0,imagePointX*zoom-focusLocalX);
+      viewport.scrollTop = Math.max(0,imagePointY*zoom-focusLocalY);
+    } else {
+      viewport.scrollLeft = 0;
+      viewport.scrollTop = 0;
     }
     if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
   }
@@ -1822,12 +1827,27 @@
     }
     viewport.setPointerCapture?.(event.pointerId);
   });
+  let pinchZoomFrame = 0;
+  let pendingPinchZoom = null;
   viewport?.addEventListener('pointermove', event => {
     if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if (activePointers.size === 2 && pinchDistance > 0) {
       const points=[...activePointers.values()];
       const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
-      setZoom(pinchZoom*distance/pinchDistance,(points[0].x+points[1].x)/2,(points[0].y+points[1].y)/2);
+      pendingPinchZoom={
+        value:pinchZoom*distance/pinchDistance,
+        x:(points[0].x+points[1].x)/2,
+        y:(points[0].y+points[1].y)/2
+      };
+      // Pinch gestures are also limited to one layout/paint update per frame.
+      if (!pinchZoomFrame) {
+        pinchZoomFrame=window.requestAnimationFrame(()=>{
+          const pending=pendingPinchZoom;
+          pendingPinchZoom=null;
+          pinchZoomFrame=0;
+          if (pending) setZoom(pending.value,pending.x,pending.y);
+        });
+      }
       return;
     }
     if (!dragging || !dragStart) return;
