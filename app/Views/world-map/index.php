@@ -179,6 +179,9 @@ $classNames = [
         <span><img src="/assets/images/world-map/allia.gif" alt=""> Alianza</span>
         <span><img src="/assets/images/world-map/horde.gif" alt=""> Horda</span>
         <span><img src="/assets/images/world-map/group-icon.gif" alt=""> Grupo de jugadores</span>
+        <span><span class="world-map-legend-glyph is-flight">✈</span> Maestro de vuelo</span>
+        <span><span class="world-map-legend-glyph is-route">〰</span> Ruta de vuelo</span>
+        <span><span class="world-map-legend-glyph is-service">CT</span> Instructor</span>
         <span><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorra</span>
         <span><img src="/assets/img/world-map/markers/raid.png" alt=""> Banda</span>
         <span><img src="/assets/img/world-map/markers/zepp.png" alt=""> Zepelín</span>
