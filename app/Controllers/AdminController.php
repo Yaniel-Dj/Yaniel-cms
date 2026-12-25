@@ -71,6 +71,7 @@ final class AdminController
                 case 'raffle_delete': $this->raffleDelete((int)($_POST['id']??0)); break;
                 case 'announcement_schedule': $successMessage=$this->scheduleServerAnnouncements(); break;
                 case 'announcement_cancel': $successMessage=$this->cancelServerAnnouncementBatch((string)($_POST['batch_id']??'')); break;
+                case 'announcement_delete': $successMessage=$this->deleteServerAnnouncement((int)($_POST['id']??0)); break;
                 default: throw new \RuntimeException('Acción administrativa no reconocida.');
             }
             Flash::set('success',$successMessage);
@@ -471,6 +472,14 @@ final class AdminController
         $this->assertCanManageServerAnnouncements();
         $count = (new \Yaniel\Services\ServerAnnouncementScheduleService())->cancelBatch($batchId);
         return $count . ' anuncio(s) pendiente(s) cancelado(s).';
+    }
+
+
+    private function deleteServerAnnouncement(int $announcementId): string
+    {
+        $this->assertCanManageServerAnnouncements();
+        (new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->deleteAnnouncement($announcementId);
+        return 'Anuncio eliminado del historial.';
     }
 
 }
