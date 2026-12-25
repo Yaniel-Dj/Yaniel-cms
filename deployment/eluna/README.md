@@ -1,11 +1,11 @@
 # Puente de Chat Global para Yaniel CMS
 
-Este script integra el canal de chat **Global** de AzerothCore/Eluna con la página /chat-global de Yaniel CMS. También permite que la cuenta web autorizada envíe anuncios del sistema al reino.
+Este script integra el canal de chat **Global** de ZerothCore o AzerothCore cuando tienen una versión de Eluna compatible con la página /chat-global de Yaniel CMS. También permite que la cuenta web autorizada envíe anuncios del sistema al reino.
 
 ## 1. Instalar el script
 
 1. Copia yaniel_global_chat.lua a la carpeta lua_scripts del servidor.
-2. Comprueba que el módulo Eluna está instalado y habilitado.
+2. Comprueba que Eluna esté instalado y habilitado, y que el core exponga RegisterPlayerEvent, CharDBQueryAsync, CharDBExecute, CreateLuaEvent y SendWorldMessage.
 3. Reinicia worldserver o recarga los scripts con el comando .reload eluna.
 4. En los primeros segundos, el script crea tres tablas propias en la base characters:
    - yaniel_global_chat_messages
