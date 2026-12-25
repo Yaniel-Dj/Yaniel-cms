@@ -687,7 +687,7 @@
     let slug = currentView.zone.slug || '';
     if (currentView.zone.imagePath) {
       const file = currentView.zone.imagePath.split('/').pop() || '';
-      slug = file.replace(/\\.webp$/i, '');
+      slug = file.toLowerCase().endsWith('.webp') ? file.slice(0, -5) : file;
     }
     const candidates = mapAreas.filter(area =>
       areaSlugById[Number(area.area_id)] === slug
