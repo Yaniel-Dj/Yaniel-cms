@@ -230,10 +230,18 @@ final class WorldMapDataService
      */
     private function localDbcDirectory(): ?string
     {
+        $root = dirname(__DIR__, 2);
         $configured = trim((string) Env::get('WORLD_DBC_PATH', ''));
-        if ($configured === '') return null;
 
-        $path = rtrim($configured, "/\\");
+        // Default location inside the CMS. No .env change is needed when the
+        // three WotLK files are copied into /storage/dbc.
+        if ($configured === '') {
+            $configured = $root . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'dbc';
+        } elseif (!preg_match('~^(?:[A-Za-z]:[\\\\/]|/|\\\\\\\\)~', $configured)) {
+            $configured = $root . DIRECTORY_SEPARATOR . ltrim($configured, "/\\\\");
+        }
+
+        $path = rtrim($configured, "/\\\\");
         $nested = $path . DIRECTORY_SEPARATOR . 'dbc';
         if (is_dir($nested)) $path = $nested;
 
