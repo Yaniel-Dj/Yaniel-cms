@@ -326,7 +326,10 @@ $checks = [
         && str_contains($mapDataService, "TaxiPath.dbc', 4")
         && str_contains($mapDataService, "TaxiPathNode.dbc', 11")
         && str_contains($mapDataService, "Env::get('WORLD_DBC_PATH'"),
-    'world_dbc_path_is_documented_as_a_local_offline_setting' => str_contains($envExample, 'WORLD_DBC_PATH='),
+    'world_dbc_path_defaults_to_private_storage_folder_and_documented_override_is_optional' => str_contains($mapDataService, "'storage' . DIRECTORY_SEPARATOR . 'dbc'")
+        && str_contains($envExample, 'WORLD_DBC_PATH=')
+        && is_file($root . '/storage/dbc/README.txt')
+        && is_file($root . '/storage/dbc/.htaccess'),
     'flight_nodes_and_routes_are_rendered_as_interactive_map_layers' => str_contains($view, 'data-flight-nodes')
         && str_contains($view, 'data-flight-routes')
         && str_contains($view, 'data-map-routes')
