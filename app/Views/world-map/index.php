@@ -119,6 +119,8 @@ $classNames = [
 
         <div class="world-map-layer-grid">
           <label><input type="checkbox" data-map-layer="players" checked><img src="/assets/images/world-map/allia.gif" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
+          <label><input type="checkbox" data-map-layer="zones" checked><span class="world-map-layer-glyph is-location">⌖</span> Zonas <small data-map-layer-count="zones"></small></label>
+          <label><input type="checkbox" data-map-layer="cities" checked><span class="world-map-layer-glyph is-city">★</span> Capitales y ciudades <small data-map-layer-count="cities"></small></label>
           <label><input type="checkbox" data-map-layer="flight-alliance" checked><span class="world-map-layer-glyph is-alliance">✈</span> Maestros de vuelo Alianza <small data-map-layer-count="flight-alliance"></small></label>
           <label><input type="checkbox" data-map-layer="flight-horde" checked><span class="world-map-layer-glyph is-horde">✈</span> Maestros de vuelo Horda <small data-map-layer-count="flight-horde"></small></label>
           <label><input type="checkbox" data-map-layer="flight-neutral" checked><span class="world-map-layer-glyph is-neutral">✈</span> Maestros de vuelo neutrales <small data-map-layer-count="flight-neutral"></small></label>
@@ -136,7 +138,11 @@ $classNames = [
           <label><input type="checkbox" data-map-layer="dungeon" checked><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorras <small data-map-layer-count="dungeon"></small></label>
           <label><input type="checkbox" data-map-layer="raid" checked><img src="/assets/img/world-map/markers/raid.png" alt=""> Bandas <small data-map-layer-count="raid"></small></label>
         </div>
-        <p class="world-map-layer-note">Los maestros de vuelo, sus rutas e instructores se leen de los DBC y de la base de datos local del reino. Las capitales y zonas tienen accesos directos visibles sobre los mapas guardados en el CMS.</p>
+        <?php if (empty($flightNodes)): ?>
+          <p class="world-map-layer-note" data-map-data-status>No se encontraron puntos de vuelo en taxinodes_dbc. Comprueba que los DBC de vuelos estén importados en la base de datos world. Las capas aparecerán automáticamente al disponer de esos datos.</p>
+        <?php else: ?>
+          <p class="world-map-layer-note" data-map-data-status><?= count($flightNodes) ?> maestros de vuelo y <?= count($flightRoutes) ?> rutas leídas de la base de datos local. Los instructores y servicios se muestran cuando sus NPC tienen los flags correspondientes.</p>
+        <?php endif; ?>
       </section>
 
       <nav class="world-map-tabs" aria-label="Seleccionar continente">
