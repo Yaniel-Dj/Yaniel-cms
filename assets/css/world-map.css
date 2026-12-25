@@ -102,6 +102,7 @@
 .world-map-marker.is-world-marker.is-worldboss img{width:25px;height:25px}
 .world-map-marker.is-world-marker.is-portal img{width:21px;height:21px}
 .world-map-marker.is-world-marker.is-tram img{width:22px;height:22px}
+.world-map-marker.is-world-marker.is-boat img{width:24px;height:24px}
 
 
 /* Atlas por niveles: continentes, zonas y mapas de detalle. */
@@ -199,18 +200,6 @@
 }
 
 
-/* Flight paths and point-of-interest layers, all positioned over local map images. */
-.world-map-routes{
-  position:absolute;z-index:1;inset:0;width:100%;height:100%;
-  overflow:visible;pointer-events:none
-}
-.world-map-flight-route{
-  fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
-  opacity:.72;vector-effect:non-scaling-stroke
-}
-.world-map-flight-route.is-alliance{stroke:#65b9ff}
-.world-map-flight-route.is-horde{stroke:#ff7168}
-.world-map-flight-route.is-neutral{stroke:#e8c66f}
 .world-map-hotspots{z-index:2}
 .world-map-markers{z-index:3}
 .world-map-marker.world-map-text-marker{
@@ -314,8 +303,6 @@
 .world-map-marker.is-service img{width:23px;height:23px}
 .world-map-marker.is-service.is-battlemaster img,
 .world-map-marker.is-service.is-weapon-master img{width:25px;height:25px}
-
-.world-map-route-swatch{display:inline-block;width:24px;height:3px;border-radius:4px;background:repeating-linear-gradient(90deg,#e9c96e 0 6px,transparent 6px 9px);box-shadow:0 0 5px rgba(233,201,110,.45)}
 
 .world-map-marker.is-place img{width:17px;height:17px}
 .world-map-marker.is-place{
