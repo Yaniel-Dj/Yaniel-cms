@@ -13,8 +13,8 @@
     if (assetVersion) url.searchParams.set('v', assetVersion);
     return url.href;
   };
-  const MAP_WIDTH = 966;
-  const MAP_HEIGHT = 732;
+  const MAP_WIDTH = 1002;
+  const MAP_HEIGHT = 668;
   let players = [];
   let flightNodes = [];
   let flightRoutes = [];
@@ -46,12 +46,10 @@
   const activeLayers = new Set(layerInputs.filter(input => input.checked).map(input => input.dataset.mapLayer));
   const visibleCount = root.querySelector('[data-map-visible-count]');
   const zoomLabel = root.querySelector('[data-map-zoom-reset]');
-  // Same three background maps and 966x732 geometry as the original Playermap.
-  // Continent/zone navigation zooms this image; it does not load replacement thumbnails.
   const mapConfig = {
-    azeroth: { src: 'azeroth.jpg', label: 'Azeroth · Kalimdor y Reinos del Este', ids: [0, 1, 530, 609] },
-    outland: { src: 'outland.jpg', label: 'Terrallende', ids: [530] },
-    northrend: { src: 'northrend.jpg', label: 'Rasganorte', ids: [571] }
+    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor y Rasganorte', ids: [0, 1, 609] },
+    outland: { src: 'continents/outland.webp', label: 'Terrallende', ids: [530] },
+    northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
   };
   const layerPresets = {
     leveling: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes'],
@@ -132,8 +130,8 @@
     kalimdor: {
       label:'Kalimdor',
       zones:[
-        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',34,27],
-        ['bloodmyst-isle','Isla Bruma de Sangre',30,20],['darkshore','Costa Oscura',43,36],
+        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',29,28],
+        ['bloodmyst-isle','Isla Bruma de Sangre',33,22],['darkshore','Costa Oscura',43,36],
         ['desolace','Desolace',39,64],['durotar','Durotar',62,52],['dustwallow-marsh','Marjal Revolcafango',61,64],
         ['felwood','Frondavil',47,31],['feralas','Feralas',40,75],['moonglade','Claro de la Luna',62,27],
         ['mulgore','Mulgore',46,65],['silithus','Silithus',42,82],['stonetalon-mountains','Sierra Espolón',41,50],
@@ -143,7 +141,7 @@
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
         {slug:'darnassus',label:'Darnassus',x:34,y:24,city:true},
-        {slug:'exodar',label:'El Exodar',x:35,y:29,city:true},
+        {slug:'exodar',label:'El Exodar',x:29,y:28,city:true},
         {slug:'orgrimmar',label:'Orgrimmar',x:62,y:51,city:true},
         {slug:'thunder-bluff',label:'Cima del Trueno',x:46,y:65,city:true}
       ]
@@ -179,7 +177,7 @@
         ['zuldrak','Zul’Drak',63,42]
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
-        {slug:'dalaran',label:'Dalaran',x:49,y:46,city:true}
+        {slug:'dalaran',imagePath:'areas/northrend/crystalsong-forest.webp',label:'Dalaran',x:49,y:46,city:true}
       ]
     }
   };
@@ -231,7 +229,8 @@
 
   const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
 
-  // Coordenadas y marcadores del atlas sobre los mapas originales (966x732).
+  // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
+  // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
   // Travel and world-boss markers are attached to their real WotLK zone IDs.
   // Their position is resolved through WorldMapArea.dbc like players and taxi nodes.
   const worldMapMarkers = [
@@ -288,7 +287,7 @@
     65:'dragonblight',66:'zuldrak',67:'the-storm-peaks',210:'icecrown',
     394:'grizzly-hills',495:'howling-fjord',2817:'crystalsong-forest',
     3537:'borean-tundra',3711:'sholazar-basin',4197:'wintergrasp',4742:'hrothgars-landing',
-    4298:'scarlet-enclave',4395:'dalaran'
+    4298:'eastern-plaguelands',4395:'crystalsong-forest'
   };
 
   function areaRegion(area) {
@@ -361,6 +360,29 @@
     return null;
   }
 
+  function areaAnchor(area, regionOverride='') {
+    if (!area) return null;
+    const region = regionOverride || areaRegion(area);
+    const slug = areaSlugById[Number(area.area_id)];
+    const continent = continentData[region];
+    if (!slug || !continent) return null;
+    return continent.zones.concat(continent.cities).find(item => item.slug === slug) || null;
+  }
+
+  function mapPointForRegion(region, anchor) {
+    if (!anchor) return null;
+    let x = Number(anchor.x) / 100 * MAP_WIDTH;
+    let y = Number(anchor.y) / 100 * MAP_HEIGHT;
+    if (currentView.level === 'world' && activeMap === 'azeroth') {
+      const bounds = regionTargetBounds(region);
+      if (bounds) {
+        x = (bounds.left + Number(anchor.x) / 100 * bounds.width) * MAP_WIDTH;
+        y = (bounds.top + Number(anchor.y) / 100 * bounds.height) * MAP_HEIGHT;
+      }
+    }
+    return {x,y};
+  }
+
   function getAreaForRecord(record) {
     return findMapArea(record);
   }
@@ -388,31 +410,17 @@
   }
 
   function getActiveRegionKeys() {
-    if (currentView.level === 'continent' || currentView.level === 'zone') return [currentView.continent];
+    if (currentView.level === 'continent') return [currentView.continent];
     if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms'];
     if (activeMap === 'outland' || activeMap === 'northrend') return [activeMap];
     return [];
-  }
-
-  function getSelectedZoneArea() {
-    if (currentView.level !== 'zone' || !currentView.zone) return null;
-    return getAreaBySlug(currentView.zone.slug || '',currentView.continent);
   }
 
   function recordMatchesCurrentMap(record) {
     const area = getAreaForRecord(record);
     const region = area ? areaRegion(area)
       : mapRegionFor(record.map_id,record.position_x ?? record.x,record.position_y ?? record.y,record.zone_id || record.area_id);
-    if (!getActiveRegionKeys().includes(region)) return false;
-    if (currentView.level !== 'zone') return true;
-
-    const selectedArea = getSelectedZoneArea();
-    if (!selectedArea || Number(record.map_id) !== Number(selectedArea.map_id)) return false;
-    const areaId = Number(record.zone_id || record.area_id || 0);
-    if (areaId && areaId === Number(selectedArea.area_id)) return true;
-    const worldX = Number(record.position_x ?? record.x);
-    const worldY = Number(record.position_y ?? record.y);
-    return areaContainsWorldPoint(selectedArea,worldX,worldY);
+    return getActiveRegionKeys().includes(region);
   }
 
   function mapEntityMatchesCurrentView(record) {
@@ -421,7 +429,37 @@
 
   function playerMatchesCurrentView(player) {
     if (currentView.level === 'world') return getMapKey(player) === activeMap && recordMatchesCurrentMap(player);
+    if (currentView.level !== 'continent') return false;
     return recordMatchesCurrentMap(player);
+  }
+
+  function regionTargetBounds(region) {
+    const bounds = {
+      kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},
+      'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80}
+    };
+    return bounds[region] || null;
+  }
+
+  function pointNearAreaCenter(area, record) {
+    const anchor = areaAnchor(area);
+    const region = areaRegion(area);
+    const point = mapPointForRegion(region,anchor);
+    if (!point) return null;
+    const worldX = Number(record.position_x ?? record.x);
+    const worldY = Number(record.position_y ?? record.y);
+    const left = Number(area.loc_left), right = Number(area.loc_right);
+    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+    if ([worldX,worldY,left,right,top,bottom].every(Number.isFinite)
+        && left !== right && top !== bottom) {
+      const localX = (worldY-top)/(bottom-top);
+      const localY = (worldX-left)/(right-left);
+      if (Number.isFinite(localX) && Number.isFinite(localY)) {
+        point.x += Math.max(-9,Math.min(9,(localX-.5)*18));
+        point.y += Math.max(-9,Math.min(9,(localY-.5)*18));
+      }
+    }
+    return point;
   }
 
   function nearestAreaForLegacyPoint(layerIndex, oldX, oldY) {
@@ -443,74 +481,27 @@
     return best;
   }
 
-  function getAreaBySlug(slug, region='') {
-    // Dalaran's own WorldMapArea row has zero map bounds (it is a floor inside
-    // Crystalsong). Use the parent Crystalsong rectangle for the camera and hotspot.
-    const resolvedSlug = slug === 'dalaran' ? 'crystalsong-forest' : slug;
-    const idEntry = Object.entries(areaSlugById).find(([,value]) => value === resolvedSlug);
-    if (!idEntry) return null;
-    const id = Number(idEntry[0]);
-    return mapAreas.find(area => Number(area.area_id) === id
-      && (!region || areaRegion(area) === region)) || null;
-  }
-
-  function projectAreaCenter(area) {
-    if (!area) return null;
-    const worldX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
-    const worldY = (Number(area.loc_left)+Number(area.loc_right))/2;
-    return project(worldX,worldY,Number(area.map_id),Number(area.area_id));
-  }
-
-  function getProjectedAreaBounds(area) {
-    if (!area) return null;
-    const left = Number(area.loc_left), right = Number(area.loc_right);
-    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
-    if (![left,right,top,bottom].every(Number.isFinite) || left === right || top === bottom) return null;
-    const points = [
-      project(top,left,Number(area.map_id),Number(area.area_id)),
-      project(top,right,Number(area.map_id),Number(area.area_id)),
-      project(bottom,left,Number(area.map_id),Number(area.area_id)),
-      project(bottom,right,Number(area.map_id),Number(area.area_id))
-    ];
-    const xs = points.map(point => point.x), ys = points.map(point => point.y);
-    return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
-  }
-
-  function getProjectedRegionBounds(region, includeStartingIsles=true) {
-    const detachedStartingAreas = new Set([3430,3433,3487,3524,3525,3557,4080]);
-    const points = [];
-    mapAreas.filter(area => Number(area.area_id) > 0
-        && areaRegion(area) === region
-        && (includeStartingIsles
-          || Number(area.map_id) !== 530
-          || !detachedStartingAreas.has(Number(area.area_id))))
-      .forEach(area => {
-        const bounds = getProjectedAreaBounds(area);
-        if (!bounds) return;
-        points.push({x:bounds.minX,y:bounds.minY},{x:bounds.maxX,y:bounds.maxY});
-      });
-    if (!points.length) return null;
-    const xs = points.map(point => point.x), ys = points.map(point => point.y);
-    return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
-  }
-
-  function getProjectedBoundsForCurrentView() {
-    if (currentView.level === 'zone') return getProjectedAreaBounds(getSelectedZoneArea());
-    if (currentView.level === 'continent') return getProjectedRegionBounds(currentView.continent);
-    return null;
-  }
-
   function projectForCurrentView(x, y, mapId, record={}) {
     const normalized = {...record,map_id:Number(mapId),x:Number(x),y:Number(y)};
-    const area = findMapArea(normalized,Number(mapId));
-    const areaId = Number(normalized.zone_id || normalized.area_id || area?.area_id || 0);
-    return project(Number(x),Number(y),Number(mapId),areaId);
+    const area = findMapArea(normalized,Number(mapId))
+      || findMapArea({...normalized,zone_id:Number(normalized.zone_id || normalized.area_id || 0)},Number(mapId));
+    const region = area ? areaRegion(area)
+      : mapRegionFor(mapId,x,y,normalized.zone_id || normalized.area_id);
+    let anchor = areaAnchor(area,region);
+    if (!anchor && region) {
+      const fallbacks = {
+        kalimdor:{x:52,y:56},'eastern-kingdoms':{x:50,y:54},
+        outland:{x:51,y:55},northrend:{x:49,y:52}
+      };
+      anchor = fallbacks[region];
+    }
+    return mapPointForRegion(region,anchor);
   }
 
     function renderFlightRoutes() {
     if (!routesLayer) return;
     routesLayer.replaceChildren();
-    routesLayer.hidden = !activeLayers.has('flight-routes');
+    routesLayer.hidden = !activeLayers.has('flight-routes') || currentView.level === 'zone';
     if (routesLayer.hidden) return;
 
     const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -691,12 +682,115 @@
 
   // Resolve the selected zone image to its exact WotLK WorldMapArea.dbc bounds.
   // The zone map uses its own local 0..100 coordinate system, not continent coordinates.
+  function getZoneMinimapArea() {
+    if (currentView.level !== 'zone' || !currentView.zone) return null;
+    let slug = currentView.zone.slug || '';
+    if (currentView.zone.imagePath) {
+      const file = currentView.zone.imagePath.split('/').pop() || '';
+      slug = file.toLowerCase().endsWith('.webp') ? file.slice(0, -5) : file;
+    }
+    const candidates = mapAreas.filter(area =>
+      areaSlugById[Number(area.area_id)] === slug
+      && areaRegion(area) === currentView.continent
+      && Number.isFinite(Number(area.loc_left))
+      && Number.isFinite(Number(area.loc_right))
+      && Number.isFinite(Number(area.loc_top))
+      && Number.isFinite(Number(area.loc_bottom))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom)
+    );
+    return candidates[0] || null;
+  }
+
+  function projectPlayerToZoneMinimap(player, area) {
+    if (!area || Number(player.map_id) !== Number(area.map_id)) return null;
+    const worldX = Number(player.position_x);
+    const worldY = Number(player.position_y);
+    if (!Number.isFinite(worldX) || !Number.isFinite(worldY)
+        || !areaContainsWorldPoint(area,worldX,worldY)) return null;
+
+    const left = Number(area.loc_left);
+    const right = Number(area.loc_right);
+    const top = Number(area.loc_top);
+    const bottom = Number(area.loc_bottom);
+    // AzerothCore Map2ZoneCoordinates swaps the axes: horizontal map position
+    // comes from world Y and vertical map position comes from world X.
+    const mapX = (worldY-left)/(right-left)*100;
+    const mapY = (worldX-top)/(bottom-top)*100;
+    if (!Number.isFinite(mapX) || !Number.isFinite(mapY)
+        || mapX < 0 || mapX > 100 || mapY < 0 || mapY > 100) return null;
+    return {x:mapX/100*MAP_WIDTH,y:mapY/100*MAP_HEIGHT};
+  }
+
+  function renderZoneMinimapPlayers() {
+    const area = getZoneMinimapArea();
+    if (!area) {
+      if (visibleCount) visibleCount.textContent = 'No hay límites de coordenadas para este minimapa';
+      showSelection('Minimapa sin coordenadas', 'No se encontró el área correspondiente en WorldMapArea.dbc.', []);
+      return;
+    }
+    if (!activeLayers.has('players')) {
+      if (visibleCount) visibleCount.textContent = 'Capa de personajes desactivada';
+      return;
+    }
+
+    const groups = new Map();
+    filteredPlayers.forEach(player => {
+      const point = projectPlayerToZoneMinimap(player,area);
+      if (!point) return;
+      let group = null;
+      for (const candidate of groups.values()) {
+        if (Math.hypot(candidate.x-point.x,candidate.y-point.y) < 7) {
+          group = candidate;
+          break;
+        }
+      }
+      if (!group) {
+        group = {mapId:Number(player.map_id),x:point.x,y:point.y,players:[]};
+        groups.set(String(groups.size),group);
+      }
+      group.players.push(player);
+    });
+
+    let playerCount = 0;
+    groups.forEach(group => {
+      playerCount += group.players.length;
+      const names = group.players.map(player => player.name).join(', ');
+      if (group.players.length > 1) {
+        makeMarker(group,group.x,group.y,'group-icon.gif',
+          group.players.length + ' jugadores: ' + names,
+          () => showSelection(group.players.length + ' jugadores en ' + currentView.zone.label,
+            'Personajes agrupados en esta zona.',group.players),'is-group is-minimap-player');
+      } else {
+        const player = group.players[0];
+        makeMarker(group,group.x,group.y,factionIcon(player.faction),
+          player.name + ' · Nivel ' + player.level,
+          () => showSelection(player.name,
+            currentView.zone.label + ' · Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida'),
+            [player]),player.faction === 'horde' ? 'is-horde is-minimap-player' : 'is-alliance is-minimap-player');
+      }
+    });
+
+    if (visibleCount) {
+      visibleCount.textContent = playerCount + (playerCount === 1 ? ' personaje en ' : ' personajes en ') + currentView.zone.label;
+    }
+    if (playerCount === 0) {
+      showSelection('No hay personajes en esta zona',
+        'Cuando un personaje entre en ' + currentView.zone.label + ', aparecerá aquí automáticamente.',[]);
+    }
+  }
+
   function renderMarkers() {
     if (!markersLayer) return;
     markersLayer.replaceChildren();
-    const mapLevel = currentView.level === 'world' || currentView.level === 'continent' || currentView.level === 'zone';
-    markersLayer.hidden = !mapLevel;
-    if (selection) selection.hidden = !mapLevel;
+    const mapLevel = currentView.level === 'world' || currentView.level === 'continent';
+    const zoneLevel = currentView.level === 'zone';
+    markersLayer.hidden = !(mapLevel || zoneLevel);
+    if (selection) selection.hidden = !(mapLevel || zoneLevel);
+    if (zoneLevel) {
+      renderZoneMinimapPlayers();
+      return;
+    }
     if (!mapLevel) {
       if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || 'el mapa');
       return;
@@ -745,9 +839,7 @@
     }
 
     let visibleInstanceMarkers = 0;
-    const currentMapKey = (currentView.level === 'continent' || currentView.level === 'zone')
-      ? currentView.continent
-      : activeMap;
+    const currentMapKey = currentView.level === 'continent' ? currentView.continent : activeMap;
     const layerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
     const instanceGroups = new Map();
     noPosition.forEach(player => {
@@ -763,7 +855,7 @@
       const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
       const region = areaRegion(area);
       if (!area || !getActiveRegionKeys().includes(region)) return;
-      const point = projectAreaCenter(area);
+      const point = mapPointForRegion(region,areaAnchor(area,region));
       if (!point) return;
       const isRaid = raidMapIds.has(Number(id));
       if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
@@ -827,15 +919,13 @@
       });
     }
 
-    const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
-      ? currentView.continent
-      : activeMap;
+    const mapMarkerKey = currentView.level === 'continent' ? currentView.continent : activeMap;
     const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
     visibleWorldMarkers.forEach(marker => {
       const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId));
       const region = areaRegion(area);
-      const point = projectAreaCenter(area);
+      const point = mapPointForRegion(region, areaAnchor(area,region));
       if (!point) return;
       makeMarker([], point.x, point.y, marker.icon, marker.title,
         () => showSelection(marker.title, marker.detail, []),
@@ -879,7 +969,7 @@
   }
 
   function setZoom(next) {
-    zoom = Math.min(6, Math.max(fitZoom, next));
+    zoom = Math.min(2.8, Math.max(fitZoom, next));
     stage.style.width = (baseWidth * zoom) + 'px';
     stage.style.height = (baseHeight * zoom) + 'px';
     stage.style.transform = 'none';
@@ -899,41 +989,22 @@
     if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
   }
 
-  function zoomToCurrentView() {
+  function fitMapToViewport() {
     fitZoom = calculateFitZoom();
     setZoom(fitZoom);
     viewport?.scrollTo({left:0,top:0,behavior:'auto'});
-    const bounds = getProjectedBoundsForCurrentView();
-    if (!bounds || !viewport) return;
-    const width = Math.max(24,bounds.maxX-bounds.minX);
-    const height = Math.max(24,bounds.maxY-bounds.minY);
-    const padding = currentView.level === 'zone' ? 52 : 34;
-    const targetX = Math.max(0,(viewport.clientWidth-padding*2)/width);
-    const targetY = Math.max(0,(viewport.clientHeight-padding*2)/height);
-    const maxZoom = currentView.level === 'zone' ? 5.5 : 3.4;
-    const nextZoom = Math.max(fitZoom,Math.min(maxZoom,targetX,targetY));
-    setZoom(nextZoom);
-    const centerX = (bounds.minX+bounds.maxX)/2;
-    const centerY = (bounds.minY+bounds.maxY)/2;
-    viewport.scrollTo({
-      left:Math.max(0,centerX*zoom-viewport.clientWidth/2),
-      top:Math.max(0,centerY*zoom-viewport.clientHeight/2),
-      behavior:'auto'
-    });
-  }
-
-  function fitMapToViewport() {
-    zoomToCurrentView();
   }
 
   function setMapImage(src, label) {
     const syncSize = () => {
-      // The original Playermap always renders each background inside a fixed
-      // 966x732 canvas. Outland.jpg is shorter intrinsically, but its map and
-      // point layers are still stretched to this exact legacy coordinate frame.
-      baseWidth = MAP_WIDTH;
-      baseHeight = MAP_HEIGHT;
-      zoomToCurrentView();
+      if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+        baseWidth = image.naturalWidth;
+        baseHeight = image.naturalHeight;
+      } else {
+        baseWidth = MAP_WIDTH;
+        baseHeight = MAP_HEIGHT;
+      }
+      fitMapToViewport();
     };
     image.addEventListener('load', syncSize, {once:true});
     image.src = localAssetUrl(imageBase, src);
@@ -946,10 +1017,8 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'world-map-hotspot is-' + kind;
-    const xPercent = Number.isFinite(config.px) ? config.px / MAP_WIDTH * 100 : config.x;
-    const yPercent = Number.isFinite(config.py) ? config.py / MAP_HEIGHT * 100 : config.y;
-    button.style.left = xPercent + '%';
-    button.style.top = yPercent + '%';
+    button.style.left = config.x + '%';
+    button.style.top = config.y + '%';
     button.style.width = (config.width || (kind === 'city' ? 3.2 : 2.8)) + '%';
     button.style.height = (config.height || (kind === 'city' ? 4.3 : 4)) + '%';
     if (config.clipPath) button.style.clipPath = config.clipPath;
@@ -978,7 +1047,7 @@
   }
 
   function getHotspotContinentKey() {
-    if (currentView.level === 'continent' || currentView.level === 'zone') return currentView.continent;
+    if (currentView.level === 'continent') return currentView.continent;
     if (currentView.level === 'world' && (activeMap === 'outland' || activeMap === 'northrend')) return activeMap;
     return '';
   }
@@ -986,43 +1055,33 @@
   function renderHotspots() {
     if (!hotspotsLayer) return;
     hotspotsLayer.replaceChildren();
-    if (currentView.level === 'zone') return;
-
     if (currentView.level === 'world' && activeMap === 'azeroth') {
-      ['kalimdor','eastern-kingdoms'].forEach(region => {
-        // Position world-map continent buttons over the mainland footprint. The
-        // detached starting islands remain clickable as zone markers after zooming in.
-        const bounds = getProjectedRegionBounds(region,false);
-        if (!bounds) return;
-        addHotspot({
-          label:'Abrir ' + continentData[region].label,
-          shortLabel:continentData[region].label.toUpperCase(),
-          px:(bounds.minX+bounds.maxX)/2,
-          py:(bounds.minY+bounds.maxY)/2,
-          width:14,height:7
-        }, () => openContinent(region), 'continent');
-      });
+      addHotspot({
+        label:'Abrir Kalimdor',shortLabel:'KALIMDOR',x:23,y:58,width:29,height:66,
+        clipPath:'polygon(35% 0,72% 4%,100% 24%,93% 59%,73% 94%,35% 100%,4% 76%,0 40%,14% 13%)'
+      }, () => openContinent('kalimdor'), 'continent');
+      addHotspot({
+        label:'Abrir Reinos del Este',shortLabel:'REINOS DEL ESTE',x:82,y:55,width:27,height:74,
+        clipPath:'polygon(45% 0,76% 5%,100% 30%,90% 63%,69% 96%,33% 100%,0 70%,4% 31%,24% 8%)'
+      }, () => openContinent('eastern-kingdoms'), 'continent');
+      addHotspot({
+        label:'Abrir Rasganorte',shortLabel:'RASGANORTE',x:52,y:18,width:29,height:30,
+        clipPath:'polygon(16% 12%,43% 0,78% 8%,100% 44%,84% 88%,49% 100%,13% 77%,0 42%)'
+      }, () => switchMap('northrend'), 'continent');
       return;
     }
 
     const continentKey = getHotspotContinentKey();
     const continent = continentData[continentKey];
     if (!continent) return;
-
     if (activeLayers.has('zones')) {
       continent.zones.forEach(zone => {
-        const area = getAreaBySlug(zone.slug,continentKey);
-        const point = projectAreaCenter(area);
-        if (!point) return;
-        addHotspot({label:zone.label,px:point.x,py:point.y}, () => openZone(continentKey,zone), 'zone');
+        addHotspot({label:zone.label,x:zone.x,y:zone.y}, () => openZone(continentKey, zone), 'zone');
       });
     }
     if (activeLayers.has('cities')) {
       continent.cities.forEach(city => {
-        const area = getAreaBySlug(city.slug,continentKey);
-        const point = projectAreaCenter(area);
-        if (!point) return;
-        addHotspot({label:city.label,px:point.x,py:point.y}, () => openZone(continentKey,city), 'city');
+        addHotspot({label:city.label,x:city.x,y:city.y}, () => openZone(continentKey, city), 'city');
       });
     }
   }
@@ -1092,14 +1151,15 @@
   }
 
     function renderCurrentView() {
-    // Keep the original map image for every level. A continent/zone view is a
-    // camera zoom over the same map, never a replacement minimap image.
-    const src = mapConfig[activeMap].src;
+    let src = mapConfig[activeMap].src;
     let label = mapConfig[activeMap].label;
     if (currentView.level === 'continent') {
-      label = continentData[currentView.continent].label + ' · Vista ampliada';
+      src = 'continents/' + currentView.continent + '.webp';
+      label = continentData[currentView.continent].label + ' · Zonas';
     } else if (currentView.level === 'zone') {
-      label = currentView.zone.label + ' · Vista ampliada';
+      const zone = currentView.zone;
+      src = zone.imagePath || ('areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp');
+      label = zone.label;
     }
     root.querySelector('[data-map-label]').textContent = label;
     root.querySelectorAll('[data-map-tab],[data-map-open-continent]').forEach(button => {
@@ -1116,8 +1176,7 @@
     renderHotspots();
     renderFlightRoutes();
     refreshLayerCounts();
-    // setMapImage/zoomToCurrentView owns the scroll position. Do not reset it here:
-    // the original JPG is reused and the same-image zoom must remain centred.
+    viewport.scrollTo({left:0,top:0,behavior:'auto'});
   }
 
   function openContinent(continent) {
