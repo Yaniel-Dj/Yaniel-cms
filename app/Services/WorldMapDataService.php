@@ -6,6 +6,7 @@ namespace Yaniel\Services;
 use PDO;
 use Throwable;
 use Yaniel\Core\Database;
+use Yaniel\Core\Env;
 
 final class WorldMapDataService
 {
@@ -30,10 +31,19 @@ final class WorldMapDataService
         } catch (Throwable $error) {
             error_log('[world-map:taxinodes] ' . $error->getMessage());
         }
+        // AzerothCore/TrinityCore normally reads these records from DataDir/dbc.
+        // The web CMS can read the same local files when the optional SQL mirrors
+        // are empty, without changing the game server or requiring Internet access.
+        if (!$nodes) {
+            $nodes = $this->readTaxiNodesFromLocalDbc();
+        }
         try {
             $routes = $this->readTaxiRoutes($world, $nodes);
         } catch (Throwable $error) {
             error_log('[world-map:taxipaths] ' . $error->getMessage());
+        }
+        if (!$routes) {
+            $routes = $this->readTaxiRoutesFromLocalDbc($nodes);
         }
         try {
             $services = $this->readServices($world);
@@ -212,6 +222,197 @@ final class WorldMapDataService
             ];
         }
         return array_values(array_filter($routes, static fn($route) => count($route['points']) >= 2));
+    }
+
+    /**
+     * Resolves WORLD_DBC_PATH to the directory containing the WotLK 3.3.5a DBC files.
+     * The setting accepts either DataDir or DataDir/dbc.
+     */
+    private function localDbcDirectory(): ?string
+    {
+        $configured = trim((string) Env::get('WORLD_DBC_PATH', ''));
+        if ($configured === '') return null;
+
+        $path = rtrim($configured, "/\\");
+        $nested = $path . DIRECTORY_SEPARATOR . 'dbc';
+        if (is_dir($nested)) $path = $nested;
+
+        return is_dir($path) ? $path : null;
+    }
+
+    /**
+     * Reads a WDBC v1 table with four-byte fields (the format used by WotLK 3.3.5a).
+     *
+     * @return array{records:list<list<int>>,strings:string}|null
+     */
+    private function readLocalWotlkDbc(string $file, int $expectedFields): ?array
+    {
+        if (!is_file($file) || !is_readable($file)) return null;
+        $contents = file_get_contents($file);
+        if (!is_string($contents) || strlen($contents) < 20 || substr($contents, 0, 4) !== 'WDBC') {
+            error_log('[world-map:dbc] Archivo DBC inválido: ' . basename($file));
+            return null;
+        }
+
+        $header = unpack('VrecordCount/VfieldCount/VrecordSize/VstringBlockSize', substr($contents, 4, 16));
+        if (!is_array($header)) return null;
+        $recordCount = (int) ($header['recordCount'] ?? 0);
+        $fieldCount = (int) ($header['fieldCount'] ?? 0);
+        $recordSize = (int) ($header['recordSize'] ?? 0);
+        $stringBlockSize = (int) ($header['stringBlockSize'] ?? 0);
+
+        if ($recordCount < 0 || $recordCount > 100000
+            || $fieldCount !== $expectedFields
+            || $recordSize !== $fieldCount * 4
+            || $stringBlockSize < 0) {
+            error_log('[world-map:dbc] Estructura WotLK no compatible: ' . basename($file));
+            return null;
+        }
+
+        $recordsBytes = $recordCount * $recordSize;
+        $stringsOffset = 20 + $recordsBytes;
+        $requiredSize = $stringsOffset + $stringBlockSize;
+        if ($requiredSize > strlen($contents)) {
+            error_log('[world-map:dbc] Archivo DBC truncado: ' . basename($file));
+            return null;
+        }
+
+        $records = [];
+        for ($index = 0; $index < $recordCount; $index++) {
+            $offset = 20 + ($index * $recordSize);
+            $raw = substr($contents, $offset, $recordSize);
+            $values = unpack('V*', $raw);
+            if (!is_array($values) || count($values) !== $fieldCount) continue;
+            $records[] = array_values($values);
+        }
+
+        return [
+            'records' => $records,
+            'strings' => substr($contents, $stringsOffset, $stringBlockSize),
+        ];
+    }
+
+    private function localDbcFloat(array $record, int $field): float
+    {
+        $packed = pack('V', (int) ($record[$field] ?? 0));
+        $value = unpack('g', $packed);
+        return is_array($value) ? (float) ($value[1] ?? 0.0) : 0.0;
+    }
+
+    private function localDbcString(string $stringBlock, int $offset): string
+    {
+        if ($offset <= 0 || $offset >= strlen($stringBlock)) return '';
+        $end = strpos($stringBlock, "\0", $offset);
+        $value = substr($stringBlock, $offset, $end === false ? null : $end - $offset);
+        if ($value !== '' && preg_match('//u', $value) !== 1 && function_exists('iconv')) {
+            $converted = iconv('Windows-1252', 'UTF-8//IGNORE', $value);
+            if (is_string($converted)) $value = $converted;
+        }
+        return trim($value);
+    }
+
+    /**
+     * TaxiNodesEntryfmt (WotLK 3.3.5a): ID, map, XYZ, localized names,
+     * unused field, Horde mount [0], Alliance mount [1].
+     *
+     * @return list<array{id:int,map_id:int,x:float,y:float,z:float,name:string,alliance:bool,horde:bool}>
+     */
+    private function readTaxiNodesFromLocalDbc(): array
+    {
+        $directory = $this->localDbcDirectory();
+        if ($directory === null) return [];
+        $table = $this->readLocalWotlkDbc($directory . DIRECTORY_SEPARATOR . 'TaxiNodes.dbc', 24);
+        if ($table === null) return [];
+
+        $nodes = [];
+        foreach ($table['records'] as $record) {
+            $mapId = (int) ($record[1] ?? -1);
+            if (!in_array($mapId, [0,1,530,571,609], true)) continue;
+            $id = (int) ($record[0] ?? 0);
+            $name = $this->localDbcString($table['strings'], (int) ($record[5] ?? 0));
+            $nodes[] = [
+                'id' => $id,
+                'map_id' => $mapId,
+                'x' => $this->localDbcFloat($record, 2),
+                'y' => $this->localDbcFloat($record, 3),
+                'z' => $this->localDbcFloat($record, 4),
+                'name' => $name !== '' ? $name : 'Punto de vuelo #' . $id,
+                'horde' => (int) ($record[22] ?? 0) > 0,
+                'alliance' => (int) ($record[23] ?? 0) > 0,
+            ];
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * TaxiPathEntryfmt and TaxiPathNodeEntryfmt data, decoded locally from WDBC.
+     *
+     * @param list<array{id:int,map_id:int,x:float,y:float,z:float,name:string,alliance:bool,horde:bool}> $nodes
+     * @return list<array{id:int,from:int,to:int,alliance:bool,horde:bool,points:list<array{map_id:int,x:float,y:float}>}>
+     */
+    private function readTaxiRoutesFromLocalDbc(array $nodes): array
+    {
+        if (!$nodes) return [];
+        $directory = $this->localDbcDirectory();
+        if ($directory === null) return [];
+
+        $paths = $this->readLocalWotlkDbc($directory . DIRECTORY_SEPARATOR . 'TaxiPath.dbc', 4);
+        $pathNodes = $this->readLocalWotlkDbc($directory . DIRECTORY_SEPARATOR . 'TaxiPathNode.dbc', 11);
+        if ($paths === null || $pathNodes === null) return [];
+
+        $nodeById = [];
+        foreach ($nodes as $node) $nodeById[(int) $node['id']] = $node;
+
+        $routes = [];
+        foreach ($paths['records'] as $record) {
+            $routeId = (int) ($record[0] ?? 0);
+            $source = (int) ($record[1] ?? 0);
+            $target = (int) ($record[2] ?? 0);
+            if (!isset($nodeById[$source], $nodeById[$target])) continue;
+
+            $sourceNeutral = !$nodeById[$source]['alliance'] && !$nodeById[$source]['horde'];
+            $targetNeutral = !$nodeById[$target]['alliance'] && !$nodeById[$target]['horde'];
+            $alliance = ($nodeById[$source]['alliance'] || $sourceNeutral)
+                && ($nodeById[$target]['alliance'] || $targetNeutral);
+            $horde = ($nodeById[$source]['horde'] || $sourceNeutral)
+                && ($nodeById[$target]['horde'] || $targetNeutral);
+            if (!$alliance && !$horde) continue;
+
+            $routes[$routeId] = [
+                'id' => $routeId,
+                'from' => $source,
+                'to' => $target,
+                'alliance' => $alliance,
+                'horde' => $horde,
+                'points' => [],
+            ];
+        }
+        if (!$routes) return [];
+
+        foreach ($pathNodes['records'] as $record) {
+            $routeId = (int) ($record[1] ?? 0);
+            $mapId = (int) ($record[3] ?? -1);
+            if (!isset($routes[$routeId]) || !in_array($mapId, [0,1,530,571,609], true)) continue;
+            $routes[$routeId]['points'][] = [
+                '_order' => (int) ($record[2] ?? 0),
+                'map_id' => $mapId,
+                'x' => $this->localDbcFloat($record, 4),
+                'y' => $this->localDbcFloat($record, 5),
+            ];
+        }
+
+        foreach ($routes as &$route) {
+            usort($route['points'], static fn(array $a, array $b): int => $a['_order'] <=> $b['_order']);
+            $route['points'] = array_map(static fn(array $point): array => [
+                'map_id' => $point['map_id'],
+                'x' => $point['x'],
+                'y' => $point['y'],
+            ], $route['points']);
+        }
+        unset($route);
+
+        return array_values(array_filter($routes, static fn(array $route): bool => count($route['points']) >= 2));
     }
 
     /**
