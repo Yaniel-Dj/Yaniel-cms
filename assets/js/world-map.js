@@ -16,12 +16,8 @@
   const MAP_WIDTH = 1002;
   const MAP_HEIGHT = 668;
   let players = [];
-  let mapServices = [];
-  let mapPlaces = [];
   let mapAreas = [];
   try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
-  try { mapServices = JSON.parse(root.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
-  try { mapPlaces = JSON.parse(root.dataset.mapPlaces || '[]'); } catch (_) { mapPlaces = []; }
   try { mapAreas = JSON.parse(root.dataset.mapAreas || '[]'); } catch (_) { mapAreas = []; }
 
   const viewport = root.querySelector('[data-map-viewport]');
@@ -48,10 +44,8 @@
   };
   const layerPresets = {
     leveling: ['players'],
-    travel: ['boat','zepp','portal','tram'],
-    services: ['class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper'],
-    instances: ['dungeon','raid'],
-    everything: ['players','boat','class-trainer','profession-trainer','trainer','weapon-master','battlemaster','innkeeper','zepp','portal','tram','worldboss','dungeon','raid','zones','cities','places']
+    travel: ['boat','zepp','tram'],
+    everything: ['players','boat','zepp','tram','zones','cities']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
@@ -67,8 +61,6 @@
   const outlandInstances = new Set([540,542,543,544,545,546,547,548,550,552,553,554,555,556,557,558,559,562,564,565]);
   const northrendInstances = new Set([533,574,575,576,578,599,600,601,602,603,604,608,615,616,617,619,624,631,632,649,650,658,668,724]);
   const instanceLayer = id => id === 530 || outlandInstances.has(id) ? 1 : id === 571 || northrendInstances.has(id) ? 2 : 0;
-  // WotLK raid map IDs; all other supported instance IDs use the dungeon marker.
-  const raidMapIds = new Set([249,309,409,469,509,531,532,534,568,580,544,548,550,564,565,533,603,615,616,624,631,649,724]);
   const initialMapCounts = {azeroth:0, outland:0, northrend:0};
   players.forEach(player => {
     if (Object.prototype.hasOwnProperty.call(initialMapCounts, player.layer)) {
@@ -245,38 +237,16 @@
   // Their position is resolved through the local WorldMapArea reference like players.
   const worldMapMarkers = [
     {map:'azeroth',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
-    {map:'azeroth',areaId:16,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
-    {map:'azeroth',areaId:331,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Vallefresno'},
-    {map:'azeroth',areaId:357,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
     {map:'azeroth',areaId:33,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
     {map:'azeroth',areaId:1497,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
-    {map:'azeroth',areaId:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
     {map:'azeroth',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
     {map:'azeroth',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'azeroth',areaId:4,region:'eastern-kingdoms',zoneCoords:[58.6,58.7],icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
-    {map:'azeroth',areaId:3487,region:'eastern-kingdoms',zoneCoords:[49.5,14.8],icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
-
     {map:'kalimdor',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
-    {map:'kalimdor',areaId:16,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
-    {map:'kalimdor',areaId:331,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Vallefresno'},
-    {map:'kalimdor',areaId:357,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
-
     {map:'eastern-kingdoms',areaId:33,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
     {map:'eastern-kingdoms',areaId:1497,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
-    {map:'eastern-kingdoms',areaId:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
     {map:'eastern-kingdoms',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
     {map:'eastern-kingdoms',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'eastern-kingdoms',areaId:4,region:'eastern-kingdoms',zoneCoords:[58.6,58.7],icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
-    {map:'eastern-kingdoms',areaId:3487,region:'eastern-kingdoms',zoneCoords:[49.5,14.8],icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
-
-    {map:'outland',areaId:3703,region:'outland',zoneCoords:[54.6,45.1],icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
-    {map:'outland',areaId:3483,region:'outland',zoneCoords:[89.4,50.2],icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
-    {map:'outland',areaId:3483,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
-    {map:'outland',areaId:3520,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
-
     {map:'northrend',areaId:3537,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
-    {map:'northrend',areaId:4395,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'},
-
     {map:'kalimdor',areaId:141,region:'kalimdor',zoneCoords:[54.9,97.1],icon:'boat.png',type:'boat',title:'Aldea Rut’theran',detail:'Barco · Aldea Rut’theran → Auberdine · Alianza',showInWorldOverview:true},
     {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[33.2,39.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Aldea Rut’theran · Alianza',showInWorldOverview:true},
     {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[30.6,40.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Amarre de Valaar · Alianza',showInWorldOverview:true},
