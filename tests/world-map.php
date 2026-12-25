@@ -145,7 +145,7 @@ $checks = [
         && str_contains($js, 'return { x: 103 - mapY, y: 261 - mapX }')
         && str_contains($js, 'x:legacy.x*(MAP_WIDTH/966)')
         && str_contains($js, 'y:legacy.y*(MAP_HEIGHT/732)')
-        && str_contains($controller, "in_array($zoneId, [3524, 3525, 3557], true)"),
+        && str_contains($controller, "in_array(\$zoneId, [3524, 3525, 3557], true)"),
     'kalimdor_draenei_players_use_the_native_zone_bounds_and_visual_anchor' => str_contains($js, 'function areaPositionInContinent(area, record, region)')
         && str_contains($js, "['azuremyst-isle','Isla Bruma Azur',34,27]")
         && str_contains($js, "['bloodmyst-isle','Isla Bruma de Sangre',31,17]")
