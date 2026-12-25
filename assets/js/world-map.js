@@ -359,7 +359,9 @@
   }
 
   function flightFaction(node) {
-    return node.alliance && node.horde ? 'neutral' : (node.horde ? 'horde' : 'alliance');
+    return Boolean(node.alliance) === Boolean(node.horde)
+      ? 'neutral'
+      : (node.horde ? 'horde' : 'alliance');
   }
 
   function showSelection(title, subtitle, entries) {
@@ -600,6 +602,8 @@
       card.classList.toggle('is-hidden', !hasPlayers);
     });
     renderMarkers();
+    renderFlightRoutes();
+    renderHotspots();
   }
 
   function setZoom(next) {
