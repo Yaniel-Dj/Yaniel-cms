@@ -546,8 +546,10 @@
     const region = layerIndex === 1 ? 'outland' : layerIndex === 2 ? 'northrend' : '';
     const candidates = mapAreas.filter(area => {
       const candidateRegion = areaRegion(area);
-      return Number(area.area_id) > 0 && (region ? candidateRegion === region
-        : ['kalimdor','eastern-kingdoms'].includes(candidateRegion));
+      return Number(area.area_id) > 0
+        && Boolean(areaSlugById[Number(area.area_id)])
+        && (region ? candidateRegion === region
+          : ['kalimdor','eastern-kingdoms'].includes(candidateRegion));
     });
     let best = null, bestDistance = Infinity;
     candidates.forEach(area => {
