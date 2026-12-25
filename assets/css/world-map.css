@@ -25,6 +25,7 @@
 .world-map-zoom-controls{display:flex;gap:5px}
 .world-map-zoom-controls button{min-width:34px;height:31px;border:1px solid rgba(160,184,213,.2);border-radius:7px;background:#0d1826;color:#e8edf5;cursor:pointer}
 .world-map-zoom-controls button:nth-child(2){min-width:60px;color:#d8c28f;font-size:10px}
+.world-map-zoom-controls button[data-map-fullscreen]{min-width:auto;padding:0 11px;color:#e8d7aa;font-size:10px;font-weight:800}
 .world-map-viewport{display:flex;align-items:center;justify-content:center;width:100%;height:min(72vh,760px);min-height:320px;max-height:min(72vh,760px);overflow:auto;border:1px solid rgba(177,155,106,.3);border-radius:10px;background:#050a11;cursor:grab;overscroll-behavior:contain;scrollbar-color:#6b5835 #101722}
 .world-map-viewport:active{cursor:grabbing}
 .world-map-stage{position:relative;width:1002px;height:668px;flex:none;margin:auto;transform:none;transform-origin:top left}
