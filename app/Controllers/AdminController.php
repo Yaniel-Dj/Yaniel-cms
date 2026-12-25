@@ -26,6 +26,7 @@ final class AdminController
             $data['ticketCounts']=$ticketService->counts();
             if($tab==='consultas'){
                 $data['ticketFilter']=(string)($_GET['estado']??'abiertas');
+                if(!in_array($data['ticketFilter'],['nuevas','abiertas','cerradas','todas'],true))$data['ticketFilter']='abiertas';
                 $data['ticketSearch']=trim((string)($_GET['buscar']??''));
                 $data['tickets']=$ticketService->listTickets($data['ticketFilter'],$data['ticketSearch']);
             }
