@@ -1155,43 +1155,17 @@
   }
 
   function getHotspotContinentKey() {
-    if (currentView.level === 'continent') return currentView.continent;
+    if (currentView.level === 'continent' || currentView.level === 'zone') return currentView.continent;
     if (currentView.level === 'world' && (activeMap === 'outland' || activeMap === 'northrend')) return activeMap;
     return '';
   }
 
   function renderHotspots() {
+    // Zone navigation follows Wowcalc: continent tabs plus a real zone selector.
+    // The previous polygon/percentage hotspots did not match the local map artwork.
     if (!hotspotsLayer) return;
     hotspotsLayer.replaceChildren();
-    if (currentView.level === 'world' && activeMap === 'azeroth') {
-      addHotspot({
-        label:'Abrir Kalimdor',shortLabel:'KALIMDOR',x:23,y:58,width:29,height:66,
-        clipPath:'polygon(35% 0,72% 4%,100% 24%,93% 59%,73% 94%,35% 100%,4% 76%,0 40%,14% 13%)'
-      }, () => openContinent('kalimdor'), 'continent');
-      addHotspot({
-        label:'Abrir Reinos del Este',shortLabel:'REINOS DEL ESTE',x:82,y:55,width:27,height:74,
-        clipPath:'polygon(45% 0,76% 5%,100% 30%,90% 63%,69% 96%,33% 100%,0 70%,4% 31%,24% 8%)'
-      }, () => openContinent('eastern-kingdoms'), 'continent');
-      addHotspot({
-        label:'Abrir Rasganorte',shortLabel:'RASGANORTE',x:52,y:18,width:29,height:30,
-        clipPath:'polygon(16% 12%,43% 0,78% 8%,100% 44%,84% 88%,49% 100%,13% 77%,0 42%)'
-      }, () => switchMap('northrend'), 'continent');
-      return;
-    }
-
-    const continentKey = getHotspotContinentKey();
-    const continent = continentData[continentKey];
-    if (!continent) return;
-    if (activeLayers.has('zones')) {
-      continent.zones.forEach(zone => {
-        addHotspot({label:zone.label,x:zone.x,y:zone.y}, () => openZone(continentKey, zone), 'zone');
-      });
-    }
-    if (activeLayers.has('cities')) {
-      continent.cities.forEach(city => {
-        addHotspot({label:city.label,x:city.x,y:city.y}, () => openZone(continentKey, city), 'city');
-      });
-    }
+    hotspotsLayer.hidden = true;
   }
 
     function renderBreadcrumbs() {
@@ -1240,21 +1214,36 @@
 
   function renderZonePicker() {
     if (!zonePicker || !zoneSelect) return;
-    const continentKey = getHotspotContinentKey();
-    const continent = continentData[continentKey];
-    const zones = continent ? continent.zones.concat(continent.cities) : [];
-    zonePicker.hidden = zones.length === 0;
+    let regionKeys = [];
+    if (currentView.level === 'world') {
+      regionKeys = activeMap === 'azeroth'
+        ? ['eastern-kingdoms','kalimdor','northrend','outland']
+        : [activeMap];
+    } else {
+      regionKeys = [currentView.continent];
+    }
+
     zoneSelect.replaceChildren();
     const placeholder = document.createElement('option');
     placeholder.value = '';
     placeholder.textContent = 'Selecciona una zona o ciudad…';
     zoneSelect.appendChild(placeholder);
-    zones.forEach(zone => {
-      const option = document.createElement('option');
-      option.value = (zone.city ? 'city:' : 'zone:') + zone.slug;
-      option.textContent = zone.label;
-      zoneSelect.appendChild(option);
+
+    regionKeys.forEach(regionKey => {
+      const continent = continentData[regionKey];
+      if (!continent) return;
+      const group = document.createElement('optgroup');
+      group.label = continent.label;
+      continent.zones.concat(continent.cities).forEach(zone => {
+        const option = document.createElement('option');
+        option.value = regionKey + '|' + (zone.city ? 'city' : 'zone') + '|' + zone.slug;
+        option.textContent = zone.label;
+        group.appendChild(option);
+      });
+      zoneSelect.appendChild(group);
     });
+
+    zonePicker.hidden = regionKeys.length === 0;
     zoneSelect.value = '';
   }
 
@@ -1318,12 +1307,13 @@
   zoneSelect?.addEventListener('change', () => {
     const value = zoneSelect.value;
     if (!value) return;
-    const isCity = value.startsWith('city:');
-    const slug = value.slice(value.indexOf(':') + 1);
-    const continentKey = getHotspotContinentKey();
+    const [continentKey,kind,slug] = value.split('|');
     const continent = continentData[continentKey];
-    const zone = continent?.zones.concat(continent.cities).find(item => item.slug === slug && Boolean(item.city) === isCity);
-    if (zone) openZone(continentKey, zone);
+    const isCity = kind === 'city';
+    const zone = continent?.zones.concat(continent.cities).find(item =>
+      item.slug === slug && Boolean(item.city) === isCity
+    );
+    if (zone) openZone(continentKey,zone);
   });
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
