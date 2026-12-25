@@ -78,8 +78,9 @@ final class ServerAnnouncementScheduleService
 
     /**
      * Schedule one message per non-empty line.
-     * The first message is due immediately when the queue is empty; each
-     * following message is due after the configured interval.
+     * Messages are appended to the active rotation. Worldserver moves each
+     * delivered row to the end of the queue, so a single message repeats at
+     * its interval and multiple messages rotate in order until cancelled.
      */
     public function schedule(string $rawMessages, int $intervalSeconds, int $accountId): int
     {
