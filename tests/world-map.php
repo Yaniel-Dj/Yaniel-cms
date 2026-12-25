@@ -189,8 +189,8 @@ $checks = [
         && !str_contains($js, "type:'boat'"),
     'dungeon_and_raid_markers_use_local_png_assets' => str_contains($js, 'localAssetUrl(markerImageBase, icon)')
         && str_contains($js, "'dungeon.png'") && str_contains($js, "'raid.png'")
-        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/dungeon.png')")
-        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/raid.png')"),
+        && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/dungeon.png')")
+        && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/raid.png')"),
     'raid_instances_are_distinguished_from_dungeons' => str_contains($js, 'const raidMapIds = new Set(')
         && str_contains($js, 'isRaid ? \'raid.png\' : \'dungeon.png\'')
         && str_contains($css, '.world-map-marker.is-raid img'),
@@ -206,11 +206,11 @@ $checks = [
         && str_contains($js, "icon:'portal.png'")
         && str_contains($js, "icon:'worldboss.png'")
         && str_contains($js, "marker.map === mapMarkerKey"),
-    'manual_world_map_marker_icons_are_listed' => !str_contains($view, "mapAssetUrl('assets/img/world-map/markers/boat.png')")
-        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/zepp.png')")
-        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/tram.png')")
-        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/portal.png')")
-        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/worldboss.png')"),
+    'manual_world_map_marker_icons_are_listed' => !str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/boat.png')")
+        && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/zepp.png')")
+        && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/tram.png')")
+        && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/portal.png')")
+        && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/worldboss.png')"),
     'direct_kalimdor_and_eastern_kingdoms_tabs_are_wired' => str_contains($view, 'data-map-open-continent="kalimdor"')
         && str_contains($view, 'data-map-open-continent="eastern-kingdoms"')
         && str_contains($js, "querySelectorAll('[data-map-open-continent]')")
@@ -330,7 +330,7 @@ $checks = [
         && str_contains($js, "root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]'")
         && str_contains($js, "activeLayers.has('places')"),
     'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
-        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/city.svg')")
+        && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/city.svg')")
         && is_file($root . '/assets/img/world-map/markers/city.svg'),
     'all_local_map_marker_svg_assets_exist' => is_file($root . '/assets/img/world-map/markers/flight-alliance.svg')
         && is_file($root . '/assets/img/world-map/markers/flight-horde.svg')
