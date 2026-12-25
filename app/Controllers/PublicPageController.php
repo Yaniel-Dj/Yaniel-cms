@@ -444,8 +444,6 @@ final class PublicPageController
             'pageTitle' => 'Mapa del reino',
             'pageStylesheets' => ['/assets/css/world-map.css'],
             'pageScripts' => ['/assets/js/world-map.js'],
-            'worldMapServices' => $mapData['services'],
-            'worldMapPlaces' => $mapData['mapPlaces'],
             'worldMapAreas' => $mapData['mapAreas'],
         ]));
     }
