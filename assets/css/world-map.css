@@ -36,7 +36,6 @@
 .world-map-marker{position:absolute;z-index:2;display:grid;place-items:center;width:19px;height:19px;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;filter:drop-shadow(0 1px 2px #000)}
 .world-map-marker img{display:block;width:18px;height:18px;max-width:none;object-fit:contain}
 .world-map-marker.is-group img{width:22px;height:22px}
-.world-map-marker.is-instance img{width:20px;height:20px}
 .world-map-marker:hover,.world-map-marker:focus-visible{z-index:5;transform:translate(-50%,-50%) scale(1.55);outline:1px solid #f4d78d;border-radius:50%}
 .world-map-legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:12px 2px;color:#aebfd3;font-size:10px}
 .world-map-legend span{display:inline-flex;align-items:center;gap:6px}
@@ -92,15 +91,11 @@
 @media(max-width:700px){.world-map-continent-zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Iconos PNG de mazmorras y bandas del mapa WotLK. */
-.world-map-marker.is-dungeon img{width:20px;height:20px}
-.world-map-marker.is-raid img{width:23px;height:23px}
 
 
 /* Marcadores de transporte, portales y jefes ubicados manualmente sobre los mapas. */
 .world-map-marker.is-world-marker{width:23px;height:23px}
 .world-map-marker.is-world-marker img{width:22px;height:22px}
-.world-map-marker.is-world-marker.is-worldboss img{width:25px;height:25px}
-.world-map-marker.is-world-marker.is-portal img{width:21px;height:21px}
 .world-map-marker.is-world-marker.is-tram img{width:22px;height:22px}
 .world-map-marker.is-world-marker.is-boat img{width:24px;height:24px}
 
@@ -127,6 +122,17 @@
 }
 .world-map-hotspots{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
 .world-map-hotspots:empty{display:none}
+.world-map-zone-overlay{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.world-map-zone-shape{
+  fill:rgba(255,255,255,.002);stroke:rgba(255,214,113,.12);stroke-width:1.1;
+  vector-effect:non-scaling-stroke;pointer-events:all;cursor:zoom-in;
+  transition:fill .12s ease,stroke .12s ease,filter .12s ease
+}
+.world-map-zone-shape:hover,.world-map-zone-shape:focus-visible{
+  fill:rgba(255,205,69,.38);stroke:rgba(255,224,127,.98);stroke-width:2.8;
+  filter:drop-shadow(0 0 5px rgba(255,197,58,.42));outline:none
+}
+.world-map-zone-shape:focus-visible{stroke-dasharray:5 2}
 .world-map-hotspot{
   position:absolute;display:block;padding:0;border:1px solid transparent;
   border-radius:50%;background:transparent;transform:translate(-50%,-50%);
@@ -138,7 +144,6 @@
   box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 16px rgba(246,211,130,.25);
   outline:none
 }
-.world-map-hotspot.is-city{border-radius:7px}
 .world-map-selection[hidden]{display:none!important}
 .world-map-viewport{touch-action:none}
 @media(max-width:600px){
@@ -185,6 +190,7 @@
 .world-map-layer-grid label:has(input:checked){border-color:rgba(229,193,111,.3);background:rgba(126,91,33,.12)}
 .world-map-layer-grid input{flex:0 0 auto;margin:0;accent-color:#d9b75e}
 .world-map-layer-grid img{display:block;width:20px;height:20px;flex:0 0 20px;object-fit:contain}
+.world-map-layer-swatch{display:block;flex:0 0 20px;width:20px;height:20px;border:1px solid rgba(246,211,130,.65);border-radius:5px;background:rgba(246,211,130,.2)}
 .world-map-legend img{display:block;flex:0 0 19px;width:19px;height:19px;object-fit:contain}
 .world-map-layer-grid small{margin-left:auto;color:#d5bd83;font-size:9px;font-variant-numeric:tabular-nums}
 .world-map-layer-note{margin:0;color:var(--muted);font-size:9px;line-height:1.5}
@@ -201,20 +207,6 @@
 
 .world-map-hotspots{z-index:2}
 .world-map-markers{z-index:3}
-.world-map-marker.world-map-text-marker{
-  width:24px;height:24px;border:1px solid rgba(255,255,255,.35);
-  border-radius:50%;background:rgba(7,15,26,.92);color:#f4e6bd;
-  box-shadow:0 2px 8px rgba(0,0,0,.72);font-size:12px;font-weight:900;
-  line-height:1;transition:transform .14s ease,box-shadow .14s ease
-}
-.world-map-text-marker>span{display:grid;place-items:center;width:100%;height:100%}
-.world-map-text-marker.is-service{width:27px;height:27px;border-radius:8px;border-color:rgba(232,198,111,.55);background:rgba(18,25,35,.96);color:#f5d98e;font-size:8px;letter-spacing:-.2px}
-.world-map-text-marker.is-service.is-battlemaster{border-color:#dc7f73;color:#ffb3a7}
-.world-map-text-marker.is-service.is-innkeeper{border-color:#86bb8c;color:#b6e2b7}
-.world-map-text-marker:hover,.world-map-text-marker:focus-visible{
-  z-index:8;transform:translate(-50%,-50%) scale(1.35);
-  box-shadow:0 0 0 2px rgba(238,204,122,.3),0 4px 12px rgba(0,0,0,.8)
-}
 .world-map-hotspot{
   z-index:2;display:grid;place-items:center;color:#fff3cc;
   text-shadow:0 1px 3px #000,0 0 8px #000
@@ -232,74 +224,13 @@
   background:rgba(8,16,27,.86);box-shadow:0 5px 16px rgba(0,0,0,.52);
   white-space:nowrap
 }
-.world-map-hotspot.is-zone,.world-map-hotspot.is-city{
-  width:28px!important;height:28px!important;border:1px solid rgba(255,255,255,.48);
-  border-radius:50%;background:rgba(10,18,28,.82);
-  font-size:17px;line-height:1;transform:translate(-50%,-50%)
-}
-.world-map-hotspot.is-city{
-  border-color:#f0d48a;background:rgba(48,35,13,.92);color:#ffe2a0
-}
-.world-map-hotspot.is-zone:hover,.world-map-hotspot.is-city:hover,
-.world-map-hotspot.is-zone:focus-visible,.world-map-hotspot.is-city:focus-visible{
-  transform:translate(-50%,-50%) scale(1.28)
-}
-.world-map-hotspot.is-zone:after,.world-map-hotspot.is-city:after{
-  content:attr(data-label);position:absolute;left:50%;top:calc(100% + 4px);
-  display:none;max-width:190px;padding:4px 7px;border:1px solid rgba(225,190,105,.3);
-  border-radius:6px;background:rgba(5,12,22,.96);color:#f0dfb0;
-  font-size:9px;font-weight:800;line-height:1.25;white-space:nowrap;
-  transform:translateX(-50%);pointer-events:none;z-index:10
-}
-.world-map-hotspot.is-zone:hover:after,.world-map-hotspot.is-city:hover:after,
-.world-map-hotspot.is-zone:focus-visible:after,.world-map-hotspot.is-city:focus-visible:after{display:block}
-.world-map-layer-glyph{
-  display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;
-  border:1px solid rgba(225,190,105,.35);border-radius:6px;
-  background:rgba(0,0,0,.22);font-size:10px;font-weight:1000;line-height:1
-}
-.world-map-layer-glyph.is-alliance{color:#73c4ff;border-color:rgba(115,196,255,.55)}
-.world-map-layer-glyph.is-horde{color:#ff847a;border-color:rgba(255,132,122,.55)}
-.world-map-layer-glyph.is-neutral{color:#f0d17b;border-color:rgba(240,209,123,.55)}
-.world-map-layer-glyph.is-service{color:#f0d17b;font-size:7px}
-.world-map-layer-glyph.is-location{color:#9ec9e8;font-size:15px}
-.world-map-layer-glyph.is-city{color:#f5d98e;font-size:11px}
 .world-map-layer-note[data-map-data-status]{padding:7px 9px;border-left:2px solid rgba(225,190,105,.4);background:rgba(0,0,0,.16)}
 @media(max-width:600px){
   .world-map-hotspot.is-continent{font-size:10px;letter-spacing:.3px}
   .world-map-hotspot.is-continent .world-map-hotspot-label{padding:5px 6px}
-  .world-map-hotspot.is-zone,.world-map-hotspot.is-city{width:25px!important;height:25px!important}
-  .world-map-text-marker.world-map-text-marker{width:23px;height:23px}
 }
 
-.world-map-legend-glyph{
-  display:inline-grid;place-items:center;width:17px;height:17px;flex:0 0 17px;
-  border:1px solid rgba(225,190,105,.35);border-radius:5px;
-  background:rgba(0,0,0,.2);font-size:11px;font-weight:900;line-height:1
-}
-.world-map-legend-glyph.is-service{color:#f0d17b;font-size:7px}
 
-/* Mapas 1002x668: el lienzo conserva el aspecto original y se ajusta al viewport. */
-.world-map-hotspot.is-zone,.world-map-hotspot.is-city{
-  display:grid;place-items:center;width:25px!important;height:25px!important;
-  padding:2px;border:1px solid rgba(240,211,139,.58);border-radius:50%;
-  background:rgba(7,15,25,.82);box-shadow:0 2px 7px rgba(0,0,0,.65)
-}
-.world-map-hotspot.is-zone img{width:16px;height:16px;object-fit:contain}
-.world-map-hotspot.is-city img{width:19px;height:19px;object-fit:contain}
-.world-map-hotspot.is-zone:hover,.world-map-hotspot.is-city:hover,
-.world-map-hotspot.is-zone:focus-visible,.world-map-hotspot.is-city:focus-visible{
-  z-index:8;transform:translate(-50%,-50%) scale(1.32)
-}
-.world-map-marker.is-service img{width:23px;height:23px}
-.world-map-marker.is-service.is-battlemaster img,
-.world-map-marker.is-service.is-weapon-master img{width:25px;height:25px}
-
-.world-map-marker.is-place img{width:17px;height:17px}
-.world-map-marker.is-place{
-  width:19px;height:19px;border-radius:50%;
-  background:rgba(7,17,27,.62);box-shadow:0 1px 4px rgba(0,0,0,.72)
-}
 .world-map-layer-grid img{object-fit:contain}
 
 /* Character pins on individual zone/minimap images. */
