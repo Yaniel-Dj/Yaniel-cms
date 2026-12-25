@@ -10,7 +10,7 @@ local CHAT_TABLE = "yaniel_global_chat_messages"
 local QUEUE_TABLE = "yaniel_server_announcement_queue"
 local STATE_TABLE = "yaniel_global_bridge_state"
 
-local SCRIPT_VERSION = "1.0.0"
+local SCRIPT_VERSION = "1.0.1"
 local POLL_INTERVAL_MS = 2000
 local HEARTBEAT_INTERVAL_SECONDS = 10
 local MAX_CHAT_LENGTH = 255
@@ -75,8 +75,14 @@ local function createBridgeTables()
     ]])
 end
 
-local function saveGlobalMessage(player, message, channelId)
-    if not initialized or not player or type(message) ~= "string" or message == "" then
+-- This function accepts plain Lua strings/numbers only. Never pass a Player
+-- userdata into an asynchronous database callback: the Player may be invalidated.
+local function saveGlobalMessage(characterName, message, channelId)
+    if not initialized
+        or type(characterName) ~= "string"
+        or characterName == ""
+        or type(message) ~= "string"
+        or message == "" then
         return
     end
 
@@ -85,7 +91,6 @@ local function saveGlobalMessage(player, message, channelId)
         return
     end
 
-    local characterName = player:GetName()
     local query = string.format(
         "INSERT INTO %s (channel_id, channel_name, character_name, message, created_at) VALUES (%d, %s, %s, %s, NOW())",
         CHAT_TABLE,
@@ -99,6 +104,24 @@ end
 
 local function onChannelChat(event, player, message, chatType, language, channelId)
     if not initialized then
+        return
+    end
+
+    -- Read Player userdata while the event callback is still running.
+    -- Async callbacks must only capture plain Lua values, never Player userdata.
+    if not player then
+        return
+    end
+
+    local ok, characterName = pcall(function()
+        return player:GetName()
+    end)
+    if not ok or type(characterName) ~= "string" or characterName == "" then
+        return
+    end
+
+    local messageText = tostring(message or "")
+    if messageText == "" or #messageText > MAX_CHAT_LENGTH then
         return
     end
 
@@ -125,7 +148,7 @@ local function onChannelChat(event, player, message, chatType, language, channel
             local channelName = query:GetString(0)
             if type(channelName) == "string"
                 and string.lower(channelName) == string.lower(CHAT_CHANNEL_NAME) then
-                saveGlobalMessage(player, message, databaseChannelId)
+                saveGlobalMessage(characterName, messageText, databaseChannelId)
             end
         end
     )
