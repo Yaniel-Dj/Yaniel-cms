@@ -284,7 +284,8 @@ $checks = [
         && str_contains($mapDataService, "['ContinentID', 'map_id']")
         && str_contains($mapDataService, "['Pos_X', 'x']")
         && str_contains($mapDataService, "'Name_0'")
-        && str_contains($mapDataService, "'mapPlaces' => $this->readAreaPointsOfInterest($world)")
+        && str_contains($mapDataService, '$mapPlaces = $this->readAreaPointsOfInterest($world)')
+        && str_contains($mapDataService, "'mapPlaces' => $mapPlaces")
         && str_contains($mapDataService, "[world-map:areapoi]"),
     'city_and_town_poi_layer_is_connected_to_the_map' => str_contains($controller, "'worldMapPlaces' => \$mapData['mapPlaces']")
         && str_contains($view, 'data-map-places')
