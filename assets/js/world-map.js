@@ -94,44 +94,78 @@
     'eastern-kingdoms': {
       label:'Reinos del Este',
       zones:[
-        ['alterac-mountains','Montañas de Alterac',37,39],['arathi-highlands','Tierras Altas de Arathi',61,47],
-        ['badlands','Tierras Inhóspitas',64,61],['blasted-lands','Tierras Devastadas',59,88],
-        ['burning-steppes','Estepas Ardientes',53,65],['deadwind-pass-detail','Paso de la Muerte',57,74],
-        ['dun-morogh','Dun Morogh',37,57],['duskwood','Bosque del Ocaso',44,76],
-        ['eastern-plaguelands','Tierras de la Peste del Este',64,27],['elwynn-forest','Bosque de Elwynn',49,70],
-        ['eversong-woods','Bosque Canción Eterna',62,13],['ghostlands','Tierras Fantasma',57,22],
-        ['hillsbrad-foothills','Laderas de Trabalomas',46,43],['isle-of-quel-danas','Isla de Quel’Danas',73,7],
-        ['loch-modan','Loch Modan',65,54],['redridge-mountains','Montañas Crestagrana',65,69],
-        ['searing-gorge','Garganta de Fuego',48,60],['silverpine-forest','Bosque de Argénteos',29,40],
-        ['stranglethorn-vale','Vega de Tuercespina',42,88],['swamp-of-sorrows','Pantano de las Penas',64,80],
-        ['the-hinterlands','Tierras del Interior',72,35],['tirisfal-glades','Claros de Tirisfal',40,29],
-        ['western-plaguelands','Tierras de la Peste del Oeste',49,32],['westfall','Páramos de Poniente',36,73],
-        ['wetlands','Los Humedales',51,50]
+        ['alterac-mountains','Montañas de Alterac',40,47],['arathi-highlands','Tierras Altas de Arathi',57,49],
+        ['badlands','Tierras Inhóspitas',55,66],['blasted-lands','Tierras Devastadas',50,89],
+        ['burning-steppes','Estepas Ardientes',52,71],['deadwind-pass-detail','Paso de la Muerte',55,78],
+        ['dun-morogh','Dun Morogh',42,63],['duskwood','Bosque del Ocaso',45,81],
+        ['eastern-plaguelands','Tierras de la Peste del Este',59,37],['elwynn-forest','Bosque de Elwynn',48,76],
+        ['eversong-woods','Bosque Canción Eterna',54,20],['ghostlands','Tierras Fantasma',50,29],
+        ['hillsbrad-foothills','Laderas de Trabalomas',43,52],['isle-of-quel-danas','Isla de Quel’Danas',56,8],
+        ['loch-modan','Loch Modan',58,60],['redridge-mountains','Montañas Crestagrana',59,73],
+        ['searing-gorge','Garganta de Fuego',48,66],['silverpine-forest','Bosque de Argénteos',37,40],
+        ['stranglethorn-vale','Vega de Tuercespina',41,88],['swamp-of-sorrows','Pantano de las Penas',58,83],
+        ['the-hinterlands','Tierras del Interior',61,45],['tirisfal-glades','Claros de Tirisfal',42,36],
+        ['western-plaguelands','Tierras de la Peste del Oeste',47,39],['westfall','Páramos de Poniente',39,76],
+        ['wetlands','Los Humedales',51,55]
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
-        {slug:'ironforge',label:'Forjaz',x:39,y:55,city:true},
-        {slug:'silvermoon-city',label:'Ciudad de Lunargenta',x:68,y:15,city:true},
-        {slug:'stormwind-city',label:'Ventormenta',x:49,y:69,city:true},
-        {slug:'undercity',label:'Entrañas',x:39,y:30,city:true}
+        {slug:'ironforge',label:'Forjaz',x:43,y:63,city:true},
+        {slug:'silvermoon-city',label:'Ciudad de Lunargenta',x:54,y:20,city:true},
+        {slug:'stormwind-city',label:'Ventormenta',x:48,y:76,city:true},
+        {slug:'undercity',label:'Entrañas',x:42,y:36,city:true}
       ]
     },
     kalimdor: {
       label:'Kalimdor',
       zones:[
-        ['ashenvale','Vallefresno',49,38],['azshara','Azshara',74,39],['azuremyst-isle','Isla Bruma Azur',17,27],
-        ['bloodmyst-isle','Isla Bruma de Sangre',22,19],['darkshore','Costa Oscura',47,23],
-        ['desolace','Desolace',37,64],['durotar','Durotar',76,52],['dustwallow-marsh','Marjal Revolcafango',66,77],
-        ['felwood','Frondavil',54,30],['feralas','Feralas',39,79],['moonglade','Claro de la Luna',67,25],
-        ['mulgore','Mulgore',50,64],['silithus','Silithus',39,90],['stonetalon-mountains','Sierra Espolón',41,49],
-        ['tanaris','Tanaris',58,89],['teldrassil','Teldrassil',48,9],['the-barrens','Los Baldíos',58,53],
-        ['thousand-needles','Las Mil Agujas',59,73],['ungoro-crater','Cráter de Un’Goro',49,94],
-        ['winterspring','Cuna del Invierno',62,17]
+        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',29,28],
+        ['bloodmyst-isle','Isla Bruma de Sangre',33,22],['darkshore','Costa Oscura',43,36],
+        ['desolace','Desolace',39,64],['durotar','Durotar',62,52],['dustwallow-marsh','Marjal Revolcafango',61,64],
+        ['felwood','Frondavil',47,31],['feralas','Feralas',40,75],['moonglade','Claro de la Luna',62,27],
+        ['mulgore','Mulgore',46,65],['silithus','Silithus',42,82],['stonetalon-mountains','Sierra Espolón',41,50],
+        ['tanaris','Tanaris',58,82],['teldrassil','Teldrassil',34,23],['the-barrens','Los Baldíos',53,53],
+        ['thousand-needles','Las Mil Agujas',57,74],['ungoro-crater','Cráter de Un’Goro',50,86],
+        ['winterspring','Cuna del Invierno',58,22]
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
-        {slug:'darnassus',label:'Darnassus',x:47,y:8,city:true},
-        {slug:'exodar',label:'El Exodar',x:16,y:30,city:true},
-        {slug:'orgrimmar',label:'Orgrimmar',x:75,y:50,city:true},
-        {slug:'thunder-bluff',label:'Cima del Trueno',x:50,y:63,city:true}
+        {slug:'darnassus',label:'Darnassus',x:34,y:24,city:true},
+        {slug:'exodar',label:'El Exodar',x:29,y:28,city:true},
+        {slug:'orgrimmar',label:'Orgrimmar',x:62,y:51,city:true},
+        {slug:'thunder-bluff',label:'Cima del Trueno',x:46,y:65,city:true}
+      ]
+    },
+    outland: {
+      label:'Terrallende',
+      zones:[
+        ['blades-edge-mountains','Montañas Filospada',43,22],
+        ['hellfire-peninsula','Península del Fuego Infernal',65,46],
+        ['nagrand','Nagrand',37,71],
+        ['netherstorm','Tormenta Abisal',62,18],
+        ['shadowmoon-valley','Valle Sombraluna',63,80],
+        ['terokkar-forest','Bosque de Terokkar',52,64],
+        ['zangarmarsh','Marisma de Zangar',35,45]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'shattrath-city',label:'Ciudad de Shattrath',x:51,y:63,city:true}
+      ]
+    },
+    northrend: {
+      label:'Rasganorte',
+      zones:[
+        ['borean-tundra','Tundra Boreal',26,63],
+        ['crystalsong-forest','Bosque Canto de Cristal',49,46],
+        ['dragonblight','Cementerio de Dragones',47,62],
+        ['grizzly-hills','Colinas Pardas',62,60],
+        ['howling-fjord','Fiordo Aquilonal',74,78],
+        ['hrothgars-landing','Desembarco de Hrothgar',11,52],
+        ['icecrown','Corona de Hielo',40,26],
+        ['sholazar-basin','Cuenca de Sholazar',22,35],
+        ['the-storm-peaks','Las Cumbres Tormentosas',61,25],
+        ['wintergrasp','Conquista del Invierno',40,49],
+        ['zuldrak','Zul’Drak',63,42]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'dalaran',imageSlug:'crystalsong-forest',label:'Dalaran',x:49,y:46,city:true}
       ]
     }
   };
