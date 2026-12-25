@@ -680,6 +680,72 @@
     markersLayer.appendChild(button);
   }
 
+
+  function getAreaForZoneSlug(slug, region) {
+    const alias = slug === 'dalaran' ? 'crystalsong-forest' : slug;
+    const idEntry = Object.entries(areaSlugById).find(([,value]) => value === alias);
+    if (!idEntry) return null;
+    const areaId = Number(idEntry[0]);
+    const candidates = mapAreas.filter(area =>
+      Number(area.area_id) === areaId
+      && areaRegion(area) === region
+      && Number.isFinite(Number(area.loc_left))
+      && Number.isFinite(Number(area.loc_right))
+      && Number.isFinite(Number(area.loc_top))
+      && Number.isFinite(Number(area.loc_bottom))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom)
+    );
+    return candidates[0] || null;
+  }
+
+  function projectAreaCenter(area) {
+    if (!area) return null;
+    const x = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+    const y = (Number(area.loc_left)+Number(area.loc_right))/2;
+    return projectForCurrentView(x,y,Number(area.map_id),{
+      map_id:Number(area.map_id),zone_id:Number(area.area_id),
+      position_x:x,position_y:y,x,y
+    });
+  }
+
+  function renderZoneAndCityButtons() {
+    // Wowcalc uses a zone selector and discrete map pins; do not place large,
+    // hand-drawn clickable polygons over the zone names.
+    if (currentView.level !== 'continent' && currentView.level !== 'zone') return;
+    const region = currentView.continent;
+    const continent = continentData[region];
+    if (!continent) return;
+
+    if (currentView.level === 'continent' && activeLayers.has('zones')) {
+      continent.zones.forEach(zone => {
+        const area = getAreaForZoneSlug(zone.slug,region);
+        if (!area) return;
+        const point = projectAreaCenter(area);
+        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+        makeMarker([],point.x,point.y,'zone.svg',zone.label,
+          () => openZone(region,zone),'is-zone-pin');
+      });
+    }
+
+    if (activeLayers.has('cities')) {
+      continent.cities.forEach(city => {
+        const area = getAreaForZoneSlug(city.slug,region);
+        if (!area) return;
+        if (currentView.level === 'zone') {
+          const selected = getSelectedZoneArea();
+          const x = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+          const y = (Number(area.loc_left)+Number(area.loc_right))/2;
+          if (!selected || Number(area.map_id) !== Number(selected.map_id)
+              || !areaContainsWorldPoint(selected,x,y)) return;
+        }
+        const point = projectAreaCenter(area);
+        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+        makeMarker([],point.x,point.y,'capital.svg',city.label,
+          () => openZone(region,city),'is-city-pin');
+      });
+    }
+  }
   function serviceMatchesLayer(service) {
     const type = service.type || 'trainer';
     return activeLayers.has(type) && mapEntityMatchesCurrentView(service);
@@ -1045,6 +1111,8 @@
         () => showSelection(marker.title, marker.detail, []),
         'is-world-marker is-' + marker.type);
     });
+
+    renderZoneAndCityButtons();
 
     const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
     const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + visibleWorldMarkers.length
