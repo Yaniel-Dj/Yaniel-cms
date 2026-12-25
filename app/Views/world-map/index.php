@@ -20,6 +20,7 @@ $flightNodesJson = $encodeMapJson($flightNodes);
 $flightRoutesJson = $encodeMapJson($flightRoutes);
 $servicesJson = $encodeMapJson($services);
 $mapPlacesJson = $encodeMapJson($mapPlaces);
+$mapPlacesJson = $encodeMapJson($mapPlaces);
 $classNames = [
     1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro',
     5 => 'Sacerdote', 6 => 'Caballero de la Muerte', 7 => 'Chamán',
@@ -123,7 +124,8 @@ $classNames = [
         <div class="world-map-layer-grid">
           <label><input type="checkbox" data-map-layer="players" checked><img src="/assets/images/world-map/allia.gif" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
           <label><input type="checkbox" data-map-layer="zones" checked><img src="/assets/img/world-map/markers/zone.svg" alt=""> Zonas <small data-map-layer-count="zones"></small></label>
-          <label><input type="checkbox" data-map-layer="cities" checked><img src="/assets/img/world-map/markers/capital.svg" alt=""> Capitales y ciudades <small data-map-layer-count="cities"></small></label>
+          <label><input type="checkbox" data-map-layer="cities" checked><img src="/assets/img/world-map/markers/capital.svg" alt=""> Capitales <small data-map-layer-count="cities"></small></label>
+          <label><input type="checkbox" data-map-layer="places" checked><img src="/assets/img/world-map/markers/city.svg" alt=""> Ciudades y pueblos <small data-map-layer-count="places"></small></label>
           <label><input type="checkbox" data-map-layer="places" checked><img src="/assets/img/world-map/markers/city.svg" alt=""> Ciudades y pueblos <small data-map-layer-count="places"></small></label>
           <label><input type="checkbox" data-map-layer="flight-alliance" checked><img src="/assets/img/world-map/markers/flight-alliance.svg" alt=""> Maestros de vuelo Alianza <small data-map-layer-count="flight-alliance"></small></label>
           <label><input type="checkbox" data-map-layer="flight-horde" checked><img src="/assets/img/world-map/markers/flight-horde.svg" alt=""> Maestros de vuelo Horda <small data-map-layer-count="flight-horde"></small></label>
