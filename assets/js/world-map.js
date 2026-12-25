@@ -1381,7 +1381,8 @@
     renderHotspots();
     renderFlightRoutes();
     refreshLayerCounts();
-    viewport.scrollTo({left:0,top:0,behavior:'auto'});
+    // setMapImage/zoomToCurrentView owns the scroll position. Do not reset it here:
+    // the original JPG is reused and the same-image zoom must remain centred.
   }
 
   function openContinent(continent) {
