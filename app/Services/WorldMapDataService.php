@@ -345,8 +345,10 @@ final class WorldMapDataService
                 'y' => $this->localDbcFloat($record, 3),
                 'z' => $this->localDbcFloat($record, 4),
                 'name' => $name !== '' ? $name : 'Punto de vuelo #' . $id,
-                'horde' => (int) ($record[22] ?? 0) > 0,
-                'alliance' => (int) ($record[23] ?? 0) > 0,
+                // TaxiNodes.dbc fields: index 23 = MountCreatureID[0] (Horde),
+                // index 24 = MountCreatureID[1] (Alliance). Index 22 is the locale mask.
+                'horde' => (int) ($record[23] ?? 0) > 0,
+                'alliance' => (int) ($record[24] ?? 0) > 0,
             ];
         }
 
