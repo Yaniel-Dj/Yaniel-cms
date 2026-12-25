@@ -142,3 +142,44 @@
  .admin-page .admin-news-preview{width:100%}
  .admin-page .admin-news-entry-image{aspect-ratio:16/9}
 }
+
+
+/* Bandeja de consultas GM procedentes del juego. */
+.admin-page .admin-tab-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b63d43;color:#fff;font-size:10px;font-weight:950;line-height:1}
+.admin-page .admin-tab-badge[hidden]{display:none}
+.gm-ticket-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.gm-ticket-stat{display:grid;gap:5px;min-width:0;padding:14px;border:1px solid rgba(213,174,67,.19);border-radius:11px;background:linear-gradient(145deg,rgba(20,36,55,.9),rgba(8,17,29,.95))}
+.gm-ticket-stat strong{color:#f2d17b;font-size:25px;font-weight:950;line-height:1.1;font-variant-numeric:tabular-nums}
+.gm-ticket-stat span{color:#9eafc4;font-size:10px;font-weight:800}
+.gm-ticket-toolbar{max-width:none!important;margin-top:18px!important}
+.gm-ticket-toolbar label{flex:1 1 210px}
+.gm-ticket-list{display:grid;gap:13px;margin:0 0 20px}
+.gm-ticket-card{min-width:0;padding:17px;border:1px solid rgba(145,164,190,.16);border-radius:13px;background:linear-gradient(145deg,rgba(16,30,48,.97),rgba(7,15,26,.98));box-shadow:0 10px 26px rgba(0,0,0,.16)}
+.gm-ticket-card.is-new{border-color:rgba(210,75,79,.55);box-shadow:inset 3px 0 #c34b51,0 10px 26px rgba(0,0,0,.16)}
+.gm-ticket-heading{align-items:flex-start;gap:12px;margin:0 0 12px}
+.gm-ticket-heading h3{margin:3px 0 5px;color:#f2d17b;font-size:17px;font-weight:900}
+.gm-ticket-heading .muted{margin:0;color:#92a4ba;font-size:10px}
+.gm-ticket-labels{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.gm-ticket-labels .tag{white-space:nowrap}
+.gm-ticket-new-label{border-color:rgba(214,82,86,.5)!important;background:rgba(177,54,62,.18)!important;color:#ffc5c7!important}
+.gm-ticket-help-label{border-color:rgba(220,155,66,.45)!important;background:rgba(181,119,43,.14)!important;color:#f2cb83!important}
+.gm-ticket-online-label{border-color:rgba(67,177,128,.4)!important;background:rgba(40,137,95,.13)!important;color:#9be0bd!important}
+.gm-ticket-description{margin:12px 0;padding:13px 14px;border:1px solid rgba(155,177,207,.12);border-radius:9px;background:rgba(0,0,0,.16);color:#e3eaf4;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.gm-ticket-meta{display:flex;flex-wrap:wrap;gap:8px 17px;color:#8fa2b9;font-size:10px}
+.gm-ticket-meta strong{color:#cad5e4;font-weight:800;font-variant-numeric:tabular-nums}
+.gm-ticket-note{margin-top:11px;padding:10px 12px;border-left:3px solid rgba(220,174,77,.55);border-radius:0 8px 8px 0;background:rgba(218,173,75,.06);color:#d4c08e;font-size:11px}
+.gm-ticket-note p{margin:5px 0 0;color:#bdc9d8;line-height:1.5;overflow-wrap:anywhere}
+.gm-ticket-response{border-left-color:rgba(73,165,127,.7);background:rgba(73,165,127,.06)}
+.gm-ticket-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:14px}
+.gm-ticket-actions .inline-form{margin:0}
+.gm-ticket-reply{flex:1 1 260px;min-width:min(100%,260px);border:1px solid rgba(213,174,67,.23);border-radius:9px;background:rgba(213,174,67,.045)}
+.gm-ticket-reply summary{padding:10px 12px;color:#efd17e;font-size:11px;font-weight:900;cursor:pointer}
+.gm-ticket-reply[open] summary{border-bottom:1px solid rgba(213,174,67,.15)}
+.gm-ticket-reply form{padding:12px}
+.gm-ticket-reply textarea{min-height:85px}
+.gm-ticket-closed-at{margin:12px 0 0;font-size:10px}
+.gm-ticket-toast{position:fixed;right:20px;bottom:20px;z-index:200;max-width:min(430px,calc(100vw - 32px));padding:13px 17px;border:1px solid rgba(231,189,84,.55);border-radius:11px;background:linear-gradient(135deg,#26354a,#111e30);box-shadow:0 12px 35px rgba(0,0,0,.4);color:#ffe39a;font-size:12px;font-weight:900;text-decoration:none}
+.gm-ticket-toast[hidden]{display:none}
+.gm-ticket-toast:hover{border-color:#f4d47b;background:#2a3b53;color:#fff0bd}
+@media(max-width:760px){.gm-ticket-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gm-ticket-heading{display:flex;flex-direction:column}.gm-ticket-labels{justify-content:flex-start}.gm-ticket-actions{display:grid}.gm-ticket-actions form,.gm-ticket-reply{width:100%}.gm-ticket-actions .inline-form{display:flex}.gm-ticket-actions .button{width:100%}}
+@media(max-width:420px){.gm-ticket-card{padding:12px}.gm-ticket-meta{display:grid;gap:7px}.gm-ticket-stat{padding:11px}.gm-ticket-stat strong{font-size:22px}}
