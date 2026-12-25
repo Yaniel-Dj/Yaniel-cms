@@ -80,8 +80,9 @@ local function saveGlobalMessage(player, message, channelId)
         return
     end
 
+    -- Do not cut a multi-byte UTF-8 character in the middle.
     if #message > MAX_CHAT_LENGTH then
-        message = string.sub(message, 1, MAX_CHAT_LENGTH)
+        return
     end
 
     local characterName = player:GetName()
@@ -96,7 +97,7 @@ local function saveGlobalMessage(player, message, channelId)
     CharDBExecute(query)
 end
 
-local function onChannelChat(_, player, message, _, _, channelId)
+local function onChannelChat(event, player, message, chatType, language, channelId)
     if not initialized then
         return
     end
