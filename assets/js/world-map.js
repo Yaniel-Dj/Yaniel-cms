@@ -239,18 +239,16 @@
   // Transport markers are attached to their real WotLK zone IDs.
   // Their position is resolved through the local WorldMapArea reference like players.
   const worldMapMarkers = [
-    {id:'zeppelin-orgrimmar-north',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Oeste',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
-    {id:'zeppelin-orgrimmar-south',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Norte',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
+    {id:'zeppelin-orgrimmar-north',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Grom’gol / Entrañas',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
+    {id:'zeppelin-orgrimmar-south',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Bastión / Cima del Trueno',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
     {id:'zeppelin-gromgol',map:'azeroth',areaId:33,region:'eastern-kingdoms',zoneCoords:[31.5,29.1],icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Destinos: Orgrimmar y Entrañas · Horda'},
     {id:'zeppelin-undercity-main',map:'azeroth',areaId:85,region:'eastern-kingdoms',zoneCoords:[61.9,58.9],icon:'zepp.png',type:'zepp',title:'Torre principal de zepelines de Entrañas',detail:'Destinos: Orgrimmar y Campamento Grom’gol · Horda'},
     {id:'zeppelin-undercity-northrend',map:'azeroth',areaId:85,region:'eastern-kingdoms',zoneCoords:[58.7,59.1],icon:'zepp.png',type:'zepp',title:'Torre norte de zepelines de Entrañas',detail:'Destino: Campo Venganza · Horda'},
-    {id:'zeppelin-vengeance',map:'azeroth',areaId:495,region:'northrend',zoneCoords:[77.5,28],icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Destino: Entrañas · Horda'},
-    {id:'zeppelin-warsong',map:'azeroth',areaId:3537,region:'northrend',zoneCoords:[41.3,53.6],icon:'zepp.png',type:'zepp',title:'Bastión Grito de Guerra',detail:'Destino: Orgrimmar · Horda'},
     {id:'zeppelin-thunder-bluff',map:'azeroth',areaId:215,region:'kalimdor',zoneCoords:[13.5,25.4],icon:'zepp.png',type:'zepp',title:'Cima del Trueno',detail:'Destino: Orgrimmar · Horda'},
     {id:'tram-ironforge',map:'azeroth',areaId:1537,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Forjaz',detail:'Conexión directa con Ventormenta · Alianza'},
     {id:'tram-stormwind',map:'azeroth',areaId:1519,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Ventormenta',detail:'Conexión directa con Forjaz · Alianza'},
-    {id:'zeppelin-orgrimmar-north',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Oeste',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
-    {id:'zeppelin-orgrimmar-south',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Norte',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
+    {id:'zeppelin-orgrimmar-north',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Grom’gol / Entrañas',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
+    {id:'zeppelin-orgrimmar-south',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Bastión / Cima del Trueno',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
     {id:'zeppelin-thunder-bluff',map:'kalimdor',areaId:215,region:'kalimdor',zoneCoords:[13.5,25.4],icon:'zepp.png',type:'zepp',title:'Cima del Trueno',detail:'Destino: Orgrimmar · Horda'},
     {id:'zeppelin-gromgol',map:'eastern-kingdoms',areaId:33,region:'eastern-kingdoms',zoneCoords:[31.5,29.1],icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Destinos: Orgrimmar y Entrañas · Horda'},
     {id:'zeppelin-undercity-main',map:'eastern-kingdoms',areaId:85,region:'eastern-kingdoms',zoneCoords:[61.9,58.9],icon:'zepp.png',type:'zepp',title:'Torre principal de zepelines de Entrañas',detail:'Destinos: Orgrimmar y Campamento Grom’gol · Horda'},
