@@ -10,6 +10,7 @@
   const count = root.querySelector('[data-chat-count]');
   const dataUrl = root.dataset.dataUrl || '/chat-global/datos';
   let busy = false;
+  let hasRenderedMessages = false;
 
   const makeEmpty = (title, description) => {
     const box = document.createElement('div');
@@ -27,6 +28,8 @@
 
   const renderMessages = (messages, schemaReady) => {
     if (!feed) return;
+    const wasNearBottom = feed.scrollHeight - feed.clientHeight - feed.scrollTop < 80;
+    const previousScrollTop = feed.scrollTop;
     const fragment = document.createDocumentFragment();
 
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -62,7 +65,16 @@
     }
 
     feed.replaceChildren(fragment);
-    feed.scrollTop = feed.scrollHeight;
+
+    // Start at the newest messages, then only auto-follow while the reader
+    // was already near the bottom. Scrolling up to read history stays put.
+    if (!hasRenderedMessages || wasNearBottom) {
+      feed.scrollTop = feed.scrollHeight;
+    } else {
+      feed.scrollTop = previousScrollTop;
+    }
+    hasRenderedMessages = true;
+
     if (count) count.textContent = String(Array.isArray(messages) ? messages.length : 0);
   };
 
