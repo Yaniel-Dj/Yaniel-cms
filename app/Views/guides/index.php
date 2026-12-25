@@ -10,6 +10,11 @@
     <strong>Macros</strong>
     <small>Biblioteca, filtros y copiar comandos</small>
   </a>
+  <a class="guides-quick-link" href="/guias/elegir-clase">
+    <span aria-hidden="true">♜</span>
+    <strong>Elegir una clase</strong>
+    <small>Compara roles, armaduras y especializaciones</small>
+  </a>
   <a class="guides-quick-link" href="/guias/profesiones">
     <span aria-hidden="true">⚒</span>
     <strong>Profesiones</strong>
