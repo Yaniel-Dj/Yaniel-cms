@@ -239,86 +239,132 @@
 
   function getCurrentDataMapIds() {
     if (currentView.level === 'continent') {
-      return currentView.continent === 'kalimdor' ? [1] : [0];
+      return ({
+        kalimdor:[1,530],
+        'eastern-kingdoms':[0,530,609],
+        outland:[530],
+        northrend:[571]
+      })[currentView.continent] || [];
     }
     return mapConfig[activeMap]?.ids || [];
   }
 
-  function mapEntityMatchesCurrentView(mapId) {
-    return getCurrentDataMapIds().includes(Number(mapId));
+  function getActiveRegionKeys() {
+    if (currentView.level === 'continent') return [currentView.continent];
+    if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms'];
+    if (activeMap === 'outland' || activeMap === 'northrend') return [activeMap];
+    return [];
+  }
+
+  function mapRegionFor(mapId, x, y) {
+    mapId = Number(mapId);
+    if (mapId === 530) {
+      const worldX = Number(x) || 0;
+      const worldY = Number(y) || 0;
+      if (worldY < -1000 && worldY > -10000 && worldX > 5000) return 'eastern-kingdoms';
+      if (worldY < -7000 && worldX < 0) return 'kalimdor';
+      return 'outland';
+    }
+    if (mapId === 1) return 'kalimdor';
+    if (mapId === 0 || mapId === 609) return 'eastern-kingdoms';
+    if (mapId === 571) return 'northrend';
+    return '';
+  }
+
+  function recordMatchesCurrentMap(record) {
+    const region = mapRegionFor(record.map_id, record.x ?? record.position_x, record.y ?? record.position_y);
+    return getActiveRegionKeys().includes(region);
+  }
+
+  function mapEntityMatchesCurrentView(record) {
+    if (typeof record === 'number') {
+      return getCurrentDataMapIds().includes(record);
+    }
+    return Boolean(record) && recordMatchesCurrentMap(record);
   }
 
   function playerMatchesCurrentView(player) {
-    if (currentView.level === 'world') return getMapKey(player) === activeMap;
+    if (currentView.level === 'world') return getMapKey(player) === activeMap && recordMatchesCurrentMap(player);
     if (currentView.level !== 'continent') return false;
-    const expected = currentView.continent === 'kalimdor' ? 'Kalimdor' : 'Reinos del Este';
-    return player.continent === expected;
+    return recordMatchesCurrentMap(player);
+  }
+
+  function regionTargetBounds(region) {
+    const worldAzeroth = currentView.level === 'world' && activeMap === 'azeroth';
+    const bounds = {
+      kalimdor: worldAzeroth
+        ? {left:0.085,top:0.24,width:0.31,height:0.68}
+        : {left:0.30,top:0.08,width:0.40,height:0.82},
+      'eastern-kingdoms': worldAzeroth
+        ? {left:0.68,top:0.13,width:0.29,height:0.80}
+        : {left:0.33,top:0.05,width:0.34,height:0.90},
+      outland:{left:0.15,top:0.08,width:0.68,height:0.84},
+      northrend:{left:0.055,top:0.035,width:0.89,height:0.90}
+    };
+    return bounds[region] || null;
   }
 
   function computeContinentProjectionTransform() {
-    if (currentView.level !== 'continent') return null;
-    const mapIdsForView = getCurrentDataMapIds();
-    const samples = [];
-    flightNodes.filter(node => mapIdsForView.includes(Number(node.map_id))).forEach(node => {
-      samples.push(project(node.x, node.y, Number(node.map_id)));
+    const activeRegions = getActiveRegionKeys();
+    const samples = new Map(activeRegions.map(region => [region, []]));
+    const addSample = (mapId, x, y) => {
+      const region = mapRegionFor(mapId, x, y);
+      if (!samples.has(region)) return;
+      const point = project(x, y, Number(mapId));
+      if (Number.isFinite(point.x) && Number.isFinite(point.y)) samples.get(region).push(point);
+    };
+
+    flightNodes.forEach(node => addSample(node.map_id,node.x,node.y));
+    mapServices.forEach(service => addSample(service.map_id,service.x,service.y));
+    flightRoutes.forEach(route => route.points.forEach(point => addSample(point.map_id,point.x,point.y)));
+    players.forEach(player => addSample(player.map_id,player.position_x,player.position_y));
+
+    const transforms = {};
+    samples.forEach((points,region) => {
+      if (points.length < 2) return;
+      const xs = points.map(point => point.x);
+      const ys = points.map(point => point.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      if (maxX - minX < 1 || maxY - minY < 1) return;
+      const target = regionTargetBounds(region);
+      if (!target) return;
+      transforms[region] = {
+        minX,maxX,minY,maxY,
+        left:target.left*MAP_WIDTH,
+        top:target.top*MAP_HEIGHT,
+        width:target.width*MAP_WIDTH,
+        height:target.height*MAP_HEIGHT
+      };
     });
-    mapServices.filter(service => mapIdsForView.includes(Number(service.map_id))).forEach(service => {
-      samples.push(project(service.x, service.y, Number(service.map_id)));
-    });
-    flightRoutes.forEach(route => route.points.forEach(point => {
-      if (mapIdsForView.includes(Number(point.map_id))) {
-        samples.push(project(point.x, point.y, Number(point.map_id)));
-      }
-    }));
-    if (samples.length < 2) return null;
-    const xs = samples.map(point => point.x);
-    const ys = samples.map(point => point.y);
-    const minX = Math.min(...xs), maxX = Math.max(...xs);
-    const minY = Math.min(...ys), maxY = Math.max(...ys);
-    if (maxX - minX < 1 || maxY - minY < 1) return null;
-    return {mapIds:mapIdsForView,minX,maxX,minY,maxY};
+    return transforms;
   }
 
-  let continentProjectionTransform = null;
+  let continentProjectionTransform = {};
 
-  function projectForCurrentView(x, y, mapId) {
-    const point = project(x, y, mapId);
-    const transform = continentProjectionTransform;
-    if (currentView.level !== 'continent' || !transform || !transform.mapIds.includes(Number(mapId))) {
-      return point;
+  function transformProjectedPoint(point, region) {
+    const transform = continentProjectionTransform[region];
+    if (!transform) {
+      return {x:point.x*(MAP_WIDTH/966),y:point.y*(MAP_HEIGHT/732)};
     }
     return {
-      x: 205 + ((point.x - transform.minX) / (transform.maxX - transform.minX)) * 556,
-      y: 65 + ((point.y - transform.minY) / (transform.maxY - transform.minY)) * 602
+      x:transform.left+((point.x-transform.minX)/(transform.maxX-transform.minX))*transform.width,
+      y:transform.top+((point.y-transform.minY)/(transform.maxY-transform.minY))*transform.height
     };
   }
 
-  function makeTextMarker(x, y, glyph, label, extraClass, onClick) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'world-map-marker world-map-text-marker ' + extraClass;
-    button.style.left = (x / 966 * 100) + '%';
-    button.style.top = (y / 732 * 100) + '%';
-    button.setAttribute('aria-label', label);
-    button.title = label;
-    const icon = document.createElement('span');
-    icon.textContent = glyph;
-    icon.setAttribute('aria-hidden', 'true');
-    button.appendChild(icon);
-    button.addEventListener('click', event => {
-      event.stopPropagation();
-      onClick();
-    });
-    markersLayer.appendChild(button);
+  function projectForCurrentView(x, y, mapId) {
+    const point = project(x, y, Number(mapId));
+    const region = mapRegionFor(mapId,x,y);
+    return transformProjectedPoint(point,region);
   }
 
-  function renderFlightRoutes() {
+    function renderFlightRoutes() {
     if (!routesLayer) return;
     routesLayer.replaceChildren();
     routesLayer.hidden = !activeLayers.has('flight-routes') || currentView.level === 'zone';
     if (routesLayer.hidden) return;
 
-    const allowedMaps = getCurrentDataMapIds();
     const svgNamespace = 'http://www.w3.org/2000/svg';
     flightRoutes.forEach(route => {
       const factionFilterValue = factionFilter?.value || '';
@@ -345,7 +391,7 @@
         segment = [];
       };
       route.points.forEach(point => {
-        if (!allowedMaps.includes(Number(point.map_id))) {
+        if (!recordMatchesCurrentMap(point)) {
           drawSegment();
           return;
         }
@@ -395,7 +441,7 @@
 
   function serviceMatchesLayer(service) {
     const type = service.type || 'trainer';
-    return activeLayers.has(type) && mapEntityMatchesCurrentView(service.map_id);
+    return activeLayers.has(type) && mapEntityMatchesCurrentView(service);
   }
 
   function flightFaction(node) {
@@ -446,9 +492,9 @@
 
   function refreshLayerCounts() {
     const allowedMaps = getCurrentDataMapIds();
-    const visibleNodes = flightNodes.filter(node => allowedMaps.includes(Number(node.map_id)));
-    const visibleRoutes = flightRoutes.filter(route => route.points.some(point => allowedMaps.includes(Number(point.map_id))));
-    const visibleServices = mapServices.filter(service => allowedMaps.includes(Number(service.map_id)));
+    const visibleNodes = flightNodes.filter(recordMatchesCurrentMap);
+    const visibleRoutes = flightRoutes.filter(route => route.points.some(recordMatchesCurrentMap));
+    const visibleServices = mapServices.filter(recordMatchesCurrentMap);
     const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
     const counts = {
       players: currentPlayers.length,
@@ -502,7 +548,7 @@
     }
 
     const current = filteredPlayers.filter(playerMatchesCurrentView)
-      .filter(player => getCurrentDataMapIds().includes(Number(player.map_id)));
+      .filter(recordMatchesCurrentMap);
     const groups = new Map();
     const noPosition = [];
     current.forEach(player => {
@@ -571,7 +617,7 @@
 
     let visibleFlightMarkers = 0;
     flightNodes.forEach(node => {
-      if (!mapEntityMatchesCurrentView(node.map_id)) return;
+      if (!mapEntityMatchesCurrentView(node)) return;
       const faction = flightFaction(node);
       if (!activeLayers.has('flight-' + faction)) return;
       const factionFilterValue = factionFilter?.value || '';
