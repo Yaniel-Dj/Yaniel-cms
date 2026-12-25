@@ -204,8 +204,8 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
       </label>
       <div class="world-map-viewport" data-map-viewport tabindex="0" aria-label="Mapa interactivo. Puedes arrastrarlo y usar la rueda para acercar.">
         <div class="world-map-stage" data-map-stage>
-          <img class="world-map-background" data-map-image src="<?= Http::escape($mapAssetUrl('assets/images/world-map/azeroth.jpg')) ?>" alt="Mapa de Azeroth" draggable="false">
-          <svg class="world-map-routes" data-map-routes viewBox="0 0 966 732" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <img class="world-map-background" data-map-image src="<?= Http::escape($mapAssetUrl('assets/images/world-map/continents/azeroth.webp')) ?>" alt="Mapa de Azeroth" draggable="false">
+          <svg class="world-map-routes" data-map-routes viewBox="0 0 1002 668" preserveAspectRatio="none" aria-hidden="true"></svg>
           <div class="world-map-hotspots" data-map-hotspots></div>
           <div class="world-map-markers" data-map-markers></div>
         </div>
