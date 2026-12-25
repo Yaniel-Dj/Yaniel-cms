@@ -229,9 +229,15 @@ local function sendNextScheduledAnnouncement()
     scheduleQueryRunning = true
     local ok = pcall(function()
         CharDBQueryAsync(
-            "SELECT id, message FROM " .. SCHEDULE_TABLE ..
-            " WHERE status = 0 AND send_at <= NOW()" ..
-            " ORDER BY send_at ASC, id ASC LIMIT 1",
+            "SELECT pending.id, pending.message FROM " .. SCHEDULE_TABLE .. " pending" ..
+            " WHERE pending.status = 0 AND pending.send_at <= NOW()" ..
+            " AND COALESCE((" ..
+                "SELECT DATE_ADD(sent.sent_at, INTERVAL sent.interval_seconds SECOND)" ..
+                " FROM " .. SCHEDULE_TABLE .. " sent" ..
+                " WHERE sent.status = 1 AND sent.sent_at IS NOT NULL" ..
+                " ORDER BY sent.sent_at DESC, sent.id DESC LIMIT 1" ..
+            "), NOW()) <= NOW()" ..
+            " ORDER BY pending.send_at ASC, pending.id ASC LIMIT 1",
             function(query)
                 if query then
                     local id = query:GetUInt64(0)
