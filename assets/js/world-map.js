@@ -233,7 +233,7 @@
 
   // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
   // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
-  // Travel and world-boss markers are attached to their real WotLK zone IDs.
+  // Transport markers are attached to their real WotLK zone IDs.
   // Their position is resolved through the local WorldMapArea reference like players.
   const worldMapMarkers = [
     {map:'azeroth',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
