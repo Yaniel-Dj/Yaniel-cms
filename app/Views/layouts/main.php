@@ -2,6 +2,17 @@
 use Yaniel\Core\{Auth,Csrf,Http,Translator};
 use Yaniel\Models\AccountProfileRepository;
 $flash=$flash??null;
+$versionedPageAsset = static function (string $asset): string {
+  $path = parse_url($asset, PHP_URL_PATH);
+  if (!is_string($path) || $path === '' || $path[0] !== '/') return $asset;
+  $file = YANIEL_ROOT . $path;
+  if (!is_file($file)) return $asset;
+  $queryString = parse_url($asset, PHP_URL_QUERY);
+  $query = [];
+  if (is_string($queryString) && $queryString !== '') parse_str($queryString, $query);
+  $query['v'] = (string) filemtime($file);
+  return $path . '?' . http_build_query($query);
+};
 $siteJsFile=dirname(__DIR__,3).'/assets/js/site.js';
 $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
 $avatarUrl=null;
@@ -39,7 +50,8 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <?php $avatarFrameCssFile = dirname(__DIR__,3).'/assets/css/avatar-frame.css'; $avatarFrameCssVersion = is_file($avatarFrameCssFile) ? (string) filemtime($avatarFrameCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/avatar-frame.css?v=<?= Http::escape($avatarFrameCssVersion) ?>">
   <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?>
-    <link rel="stylesheet" href="<?= Http::escape($stylesheet) ?>">
+    <?php $stylesheetUrl = $versionedPageAsset((string) $stylesheet); ?>
+    <link rel="stylesheet" href="<?= Http::escape($stylesheetUrl) ?>">
   <?php endforeach; ?>
 </head>
 <body>
@@ -145,7 +157,8 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
 </main>
 <footer class="site-footer">© <?= date('Y') ?> <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?> · AzerothCore 3.3.5a</footer>
 <?php foreach (($pageScripts ?? []) as $script): ?>
-<script src="<?= Http::escape($script) ?>" defer></script>
+<?php $scriptUrl = $versionedPageAsset((string) $script); ?>
+<script src="<?= Http::escape($scriptUrl) ?>" defer></script>
 <?php endforeach; ?>
 <script src="/assets/js/site.js?v=<?= Http::escape($siteJsVersion) ?>" defer></script>
 </body></html>
