@@ -11,6 +11,7 @@ $flightNodes = $worldMapFlightNodes ?? [];
 $flightRoutes = $worldMapFlightRoutes ?? [];
 $services = $worldMapServices ?? [];
 $mapPlaces = $worldMapPlaces ?? [];
+$mapAreas = $worldMapAreas ?? [];
 $encodeMapJson = static function (array $value): string {
     $json = json_encode($value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
     return is_string($json) ? $json : '[]';
@@ -20,7 +21,7 @@ $flightNodesJson = $encodeMapJson($flightNodes);
 $flightRoutesJson = $encodeMapJson($flightRoutes);
 $servicesJson = $encodeMapJson($services);
 $mapPlacesJson = $encodeMapJson($mapPlaces);
-$mapPlacesJson = $encodeMapJson($mapPlaces);
+$mapAreasJson = $encodeMapJson($mapAreas);
 $classNames = [
     1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro',
     5 => 'Sacerdote', 6 => 'Caballero de la Muerte', 7 => 'Chamán',
@@ -33,6 +34,7 @@ $classNames = [
          data-flight-routes="<?= Http::escape($flightRoutesJson) ?>"
          data-map-services="<?= Http::escape($servicesJson) ?>"
          data-map-places="<?= Http::escape($mapPlacesJson) ?>"
+         data-map-areas="<?= Http::escape($mapAreasJson) ?>"
          data-image-base="/assets/images/world-map/"
          data-refresh-seconds="5">
   <header class="page-heading world-map-heading">
