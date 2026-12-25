@@ -7,16 +7,12 @@ $players = $worldMapPlayers ?? [];
 $total = (int) ($worldMapTotal ?? 0);
 $counts = $worldMapCounts ?? [];
 $factions = $worldMapFactionCounts ?? ['alliance' => 0, 'horde' => 0];
-$services = $worldMapServices ?? [];
-$mapPlaces = $worldMapPlaces ?? [];
 $mapAreas = $worldMapAreas ?? [];
 $encodeMapJson = static function (array $value): string {
     $json = json_encode($value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
     return is_string($json) ? $json : '[]';
 };
 $playerJson = $encodeMapJson($players);
-$servicesJson = $encodeMapJson($services);
-$mapPlacesJson = $encodeMapJson($mapPlaces);
 $mapAreasJson = $encodeMapJson($mapAreas);
 $classNames = [
     1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro',
@@ -53,8 +49,6 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
 ?>
 <section class="world-map-page" data-world-map
          data-players="<?= Http::escape($playerJson) ?>"
-         data-map-services="<?= Http::escape($servicesJson) ?>"
-         data-map-places="<?= Http::escape($mapPlacesJson) ?>"
          data-map-areas="<?= Http::escape($mapAreasJson) ?>"
          data-image-base="<?= Http::escape($mapImageBase) ?>"
          data-marker-base="<?= Http::escape($mapMarkerBase) ?>"
@@ -131,10 +125,8 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         </div>
 
         <div class="world-map-presets" role="group" aria-label="Filtros rápidos">
-          <button type="button" data-map-preset="leveling">Subir de nivel</button>
+          <button type="button" data-map-preset="leveling">Personajes conectados</button>
           <button type="button" data-map-preset="travel">Transportes</button>
-          <button type="button" data-map-preset="services">Instructores y servicios</button>
-          <button type="button" data-map-preset="instances">Mazmorras y bandas</button>
           <button type="button" data-map-preset="everything" class="is-active">Todo</button>
         </div>
 
@@ -148,27 +140,14 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
 
         <div class="world-map-layer-grid">
           <label><input type="checkbox" data-map-layer="players" checked><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/allia.gif')) ?>" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
-          <label><input type="checkbox" data-map-layer="zones" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/zone.svg')) ?>" alt=""> Zonas <small data-map-layer-count="zones"></small></label>
+          <label><input type="checkbox" data-map-layer="zones" checked><span class="world-map-layer-swatch is-zone" aria-hidden="true"></span> Zonas <small data-map-layer-count="zones"></small></label>
           <label><input type="checkbox" data-map-layer="cities" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/capital.svg')) ?>" alt=""> Capitales <small data-map-layer-count="cities"></small></label>
-          <label><input type="checkbox" data-map-layer="places" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/city.svg')) ?>" alt=""> Ciudades y pueblos <small data-map-layer-count="places"></small></label>
-          <label><input type="checkbox" data-map-layer="class-trainer"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/class-trainer.svg')) ?>" alt=""> Instructores de clase <small data-map-layer-count="class-trainer"></small></label>
-          <label><input type="checkbox" data-map-layer="profession-trainer"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/profession-trainer.svg')) ?>" alt=""> Instructores de profesión <small data-map-layer-count="profession-trainer"></small></label>
-          <label><input type="checkbox" data-map-layer="trainer"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/trainer.svg')) ?>" alt=""> Instructores <small data-map-layer-count="trainer"></small></label>
-          <label><input type="checkbox" data-map-layer="weapon-master"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/weapon-master.svg')) ?>" alt=""> Maestros de armas <small data-map-layer-count="weapon-master"></small></label>
-          <label><input type="checkbox" data-map-layer="battlemaster"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/battlemaster.svg')) ?>" alt=""> Maestros de batalla <small data-map-layer-count="battlemaster"></small></label>
-          <label><input type="checkbox" data-map-layer="innkeeper"><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/innkeeper.svg')) ?>" alt=""> Taberneros <small data-map-layer-count="innkeeper"></small></label>
           <label><input type="checkbox" data-map-layer="boat" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/boat.png')) ?>" alt=""> Barcos <small data-map-layer-count="boat"></small></label>
           <label><input type="checkbox" data-map-layer="zepp" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/zepp.png')) ?>" alt=""> Zepelines <small data-map-layer-count="zepp"></small></label>
-          <label><input type="checkbox" data-map-layer="portal" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/portal.png')) ?>" alt=""> Portales <small data-map-layer-count="portal"></small></label>
           <label><input type="checkbox" data-map-layer="tram" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/tram.png')) ?>" alt=""> Tranvía <small data-map-layer-count="tram"></small></label>
-          <label><input type="checkbox" data-map-layer="worldboss" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/worldboss.png')) ?>" alt=""> Jefes del mundo <small data-map-layer-count="worldboss"></small></label>
-          <label><input type="checkbox" data-map-layer="dungeon" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/dungeon.png')) ?>" alt=""> Mazmorras <small data-map-layer-count="dungeon"></small></label>
-          <label><input type="checkbox" data-map-layer="raid" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/raid.png')) ?>" alt=""> Bandas <small data-map-layer-count="raid"></small></label>
         </div>
         <p class="world-map-layer-note" data-map-data-status>
-           <?= count($mapPlaces) ?> ciudades y pueblos disponibles en los datos locales.
-          <?php if (empty($mapPlaces)): ?> No se encontraron lugares en areapoi_dbc: importa AreaPOI.dbc en la base world.<?php endif; ?>
-          Los instructores y servicios se cargan desde los NPC del reino cuando tienen los flags correspondientes.
+          Pasa el cursor por una zona para resaltarla en amarillo y pulsa para abrir su minimapa. Solo se muestran personajes conectados, capitales y los transportes seleccionados.
         </p>
       </section>
 
@@ -207,17 +186,14 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/allia.gif')) ?>" alt=""> Alianza</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/horde.gif')) ?>" alt=""> Horda</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/group-icon.gif')) ?>" alt=""> Grupo de jugadores</span>
+        <span><span class="world-map-layer-swatch is-zone" aria-hidden="true"></span> Zonas</span>
+        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/capital.svg')) ?>" alt=""> Capital</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/boat.png')) ?>" alt=""> Barco</span>
-        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/class-trainer.svg')) ?>" alt=""> Instructor</span>
-        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/dungeon.png')) ?>" alt=""> Mazmorra</span>
-        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/raid.png')) ?>" alt=""> Banda</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/zepp.png')) ?>" alt=""> Zepelín</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/tram.png')) ?>" alt=""> Tranvía</span>
-        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/portal.png')) ?>" alt=""> Portal</span>
-        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/worldboss.png')) ?>" alt=""> Jefe del mundo</span>
       </div>
       </section>
-      <p class="world-map-map-note" data-map-note>Elige Mundo, Kalimdor, Reinos del Este, Terrallende o Rasganorte. En cada mapa, los iconos de zonas y ciudades abren su imagen local; también puedes usar el selector. Los personajes conectados muestran nombre, nivel, raza y clase; los puertos de barcos aparecen como iconos con su ruta al pasar el cursor. Los zepelines, portales, jefes e instructores se muestran en capas independientes y se pueden seleccionar. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todo el atlas y sus iconos se sirven desde el CMS, sin cargar imágenes externas. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth.</p>
+      <p class="world-map-map-note" data-map-note>En Mundo, pasa el cursor sobre Kalimdor o Reinos del Este y pulsa para abrir el continente. Dentro del continente, pasa el cursor sobre cualquier zona: se iluminará en amarillo; al pulsarla se abrirá su minimapa ampliado. Las capitales conservan su marcador propio. Los personajes conectados, barcos, zepelines y el tranvía se muestran en capas independientes. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todos los mapas e iconos se cargan desde archivos locales del CMS, sin depender de Internet.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
         <span class="world-map-selection-icon">⌖</span>
