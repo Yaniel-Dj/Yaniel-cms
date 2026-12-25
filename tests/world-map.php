@@ -239,10 +239,13 @@ $checks = [
     'raid_instances_are_distinguished_from_dungeons' => str_contains($js, 'const raidMapIds = new Set(')
         && str_contains($js, 'isRaid ? \'raid.png\' : \'dungeon.png\'')
         && str_contains($css, '.world-map-marker.is-raid img'),
-    'dungeon_and_raid_locations_render_without_online_players' => str_contains($js, 'const instanceIds = new Set([')
+    'dungeon_and_raid_locations_render_without_online_players' => str_contains($js, 'const instanceIds = new Set(currentView.level === \'zone\' ? [] : [')
         && str_contains($js, '...Object.keys(instanceX[layerIndex] || {})')
         && str_contains($js, 'const entries = instanceGroups.get(Number(id))')
-        && str_contains($js, 'Ubicación de la instancia. No hay jugadores conectados dentro.'),
+        && str_contains($js, 'Ubicación de la instancia. No hay jugadores conectados dentro.')
+        && str_contains($js, 'function countInstanceLocations(layerIndex, raid)')
+        && str_contains($js, 'dungeon: countInstanceLocations(layerIndex,false)')
+        && str_contains($js, 'raid: countInstanceLocations(layerIndex,true)'),
     'manual_image_coordinate_markers_cover_all_map_views' => str_contains($js, 'const worldMapMarkers = [')
         && str_contains($js, "map:'azeroth'")
         && str_contains($js, "map:'kalimdor'")
