@@ -38,6 +38,7 @@ final class AdminController
     {
         Guard::admin(); Guard::post();
         $action=(string)($_POST['action']??'');
+        $successMessage=Translator::t('admin_saved');
         try{
             switch($action){
                 case 'news_create': $this->saveContent('noticias',null); break;
@@ -68,11 +69,11 @@ final class AdminController
                 case 'raffle_toggle': $this->raffleToggle((int)($_POST['id']??0)); break;
                 case 'raffle_finish': $this->raffleFinish((int)($_POST['id']??0)); break;
                 case 'raffle_delete': $this->raffleDelete((int)($_POST['id']??0)); break;
-                case 'announcement_schedule': $this->scheduleServerAnnouncements(); break;
-                case 'announcement_cancel': $this->cancelServerAnnouncementBatch((string)($_POST['batch_id']??'')); break;
+                case 'announcement_schedule': $successMessage=$this->scheduleServerAnnouncements(); break;
+                case 'announcement_cancel': $successMessage=$this->cancelServerAnnouncementBatch((string)($_POST['batch_id']??'')); break;
                 default: throw new \RuntimeException('Acción administrativa no reconocida.');
             }
-            Flash::set('success',Translator::t('admin_saved'));
+            Flash::set('success',$successMessage);
         }catch(Throwable $e){error_log('[admin:action] '.$e->getMessage());$safeMessage = ($e instanceof \RuntimeException && !$e instanceof \PDOException) ? $e->getMessage() : 'No se pudo completar la operación. Revisa los registros del servidor.';Flash::set('error',$safeMessage);}
         $tab=(string)($_POST['tab']??'items'); if(!in_array($tab,self::TABS,true))$tab='items';
         $suffix=$tab==='monturas'&&isset($_POST['mount_key'])?'&mount='.rawurlencode((string)$_POST['mount_key']):''; Http::redirect('/admin?tab='.$tab.$suffix);
@@ -454,7 +455,7 @@ final class AdminController
         }
     }
 
-    private function scheduleServerAnnouncements(): void
+    private function scheduleServerAnnouncements(): string
     {
         $this->assertCanManageServerAnnouncements();
         $count = (new \Yaniel\Services\ServerAnnouncementScheduleService())->schedule(
@@ -462,14 +463,14 @@ final class AdminController
             (int) ($_POST['interval_seconds'] ?? 5),
             (int) Auth::id()
         );
-        Flash::set('success', $count . ' anuncio(s) añadido(s) a la secuencia del servidor.');
+        return $count . ' anuncio(s) añadido(s) a la secuencia del servidor.';
     }
 
-    private function cancelServerAnnouncementBatch(string $batchId): void
+    private function cancelServerAnnouncementBatch(string $batchId): string
     {
         $this->assertCanManageServerAnnouncements();
         $count = (new \Yaniel\Services\ServerAnnouncementScheduleService())->cancelBatch($batchId);
-        Flash::set('success', $count . ' anuncio(s) pendiente(s) cancelado(s).');
+        return $count . ' anuncio(s) pendiente(s) cancelado(s).';
     }
 
 }
