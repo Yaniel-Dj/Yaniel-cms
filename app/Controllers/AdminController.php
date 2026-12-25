@@ -478,7 +478,7 @@ final class AdminController
     private function deleteServerAnnouncement(int $announcementId): string
     {
         $this->assertCanManageServerAnnouncements();
-        (new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->deleteAnnouncement($announcementId);
+        (new \Yaniel\Services\ServerAnnouncementScheduleService())->deleteAnnouncement($announcementId);
         return 'Anuncio eliminado del historial.';
     }
 
