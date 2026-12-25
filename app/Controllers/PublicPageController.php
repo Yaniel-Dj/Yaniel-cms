@@ -322,7 +322,7 @@ final class PublicPageController
             571 => 'Rasganorte',
             609 => 'Reinos del Este',
         ];
-        // Instance IDs use the same continent layers and fixed icon coordinates as Dustin's map.
+        // Instance IDs share the same continent layers as the local Wowcalc-style map.
         $outlandInstances = [540, 542, 543, 544, 545, 546, 547, 548, 550, 552, 553, 554, 555, 556, 557, 558, 559, 562, 564, 565];
         $northrendInstances = [533, 574, 575, 576, 578, 599, 600, 601, 602, 603, 604, 608, 615, 616, 617, 619, 624, 631, 632, 649, 650, 658, 668, 724];
         // These map IDs have fixed Azeroth marker coordinates in the adapted original map.
