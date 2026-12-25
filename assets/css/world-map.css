@@ -30,7 +30,8 @@
 .world-map-viewport:active{cursor:grabbing}
 .world-map-viewport.is-map-zoomed{align-items:flex-start;justify-content:flex-start}
 .world-map-viewport.is-map-zoomed .world-map-stage{margin:0}
-.world-map-stage{position:relative;width:1002px;height:668px;flex:none;margin:auto;transform:none;transform-origin:top left}
+.world-map-stage{position:relative;width:1002px;height:668px;flex:none;margin:auto;overflow:visible}
+.world-map-content{position:absolute;left:0;top:0;width:1002px;height:668px;transform:translate3d(0,0,0) scale(1);transform-origin:0 0;will-change:transform;contain:layout paint;backface-visibility:hidden}
 .world-map-background{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;user-select:none;pointer-events:none}
 .world-map-markers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .world-map-marker{position:absolute;z-index:2;display:grid;place-items:center;width:19px;height:19px;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;filter:drop-shadow(0 1px 2px #000)}
@@ -129,8 +130,8 @@
   transition:fill .12s ease,stroke .12s ease,filter .12s ease
 }
 .world-map-zone-shape:hover,.world-map-zone-shape:focus-visible{
-  fill:rgba(255,205,69,.38);stroke:rgba(255,224,127,.98);stroke-width:2.8;
-  filter:drop-shadow(0 0 5px rgba(255,197,58,.42));outline:none
+  fill:rgba(255,205,69,.38);stroke:rgba(255,224,127,.98);stroke-width:2.4;
+  outline:none
 }
 .world-map-zone-shape:focus-visible{stroke-dasharray:5 2}
 .world-map-hotspot{
@@ -261,3 +262,18 @@
   .world-map-map-fullscreen:fullscreen{gap:7px;padding:8px}
   .world-map-map-fullscreen:fullscreen .world-map-legend{max-height:15vh;gap:8px}
 }
+
+
+/* Map overlays are kept in one GPU-composited plane for inexpensive zooming. */
+.world-map-routes{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.world-map-route{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:7 5;opacity:.78;vector-effect:non-scaling-stroke}
+.world-map-route.is-boat{stroke:#61c8e8}
+.world-map-route.is-zepp{stroke:#e9ae62}
+.world-map-route.is-tram{stroke:#d9c68c}
+.world-map-route-swatch{display:inline-block;width:21px;height:0;border-top:2px dashed currentColor;vertical-align:middle}
+.world-map-route-swatch.is-boat{color:#61c8e8}
+.world-map-route-swatch.is-zepp{color:#e9ae62}
+.world-map-route-swatch.is-tram{color:#d9c68c}
+.world-map-coordinates{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 11px;border:1px solid rgba(177,155,106,.24);border-radius:8px;background:#0a121e;color:#aebfd3;font-size:11px}
+.world-map-coordinates strong{color:#f2d99f;font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:600px){.world-map-coordinates{align-items:flex-start;flex-direction:column;gap:4px}}
