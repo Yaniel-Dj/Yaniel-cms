@@ -183,3 +183,27 @@
 .gm-ticket-toast:hover{border-color:#f4d47b;background:#2a3b53;color:#fff0bd}
 @media(max-width:760px){.gm-ticket-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.gm-ticket-heading{display:flex;flex-direction:column}.gm-ticket-labels{justify-content:flex-start}.gm-ticket-actions{display:grid}.gm-ticket-actions form,.gm-ticket-reply{width:100%}.gm-ticket-actions .inline-form{display:flex}.gm-ticket-actions .button{width:100%}}
 @media(max-width:420px){.gm-ticket-card{padding:12px}.gm-ticket-meta{display:grid;gap:7px}.gm-ticket-stat{padding:11px}.gm-ticket-stat strong{font-size:22px}}
+
+
+/* Ubicación del personaje y avisos locales de la bandeja GM. */
+.gm-ticket-heading-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gm-ticket-notification-status{margin:9px 0 15px;font-size:11px}
+.gm-ticket-location{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(200px,1.3fr) minmax(210px,1.2fr);gap:10px;margin:12px 0;padding:12px;border:1px solid rgba(112,151,190,.2);border-radius:10px;background:rgba(5,14,25,.42)}
+.gm-ticket-location>div{display:grid;align-content:start;gap:5px;min-width:0}
+.gm-ticket-location span{color:#8fa2b9;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.gm-ticket-location strong{color:#e3eaf4;font-size:12px;font-weight:850;overflow-wrap:anywhere}
+.gm-ticket-location small{color:#91a4bd;font-size:10px;line-height:1.5}
+.gm-ticket-location .is-online{color:#8fe0b4}
+.gm-ticket-location .is-offline{color:#e4b77c}
+.gm-ticket-copy-status{flex:1 1 100%;color:#8fa2b9;font-size:10px;line-height:1.5}
+.gm-ticket-actions [data-copy-gm-command]{white-space:nowrap}
+@media(max-width:760px){
+ .gm-ticket-heading-actions{width:100%}
+ .gm-ticket-location{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gm-ticket-location-place{grid-column:1/-1}
+}
+@media(max-width:460px){
+ .gm-ticket-location{grid-template-columns:minmax(0,1fr)}
+ .gm-ticket-location-place{grid-column:auto}
+ .gm-ticket-heading-actions .button{flex:1 1 auto}
+}

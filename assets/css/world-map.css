@@ -277,3 +277,15 @@
 .world-map-coordinates{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 11px;border:1px solid rgba(177,155,106,.24);border-radius:8px;background:#0a121e;color:#aebfd3;font-size:11px}
 .world-map-coordinates strong{color:#f2d99f;font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:600px){.world-map-coordinates{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* Ficha superior de ubicación abierta desde Consultas GM. */
+.world-map-focus-summary{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(180px,1.2fr) minmax(200px,1fr) auto;gap:14px;align-items:center;margin:0 0 18px;padding:15px;border:1px solid rgba(213,174,67,.25);background:linear-gradient(145deg,rgba(19,35,53,.96),rgba(7,16,27,.98))}
+.world-map-focus-summary>div{display:grid;gap:5px;min-width:0}
+.world-map-focus-summary span{color:#91a4bc;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.04em}
+.world-map-focus-summary strong{color:#f0d58d;font-size:13px;overflow-wrap:anywhere}
+.world-map-focus-summary small{color:#98a9bf;font-size:10px}
+.world-map-focus-summary .is-online{color:#8fe0b4}
+.world-map-focus-summary .is-offline{color:#e4b77c}
+@media(max-width:760px){.world-map-focus-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-focus-summary .button{grid-column:1/-1;text-align:center}}
+@media(max-width:460px){.world-map-focus-summary{grid-template-columns:minmax(0,1fr)}.world-map-focus-summary .button{grid-column:auto}}

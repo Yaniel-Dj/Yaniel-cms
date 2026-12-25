@@ -98,6 +98,7 @@ foreach ($legacyAdminTabs as $legacyPath => $tabName) {
 }
 $router->get('/admin', [$admin, 'index']);
 $router->get('/admin/consultas/resumen', [$admin, 'ticketSummaryAction']);
+$router->get('/admin/consultas/mapa', [$admin, 'ticketMapAction']);
 $router->post('/admin/accion', [$admin, 'action']);
 $router->get('/chat-global', [$globalChat, 'index']);
 $router->get('/chat-global/datos', [$globalChat, 'data']);
