@@ -1303,6 +1303,9 @@
 
   function setZoom(next) {
     zoom = Math.min(2.8, Math.max(fitZoom, next));
+    // Keep the image centered while it fits; switch to top-left scrolling once
+    // the user zooms beyond the viewport so no map edge becomes unreachable.
+    viewport?.classList.toggle('is-map-zoomed', zoom > fitZoom + 0.001);
     stage.style.width = (baseWidth * zoom) + 'px';
     stage.style.height = (baseHeight * zoom) + 'px';
     stage.style.transform = 'none';
