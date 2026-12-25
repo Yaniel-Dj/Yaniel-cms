@@ -31,6 +31,7 @@ $mapAssetVersion = 1;
 foreach ([
     YANIEL_ROOT . '/assets/img/world-map/markers',
     YANIEL_ROOT . '/assets/images/world-map',
+    YANIEL_ROOT . '/assets/data/world-map',
 ] as $assetDirectory) {
     if (!is_dir($assetDirectory)) continue;
     $iterator = new RecursiveIteratorIterator(
@@ -48,12 +49,14 @@ $mapAssetUrl = static function (string $path) use ($webRoot, $mapAssetVersion): 
 };
 $mapImageBase = ($webRoot !== '' ? $webRoot : '') . '/assets/images/world-map/';
 $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/markers/';
+$mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
 ?>
 <section class="world-map-page" data-world-map
          data-players="<?= Http::escape($playerJson) ?>"
          data-map-areas="<?= Http::escape($mapAreasJson) ?>"
          data-image-base="<?= Http::escape($mapImageBase) ?>"
          data-marker-base="<?= Http::escape($mapMarkerBase) ?>"
+         data-map-data-base="<?= Http::escape($mapDataBase) ?>"
          data-asset-version="<?= (int) $mapAssetVersion ?>"
          data-refresh-url="<?= Http::escape($mapDataUrl) ?>"
          data-focus-player-guid="<?= $focusPlayerGuid ?>"
