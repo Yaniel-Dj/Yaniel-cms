@@ -139,7 +139,9 @@ $checks = [
         && str_contains($js, 'return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea())')
         && str_contains($js, "const zoneLevel = currentView.level === 'zone';")
         && str_contains($js, 'markersLayer.hidden = !mapLevel')
-        && str_contains($js, 'function renderMarkers()')
+        && str_contains($js, 'function renderMarkers(liveOnly = false)')
+        && str_contains($js, 'applyFilters(true);')
+        && str_contains($js, 'function getFlightRouteGeometry()')
         && str_contains($js, 'function renderFlightRoutes()')
         && str_contains($js, 'setInterval(() => refreshMapData(false)'),
     'map_530_draenei_are_included_on_the_world_overview_and_use_original_offset' => str_contains($js, 'ids: [0, 1, 530, 609]')
