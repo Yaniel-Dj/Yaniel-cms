@@ -31,6 +31,7 @@ $classNames = [
 $scriptName = (string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php');
 $webRoot = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
 if ($webRoot === '.' || $webRoot === '/') $webRoot = '';
+$mapDataUrl = ($webRoot !== '' ? $webRoot : '') . '/mapa/datos';
 
 $mapAssetVersion = 1;
 foreach ([
@@ -64,7 +65,8 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
          data-image-base="<?= Http::escape($mapImageBase) ?>"
          data-marker-base="<?= Http::escape($mapMarkerBase) ?>"
          data-asset-version="<?= (int) $mapAssetVersion ?>"
-         data-refresh-seconds="5">
+         data-refresh-url="<?= Http::escape($mapDataUrl) ?>"
+         data-refresh-seconds="3">
   <header class="page-heading world-map-heading">
     <div class="eyebrow">ATLAS DEL REINO · WRATH OF THE LICH KING</div>
     <div class="world-map-title-row">
@@ -76,21 +78,21 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span aria-hidden="true">↻</span> Actualizar
       </button>
     </div>
-    <p class="world-map-updated">Consulta <?= Http::escape(date('d/m/Y H:i:s')) ?> · actualización automática cada 5 segundos</p>
+    <p class="world-map-updated">Consulta <?= Http::escape(date('d/m/Y H:i:s')) ?> · actualización automática cada 3 segundos</p>
   </header>
 
   <?php if (!empty($worldMapDatabaseError)): ?>
     <div class="alert error">No se pudo consultar la base de datos de personajes. Comprueba la conexión local y vuelve a cargar.</div>
   <?php else: ?>
     <div class="world-map-stats">
-      <article class="panel world-map-stat world-map-stat-total"><span>Jugadores conectados</span><strong><?= number_format($total) ?></strong></article>
+      <article class="panel world-map-stat world-map-stat-total"><span>Jugadores conectados</span><strong data-map-stat-total><?= number_format($total) ?></strong></article>
       <?php foreach ([
           'Reinos del Este' => 'Azeroth',
           'Kalimdor' => 'Kalimdor',
           'Terrallende' => 'Outland',
           'Rasganorte' => 'Northrend',
       ] as $name => $short): ?>
-        <article class="panel world-map-stat"><span><?= Http::escape($name) ?></span><strong><?= number_format((int)($counts[$name] ?? 0)) ?></strong></article>
+        <article class="panel world-map-stat"><span><?= Http::escape($name) ?></span><strong data-map-stat-continent="<?= Http::escape($name) ?>"><?= number_format((int)($counts[$name] ?? 0)) ?></strong></article>
       <?php endforeach; ?>
     </div>
 
@@ -117,8 +119,8 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
       </div>
 
       <div class="world-map-faction-summary">
-        <span><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/allianceicon.gif')) ?>" alt=""> Alianza <b><?= (int)$factions['alliance'] ?></b></span>
-        <span><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/hordeicon.gif')) ?>" alt=""> Horda <b><?= (int)$factions['horde'] ?></b></span>
+        <span><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/allianceicon.gif')) ?>" alt=""> Alianza <b data-map-faction-count="alliance"><?= (int)$factions['alliance'] ?></b></span>
+        <span><img src="<?= Http::escape($mapAssetUrl('assets/images/world-map/hordeicon.gif')) ?>" alt=""> Horda <b data-map-faction-count="horde"><?= (int)$factions['horde'] ?></b></span>
         <span class="world-map-visible-count" data-map-visible-count><?= $total ?> visibles</span>
       </div>
 
@@ -260,39 +262,6 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
       </div>
     </section>
 
-    <section class="panel world-map-directory">
-      <div class="world-map-directory-heading"><div><span class="eyebrow">ACTIVIDAD DEL REINO</span><h2>Jugadores conectados</h2></div><span><?= number_format($total) ?> en línea</span></div>
-      <?php if ($zones === []): ?>
-        <p class="world-map-empty-text">No hay personajes conectados en este momento.</p>
-      <?php else: ?>
-        <div class="world-map-zone-grid" data-map-zones>
-          <?php foreach ($zones as $zone): ?>
-            <article class="world-zone-card" data-zone-card data-continent="<?= Http::escape($zone['continent']) ?>" data-zone="<?= Http::escape(mb_strtolower($zone['zone'])) ?>">
-              <button type="button" class="world-zone-toggle" aria-expanded="true">
-                <span class="world-zone-pin">⌖</span>
-                <span class="world-zone-title"><strong><?= Http::escape($zone['zone']) ?></strong><small><?= Http::escape($zone['continent']) ?></small></span>
-                <span class="world-zone-count"><?= (int)$zone['count'] ?></span><span class="world-zone-chevron">⌄</span>
-              </button>
-              <div class="world-zone-players">
-                <?php foreach ($zone['players'] as $player):
-                    $race = (int)$player['race'];
-                    $class = (int)$player['class'];
-                    $faction = in_array($race, [2,5,6,8,10], true) ? 'horde' : 'alliance';
-                ?>
-                  <a class="world-map-player" href="/armeria?guid=<?= (int)$player['guid'] ?>"
-                     data-player data-name="<?= Http::escape(mb_strtolower((string)$player['name'])) ?>"
-                     data-guild="<?= Http::escape(mb_strtolower((string)($player['guild_name'] ?? ''))) ?>"
-                     data-faction="<?= $faction ?>" data-class="<?= $class ?>">
-                    <?= CharacterIcons::avatar($race, (int)$player['gender'], 'world-map-avatar') ?>
-                    <span class="world-map-player-info"><strong><?= Http::escape($player['name']) ?></strong><small>Nivel <?= (int)$player['level'] ?> · <?= Http::escape($classNames[$class] ?? 'Clase desconocida') ?></small></span>
-                    <?= CharacterIcons::faction($race) ?>
-                  </a>
-                <?php endforeach; ?>
-              </div>
-            </article>
-          <?php endforeach; ?>
-        </div>
-      <?php endif; ?>
-    </section>
+    <?php require YANIEL_ROOT . '/app/Views/world-map/online-directory.php'; ?>
   <?php endif; ?>
 </section>
