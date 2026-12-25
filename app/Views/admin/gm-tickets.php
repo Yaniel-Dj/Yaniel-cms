@@ -43,9 +43,9 @@
         $ticketViewed=(int)($ticket['viewed']??0);
         $ticketNeedsHelp=(int)($ticket['needMoreHelp']??0)===1;
         $ticketCreated=(int)($ticket['createTime']??0);
-        $ticketStatus=$ticketType===0?'Abierta':($ticketType===1?'Cerrada':'Personaje eliminado');
+        $ticketStatus=$ticketType===0?((int)($ticket['completed']??0)===1?'Respondida':'Abierta'):($ticketType===1?'Cerrada':'Personaje eliminado');
       ?>
-      <article class="panel gm-ticket-card <?= $ticketType===0 && $ticketViewed===0?'is-new':'' ?>">
+      <article class="panel gm-ticket-card <?= $ticketType===0 && ($ticketViewed===0 || $ticketNeedsHelp)?'is-new':'' ?>">
         <div class="section-heading gm-ticket-heading">
           <div>
             <div class="eyebrow">CONSULTA #<?= $ticketId ?><?= $ticketCreated>0?' · '.date('d/m/Y H:i:s',$ticketCreated):'' ?></div>
@@ -54,7 +54,7 @@
           </div>
           <div class="gm-ticket-labels">
             <span class="tag"><?= Http::escape($ticketStatus) ?></span>
-            <?php if($ticketType===0 && $ticketViewed===0): ?><span class="tag gm-ticket-new-label">Nueva</span><?php endif; ?>
+            <?php if($ticketType===0 && ($ticketViewed===0 || $ticketNeedsHelp)): ?><span class="tag gm-ticket-new-label"><?= $ticketNeedsHelp?'Nueva respuesta del jugador':'Nueva' ?></span><?php endif; ?>
             <?php if($ticketNeedsHelp): ?><span class="tag gm-ticket-help-label">Necesita más ayuda</span><?php endif; ?>
             <?php if($ticketType===0 && (int)($ticket['characterOnline']??0)===1): ?><span class="tag gm-ticket-online-label">En línea</span><?php endif; ?>
           </div>
