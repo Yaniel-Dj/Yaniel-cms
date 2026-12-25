@@ -913,7 +913,7 @@
   function refreshLayerCounts() {
     const continentKey = getHotspotContinentKey();
     const visibleNodes = flightNodes.filter(flightNodeMatchesCurrentView);
-    const visibleRoutes = flightRoutes.filter(route => route.points.some(flightNodeMatchesCurrentView));
+    const visibleRouteCount = getFlightRouteGeometry().length;
     const visibleServices = mapServices.filter(recordMatchesCurrentMap);
     const visiblePlaces = mapPlaces.filter(recordMatchesCurrentMap);
     const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
@@ -923,7 +923,7 @@
       'flight-alliance': visibleNodes.filter(node => flightFaction(node) === 'alliance').length,
       'flight-horde': visibleNodes.filter(node => flightFaction(node) === 'horde').length,
       'flight-neutral': visibleNodes.filter(node => flightFaction(node) === 'neutral').length,
-      'flight-routes': visibleRoutes.length,
+      'flight-routes': visibleRouteCount,
       'class-trainer': visibleServices.filter(service => service.type === 'class-trainer').length,
       'profession-trainer': visibleServices.filter(service => service.type === 'profession-trainer').length,
       trainer: visibleServices.filter(service => service.type === 'trainer').length,
