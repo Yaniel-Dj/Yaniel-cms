@@ -279,6 +279,20 @@ $checks = [
         && str_contains($js, "'flight-' + faction + '.svg'")
         && str_contains($js, "(service.type || 'trainer') + '.svg'")
         && str_contains($js, "kind === 'city' ? 'capital.svg' : 'zone.svg'"),
+    'areapoi_cities_and_towns_are_loaded_from_local_world_dbc' => str_contains($mapDataService, "'areapoi_dbc'")
+        && str_contains($mapDataService, 'private function readAreaPointsOfInterest')
+        && str_contains($mapDataService, "['ContinentID', 'map_id']")
+        && str_contains($mapDataService, "['Pos_X', 'x']")
+        && str_contains($mapDataService, "['Name_0'"),
+    'city_and_town_poi_layer_is_connected_to_the_map' => str_contains($controller, "'worldMapPlaces' => \$mapData['mapPlaces']")
+        && str_contains($view, 'data-map-places')
+        && str_contains($view, 'data-map-layer="places"')
+        && str_contains($js, "mapPlaces.forEach(place =>")
+        && str_contains($js, 'visiblePlaceMarkers')
+        && str_contains($js, "'places': visiblePlaces.length") || str_contains($js, 'places: visiblePlaces.length'),
+    'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
+        && str_contains($view, '/assets/img/world-map/markers/city.svg')
+        && is_file($root . '/assets/img/world-map/markers/city.svg'),
     'all_local_map_marker_svg_assets_exist' => is_file($root . '/assets/img/world-map/markers/flight-alliance.svg')
         && is_file($root . '/assets/img/world-map/markers/flight-horde.svg')
         && is_file($root . '/assets/img/world-map/markers/flight-neutral.svg')
