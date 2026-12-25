@@ -633,7 +633,7 @@
         segment = [];
       };
       route.points.forEach(point => {
-        if (!recordMatchesCurrentMap(point)) {
+        if (!flightNodeMatchesCurrentView(point)) {
           drawSegment();
           return;
         }
@@ -754,6 +754,38 @@
       : (node.horde ? 'horde' : 'alliance');
   }
 
+  // TaxiNodes.dbc already identifies the continent. Do not infer it from a
+  // nearest-area guess: rounded DBC bounds can otherwise hide valid flight masters.
+  function flightNodeRegion(node) {
+    const mapId = Number(node.map_id);
+    if (mapId === 0 || mapId === 609) return 'eastern-kingdoms';
+    if (mapId === 1) return 'kalimdor';
+    if (mapId === 530) return 'outland';
+    if (mapId === 571) return 'northrend';
+    return '';
+  }
+
+  function flightNodeMatchesCurrentView(node) {
+    const region = flightNodeRegion(node);
+    if (!region) return false;
+
+    if (currentView.level === 'world') {
+      return activeMap === 'azeroth'
+        ? region === 'kalimdor' || region === 'eastern-kingdoms'
+        : region === activeMap;
+    }
+
+    if (currentView.level === 'continent') {
+      return region === currentView.continent;
+    }
+
+    const selectedArea = getSelectedZoneArea();
+    if (!selectedArea || Number(node.map_id) !== Number(selectedArea.map_id)) return false;
+    const worldX = Number(node.position_x ?? node.x);
+    const worldY = Number(node.position_y ?? node.y);
+    return areaContainsWorldPoint(selectedArea,worldX,worldY);
+  }
+
   function showSelection(title, subtitle, entries) {
     selection.replaceChildren();
     const icon = document.createElement('span');
@@ -796,8 +828,8 @@
 
   function refreshLayerCounts() {
     const continentKey = getHotspotContinentKey();
-    const visibleNodes = flightNodes.filter(recordMatchesCurrentMap);
-    const visibleRoutes = flightRoutes.filter(route => route.points.some(recordMatchesCurrentMap));
+    const visibleNodes = flightNodes.filter(flightNodeMatchesCurrentView);
+    const visibleRoutes = flightRoutes.filter(route => route.points.some(flightNodeMatchesCurrentView));
     const visibleServices = mapServices.filter(recordMatchesCurrentMap);
     const visiblePlaces = mapPlaces.filter(recordMatchesCurrentMap);
     const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
@@ -1013,29 +1045,49 @@
       if (!instanceGroups.has(id)) instanceGroups.set(id, []);
       instanceGroups.get(id).push(player);
     });
-    instanceGroups.forEach((entries, id) => {
+    // Draw every supported dungeon/raid location even when nobody is inside.
+    // If online characters are present in an instance, attach them to the same icon.
+    const instanceIds = new Set([
+      ...Object.keys(instanceX[layerIndex] || {}),
+      ...instanceGroups.keys()
+    ]);
+    instanceIds.forEach(id => {
       const oldX = instanceX[layerIndex]?.[id];
       const oldY = instanceY[layerIndex]?.[id];
       if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
+
       const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
       const region = areaRegion(area);
-      if (!area || !getActiveRegionKeys().includes(region)) return;
-      const point = mapPointForRegion(region,areaAnchor(area,region));
-      if (!point) return;
+      if (!area || !region || !getActiveRegionKeys().includes(region)) return;
+
+      // The curated coordinates are already positioned on each world overview.
+      // On a separate continent map, anchor the instance to its containing zone.
+      const point = currentView.level === 'world'
+        ? {x:oldX*(MAP_WIDTH/966),y:oldY*(MAP_HEIGHT/732)}
+        : mapPointForRegion(region,areaAnchor(area,region));
+      if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+
       const isRaid = raidMapIds.has(Number(id));
       if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
+      const entries = instanceGroups.get(Number(id)) || instanceGroups.get(String(id)) || [];
       const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
       const markerKind = isRaid ? 'Banda' : 'Mazmorra';
-      const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
+      const locationName = entries[0]?.zone || area.name || ('Instancia #' + id);
+      const label = locationName + ' · ' + markerKind
+        + (entries.length ? ' · ' + entries.length + ' jugador(es)' : '');
       makeMarker(entries, point.x, point.y, markerIcon, label,
-        () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
+        () => showSelection(locationName,
+          entries.length
+            ? markerKind + ' · ' + entries.length + ' jugador(es) dentro de esta instancia.'
+            : markerKind + ' · Ubicación de la instancia. No hay jugadores conectados dentro.',
+          entries),
         isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
       visibleInstanceMarkers++;
     });
 
         let visibleFlightMarkers = 0;
     flightNodes.forEach(node => {
-      if (!mapEntityMatchesCurrentView(node)) return;
+      if (!flightNodeMatchesCurrentView(node)) return;
       const faction = flightFaction(node);
       if (!activeLayers.has('flight-' + faction)) return;
       const factionFilterValue = factionFilter?.value || '';
