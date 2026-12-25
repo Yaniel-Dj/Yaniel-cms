@@ -352,12 +352,14 @@ final class PublicPageController
             $race = (int) ($character['race'] ?? 0);
             $positionX = (float) ($character['position_x'] ?? 0);
             $positionY = (float) ($character['position_y'] ?? 0);
-            // Map 530 contains three visually distinct regions in the original WotLK Playermap:
-            // Blood Elf starting isle -> Eastern Kingdoms; Draenei starting isles -> Kalimdor;
-            // the remaining map-530 coordinates -> Outland.
+            // Map 530 is shared by Outland and the two starting-island groups.
+            // Classify by the authoritative WotLK AreaID (characters.zone), never by
+            // approximate world-coordinate thresholds.
+            $zoneId = (int) ($character['zone_id'] ?? 0);
             $isBloodElfIsles = $mapId === 530
-                && $positionY < -1000 && $positionY > -10000 && $positionX > 5000;
-            $isDraeneiIsles = $mapId === 530 && $positionY < -7000 && $positionX < 0;
+                && in_array($zoneId, [3430, 3433, 3487, 4080], true);
+            $isDraeneiIsles = $mapId === 530
+                && in_array($zoneId, [3524, 3525, 3557], true);
             $isAzerothStartingIsles = $isBloodElfIsles || $isDraeneiIsles;
             $faction = in_array($race, [2, 5, 6, 8, 10], true) ? 'horde' : 'alliance';
             $factionCounts[$faction]++;
@@ -432,6 +434,7 @@ final class PublicPageController
             'worldMapFlightRoutes' => $mapData['flightRoutes'],
             'worldMapServices' => $mapData['services'],
             'worldMapPlaces' => $mapData['mapPlaces'],
+            'worldMapAreas' => $mapData['mapAreas'],
             'worldMapDatabaseError' => $databaseError,
         ]);
     }
