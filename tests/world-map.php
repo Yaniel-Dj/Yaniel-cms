@@ -285,8 +285,9 @@ $checks = [
     'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
     'original_spatial_grouping_is_preserved' => str_contains($js, 'Math.hypot(candidate.x-point.x,candidate.y-point.y) < 3')
         && str_contains($js, "'group-icon.gif'"),
-    'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="10"')
+    'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="<?= $focusedPlayer ? \'0\' : \'10\' ?>"')
         && str_contains($js, 'setInterval(() => refreshMapData(false)')
+        && str_contains($js, 'if (refreshSeconds > 0 && !(Number(root.dataset.focusPlayerGuid) > 0))')
         && str_contains($js, 'new DOMParser()')
         && !str_contains($js, 'window.setTimeout(() => window.location.reload()'),
     'continent_counters_use_controller_keys' => str_contains($controller, "'Reinos del Este' => 0")
