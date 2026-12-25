@@ -683,7 +683,7 @@
   // Flight masters and static travel markers use DBC world coordinates mapped
   // through the smallest containing WorldMapArea rectangle for their zone.
   function projectMapFeature(x,y,mapId,record={}) {
-    if (currentView.level!=='continent') {
+    if (currentView.level==='zone') {
       return projectForCurrentView(x,y,mapId,record);
     }
     const worldX=Number(record.position_x??x);
@@ -691,9 +691,9 @@
     const numericMapId=Number(mapId);
     if (![worldX,worldY,numericMapId].every(Number.isFinite)) return null;
 
-    // A taxi node must be inside a real WorldMapArea rectangle before it is
-    // placed on the continent artwork. The former continent-wide affine fit
-    // could pull edge nodes away from their zone and into lakes or the sea.
+    // Use the smallest known WorldMapArea rectangle that actually contains
+    // the taxi point. This same local-zone projection is used on the combined
+    // Azeroth overview and each continent, preventing old-map formula drift.
     const containing=mapAreas.filter(area =>
       Number(area.map_id)===numericMapId
       && Number(area.area_id)>0
@@ -706,7 +706,14 @@
     const area=containing[0];
     if (!area) return null;
     const region=areaRegion(area);
-    if (!region||region!==currentView.continent) return null;
+    if (!region) return null;
+    if (currentView.level==='continent' && region!==currentView.continent) return null;
+    if (currentView.level==='world') {
+      const allowed=activeMap==='azeroth'
+        ? ['kalimdor','eastern-kingdoms','northrend'].includes(region)
+        : region===activeMap;
+      if (!allowed) return null;
+    }
     return areaPositionInContinent(area,{
       ...record,map_id:numericMapId,x:worldX,y:worldY,
       position_x:worldX,position_y:worldY
