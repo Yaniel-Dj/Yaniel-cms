@@ -928,13 +928,11 @@
 
   function setMapImage(src, label) {
     const syncSize = () => {
-      if (image.naturalWidth > 0 && image.naturalHeight > 0) {
-        baseWidth = image.naturalWidth;
-        baseHeight = image.naturalHeight;
-      } else {
-        baseWidth = MAP_WIDTH;
-        baseHeight = MAP_HEIGHT;
-      }
+      // The original Playermap always renders each background inside a fixed
+      // 966x732 canvas. Outland.jpg is shorter intrinsically, but its map and
+      // point layers are still stretched to this exact legacy coordinate frame.
+      baseWidth = MAP_WIDTH;
+      baseHeight = MAP_HEIGHT;
       zoomToCurrentView();
     };
     image.addEventListener('load', syncSize, {once:true});
