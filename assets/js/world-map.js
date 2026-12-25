@@ -5,6 +5,7 @@
 
   const imageBase = root.dataset.imageBase || '/assets/images/world-map/';
   const markerImageBase = root.dataset.markerBase || '/assets/img/world-map/markers/';
+  const mapDataBase = root.dataset.mapDataBase || '/assets/data/world-map/';
   const assetVersion = root.dataset.assetVersion || '';
   const localAssetUrl = (base, file) => {
     const baseUrl = new URL(base, document.baseURI);
@@ -17,6 +18,8 @@
   const MAP_HEIGHT = 668;
   let players = [];
   let mapAreas = [];
+  let zmpZoneGrids = null;
+  let zmpZoneGridPromise = null;
   try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
   try { mapAreas = JSON.parse(root.dataset.mapAreas || '[]'); } catch (_) { mapAreas = []; }
 
@@ -354,6 +357,54 @@
     3537:'borean-tundra',3711:'sholazar-basin',4197:'wintergrasp',4742:'hrothgars-landing',
     4298:'eastern-plaguelands',4395:'crystalsong-forest'
   };
+
+  const zmpRegionMapIds = {
+    'eastern-kingdoms':0,
+    'kalimdor':1,
+    'outland':530,
+    'northrend':571
+  };
+
+  function decodeZmpUint16Grid(base64) {
+    const binary = window.atob(String(base64 || ''));
+    const expectedBytes = 128 * 128 * 2;
+    if (binary.length !== expectedBytes) {
+      throw new Error('La cuadrícula ZMP no contiene 128x128 valores UInt16.');
+    }
+    const values = new Uint16Array(128 * 128);
+    for (let i = 0; i < values.length; i++) {
+      values[i] = binary.charCodeAt(i * 2) | (binary.charCodeAt(i * 2 + 1) << 8);
+    }
+    return values;
+  }
+
+  function loadZmpZoneGrids() {
+    if (zmpZoneGrids) return Promise.resolve(zmpZoneGrids);
+    if (zmpZoneGridPromise) return zmpZoneGridPromise;
+
+    zmpZoneGridPromise = fetch(localAssetUrl(mapDataBase, 'zmp-zones.json'), {credentials:'same-origin'})
+      .then(response => {
+        if (!response.ok) throw new Error('No se pudo leer zmp-zones.json.');
+        return response.json();
+      })
+      .then(payload => {
+        if (!payload || payload.schema !== 1 || payload.width !== 128 || payload.height !== 128 || !payload.regions) {
+          throw new Error('El formato de las cuadrículas ZMP no es válido.');
+        }
+        const regions = {};
+        Object.keys(zmpRegionMapIds).forEach(region => {
+          regions[region] = decodeZmpUint16Grid(payload.regions[region]);
+        });
+        zmpZoneGrids = {width:128, height:128, regions};
+        return zmpZoneGrids;
+      })
+      .catch(() => {
+        zmpZoneGridPromise = null;
+        return null;
+      });
+
+    return zmpZoneGridPromise;
+  }
 
   function areaRegion(area) {
     if (!area) return '';
@@ -1425,66 +1476,129 @@
     if (!continent || !hotspotsLayer
         || (!activeLayers.has('zones') && !activeLayers.has('cities'))) return 0;
 
+    if (!zmpZoneGrids) {
+      loadZmpZoneGrids().then(data => {
+        if (!data || !hotspotsLayer) return;
+        const stillOnRequestedMap = (currentView.level === 'continent' && currentView.continent === region)
+          || (currentView.level === 'world' && activeMap === region);
+        if (stillOnRequestedMap) renderHotspots();
+      });
+      return 0;
+    }
+
+    const grid = zmpZoneGrids.regions[region];
+    const mapId = zmpRegionMapIds[region];
+    const continentArea = mapAreas.find(area => Number(area.map_id) === mapId && Number(area.area_id) === 0);
+    if (!grid || !continentArea) return 0;
+
+    // Cada celda del ZMP contiene un AreaTable ID. La cuadrícula derivada ya
+    // traduce ese ID a su WorldMapArea padre, de modo que la zona sigue su
+    // silueta real en vez de usar el rectángulo aproximado del DBC.
+    const itemsByAreaId = new Map();
+    continent.zones.forEach(item => {
+      if (!activeLayers.has('zones')) return;
+      const area = getAreaForZoneSlug(item.slug, region);
+      if (area) itemsByAreaId.set(Number(area.area_id), {item, area});
+    });
+    continent.cities.forEach(item => {
+      if (!activeLayers.has('cities') || item.slug === 'dalaran') return;
+      const area = getAreaForZoneSlug(item.slug, region);
+      if (!area) return;
+      const areaId = Number(area.area_id);
+      if (!itemsByAreaId.has(areaId)) itemsByAreaId.set(areaId, {item, area});
+    });
+    if (!itemsByAreaId.size) return 0;
+
+    const gridSize = zmpZoneGrids.width;
+    const left = Number(continentArea.loc_left);
+    const right = Number(continentArea.loc_right);
+    const top = Number(continentArea.loc_top);
+    const bottom = Number(continentArea.loc_bottom);
+    const horizontalSpan = left - right;
+    const verticalSpan = top - bottom;
+    if (![left, right, top, bottom, horizontalSpan, verticalSpan].every(Number.isFinite)
+        || horizontalSpan <= 0 || verticalSpan <= 0) return 0;
+
+    // Coordenadas idénticas a la cuadrícula de 128x128 del cliente:
+    // cada celda ocupa medio ADT (1600/3 unidades de mundo).
+    const gridCenter = 32;
+    const cellX = column => ((left - (gridCenter - column / 2) * (1600 / 3)) / horizontalSpan) * MAP_WIDTH;
+    const cellY = row => ((top - (gridCenter - row / 2) * (1600 / 3)) / verticalSpan) * MAP_HEIGHT;
+    const areaAt = (row, column) => row < 0 || row >= gridSize || column < 0 || column >= gridSize
+      ? 0 : Number(grid[row * gridSize + column] || 0);
+    const fmt = value => Number(value.toFixed(2));
+    const groups = new Map();
+
+    for (let row = 0; row < gridSize; row++) {
+      const y1 = fmt(cellY(row));
+      const y2 = fmt(cellY(row + 1));
+      for (let column = 0; column < gridSize; column++) {
+        const areaId = Number(grid[row * gridSize + column] || 0);
+        if (!areaId || !itemsByAreaId.has(areaId)) continue;
+
+        let group = groups.get(areaId);
+        if (!group) {
+          group = {item:itemsByAreaId.get(areaId).item, fillParts:[], edgeParts:[]};
+          groups.set(areaId, group);
+        }
+
+        const x1 = fmt(cellX(column));
+        const x2 = fmt(cellX(column + 1));
+        const width = fmt(x2 - x1);
+        const height = fmt(y2 - y1);
+        group.fillParts.push('M' + x1 + ' ' + y1 + 'h' + width + 'v' + height + 'h-' + width + 'Z');
+
+        // Las líneas solo siguen los límites exteriores y los bordes entre zonas.
+        if (areaAt(row - 1, column) !== areaId) group.edgeParts.push('M' + x1 + ' ' + y1 + 'H' + x2);
+        if (areaAt(row, column + 1) !== areaId) group.edgeParts.push('M' + x2 + ' ' + y1 + 'V' + y2);
+        if (areaAt(row + 1, column) !== areaId) group.edgeParts.push('M' + x1 + ' ' + y2 + 'H' + x2);
+        if (areaAt(row, column - 1) !== areaId) group.edgeParts.push('M' + x1 + ' ' + y1 + 'V' + y2);
+      }
+    }
+
+    if (!groups.size) return 0;
     const svgNs = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNs,'svg');
-    svg.setAttribute('class','world-map-zone-overlay');
-    svg.setAttribute('viewBox','0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
-    svg.setAttribute('preserveAspectRatio','none');
-    svg.setAttribute('aria-label','Zonas y capitales seleccionables de ' + continent.label);
+    const svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('class', 'world-map-zone-overlay');
+    svg.setAttribute('viewBox', '0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-label', 'Zonas seleccionables de ' + continent.label);
 
-    // Draw larger areas first so nested capital districts stay clickable above their zones.
-    const mapItems = continent.zones.concat(continent.cities);
-    const areas = mapItems.map(item => {
-      if (item.city ? !activeLayers.has('cities') : !activeLayers.has('zones')) return null;
-      const area = getAreaForZoneSlug(item.slug,region);
-      if (!area) return null;
-      const width = Math.abs(Number(area.loc_right)-Number(area.loc_left));
-      const height = Math.abs(Number(area.loc_bottom)-Number(area.loc_top));
-      return {item,area,areaSize:width*height};
-    }).filter(Boolean).sort((a,b) => b.areaSize-a.areaSize);
+    groups.forEach(({item, fillParts, edgeParts}) => {
+      const shape = document.createElementNS(svgNs, 'g');
+      shape.setAttribute('class', 'world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
+      shape.setAttribute('tabindex', '0');
+      shape.setAttribute('role', 'button');
+      shape.setAttribute('aria-label', 'Abrir minimapa de ' + item.label);
+      shape.setAttribute('data-zone-slug', item.slug);
+      shape.setAttribute('data-label', item.label);
 
-    let rendered = 0;
-    areas.forEach(({item,area}) => {
-      const left = Number(area.loc_left), right = Number(area.loc_right);
-      const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
-      const corners = [[top,left],[bottom,left],[bottom,right],[top,right]];
-      const points = corners.map(([worldX,worldY]) => areaPositionInContinent(area,{
-        map_id:Number(area.map_id),
-        zone_id:Number(area.area_id),
-        position_x:worldX,
-        position_y:worldY,
-        x:worldX,
-        y:worldY
-      },region)).filter(point => point && Number.isFinite(point.x) && Number.isFinite(point.y));
-      if (points.length !== 4) return;
+      const fill = document.createElementNS(svgNs, 'path');
+      fill.setAttribute('class', 'world-map-zone-fill');
+      fill.setAttribute('d', fillParts.join(' '));
+      const outline = document.createElementNS(svgNs, 'path');
+      outline.setAttribute('class', 'world-map-zone-outline');
+      outline.setAttribute('d', edgeParts.join(' '));
+      shape.append(fill, outline);
 
-      const polygon = document.createElementNS(svgNs,'polygon');
-      polygon.setAttribute('points',points.map(point => point.x.toFixed(1)+','+point.y.toFixed(1)).join(' '));
-      polygon.setAttribute('class','world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
-      polygon.setAttribute('tabindex','0');
-      polygon.setAttribute('role','button');
-      polygon.setAttribute('aria-label','Abrir minimapa de ' + item.label);
-      polygon.setAttribute('data-zone-slug',item.slug);
-      polygon.setAttribute('data-label',item.label);
-      const title = document.createElementNS(svgNs,'title');
+      const title = document.createElementNS(svgNs, 'title');
       title.textContent = 'Abrir minimapa de ' + item.label;
-      polygon.appendChild(title);
-      polygon.addEventListener('click',event=>{
+      shape.appendChild(title);
+      shape.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
-        openZone(region,item);
+        openZone(region, item);
       });
-      polygon.addEventListener('keydown',event=>{
+      shape.addEventListener('keydown', event => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        openZone(region,item);
+        openZone(region, item);
       });
-      svg.appendChild(polygon);
-      rendered++;
+      svg.appendChild(shape);
     });
 
-    if (rendered) hotspotsLayer.appendChild(svg);
-    return rendered;
+    hotspotsLayer.appendChild(svg);
+    return groups.size;
   }
 
   function renderHotspots() {
