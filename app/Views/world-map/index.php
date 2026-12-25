@@ -119,18 +119,18 @@ $classNames = [
 
         <div class="world-map-layer-grid">
           <label><input type="checkbox" data-map-layer="players" checked><img src="/assets/images/world-map/allia.gif" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
-          <label><input type="checkbox" data-map-layer="zones" checked><span class="world-map-layer-glyph is-location">⌖</span> Zonas <small data-map-layer-count="zones"></small></label>
-          <label><input type="checkbox" data-map-layer="cities" checked><span class="world-map-layer-glyph is-city">★</span> Capitales y ciudades <small data-map-layer-count="cities"></small></label>
-          <label><input type="checkbox" data-map-layer="flight-alliance" checked><span class="world-map-layer-glyph is-alliance">✈</span> Maestros de vuelo Alianza <small data-map-layer-count="flight-alliance"></small></label>
-          <label><input type="checkbox" data-map-layer="flight-horde" checked><span class="world-map-layer-glyph is-horde">✈</span> Maestros de vuelo Horda <small data-map-layer-count="flight-horde"></small></label>
-          <label><input type="checkbox" data-map-layer="flight-neutral" checked><span class="world-map-layer-glyph is-neutral">✈</span> Maestros de vuelo neutrales <small data-map-layer-count="flight-neutral"></small></label>
+          <label><input type="checkbox" data-map-layer="zones" checked><img src="/assets/img/world-map/markers/zone.svg" alt=""> Zonas <small data-map-layer-count="zones"></small></label>
+          <label><input type="checkbox" data-map-layer="cities" checked><img src="/assets/img/world-map/markers/capital.svg" alt=""> Capitales y ciudades <small data-map-layer-count="cities"></small></label>
+          <label><input type="checkbox" data-map-layer="flight-alliance" checked><img src="/assets/img/world-map/markers/flight-alliance.svg" alt=""> Maestros de vuelo Alianza <small data-map-layer-count="flight-alliance"></small></label>
+          <label><input type="checkbox" data-map-layer="flight-horde" checked><img src="/assets/img/world-map/markers/flight-horde.svg" alt=""> Maestros de vuelo Horda <small data-map-layer-count="flight-horde"></small></label>
+          <label><input type="checkbox" data-map-layer="flight-neutral" checked><img src="/assets/img/world-map/markers/flight-neutral.svg" alt=""> Maestros de vuelo neutrales <small data-map-layer-count="flight-neutral"></small></label>
           <label><input type="checkbox" data-map-layer="flight-routes" checked><span class="world-map-layer-glyph is-route">〰</span> Rutas de vuelo <small data-map-layer-count="flight-routes"></small></label>
-          <label><input type="checkbox" data-map-layer="class-trainer"><span class="world-map-layer-glyph is-service">CT</span> Instructores de clase <small data-map-layer-count="class-trainer"></small></label>
-          <label><input type="checkbox" data-map-layer="profession-trainer"><span class="world-map-layer-glyph is-service">PT</span> Instructores de profesión <small data-map-layer-count="profession-trainer"></small></label>
-          <label><input type="checkbox" data-map-layer="trainer"><span class="world-map-layer-glyph is-service">T</span> Instructores <small data-map-layer-count="trainer"></small></label>
-          <label><input type="checkbox" data-map-layer="weapon-master"><span class="world-map-layer-glyph is-service">WM</span> Maestros de armas <small data-map-layer-count="weapon-master"></small></label>
-          <label><input type="checkbox" data-map-layer="battlemaster"><span class="world-map-layer-glyph is-service">BM</span> Maestros de batalla <small data-map-layer-count="battlemaster"></small></label>
-          <label><input type="checkbox" data-map-layer="innkeeper"><span class="world-map-layer-glyph is-service">I</span> Taberneros <small data-map-layer-count="innkeeper"></small></label>
+          <label><input type="checkbox" data-map-layer="class-trainer"><img src="/assets/img/world-map/markers/class-trainer.svg" alt=""> Instructores de clase <small data-map-layer-count="class-trainer"></small></label>
+          <label><input type="checkbox" data-map-layer="profession-trainer"><img src="/assets/img/world-map/markers/profession-trainer.svg" alt=""> Instructores de profesión <small data-map-layer-count="profession-trainer"></small></label>
+          <label><input type="checkbox" data-map-layer="trainer"><img src="/assets/img/world-map/markers/trainer.svg" alt=""> Instructores <small data-map-layer-count="trainer"></small></label>
+          <label><input type="checkbox" data-map-layer="weapon-master"><img src="/assets/img/world-map/markers/weapon-master.svg" alt=""> Maestros de armas <small data-map-layer-count="weapon-master"></small></label>
+          <label><input type="checkbox" data-map-layer="battlemaster"><img src="/assets/img/world-map/markers/battlemaster.svg" alt=""> Maestros de batalla <small data-map-layer-count="battlemaster"></small></label>
+          <label><input type="checkbox" data-map-layer="innkeeper"><img src="/assets/img/world-map/markers/innkeeper.svg" alt=""> Taberneros <small data-map-layer-count="innkeeper"></small></label>
           <label><input type="checkbox" data-map-layer="zepp" checked><img src="/assets/img/world-map/markers/zepp.png" alt=""> Zepelines <small data-map-layer-count="zepp"></small></label>
           <label><input type="checkbox" data-map-layer="portal" checked><img src="/assets/img/world-map/markers/portal.png" alt=""> Portales <small data-map-layer-count="portal"></small></label>
           <label><input type="checkbox" data-map-layer="tram" checked><img src="/assets/img/world-map/markers/tram.png" alt=""> Tranvía <small data-map-layer-count="tram"></small></label>
@@ -179,9 +179,9 @@ $classNames = [
         <span><img src="/assets/images/world-map/allia.gif" alt=""> Alianza</span>
         <span><img src="/assets/images/world-map/horde.gif" alt=""> Horda</span>
         <span><img src="/assets/images/world-map/group-icon.gif" alt=""> Grupo de jugadores</span>
-        <span><span class="world-map-legend-glyph is-flight">✈</span> Maestro de vuelo</span>
-        <span><span class="world-map-legend-glyph is-route">〰</span> Ruta de vuelo</span>
-        <span><span class="world-map-legend-glyph is-service">CT</span> Instructor</span>
+        <span><img src="/assets/img/world-map/markers/flight-neutral.svg" alt=""> Maestro de vuelo</span>
+        <span><span class="world-map-route-swatch"></span> Ruta de vuelo</span>
+        <span><img src="/assets/img/world-map/markers/class-trainer.svg" alt=""> Instructor</span>
         <span><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorra</span>
         <span><img src="/assets/img/world-map/markers/raid.png" alt=""> Banda</span>
         <span><img src="/assets/img/world-map/markers/zepp.png" alt=""> Zepelín</span>
