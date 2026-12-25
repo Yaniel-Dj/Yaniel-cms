@@ -10,6 +10,7 @@ $factions = $worldMapFactionCounts ?? ['alliance' => 0, 'horde' => 0];
 $flightNodes = $worldMapFlightNodes ?? [];
 $flightRoutes = $worldMapFlightRoutes ?? [];
 $services = $worldMapServices ?? [];
+$mapPlaces = $worldMapPlaces ?? [];
 $encodeMapJson = static function (array $value): string {
     $json = json_encode($value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
     return is_string($json) ? $json : '[]';
@@ -18,6 +19,7 @@ $playerJson = $encodeMapJson($players);
 $flightNodesJson = $encodeMapJson($flightNodes);
 $flightRoutesJson = $encodeMapJson($flightRoutes);
 $servicesJson = $encodeMapJson($services);
+$mapPlacesJson = $encodeMapJson($mapPlaces);
 $classNames = [
     1 => 'Guerrero', 2 => 'Paladín', 3 => 'Cazador', 4 => 'Pícaro',
     5 => 'Sacerdote', 6 => 'Caballero de la Muerte', 7 => 'Chamán',
@@ -29,6 +31,7 @@ $classNames = [
          data-flight-nodes="<?= Http::escape($flightNodesJson) ?>"
          data-flight-routes="<?= Http::escape($flightRoutesJson) ?>"
          data-map-services="<?= Http::escape($servicesJson) ?>"
+         data-map-places="<?= Http::escape($mapPlacesJson) ?>"
          data-image-base="/assets/images/world-map/"
          data-refresh-seconds="5">
   <header class="page-heading world-map-heading">
@@ -121,6 +124,7 @@ $classNames = [
           <label><input type="checkbox" data-map-layer="players" checked><img src="/assets/images/world-map/allia.gif" alt=""> Personajes conectados <small data-map-layer-count="players"></small></label>
           <label><input type="checkbox" data-map-layer="zones" checked><img src="/assets/img/world-map/markers/zone.svg" alt=""> Zonas <small data-map-layer-count="zones"></small></label>
           <label><input type="checkbox" data-map-layer="cities" checked><img src="/assets/img/world-map/markers/capital.svg" alt=""> Capitales y ciudades <small data-map-layer-count="cities"></small></label>
+          <label><input type="checkbox" data-map-layer="places" checked><img src="/assets/img/world-map/markers/city.svg" alt=""> Ciudades y pueblos <small data-map-layer-count="places"></small></label>
           <label><input type="checkbox" data-map-layer="flight-alliance" checked><img src="/assets/img/world-map/markers/flight-alliance.svg" alt=""> Maestros de vuelo Alianza <small data-map-layer-count="flight-alliance"></small></label>
           <label><input type="checkbox" data-map-layer="flight-horde" checked><img src="/assets/img/world-map/markers/flight-horde.svg" alt=""> Maestros de vuelo Horda <small data-map-layer-count="flight-horde"></small></label>
           <label><input type="checkbox" data-map-layer="flight-neutral" checked><img src="/assets/img/world-map/markers/flight-neutral.svg" alt=""> Maestros de vuelo neutrales <small data-map-layer-count="flight-neutral"></small></label>
@@ -138,11 +142,12 @@ $classNames = [
           <label><input type="checkbox" data-map-layer="dungeon" checked><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorras <small data-map-layer-count="dungeon"></small></label>
           <label><input type="checkbox" data-map-layer="raid" checked><img src="/assets/img/world-map/markers/raid.png" alt=""> Bandas <small data-map-layer-count="raid"></small></label>
         </div>
-        <?php if (empty($flightNodes)): ?>
-          <p class="world-map-layer-note" data-map-data-status>No se encontraron puntos de vuelo en taxinodes_dbc. Comprueba que los DBC de vuelos estén importados en la base de datos world. Las capas aparecerán automáticamente al disponer de esos datos.</p>
-        <?php else: ?>
-          <p class="world-map-layer-note" data-map-data-status><?= count($flightNodes) ?> maestros de vuelo y <?= count($flightRoutes) ?> rutas leídas de la base de datos local. Los instructores y servicios se muestran cuando sus NPC tienen los flags correspondientes.</p>
-        <?php endif; ?>
+        <p class="world-map-layer-note" data-map-data-status>
+          <?= count($mapPlaces) ?> ciudades y pueblos, <?= count($flightNodes) ?> maestros de vuelo y <?= count($flightRoutes) ?> rutas leídas de las tablas DBC locales.
+          <?php if (empty($mapPlaces)): ?> No se encontraron lugares en areapoi_dbc: importa AreaPOI.dbc en la base world.<?php endif; ?>
+          <?php if (empty($flightNodes)): ?> No se encontraron vuelos en taxinodes_dbc: importa TaxiNodes.dbc, TaxiPath.dbc y TaxiPathNode.dbc en la base world.<?php endif; ?>
+          Los instructores y servicios se cargan desde los NPC del reino cuando tienen los flags correspondientes.
+        </p>
       </section>
 
       <nav class="world-map-tabs" aria-label="Seleccionar continente">
