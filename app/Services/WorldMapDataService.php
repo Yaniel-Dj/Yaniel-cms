@@ -60,16 +60,18 @@ final class WorldMapDataService
     {
         $c = $this->columns($db, 'taxinodes_dbc');
         $id = $this->pick($c, ['ID']);
-        $map = $this->pick($c, ['ContinentID', 'mapid']);
-        $x = $this->pick($c, ['Pos_X', 'PosX', 'x']);
-        $y = $this->pick($c, ['Pos_Y', 'PosY', 'y']);
-        $z = $this->pick($c, ['Pos_Z', 'PosZ', 'z']);
-        $a = $this->pick($c, ['MountCreatureID_0', 'MountCreatureID0', 'MountCreatureID1']);
-        $h = $this->pick($c, ['MountCreatureID_1', 'MountCreatureID1', 'MountCreatureID2']);
-        if (!$id || !$map || !$x || !$y || !$a || !$h) return [];
+        // AzerothCore 3.3.5a TaxiNodes.dbc schema: ID, map_id, x, y, z,
+        // name[16], MountCreatureID[0] (Horde), MountCreatureID[1] (Alliance).
+        $map = $this->pick($c, ['map_id', 'ContinentID', 'mapid']);
+        $x = $this->pick($c, ['x', 'Pos_X', 'PosX']);
+        $y = $this->pick($c, ['y', 'Pos_Y', 'PosY']);
+        $z = $this->pick($c, ['z', 'Pos_Z', 'PosZ']);
+        $hordeMount = $this->pick($c, ['MountCreatureID_0', 'MountCreatureID0']);
+        $allianceMount = $this->pick($c, ['MountCreatureID_1', 'MountCreatureID1']);
+        if (!$id || !$map || !$x || !$y || !$hordeMount || !$allianceMount) return [];
 
         $names = [];
-        foreach (['Name_Lang_esES', 'Name_Lang_esMX', 'Name_Lang_enUS', 'Name_lang', 'Name'] as $candidate) {
+        foreach (['name_0', 'Name_Lang_enUS', 'name_1', 'Name_Lang_esES', 'Name_Lang_esMX', 'Name_lang', 'Name'] as $candidate) {
             $column = $this->pick($c, [$candidate]);
             if ($column && !in_array($column, $names, true)) $names[] = $column;
         }
@@ -80,7 +82,7 @@ final class WorldMapDataService
         $sql = 'SELECT ' . $this->q($id) . ' AS id, ' . $this->q($map) . ' AS map_id, '
             . $this->q($x) . ' AS x, ' . $this->q($y) . ' AS y, '
             . ($z ? $this->q($z) : '0') . ' AS z, ' . $nameExpr . ' AS name, '
-            . $this->q($a) . ' AS alliance_mount, ' . $this->q($h) . ' AS horde_mount '
+            . $this->q($hordeMount) . ' AS horde_mount, ' . $this->q($allianceMount) . ' AS alliance_mount '
             . 'FROM taxinodes_dbc WHERE ' . $this->q($map) . ' IN (0,1,530,571) '
             . 'ORDER BY ' . $this->q($id) . ' LIMIT 500';
 
@@ -105,11 +107,12 @@ final class WorldMapDataService
         $id = $this->pick($pc, ['ID']);
         $from = $this->pick($pc, ['from', 'FromTaxiNode']);
         $to = $this->pick($pc, ['to', 'ToTaxiNode']);
-        $path = $this->pick($nc, ['path', 'PathID']);
-        $index = $this->pick($nc, ['index', 'NodeIndex']);
-        $map = $this->pick($nc, ['mapid', 'ContinentID']);
-        $x = $this->pick($nc, ['x', 'Pos_X', 'LocX']);
-        $y = $this->pick($nc, ['y', 'Pos_Y', 'LocY']);
+        $path = $this->pick($nc, ['PathID', 'path']);
+        $index = $this->pick($nc, ['NodeIndex', 'nodeIndex', 'index']);
+        // TaxiPathNode.dbc schema: PathID, NodeIndex, ContinentID, LocX, LocY, LocZ...
+        $map = $this->pick($nc, ['ContinentID', 'map_id', 'mapid']);
+        $x = $this->pick($nc, ['LocX', 'x', 'Pos_X']);
+        $y = $this->pick($nc, ['LocY', 'y', 'Pos_Y']);
         if (!$id || !$from || !$to || !$path || !$index || !$map || !$x || !$y) return [];
 
         $nodeById = [];
