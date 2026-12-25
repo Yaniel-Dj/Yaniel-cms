@@ -379,7 +379,8 @@ $checks = [
         && str_contains($js, 'const MAP_WIDTH = 1002;')
         && str_contains($js, 'const MAP_HEIGHT = 668;')
         && str_contains($js, 'function fitMapToViewport()')
-        && str_contains($js, 'Math.max(0.1, calculated)')
+        && str_contains($js, 'Math.max(0.1, Math.min(2.8, calculated))')
+        && str_contains($js, 'availableWidth / baseWidth, availableHeight / baseHeight')
         && str_contains($css, 'height:min(72vh,760px)')
         && str_contains($css, 'width:1002px;height:668px')
         && str_contains($view, 'viewBox="0 0 1002 668"'),
