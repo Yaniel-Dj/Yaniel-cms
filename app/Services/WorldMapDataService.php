@@ -220,11 +220,12 @@ final class WorldMapDataService
     {
         $c = $this->columns($db, 'areapoi_dbc');
         $id = $this->pick($c, ['ID']);
-        $map = $this->pick($c, ['ContinentID', 'map_id']);
-        $x = $this->pick($c, ['Pos_X', 'x']);
-        $y = $this->pick($c, ['Pos_Y', 'y']);
-        $z = $this->pick($c, ['Pos_Z', 'z']);
-        $area = $this->pick($c, ['AreaID', 'area_id']);
+        // AzerothCore WotLK AreaPOIEntry: id, icon[11], x, y, z, mapId, zoneId...
+        $map = $this->pick($c, ['mapId', 'map_id', 'mapid', 'ContinentID']);
+        $x = $this->pick($c, ['x', 'Pos_X']);
+        $y = $this->pick($c, ['y', 'Pos_Y']);
+        $z = $this->pick($c, ['z', 'Pos_Z']);
+        $area = $this->pick($c, ['zoneId', 'zone_id', 'ZoneID', 'AreaID', 'area_id']);
         $icon = $this->pick($c, ['Icon_0', 'Icon0', 'icon']);
         $importance = $this->pick($c, ['Importance', 'importance']);
         $faction = $this->pick($c, ['FactionID', 'faction_id']);
