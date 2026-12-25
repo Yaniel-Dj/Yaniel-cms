@@ -87,7 +87,7 @@ local function createBridgeTables()
             created_by INT UNSIGNED NOT NULL,
             interval_seconds SMALLINT UNSIGNED NOT NULL,
             send_at DATETIME NOT NULL,
-            status TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 pending, 1 sent, 2 cancelled',
+            status TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 active rotation, 1 legacy sent, 2 cancelled',
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             sent_at DATETIME NULL DEFAULT NULL,
             PRIMARY KEY (id),
