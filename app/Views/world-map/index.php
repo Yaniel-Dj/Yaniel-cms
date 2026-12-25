@@ -4,6 +4,8 @@ use Yaniel\Support\CharacterIcons;
 
 $zones = $worldMapZones ?? [];
 $players = $worldMapPlayers ?? [];
+$focusedPlayer = is_array($worldMapFocusedPlayer ?? null) ? $worldMapFocusedPlayer : null;
+$focusPlayerGuid = (int) ($worldMapFocusGuid ?? 0);
 $total = (int) ($worldMapTotal ?? 0);
 $counts = $worldMapCounts ?? [];
 $factions = $worldMapFactionCounts ?? ['alliance' => 0, 'horde' => 0];
@@ -54,26 +56,48 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
          data-marker-base="<?= Http::escape($mapMarkerBase) ?>"
          data-asset-version="<?= (int) $mapAssetVersion ?>"
          data-refresh-url="<?= Http::escape($mapDataUrl) ?>"
-         data-refresh-seconds="10">
+         data-focus-player-guid="<?= $focusPlayerGuid ?>"
+         data-refresh-seconds="<?= $focusedPlayer ? '0' : '10' ?>">
   <header class="page-heading world-map-heading">
     <div class="eyebrow">ATLAS DEL REINO · WRATH OF THE LICH KING</div>
     <div class="world-map-title-row">
       <div>
-        <h1>Mapa del reino</h1>
-        <p>Localiza a los personajes conectados sobre los mapas originales de AzerothCore.</p>
+        <h1><?= $focusedPlayer ? 'Ubicación de ' . Http::escape((string)$focusedPlayer['name']) : 'Mapa del reino' ?></h1>
+        <p><?= $focusedPlayer ? 'Vista privada de la última posición registrada del personaje.' : 'Localiza a los personajes conectados sobre los mapas originales de AzerothCore.' ?></p>
       </div>
-      <button type="button" class="world-map-refresh" data-map-refresh>
-        <span aria-hidden="true">↻</span> Actualizar
-      </button>
+      <?php if (!$focusedPlayer): ?>
+        <button type="button" class="world-map-refresh" data-map-refresh>
+          <span aria-hidden="true">↻</span> Actualizar
+        </button>
+      <?php endif; ?>
     </div>
-    <p class="world-map-updated">Consulta <?= Http::escape(date('d/m/Y H:i:s')) ?> · actualización automática cada 10 segundos</p>
+    <p class="world-map-updated"><?= $focusedPlayer ? 'Consulta privada · sin actualización automática' : 'Consulta ' . Http::escape(date('d/m/Y H:i:s')) . ' · actualización automática cada 10 segundos' ?></p>
   </header>
+
+  <?php if ($focusedPlayer): ?>
+    <section class="panel world-map-focus-summary" aria-label="Ficha de ubicación del personaje">
+      <div class="world-map-focus-status">
+        <span>Estado del personaje</span>
+        <strong class="<?= !empty($focusedPlayer['online']) ? 'is-online' : 'is-offline' ?>"><?= !empty($focusedPlayer['online']) ? 'En línea' : 'Desconectado' ?></strong>
+      </div>
+      <div>
+        <span>Última ubicación registrada</span>
+        <strong><?= Http::escape((string)$focusedPlayer['locationName']) ?></strong>
+        <small><?= Http::escape((string)$focusedPlayer['mapName']) ?> · Mapa #<?= (int)$focusedPlayer['mapId'] ?> · Zona #<?= (int)$focusedPlayer['zoneId'] ?></small>
+      </div>
+      <div>
+        <span>Coordenadas X · Y · Z</span>
+        <strong><?= number_format((float)$focusedPlayer['x'],2,'.','') ?> · <?= number_format((float)$focusedPlayer['y'],2,'.','') ?> · <?= number_format((float)$focusedPlayer['z'],2,'.','') ?></strong>
+      </div>
+      <a class="button button-small" href="/admin?tab=consultas&amp;buscar=<?= rawurlencode((string)$focusedPlayer['searchName']) ?>">Volver a consultas</a>
+    </section>
+  <?php endif; ?>
 
   <?php if (!empty($worldMapDatabaseError)): ?>
     <div class="alert error">No se pudo consultar la base de datos de personajes. Comprueba la conexión local y vuelve a cargar.</div>
   <?php else: ?>
     <div class="world-map-stats">
-      <article class="panel world-map-stat world-map-stat-total"><span>Jugadores conectados</span><strong data-map-stat-total><?= number_format($total) ?></strong></article>
+      <article class="panel world-map-stat world-map-stat-total"><span><?= $focusedPlayer ? 'Personaje localizado' : 'Jugadores conectados' ?></span><strong data-map-stat-total><?= number_format($total) ?></strong></article>
       <?php foreach ([
           'Reinos del Este' => 'Azeroth',
           'Kalimdor' => 'Kalimdor',

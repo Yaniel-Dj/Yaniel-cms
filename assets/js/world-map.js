@@ -1844,7 +1844,39 @@
     if (activePointers.size === 0) { dragging=false; dragStart=null; }
   }));
 
+  const focusGuid = Number(root.dataset.focusPlayerGuid || 0);
+  const focusedPlayer = focusGuid > 0
+    ? players.find(player => Number(player.guid) === focusGuid)
+    : null;
+
+  if (focusedPlayer) {
+    const focusArea = getAreaForRecord(focusedPlayer);
+    const focusRegion = focusArea
+      ? areaRegion(focusArea)
+      : mapRegionFor(focusedPlayer.map_id, focusedPlayer.position_x, focusedPlayer.position_y, focusedPlayer.zone_id);
+    activeMap = focusRegion === 'outland'
+      ? 'outland'
+      : focusRegion === 'northrend'
+        ? 'northrend'
+        : 'azeroth';
+    if (search) search.value = focusedPlayer.name || '';
+  }
+
   switchMap(activeMap);
+  if (focusedPlayer) {
+    const focusArea = getAreaForRecord(focusedPlayer);
+    const focusRegion = focusArea
+      ? areaRegion(focusArea)
+      : mapRegionFor(focusedPlayer.map_id, focusedPlayer.position_x, focusedPlayer.position_y, focusedPlayer.zone_id);
+    if (focusRegion && continentData[focusRegion]) {
+      const focusAnchor = areaAnchor(focusArea, focusRegion);
+      currentView = focusAnchor
+        ? {level:'zone',continent:focusRegion,zone:focusAnchor}
+        : {level:'continent',continent:focusRegion,zone:null};
+      renderCurrentView();
+    }
+    setActiveLayers(['players']);
+  }
   fitMapToViewport();
   setActiveLayers([...activeLayers]);
   refreshLayerCounts();
@@ -1852,7 +1884,10 @@
   // The original Playermap refreshes its live data every five seconds without
   // resetting the selected continent, zoom, search, or filters.
   const refreshUrl = root.dataset.refreshUrl || '/mapa/datos';
-  const refreshSeconds = Math.max(1, Number(root.dataset.refreshSeconds) || 10);
+  const requestedRefreshSeconds = Number(root.dataset.refreshSeconds);
+  const refreshSeconds = Number.isFinite(requestedRefreshSeconds)
+    ? Math.max(0, requestedRefreshSeconds)
+    : 10;
   let refreshInProgress = false;
 
   const updateMapCounters = data => {
@@ -1940,5 +1975,7 @@
   };
 
   refreshButton?.addEventListener('click', () => refreshMapData(true));
-  if (refreshSeconds) window.setInterval(() => refreshMapData(false), refreshSeconds * 1000);
+  if (refreshSeconds > 0 && !(Number(root.dataset.focusPlayerGuid) > 0)) {
+    window.setInterval(() => refreshMapData(false), refreshSeconds * 1000);
+  }
 })();
