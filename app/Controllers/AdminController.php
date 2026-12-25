@@ -5,9 +5,10 @@ use Throwable;
 use Yaniel\Core\{Auth,Database,Env,Flash,Guard,Http,Translator,View};
 use Yaniel\Models\AccountRepository;
 use Yaniel\Services\SoapService;
+use Yaniel\Services\GmTicketService;
 final class AdminController
 {
-    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas','teletransporte','anuncios'];
+    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas','teletransporte','anuncios','consultas'];
 
     public function index(): void
     {
@@ -19,6 +20,20 @@ final class AdminController
             return;
         }
         $data=['pageTitle'=>'Panel GM','tab'=>$tab,'flash'=>Flash::take(),'csrfField'=>\Yaniel\Core\Csrf::field(),'canManageAnnouncements'=>$this->canManageServerAnnouncements()];
+        $data['ticketCounts']=['open'=>0,'new'=>0,'closed'=>0,'followup'=>0];
+        try{
+            $ticketService=new GmTicketService();
+            $data['ticketCounts']=$ticketService->counts();
+            if($tab==='consultas'){
+                $data['ticketFilter']=(string)($_GET['estado']??'abiertas');
+                $data['ticketSearch']=trim((string)($_GET['buscar']??''));
+                $data['tickets']=$ticketService->listTickets($data['ticketFilter'],$data['ticketSearch']);
+            }
+        }catch(Throwable $ticketError){
+            error_log('[admin:gm-tickets] '.$ticketError->getMessage());
+            $data['ticketSystemError']='No se pudieron cargar las consultas a GM. Comprueba la tabla gm_ticket y la conexión con characters.';
+            $data['tickets']=[];
+        }
         try{
             $shop = in_array($tab, ['items','codigos','rifas'], true) ? Database::connection('shop') : null;
             if($tab==='items'){$data['items']=$shop->query('SELECT * FROM web_shop_items ORDER BY id DESC LIMIT 200')->fetchAll();$data['categories']=$shop->query('SELECT * FROM web_shop_categories ORDER BY id')->fetchAll();}
@@ -32,6 +47,20 @@ final class AdminController
             if($tab==='anuncios'){$data['announcementState']=(new \Yaniel\Services\ServerAnnouncementScheduleService())->dashboard();}
         }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());$data['loadError']='No se pudieron cargar todos los datos de administración. Revisa las conexiones y que se haya ejecutado install.php / Actualizar esquema.';}
         View::render('admin/index',$data);
+    }
+
+    public function ticketSummaryAction(): void
+    {
+        Guard::admin();
+        header('Content-Type: application/json; charset=UTF-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        try {
+            echo json_encode(['ok'=>true,'counts'=>(new GmTicketService())->counts()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (Throwable $e) {
+            error_log('[admin:gm-tickets:summary] '.$e->getMessage());
+            http_response_code(503);
+            echo json_encode(['ok'=>false,'message'=>'No se pudo consultar el estado de los tickets.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
     }
 
     public function action(): void
@@ -69,6 +98,9 @@ final class AdminController
                 case 'raffle_toggle': $this->raffleToggle((int)($_POST['id']??0)); break;
                 case 'raffle_finish': $this->raffleFinish((int)($_POST['id']??0)); break;
                 case 'raffle_delete': $this->raffleDelete((int)($_POST['id']??0)); break;
+                case 'ticket_view': (new GmTicketService())->markViewed((int)($_POST['id']??0)); $successMessage='Consulta marcada como revisada.'; break;
+                case 'ticket_reply': (new GmTicketService())->reply((int)($_POST['id']??0),(string)($_POST['message']??'')); $successMessage='Respuesta enviada al jugador desde el servidor.'; break;
+                case 'ticket_close': (new GmTicketService())->close((int)($_POST['id']??0)); $successMessage='Consulta cerrada correctamente.'; break;
                 case 'announcement_schedule': $successMessage=$this->scheduleServerAnnouncements(); break;
                 case 'announcement_cancel': $successMessage=$this->cancelServerAnnouncementBatch((string)($_POST['batch_id']??'')); break;
                 case 'announcement_delete': $successMessage=$this->deleteServerAnnouncement((int)($_POST['id']??0)); break;
@@ -77,7 +109,14 @@ final class AdminController
             Flash::set('success',$successMessage);
         }catch(Throwable $e){error_log('[admin:action] '.$e->getMessage());$safeMessage = ($e instanceof \RuntimeException && !$e instanceof \PDOException) ? $e->getMessage() : 'No se pudo completar la operación. Revisa los registros del servidor.';Flash::set('error',$safeMessage);}
         $tab=(string)($_POST['tab']??'items'); if(!in_array($tab,self::TABS,true))$tab='items';
-        $suffix=$tab==='monturas'&&isset($_POST['mount_key'])?'&mount='.rawurlencode((string)$_POST['mount_key']):''; Http::redirect('/admin?tab='.$tab.$suffix);
+        $suffix=$tab==='monturas'&&isset($_POST['mount_key'])?'&mount='.rawurlencode((string)$_POST['mount_key']):'';
+        if($tab==='consultas'){
+            $filter=(string)($_POST['estado']??'abiertas');
+            if(in_array($filter,['nuevas','abiertas','cerradas','todas'],true))$suffix.='&estado='.rawurlencode($filter);
+            $search=trim((string)($_POST['buscar']??''));
+            if($search!=='')$suffix.='&buscar='.rawurlencode(mb_substr($search,0,80));
+        }
+        Http::redirect('/admin?tab='.$tab.$suffix);
     }
 
 
