@@ -153,3 +153,33 @@
 .talent-glyph-empty{grid-column:1/-1;padding:18px;color:#aeb9c8;text-align:center}body.talent-glyph-picker-open{overflow:hidden}
 .talent-glyph-slot-button:focus-visible,.talent-glyph-remove:focus-visible,.talent-glyph-option:focus-visible,.talent-glyph-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:720px){.talent-glyph-slots{grid-template-columns:1fr}.talent-glyph-options{grid-template-columns:1fr}.talent-glyphs{padding:12px}.talent-glyphs-head{flex-direction:column}}
+
+ 
+/* Selector racial y atributos base del personaje */
+.talent-character-panel{display:grid;grid-template-columns:minmax(270px,.95fr) minmax(0,1.35fr);gap:14px;margin:14px 0 16px;align-items:stretch}
+.talent-race-panel,.talent-attributes-panel{min-width:0;padding:16px;background:linear-gradient(145deg,#172334,#101925);border:1px solid #40516a;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.talent-character-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:13px}
+.talent-character-panel-head h2{margin:4px 0;color:#f0d59b;font-size:17px}
+.talent-character-panel-head p{margin:4px 0 0;color:#9eacbd;font-size:11px}
+.talent-race-faction,.talent-attributes-version{flex:0 0 auto;padding:6px 9px;color:#b8d7ff;background:#183653;border:1px solid #31577b;border-radius:6px;font-size:10px;font-weight:800}
+.talent-race-faction.is-horde{color:#ffc0b7;background:#482927;border-color:#855047}
+.talent-race-label{display:block;margin:0 0 6px;color:#bac6d5;font-size:11px;font-weight:700}
+.talent-race-select{display:block;width:100%;min-height:40px;padding:8px 11px;color:#edf2f8;background:#0b121d;border:1px solid #52647d;border-radius:7px;font:inherit;font-size:13px}
+.talent-character-help{margin:7px 0 12px;color:#8999ad;font-size:10px;line-height:1.5}
+.talent-racials-list{display:grid;gap:7px}
+.talent-racial-item{display:grid;grid-template-columns:55px minmax(0,1fr);gap:9px;align-items:start;padding:8px 9px;background:rgba(7,13,22,.58);border:1px solid rgba(77,96,120,.55);border-radius:7px}
+.talent-racial-type{display:inline-flex;justify-content:center;padding:4px 5px;color:#b9d7f8;background:#193650;border:1px solid #315879;border-radius:5px;font-size:9px;font-weight:800}
+.talent-racial-type.is-passive{color:#e9d29c;background:#3a3020;border-color:#665334}
+.talent-racial-item strong{display:block;color:#f0d59b;font-size:11px;line-height:1.4}
+.talent-racial-item p{margin:3px 0 0;color:#aeb9c8;font-size:10px;line-height:1.45}
+.talent-attributes-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.talent-attribute-card{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:10px 5px;background:#0b121d;border:1px solid #354760;border-radius:8px;text-align:center}
+.talent-attribute-short{color:#91a5bd;font-size:9px;font-weight:900;letter-spacing:.8px}
+.talent-attribute-value{color:#f3d58e;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.talent-attribute-name{color:#e3eaf3;font-size:10px;font-weight:800}
+.talent-attribute-card small{min-height:27px;color:#8999ad;font-size:9px;line-height:1.35}
+.talent-attributes-note{margin:11px 0 0;color:#91a0b3;font-size:10px;line-height:1.5}
+.talent-attributes-empty{grid-column:1/-1;color:#aeb9c8;font-size:12px}
+.talent-race-select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:900px){.talent-character-panel{grid-template-columns:1fr}.talent-racials-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.talent-race-panel,.talent-attributes-panel{padding:12px}.talent-racials-list{grid-template-columns:1fr}.talent-attributes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.talent-character-panel-head h2{font-size:15px}.talent-attribute-value{font-size:22px}}
