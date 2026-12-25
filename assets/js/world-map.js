@@ -1516,7 +1516,7 @@
   // The original Playermap refreshes its live data every five seconds without
   // resetting the selected continent, zoom, search, or filters.
   const refreshUrl = root.dataset.refreshUrl || '/mapa/datos';
-  const refreshSeconds = Math.max(1, Number(root.dataset.refreshSeconds) || 3);
+  const refreshSeconds = Math.max(1, Number(root.dataset.refreshSeconds) || 10);
   let refreshInProgress = false;
 
   const updateMapCounters = data => {
