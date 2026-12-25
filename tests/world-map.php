@@ -193,7 +193,7 @@ $checks = [
         && str_contains($js, "const region = layerIndex === 1 ? 'outland' : layerIndex === 2 ? 'northrend' : ''")
         && str_contains($js, "['kalimdor','eastern-kingdoms'].includes(candidateRegion)")
         && str_contains($js, "areaId:1637")
-        && str_contains($js, "areaId:3520")
+        && str_contains($js, "areaId:3537")
         && str_contains($js, '&& (!marker.region || areaRegion(item) === marker.region)'),
     'draenei_and_blood_elf_map_530_layers_are_not_guessed_from_coordinates' => !str_contains($controller, '$positionY < -1000')
         && !str_contains($controller, '$positionY < -7000')
@@ -280,7 +280,7 @@ $checks = [
     'filters_and_armory_links_exist' => str_contains($view, 'data-map-faction')
         && str_contains($directoryView, '/armeria?guid='),
     'responsive_styles_exist' => str_contains($css, '@media(max-width:600px)'),
-    'original_spatial_grouping_is_preserved' => str_contains($js, 'Math.hypot(candidate.x - point.x, candidate.y - point.y) < 3')
+    'original_spatial_grouping_is_preserved' => str_contains($js, 'Math.hypot(candidate.x-point.x,candidate.y-point.y) < 3')
         && str_contains($js, "'group-icon.gif'"),
     'live_map_refreshes_without_page_reload' => str_contains($view, 'data-refresh-seconds="10"')
         && str_contains($js, 'setInterval(() => refreshMapData(false)')
