@@ -132,13 +132,38 @@ $checks = [
         && str_contains($controller, "'mapAreas'")
         && str_contains($view, 'data-map-areas')
         && is_file($root . '/assets/data/world-map-areas.json'),
-    'zone_minimaps_show_live_players_inside_the_selected_area' => str_contains($js, 'function getZoneMinimapArea()')
+    'zone_minimaps_show_live_players_with_the_shared_map_marker_renderer' => str_contains($js, 'function getZoneMinimapArea()')
         && str_contains($js, 'function projectPlayerToZoneMinimap(player, area)')
-        && str_contains($js, 'function renderZoneMinimapPlayers()')
-        && str_contains($js, 'renderZoneMinimapPlayers();')
-        && str_contains($js, "currentView.level === 'zone'")
-        && str_contains($js, "markersLayer.hidden = !(mapLevel || zoneLevel)")
-        && str_contains($js, 'playerCount + (playerCount === 1'),
+        && str_contains($js, 'return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea())')
+        && str_contains($js, "const zoneLevel = currentView.level === 'zone';")
+        && str_contains($js, 'markersLayer.hidden = !mapLevel')
+        && str_contains($js, 'function renderMarkers()')
+        && str_contains($js, 'function renderFlightRoutes()')
+        && str_contains($js, 'setInterval(refreshMapData'),
+    'map_530_draenei_are_included_on_the_world_overview_and_use_original_offset' => str_contains($js, 'ids: [0, 1, 530, 609]')
+        && str_contains($js, 'const legacy = project(Number(x),Number(y),Number(mapId),areaId)')
+        && str_contains($js, 'return { x: 103 - mapY, y: 261 - mapX }')
+        && str_contains($js, 'x:legacy.x*(MAP_WIDTH/966)')
+        && str_contains($js, 'y:legacy.y*(MAP_HEIGHT/732)')
+        && str_contains($controller, "in_array($zoneId, [3524, 3525, 3557], true)"),
+    'kalimdor_draenei_players_use_the_native_zone_bounds_and_visual_anchor' => str_contains($js, 'function areaPositionInContinent(area, record, region)')
+        && str_contains($js, "['azuremyst-isle','Isla Bruma Azur',34,27]")
+        && str_contains($js, "['bloodmyst-isle','Isla Bruma de Sangre',31,17]")
+        && str_contains($js, "{slug:'exodar',label:'El Exodar',x:34,y:27,city:true}")
+        && str_contains($js, 'const localX = (worldY-left)/(right-left)')
+        && str_contains($js, 'const localY = (worldX-top)/(bottom-top)'),
+    'wowcalc_style_zone_selector_uses_real_area_pins_and_local_zone_images' => str_contains($js, 'function renderZoneAndCityButtons()')
+        && str_contains($js, 'function getAreaForZoneSlug(slug, region)')
+        && str_contains($js, "regionKey + '|' + (zone.city ? 'city' : 'zone') + '|' + zone.slug")
+        && str_contains($js, "const [continentKey,kind,slug] = value.split('|')")
+        && str_contains($js, "src = zone.imagePath || ('areas/' + currentView.continent")
+        && str_contains($js, 'hotspotsLayer.hidden = true'),
+    'flight_routes_transport_icons_and_player_pins_render_inside_selected_zone' => str_contains($js, "routesLayer.hidden = !activeLayers.has('flight-routes')")
+        && str_contains($js, 'return recordMatchesCurrentMap(record)')
+        && str_contains($js, "mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')")
+        && str_contains($js, 'projectForCurrentView(point.x, point.y, Number(point.map_id), point)')
+        && str_contains($js, 'projectForCurrentView(centerX,centerY,Number(area.map_id)'),
+
     'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
         && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
         && str_contains($js, 'const mapX = (worldY-left)/(right-left)*100')
