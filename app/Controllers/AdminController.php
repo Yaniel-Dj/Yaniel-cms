@@ -18,7 +18,7 @@ final class AdminController
             View::render('errors/403',['pageTitle'=>'Acceso denegado']);
             return;
         }
-        $data=['pageTitle'=>'Panel GM','tab'=>$tab,'flash'=>Flash::take(),'csrfField'=>\\Yaniel\\Core\\Csrf::field(),'canManageAnnouncements'=>$this->canManageServerAnnouncements()];
+        $data=['pageTitle'=>'Panel GM','tab'=>$tab,'flash'=>Flash::take(),'csrfField'=>\Yaniel\Core\Csrf::field(),'canManageAnnouncements'=>$this->canManageServerAnnouncements()];
         try{
             $shop = in_array($tab, ['items','codigos','rifas'], true) ? Database::connection('shop') : null;
             if($tab==='items'){$data['items']=$shop->query('SELECT * FROM web_shop_items ORDER BY id DESC LIMIT 200')->fetchAll();$data['categories']=$shop->query('SELECT * FROM web_shop_categories ORDER BY id')->fetchAll();}
@@ -29,7 +29,7 @@ final class AdminController
             if($tab==='rifas')$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();
             if($tab==='teletransporte'){$data['teleportDestinations']=(new \Yaniel\Services\TeleportAdminService())->all();}
             if($tab==='monturas'){$data['mounts']=\Yaniel\Models\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
-            if($tab==='anuncios'){$data['announcementState']=(new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->dashboard();}
+            if($tab==='anuncios'){$data['announcementState']=(new \Yaniel\Services\ServerAnnouncementScheduleService())->dashboard();}
         }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());$data['loadError']='No se pudieron cargar todos los datos de administración. Revisa las conexiones y que se haya ejecutado install.php / Actualizar esquema.';}
         View::render('admin/index',$data);
     }
@@ -450,7 +450,7 @@ final class AdminController
     private function assertCanManageServerAnnouncements(): void
     {
         if (!$this->canManageServerAnnouncements()) {
-            throw new \\RuntimeException('Esta herramienta está reservada a la cuenta autorizada de Yaniel.');
+            throw new \RuntimeException('Esta herramienta está reservada a la cuenta autorizada de Yaniel.');
         }
     }
 
