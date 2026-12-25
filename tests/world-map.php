@@ -189,6 +189,7 @@ $checks = [
         && str_contains($js, 'const imagePointX = previousRect.width > 0')
         && str_contains($js, 'viewport.scrollLeft += nextRect.left + imagePointX * nextRect.width - focusX')
         && str_contains($js, 'event.clientX,event.clientY')
+        && str_contains($js, 'window.requestAnimationFrame')
         && str_contains($js, '(points[0].x+points[1].x)/2'),
     'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
