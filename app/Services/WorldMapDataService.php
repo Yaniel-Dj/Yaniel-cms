@@ -11,7 +11,8 @@ final class WorldMapDataService
 {
     public function load(): array
     {
-        $empty = ['flightNodes' => [], 'flightRoutes' => [], 'services' => [], 'mapPlaces' => []];
+        $mapAreas = $this->readLocalMapAreas();
+        $empty = ['flightNodes' => [], 'flightRoutes' => [], 'services' => [], 'mapPlaces' => [], 'mapAreas' => $mapAreas];
         try {
             $world = Database::connection('world');
         } catch (Throwable $error) {
@@ -50,7 +51,32 @@ final class WorldMapDataService
             'flightRoutes' => $routes,
             'services' => $services,
             'mapPlaces' => $mapPlaces,
+            'mapAreas' => $mapAreas,
         ];
+    }
+
+    /**
+     * Offline coordinate reference copied from the WotLK 3.3.5a WorldMapArea.dbc.
+     * It remains available even when the optional DBC tables are not imported in world.
+     */
+    private function readLocalMapAreas(): array
+    {
+        $path = dirname(__DIR__, 2) . '/assets/data/world-map-areas.json';
+        if (!is_file($path) || !is_readable($path)) return [];
+        $json = file_get_contents($path);
+        if (!is_string($json) || $json === '') return [];
+        try {
+            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\\JsonException $error) {
+            error_log('[world-map:areas] ' . $error->getMessage());
+            return [];
+        }
+        $entries = $data['entries'] ?? [];
+        if (!is_array($entries)) return [];
+        return array_values(array_filter($entries, static fn($row): bool =>
+            is_array($row)
+            && isset($row['map_id'], $row['area_id'], $row['loc_left'], $row['loc_right'], $row['loc_top'], $row['loc_bottom'])
+        ));
     }
 
     private function columns(PDO $db, string $table): array
