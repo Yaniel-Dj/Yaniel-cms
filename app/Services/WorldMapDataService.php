@@ -67,7 +67,7 @@ final class WorldMapDataService
         if (!is_string($json) || $json === '') return [];
         try {
             $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        } catch (\\JsonException $error) {
+        } catch (\JsonException $error) {
             error_log('[world-map:areas] ' . $error->getMessage());
             return [];
         }
