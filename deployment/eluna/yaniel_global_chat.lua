@@ -8,10 +8,11 @@
 local CHAT_CHANNEL_NAME = "Global"
 local CHAT_TABLE = "yaniel_global_chat_messages"
 local QUEUE_TABLE = "yaniel_server_announcement_queue"
+local SCHEDULE_TABLE = "yaniel_server_announcement_schedule"
 local STATE_TABLE = "yaniel_global_bridge_state"
 
-local SCRIPT_VERSION = "1.0.2"
-local POLL_INTERVAL_MS = 2000
+local SCRIPT_VERSION = "1.1.0"
+local POLL_INTERVAL_MS = 1000
 local HEARTBEAT_INTERVAL_SECONDS = 10
 local CHAT_RETENTION_SECONDS = 24 * 60 * 60
 local MAX_CHAT_LENGTH = 255
@@ -19,6 +20,7 @@ local MAX_CHAT_LENGTH = 255
 local initialized = false
 local checkingSchema = false
 local queueQueryRunning = false
+local scheduleQueryRunning = false
 local lastAnnouncementId = 0
 local lastHeartbeat = 0
 local lastChatCleanup = 0
@@ -73,6 +75,25 @@ local function createBridgeTables()
             heartbeat_at DATETIME NOT NULL,
             script_version VARCHAR(20) NOT NULL,
             PRIMARY KEY (id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ]])
+
+    CharDBExecute([[
+        CREATE TABLE IF NOT EXISTS yaniel_server_announcement_schedule (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            batch_id CHAR(32) NOT NULL,
+            sequence_no SMALLINT UNSIGNED NOT NULL,
+            message VARCHAR(240) NOT NULL,
+            created_by INT UNSIGNED NOT NULL,
+            interval_seconds SMALLINT UNSIGNED NOT NULL,
+            send_at DATETIME NOT NULL,
+            status TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 pending, 1 sent, 2 cancelled',
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            sent_at DATETIME NULL DEFAULT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_yaniel_schedule_batch_sequence (batch_id, sequence_no),
+            KEY idx_yaniel_schedule_due (status, send_at, id),
+            KEY idx_yaniel_schedule_batch (batch_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     ]])
 end
@@ -200,6 +221,48 @@ local function sendNextAnnouncement()
     end
 end
 
+local function sendNextScheduledAnnouncement()
+    if not initialized or scheduleQueryRunning then
+        return
+    end
+
+    scheduleQueryRunning = true
+    local ok = pcall(function()
+        CharDBQueryAsync(
+            "SELECT id, message FROM " .. SCHEDULE_TABLE ..
+            " WHERE status = 0 AND send_at <= NOW()" ..
+            " ORDER BY send_at ASC, id ASC LIMIT 1",
+            function(query)
+                if query then
+                    local id = query:GetUInt64(0)
+                    local message = query:GetString(1)
+
+                    local sent = pcall(function()
+                        SendWorldMessage("|cffffcc00[Servidor]|r " .. tostring(message))
+                    end)
+
+                    if sent then
+                        CharDBExecute(
+                            "UPDATE " .. SCHEDULE_TABLE ..
+                            " SET status = 1, sent_at = NOW() WHERE id = " ..
+                            tostring(id) .. " AND status = 0"
+                        )
+                        print("[Yaniel CMS] Anuncio programado publicado (ID " .. tostring(id) .. ").")
+                    else
+                        print("[Yaniel CMS] No se pudo publicar el anuncio programado (ID " .. tostring(id) .. ").")
+                    end
+                end
+
+                scheduleQueryRunning = false
+            end
+        )
+    end)
+
+    if not ok then
+        scheduleQueryRunning = false
+    end
+end
+
 local function pulse()
     if not initialized then
         return
@@ -231,6 +294,7 @@ local function pulse()
     end
 
     sendNextAnnouncement()
+    sendNextScheduledAnnouncement()
 end
 
 local function tryInitialize()
