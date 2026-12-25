@@ -305,7 +305,7 @@
 .world-map-hotspot.is-zone:focus-visible,.world-map-hotspot.is-city:focus-visible{
   z-index:8;transform:translate(-50%,-50%) scale(1.32)
 }
-.world-map-marker.is-flight-node img{width:24px;height:24px}
+.world-map-marker.is-flight-node img{width:26px;height:26px;object-fit:contain}
 .world-map-marker.is-service img{width:23px;height:23px}
 .world-map-marker.is-service.is-battlemaster img,
 .world-map-marker.is-service.is-weapon-master img{width:25px;height:25px}
