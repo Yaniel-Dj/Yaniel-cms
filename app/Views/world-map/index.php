@@ -149,7 +149,6 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
           <div>
             <button type="button" data-map-layers-all>Mostrar todo</button>
             <button type="button" data-map-layers-none>Ocultar todo</button>
-            <button type="button" data-map-fullscreen>Mapa completo</button>
           </div>
         </div>
 
@@ -196,8 +195,9 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span class="world-map-map-label" data-map-label>Azeroth · Reinos del Este y Kalimdor</span>
         <div class="world-map-zoom-controls">
           <button type="button" data-map-zoom-out aria-label="Alejar mapa">−</button>
-          <button type="button" data-map-zoom-reset aria-label="Restablecer zoom">100%</button>
+          <button type="button" data-map-zoom-reset aria-label="Ajustar mapa a la ventana">100%</button>
           <button type="button" data-map-zoom-in aria-label="Acercar mapa">+</button>
+          <button type="button" data-map-fullscreen aria-label="Abrir el mapa a pantalla completa">⛶ Pantalla completa</button>
         </div>
       </div>
 
