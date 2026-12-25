@@ -1515,100 +1515,94 @@
   applyFilters();
   // The original Playermap refreshes its live data every five seconds without
   // resetting the selected continent, zoom, search, or filters.
-  const refreshSeconds = Math.max(0, Number(root.dataset.refreshSeconds) || 5);
+  const refreshUrl = root.dataset.refreshUrl || '/mapa/datos';
+  const refreshSeconds = Math.max(1, Number(root.dataset.refreshSeconds) || 3);
   let refreshInProgress = false;
-  const refreshMapData = async () => {
+
+  const updateMapCounters = data => {
+    const total = root.querySelector('[data-map-stat-total]');
+    if (total) total.textContent = String(Number(data.total) || 0);
+
+    root.querySelectorAll('[data-map-stat-continent]').forEach(node => {
+      const name = node.dataset.mapStatContinent || '';
+      node.textContent = String(Number(data.counts?.[name]) || 0);
+    });
+
+    root.querySelectorAll('[data-map-faction-count]').forEach(node => {
+      const faction = node.dataset.mapFactionCount || '';
+      node.textContent = String(Number(data.factions?.[faction]) || 0);
+    });
+  };
+
+  const updateOnlineDirectory = html => {
+    if (typeof html !== 'string' || html === '') return;
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const freshDirectory = parsed.querySelector('.world-map-directory');
+    const currentDirectory = root.querySelector('.world-map-directory');
+    if (freshDirectory && currentDirectory) {
+      currentDirectory.replaceWith(document.importNode(freshDirectory, true));
+    }
+  };
+
+  const refreshMapData = async (manual = false) => {
     if (refreshInProgress || document.hidden) return;
     refreshInProgress = true;
-    try {
-      const response = await fetch(window.location.href, {
-        credentials: 'same-origin',
-        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html'}
-      });
-      if (!response.ok) return;
-      const html = await response.text();
-      const parsed = new DOMParser().parseFromString(html, 'text/html');
-      const freshRoot = parsed.querySelector('[data-world-map]');
-      if (!freshRoot) return;
+    if (manual && refreshButton) refreshButton.disabled = true;
 
-      // If the auth/characters database fails, immediately remove all previously
-      // displayed character data. This preserves the public map's fail-closed GM rule.
-      const freshError = freshRoot.querySelector('.alert.error');
-      if (freshError) {
+    try {
+      const response = await fetch(refreshUrl, {
+        credentials: 'same-origin',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        },
+        cache: 'no-store'
+      });
+      const data = await response.json();
+
+      // Fail closed if either auth or characters DB cannot be checked.
+      if (!response.ok || !data || data.ok !== true) {
         players = [];
+        filteredPlayers = [];
         root.dataset.players = '[]';
-        root.querySelector('.world-map-stats')?.remove();
-        root.querySelector('.world-map-explorer')?.remove();
-        root.querySelector('.world-map-directory')?.remove();
-        if (!root.querySelector('.world-map-refresh-error')) {
-          const errorNotice = freshError.cloneNode(true);
-          errorNotice.classList.add('world-map-refresh-error');
-          root.querySelector('.world-map-heading')?.insertAdjacentElement('afterend', errorNotice);
+        if (root.querySelector('.world-map-explorer')) {
+          applyFilters();
+          showSelection(
+            'No se pudo actualizar la ubicación',
+            data?.error || 'No se pudo consultar la base de datos del reino. Se han ocultado las posiciones anteriores.',
+            []
+          );
         }
         return;
       }
-      // Rebuild the map only after a previously failed data source recovers.
-      if (root.querySelector('.world-map-refresh-error')
-          || (!root.querySelector('.world-map-explorer') && root.querySelector('.alert.error'))) {
+
+      // If the page initially loaded while its character DB was unavailable,
+      // rebuild the full explorer when the lightweight endpoint recovers.
+      if (!root.querySelector('.world-map-explorer')) {
         window.location.reload();
         return;
       }
 
-      const freshPlayers = JSON.parse(freshRoot.dataset.players || '[]');
-      players = Array.isArray(freshPlayers) ? freshPlayers : [];
-      root.dataset.players = freshRoot.dataset.players || '[]';
-      try { flightNodes = JSON.parse(freshRoot.dataset.flightNodes || '[]'); } catch (_) { flightNodes = []; }
-      try { flightRoutes = JSON.parse(freshRoot.dataset.flightRoutes || '[]'); } catch (_) { flightRoutes = []; }
-      try { mapServices = JSON.parse(freshRoot.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
-      try { mapPlaces = JSON.parse(freshRoot.dataset.mapPlaces || '[]'); } catch (_) { mapPlaces = []; }
-      try { mapAreas = JSON.parse(freshRoot.dataset.mapAreas || '[]'); } catch (_) { mapAreas = []; }
-      root.dataset.flightNodes = freshRoot.dataset.flightNodes || '[]';
-      root.dataset.flightRoutes = freshRoot.dataset.flightRoutes || '[]';
-      root.dataset.mapServices = freshRoot.dataset.mapServices || '[]';
-      root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]';
-      root.dataset.mapAreas = freshRoot.dataset.mapAreas || '[]';
-      // Refresh every server-rendered statistic and the directory, not only markers.
-      // Replacing these data regions keeps the active map, zoom and filter controls intact.
-      const freshStats = freshRoot.querySelector('.world-map-stats');
-      const currentStats = root.querySelector('.world-map-stats');
-      if (freshStats && currentStats) currentStats.innerHTML = freshStats.innerHTML;
+      players = Array.isArray(data.players) ? data.players : [];
+      root.dataset.players = JSON.stringify(players);
+      updateMapCounters(data);
+      updateOnlineDirectory(data.directoryHtml);
 
-      const freshFactionSummary = freshRoot.querySelector('.world-map-faction-summary');
-      const currentFactionSummary = root.querySelector('.world-map-faction-summary');
-      if (freshFactionSummary && currentFactionSummary) {
-        currentFactionSummary.innerHTML = freshFactionSummary.innerHTML;
+      const updated = root.querySelector('.world-map-updated');
+      if (updated && data.updatedAt) {
+        updated.textContent = 'Última consulta: ' + data.updatedAt + ' · posiciones consultadas cada ' + refreshSeconds + ' segundos';
       }
 
-      const freshDirectory = freshRoot.querySelector('.world-map-directory');
-      const currentDirectory = root.querySelector('.world-map-directory');
-      if (freshDirectory && currentDirectory) currentDirectory.innerHTML = freshDirectory.innerHTML;
-
-      const freshExplorer = freshRoot.querySelector('.world-map-explorer');
-      const currentExplorer = root.querySelector('.world-map-explorer');
-      const freshEmpty = freshExplorer?.querySelector('.world-map-empty');
-      const currentEmpty = currentExplorer?.querySelector('.world-map-empty');
-      if (freshEmpty && !currentEmpty && currentExplorer) {
-        currentExplorer.appendChild(freshEmpty.cloneNode(true));
-      } else if (!freshEmpty && currentEmpty) {
-        currentEmpty.remove();
-      }
-
-      const freshUpdated = freshRoot.querySelector('.world-map-updated');
-      const currentUpdated = root.querySelector('.world-map-updated');
-      if (freshUpdated && currentUpdated) currentUpdated.textContent = freshUpdated.textContent;
-
+      // Re-project current coordinates immediately; keep continent, zoom and filters.
       applyFilters();
     } catch (_) {
       // A temporary network hiccup must not interrupt map interaction.
     } finally {
       refreshInProgress = false;
-      if (refreshButton) refreshButton.disabled = false;
+      if (manual && refreshButton) refreshButton.disabled = false;
     }
   };
-  refreshButton?.addEventListener('click', () => {
-    if (refreshButton.disabled) return;
-    refreshButton.disabled = true;
-    refreshMapData();
-  });
-  if (refreshSeconds) window.setInterval(refreshMapData, refreshSeconds * 1000);
+
+  refreshButton?.addEventListener('click', () => refreshMapData(true));
+  if (refreshSeconds) window.setInterval(() => refreshMapData(false), refreshSeconds * 1000);
 })();
