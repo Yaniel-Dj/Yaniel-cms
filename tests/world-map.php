@@ -6,6 +6,8 @@ $view = (string) file_get_contents($root . '/app/Views/world-map/index.php');
 $css = (string) file_get_contents($root . '/assets/css/world-map.css');
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
 $index = (string) file_get_contents($root . '/index.php');
+$mapDataService = (string) file_get_contents($root . '/app/Services/WorldMapDataService.php');
+$layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 
 $extractPhpIds = static function (string $variable) use ($controller): array {
     $pattern = '/\$' . preg_quote($variable, '/') . '\s*=\s*\[([^\]]*)\]/s';
@@ -211,6 +213,37 @@ $checks = [
         && str_contains($js, "root.querySelector('.world-map-directory')?.remove()")
         && str_contains($js, "root.querySelector('.world-map-explorer')?.remove()")
         && str_contains($js, 'players = [];'),
+    'local_flight_and_service_data_is_passed_from_controller' => str_contains($controller, 'WorldMapDataService')
+        && str_contains($controller, "'worldMapFlightNodes' => \$mapData['flightNodes']")
+        && str_contains($controller, "'worldMapFlightRoutes' => \$mapData['flightRoutes']")
+        && str_contains($controller, "'worldMapServices' => \$mapData['services']"),
+    'taxi_nodes_and_routes_are_read_from_local_world_dbc' => str_contains($mapDataService, "Database::connection('world')")
+        && str_contains($mapDataService, "'taxinodes_dbc'")
+        && str_contains($mapDataService, "'taxipath_dbc'")
+        && str_contains($mapDataService, "'taxipathnode_dbc'"),
+    'flight_nodes_and_routes_are_rendered_as_interactive_map_layers' => str_contains($view, 'data-flight-nodes')
+        && str_contains($view, 'data-flight-routes')
+        && str_contains($view, 'data-map-routes')
+        && str_contains($js, 'function renderFlightRoutes')
+        && str_contains($js, 'visibleFlightMarkers'),
+    'trainer_and_service_categories_have_controls_and_markers' => str_contains($view, 'data-map-layer="class-trainer"')
+        && str_contains($view, 'data-map-layer="profession-trainer"')
+        && str_contains($view, 'data-map-layer="weapon-master"')
+        && str_contains($view, 'data-map-layer="battlemaster"')
+        && str_contains($view, 'data-map-layer="innkeeper"')
+        && str_contains($js, 'visibleServiceMarkers'),
+    'world_and_page_assets_are_versioned_to_prevent_stale_map' => str_contains($layout, '$versionedPageAsset')
+        && str_contains($layout, '$scriptUrl = $versionedPageAsset')
+        && str_contains($layout, '$stylesheetUrl = $versionedPageAsset'),
+    'map_no_longer_loads_old_jpg_or_boat_markers' => !str_contains($view, 'azeroth.jpg')
+        && !str_contains($js, 'azeroth.jpg')
+        && !str_contains($view, 'boat.png')
+        && !str_contains($js, "type:'boat'"),
+    'zone_and_city_markers_are_visible_and_filterable' => str_contains($view, 'data-map-layer="zones"')
+        && str_contains($view, 'data-map-layer="cities"')
+        && str_contains($js, 'world-map-hotspot-label')
+        && str_contains($js, "activeLayers.has('zones')")
+        && str_contains($js, "activeLayers.has('cities')"),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
