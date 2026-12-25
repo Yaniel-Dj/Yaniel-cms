@@ -2,18 +2,23 @@
 declare(strict_types=1);
 namespace Yaniel\Controllers;
 use Throwable;
-use Yaniel\Core\{Auth,Database,Flash,Guard,Http,Translator,View};
+use Yaniel\Core\{Auth,Database,Env,Flash,Guard,Http,Translator,View};
 use Yaniel\Models\AccountRepository;
 use Yaniel\Services\SoapService;
 final class AdminController
 {
-    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas','teletransporte'];
+    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas','teletransporte','anuncios'];
 
     public function index(): void
     {
         Guard::admin();
         $tab=(string)($_GET['tab']??'items'); if(!in_array($tab,self::TABS,true))$tab='items';
-        $data=['pageTitle'=>'Panel GM','tab'=>$tab,'flash'=>Flash::take(),'csrfField'=>\Yaniel\Core\Csrf::field()];
+        if($tab==='anuncios' && !$this->canManageServerAnnouncements()){
+            http_response_code(403);
+            View::render('errors/403',['pageTitle'=>'Acceso denegado']);
+            return;
+        }
+        $data=['pageTitle'=>'Panel GM','tab'=>$tab,'flash'=>Flash::take(),'csrfField'=>\\Yaniel\\Core\\Csrf::field(),'canManageAnnouncements'=>$this->canManageServerAnnouncements()];
         try{
             $shop = in_array($tab, ['items','codigos','rifas'], true) ? Database::connection('shop') : null;
             if($tab==='items'){$data['items']=$shop->query('SELECT * FROM web_shop_items ORDER BY id DESC LIMIT 200')->fetchAll();$data['categories']=$shop->query('SELECT * FROM web_shop_categories ORDER BY id')->fetchAll();}
@@ -24,6 +29,7 @@ final class AdminController
             if($tab==='rifas')$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();
             if($tab==='teletransporte'){$data['teleportDestinations']=(new \Yaniel\Services\TeleportAdminService())->all();}
             if($tab==='monturas'){$data['mounts']=\Yaniel\Models\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
+            if($tab==='anuncios'){$data['announcementState']=(new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->dashboard();}
         }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());$data['loadError']='No se pudieron cargar todos los datos de administración. Revisa las conexiones y que se haya ejecutado install.php / Actualizar esquema.';}
         View::render('admin/index',$data);
     }
@@ -62,6 +68,8 @@ final class AdminController
                 case 'raffle_toggle': $this->raffleToggle((int)($_POST['id']??0)); break;
                 case 'raffle_finish': $this->raffleFinish((int)($_POST['id']??0)); break;
                 case 'raffle_delete': $this->raffleDelete((int)($_POST['id']??0)); break;
+                case 'announcement_schedule': $this->scheduleServerAnnouncements(); break;
+                case 'announcement_cancel': $this->cancelServerAnnouncementBatch((string)($_POST['batch_id']??'')); break;
                 default: throw new \RuntimeException('Acción administrativa no reconocida.');
             }
             Flash::set('success',Translator::t('admin_saved'));
@@ -427,4 +435,41 @@ final class AdminController
         try{(new SoapService())->sendItem((string)$winner['character_name'],(int)$raffle['item_entry'],1,'Rifa');}
         catch(Throwable $e){error_log('[raffle:prize] '.$e->getMessage());throw new \RuntimeException('La rifa fue finalizada y el ganador seleccionado, pero SOAP no confirmó la entrega. Envía el premio manualmente.');}
     }
+
+    private function canManageServerAnnouncements(): bool
+    {
+        if (!Auth::check() || !Auth::isAdmin()) {
+            return false;
+        }
+
+        $allowedUsername = strtoupper(trim((string) Env::get('GLOBAL_ANNOUNCE_USERNAME', 'YANIEL')));
+        return $allowedUsername !== ''
+            && strtoupper(trim((string) Auth::username())) === $allowedUsername;
+    }
+
+    private function assertCanManageServerAnnouncements(): void
+    {
+        if (!$this->canManageServerAnnouncements()) {
+            throw new \\RuntimeException('Esta herramienta está reservada a la cuenta autorizada de Yaniel.');
+        }
+    }
+
+    private function scheduleServerAnnouncements(): void
+    {
+        $this->assertCanManageServerAnnouncements();
+        $count = (new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->schedule(
+            (string) ($_POST['announcement_messages'] ?? ''),
+            (int) ($_POST['interval_seconds'] ?? 5),
+            (int) Auth::id()
+        );
+        Flash::set('success', $count . ' anuncio(s) añadido(s) a la secuencia del servidor.');
+    }
+
+    private function cancelServerAnnouncementBatch(string $batchId): void
+    {
+        $this->assertCanManageServerAnnouncements();
+        $count = (new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->cancelBatch($batchId);
+        Flash::set('success', $count . ' anuncio(s) pendiente(s) cancelado(s).');
+    }
+
 }
