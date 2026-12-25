@@ -100,6 +100,10 @@
   let pinchDistance = 0;
   let pinchZoom = 1;
   let filteredPlayers = players.slice();
+  // Route geometry is static during live player refreshes. Cache projected paths per map view
+  // so the expensive WotLK coordinate conversion runs only when the user changes the map.
+  const flightRouteGeometryCache = new Map();
+  const FLIGHT_ROUTE_CACHE_LIMIT = 8;
 
   // Las rutas apuntan solo a imágenes que ya están guardadas en el CMS.
   const continentData = {
@@ -604,52 +608,114 @@
     };
   }
 
-    function renderFlightRoutes() {
+  function flightRouteViewKey() {
+    return [
+      currentView.level,
+      activeMap,
+      currentView.continent || '',
+      currentView.zone?.slug || '',
+      currentView.zone?.imagePath || ''
+    ].join('|');
+  }
+
+  function getFlightRouteGeometry() {
+    const key = flightRouteViewKey();
+    const cached = flightRouteGeometryCache.get(key);
+    if (cached) return cached;
+
+    // Build the taxi-node name index once. The previous implementation searched the
+    // complete node array for every route, multiplying the work on every refresh.
+    const nodeNames = new Map(flightNodes.map(node => [
+      Number(node.id),
+      String(node.name || '').toLocaleLowerCase()
+    ]));
+    const geometry = [];
+
+    flightRoutes.forEach(route => {
+      const segments = [];
+      let segment = [];
+      const flushSegment = () => {
+        if (segment.length >= 2) {
+          segments.push(segment.map((point, index) =>
+            (index ? 'L ' : 'M ') + point.x.toFixed(1) + ' ' + point.y.toFixed(1)
+          ).join(' '));
+        }
+        segment = [];
+      };
+
+      route.points.forEach(point => {
+        if (!flightNodeMatchesCurrentView(point)) {
+          flushSegment();
+          return;
+        }
+        const projected = projectForCurrentView(point.x, point.y, Number(point.map_id), point);
+        if (!projected || !Number.isFinite(projected.x) || !Number.isFinite(projected.y)
+            || projected.x < 0 || projected.x > MAP_WIDTH
+            || projected.y < 0 || projected.y > MAP_HEIGHT) {
+          flushSegment();
+          return;
+        }
+        segment.push(projected);
+      });
+      flushSegment();
+
+      if (segments.length) {
+        geometry.push({
+          alliance: Boolean(route.alliance),
+          horde: Boolean(route.horde),
+          names: [
+            nodeNames.get(Number(route.from)) || '',
+            nodeNames.get(Number(route.to)) || ''
+          ].join(' '),
+          d: segments.join(' ')
+        });
+      }
+    });
+
+    flightRouteGeometryCache.set(key, geometry);
+    if (flightRouteGeometryCache.size > FLIGHT_ROUTE_CACHE_LIMIT) {
+      const oldestKey = flightRouteGeometryCache.keys().next().value;
+      flightRouteGeometryCache.delete(oldestKey);
+    }
+    return geometry;
+  }
+
+  function renderFlightRoutes() {
     if (!routesLayer) return;
     routesLayer.replaceChildren();
     routesLayer.hidden = !activeLayers.has('flight-routes');
     if (routesLayer.hidden) return;
 
-    const svgNamespace = 'http://www.w3.org/2000/svg';
-    flightRoutes.forEach(route => {
-      const factionFilterValue = factionFilter?.value || '';
-      const sharedRoute = Boolean(route.alliance) && Boolean(route.horde);
-      const showAlliance = Boolean(route.alliance) && activeLayers.has('flight-alliance')
+    const factionFilterValue = factionFilter?.value || '';
+    const searchTerm = (placeSearch?.value || '').trim().toLocaleLowerCase();
+    const pathData = {alliance: [], horde: [], neutral: []};
+
+    getFlightRouteGeometry().forEach(route => {
+      const sharedRoute = route.alliance && route.horde;
+      const showAlliance = route.alliance && activeLayers.has('flight-alliance')
         && (!factionFilterValue || factionFilterValue === 'alliance');
-      const showHorde = Boolean(route.horde) && activeLayers.has('flight-horde')
+      const showHorde = route.horde && activeLayers.has('flight-horde')
         && (!factionFilterValue || factionFilterValue === 'horde');
       const showNeutral = sharedRoute && activeLayers.has('flight-neutral') && !factionFilterValue;
       if (!showAlliance && !showHorde && !showNeutral) return;
-      const faction = showNeutral || (showAlliance && showHorde) ? 'neutral' : (showHorde ? 'horde' : 'alliance');
-      if (placeSearch?.value) {
-        const term = placeSearch.value.trim().toLocaleLowerCase();
-        const endpointIds = new Set([Number(route.from), Number(route.to)]);
-        const names = flightNodes.filter(node => endpointIds.has(Number(node.id))).map(node => node.name).join(' ').toLocaleLowerCase();
-        if (term && !names.includes(term)) return;
-      }
-      let segment = [];
-      const drawSegment = () => {
-        if (segment.length < 2) { segment = []; return; }
-        const path = document.createElementNS(svgNamespace, 'path');
-        path.setAttribute('d', segment.map((point, index) => (index ? 'L ' : 'M ') + point.x.toFixed(1) + ' ' + point.y.toFixed(1)).join(' '));
-        path.setAttribute('class', 'world-map-flight-route is-' + faction);
-        path.setAttribute('aria-label', 'Ruta de vuelo ' + faction);
-        routesLayer.appendChild(path);
-        segment = [];
-      };
-      route.points.forEach(point => {
-        if (!flightNodeMatchesCurrentView(point)) {
-          drawSegment();
-          return;
-        }
-        const projected = projectForCurrentView(point.x, point.y, Number(point.map_id), point);
-        if (!projected || !Number.isFinite(projected.x) || !Number.isFinite(projected.y)) {
-          drawSegment();
-          return;
-        }
-        segment.push(projected);
-      });
-      drawSegment();
+      if (searchTerm && !route.names.includes(searchTerm)) return;
+
+      const faction = showNeutral || (showAlliance && showHorde)
+        ? 'neutral'
+        : (showHorde ? 'horde' : 'alliance');
+      pathData[faction].push(route.d);
+    });
+
+    // Three SVG paths replace potentially hundreds of individual path elements.
+    // This dramatically reduces style, paint, and DOM work for the flight network.
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    Object.entries(pathData).forEach(([faction, segments]) => {
+      if (!segments.length) return;
+      const path = document.createElementNS(svgNamespace, 'path');
+      path.setAttribute('d', segments.join(' '));
+      path.setAttribute('class', 'world-map-flight-route is-' + faction);
+      path.setAttribute('aria-label', 'Rutas de vuelo ' + faction);
+      routesLayer.appendChild(path);
     });
   }
 
@@ -1206,7 +1272,6 @@
       card.classList.toggle('is-hidden', !hasPlayers);
     });
     renderMarkers();
-    renderFlightRoutes();
     renderHotspots();
   }
 
@@ -1484,7 +1549,11 @@
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
   root.querySelectorAll('[data-map-open-continent]').forEach(button => button.addEventListener('click', () => openContinent(button.dataset.mapOpenContinent)));
-  [search, factionFilter, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
+  [search, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
+  factionFilter?.addEventListener('input', () => {
+    applyFilters();
+    renderFlightRoutes();
+  });
   placeSearch?.addEventListener('input', () => {
     renderMarkers();
     renderFlightRoutes();
