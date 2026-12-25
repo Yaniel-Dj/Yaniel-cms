@@ -431,6 +431,7 @@ final class PublicPageController
             'worldMapFlightNodes' => $mapData['flightNodes'],
             'worldMapFlightRoutes' => $mapData['flightRoutes'],
             'worldMapServices' => $mapData['services'],
+            'worldMapPlaces' => $mapData['mapPlaces'],
             'worldMapDatabaseError' => $databaseError,
         ]);
     }
