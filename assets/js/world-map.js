@@ -627,8 +627,14 @@
     button.style.width = (config.width || 5.2) + '%';
     button.style.height = (config.height || 6.2) + '%';
     if (config.clipPath) button.style.clipPath = config.clipPath;
+    button.dataset.label = config.label;
     button.setAttribute('aria-label', config.label);
     button.title = config.label;
+    const label = document.createElement('span');
+    label.className = 'world-map-hotspot-label';
+    label.textContent = config.shortLabel || (kind === 'continent' ? config.label : (kind === 'city' ? '★' : '•'));
+    label.setAttribute('aria-hidden', 'true');
+    button.appendChild(label);
     button.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
@@ -642,15 +648,15 @@
     hotspotsLayer.replaceChildren();
     if (currentView.level === 'world' && activeMap === 'azeroth') {
       addHotspot({
-        label:'Abrir Kalimdor',x:22,y:53,width:39,height:84,
+        label:'Kalimdor · abrir mapa',shortLabel:'KALIMDOR',x:22,y:53,width:39,height:84,
         clipPath:'polygon(37% 0,67% 5%,91% 24%,100% 52%,83% 82%,63% 100%,28% 94%,5% 72%,0 39%,14% 15%)'
       }, () => openContinent('kalimdor'), 'continent');
       addHotspot({
-        label:'Abrir Reinos del Este',x:82,y:48,width:34,height:96,
+        label:'Reinos del Este · abrir mapa',shortLabel:'REINOS DEL ESTE',x:82,y:48,width:34,height:96,
         clipPath:'polygon(45% 0,74% 5%,100% 25%,93% 57%,77% 83%,53% 100%,23% 94%,0 66%,5% 31%,23% 8%)'
       }, () => openContinent('eastern-kingdoms'), 'continent');
       addHotspot({
-        label:'Abrir Rasganorte',x:53,y:19,width:38,height:35,
+        label:'Rasganorte · abrir mapa',shortLabel:'RASGANORTE',x:53,y:19,width:38,height:35,
         clipPath:'polygon(14% 17%,39% 0,73% 5%,100% 38%,87% 85%,53% 100%,18% 82%,0 49%)'
       }, () => switchMap('northrend'), 'continent');
       return;
@@ -658,15 +664,19 @@
     if (currentView.level !== 'continent') return;
     const continent = continentData[currentView.continent];
     if (!continent) return;
-    continent.zones.forEach(zone => {
-      addHotspot({label:zone.label,x:zone.x,y:zone.y,width:5.5,height:6.8}, () => openZone(currentView.continent, zone), 'zone');
-    });
-    continent.cities.forEach(city => {
-      addHotspot({label:city.label,x:city.x,y:city.y,width:3.7,height:4.8}, () => openZone(currentView.continent, city), 'city');
-    });
+    if (activeLayers.has('zones')) {
+      continent.zones.forEach(zone => {
+        addHotspot({label:zone.label,x:zone.x,y:zone.y,width:3.2,height:4.5,shortLabel:'•'}, () => openZone(currentView.continent, zone), 'zone');
+      });
+    }
+    if (activeLayers.has('cities')) {
+      continent.cities.forEach(city => {
+        addHotspot({label:city.label,x:city.x,y:city.y,width:3.7,height:4.8,shortLabel:'★'}, () => openZone(currentView.continent, city), 'city');
+      });
+    }
   }
 
-  function renderBreadcrumbs() {
+    function renderBreadcrumbs() {
     if (!breadcrumbs) return;
     breadcrumbs.replaceChildren();
     if (currentView.level === 'world') {
@@ -750,9 +760,12 @@
     });
     renderBreadcrumbs();
     renderZonePicker();
+    continentProjectionTransform = computeContinentProjectionTransform();
     setMapImage(src, label);
     renderMarkers();
     renderHotspots();
+    renderFlightRoutes();
+    refreshLayerCounts();
     zoom = 1;
     setZoom(1);
     viewport.scrollTo({left:0,top:0,behavior:'smooth'});
