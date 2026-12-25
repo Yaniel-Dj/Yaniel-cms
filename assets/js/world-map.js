@@ -415,7 +415,7 @@
 
   function getActiveRegionKeys() {
     if (currentView.level === 'continent' || currentView.level === 'zone') return [currentView.continent];
-    if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms'];
+    if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms','northrend'];
     if (activeMap === 'outland' || activeMap === 'northrend') return [activeMap];
     return [];
   }
@@ -448,7 +448,10 @@
 
   function playerMatchesCurrentView(player) {
     if (currentView.level === 'world') {
-      return getMapKey(player) === activeMap && recordMatchesCurrentMap(player);
+      const playerLayer = getMapKey(player);
+      const belongsToOverview = playerLayer === activeMap
+        || (activeMap === 'azeroth' && playerLayer === 'northrend');
+      return belongsToOverview && recordMatchesCurrentMap(player);
     }
     return recordMatchesCurrentMap(player);
   }
@@ -583,6 +586,12 @@
     const areaId = Number(normalized.zone_id || normalized.area_id || area?.area_id || 0);
 
     if (currentView.level === 'world') {
+      // The Azeroth overview also contains Northrend. Its TaxiNodes.dbc coordinates
+      // belong to the standalone Northrend map, so project them through the
+      // Northrend zone anchors into the Northrend area of the combined artwork.
+      if (activeMap === 'azeroth' && area && areaRegion(area) === 'northrend') {
+        return areaPositionInContinent(area,normalized,'northrend');
+      }
       const legacy = project(Number(x),Number(y),Number(mapId),areaId);
       if (!Number.isFinite(legacy.x) || !Number.isFinite(legacy.y)) return null;
       // The original coordinate formula is 966x732; the local Wowcalc art is 1002x668.
@@ -842,7 +851,7 @@
 
     if (currentView.level === 'world') {
       return activeMap === 'azeroth'
-        ? region === 'kalimdor' || region === 'eastern-kingdoms'
+        ? ['kalimdor','eastern-kingdoms','northrend'].includes(region)
         : region === activeMap;
     }
 
@@ -1130,53 +1139,64 @@
     const currentMapKey = (currentView.level === 'continent' || currentView.level === 'zone')
       ? currentView.continent
       : activeMap;
-    const layerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
-    const instanceGroups = new Map();
+    const defaultLayerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
+    // The combined Azeroth overview contains both the old-world instances and Northrend.
+    const instanceLayerIndices = currentView.level === 'world' && activeMap === 'azeroth'
+      ? [0,2]
+      : [defaultLayerIndex];
+    const instanceGroupsByLayer = new Map(instanceLayerIndices.map(index => [index,new Map()]));
     noPosition.forEach(player => {
       const id = Number(player.map_id);
-      if (instanceLayer(id) !== layerIndex) return;
-      if (!instanceGroups.has(id)) instanceGroups.set(id, []);
-      instanceGroups.get(id).push(player);
+      const index = instanceLayer(id);
+      const groupsForLayer = instanceGroupsByLayer.get(index);
+      if (!groupsForLayer) return;
+      if (!groupsForLayer.has(id)) groupsForLayer.set(id, []);
+      groupsForLayer.get(id).push(player);
     });
     // Draw every supported dungeon/raid location even when nobody is inside.
     // Do not place continent coordinates on a selected zone minimap.
     // If online characters are present in an instance, attach them to the same icon.
-    const instanceIds = new Set(currentView.level === 'zone' ? [] : [
-      ...Object.keys(instanceX[layerIndex] || {}),
-      ...instanceGroups.keys()
-    ]);
-    instanceIds.forEach(id => {
-      const oldX = instanceX[layerIndex]?.[id];
-      const oldY = instanceY[layerIndex]?.[id];
-      if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
+    instanceLayerIndices.forEach(layerIndex => {
+      const instanceGroups = instanceGroupsByLayer.get(layerIndex);
+      const instanceIds = new Set(currentView.level === 'zone' ? [] : [
+        ...Object.keys(instanceX[layerIndex] || {}),
+        ...instanceGroups.keys()
+      ]);
+      instanceIds.forEach(id => {
+        const oldX = instanceX[layerIndex]?.[id];
+        const oldY = instanceY[layerIndex]?.[id];
+        if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
 
-      const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
-      const region = areaRegion(area);
-      if (!area || !region || !getActiveRegionKeys().includes(region)) return;
+        const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
+        const region = areaRegion(area);
+        if (!area || !region || !getActiveRegionKeys().includes(region)) return;
 
-      // The curated coordinates are already positioned on each world overview.
-      // On a separate continent map, anchor the instance to its containing zone.
-      const point = currentView.level === 'world'
-        ? {x:oldX*(MAP_WIDTH/966),y:oldY*(MAP_HEIGHT/732)}
-        : mapPointForRegion(region,areaAnchor(area,region));
-      if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+        // On the combined Azeroth artwork, Northrend must use its own region
+        // bounds rather than standalone-continent pixel coordinates.
+        const point = currentView.level === 'world' && activeMap === 'azeroth'
+          ? mapPointForRegion(region,areaAnchor(area,region))
+          : currentView.level === 'world'
+            ? {x:oldX*(MAP_WIDTH/966),y:oldY*(MAP_HEIGHT/732)}
+            : mapPointForRegion(region,areaAnchor(area,region));
+        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
 
-      const isRaid = raidMapIds.has(Number(id));
-      if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
-      const entries = instanceGroups.get(Number(id)) || instanceGroups.get(String(id)) || [];
-      const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
-      const markerKind = isRaid ? 'Banda' : 'Mazmorra';
-      const locationName = entries[0]?.zone || area.name || ('Instancia #' + id);
-      const label = locationName + ' · ' + markerKind
-        + (entries.length ? ' · ' + entries.length + ' jugador(es)' : '');
-      makeMarker(entries, point.x, point.y, markerIcon, label,
-        () => showSelection(locationName,
-          entries.length
-            ? markerKind + ' · ' + entries.length + ' jugador(es) dentro de esta instancia.'
-            : markerKind + ' · Ubicación de la instancia. No hay jugadores conectados dentro.',
-          entries),
-        isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
-      visibleInstanceMarkers++;
+        const isRaid = raidMapIds.has(Number(id));
+        if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
+        const entries = instanceGroups.get(Number(id)) || instanceGroups.get(String(id)) || [];
+        const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
+        const markerKind = isRaid ? 'Banda' : 'Mazmorra';
+        const locationName = entries[0]?.zone || area.name || ('Instancia #' + id);
+        const label = locationName + ' · ' + markerKind
+          + (entries.length ? ' · ' + entries.length + ' jugador(es)' : '');
+        makeMarker(entries, point.x, point.y, markerIcon, label,
+          () => showSelection(locationName,
+            entries.length
+              ? markerKind + ' · ' + entries.length + ' jugador(es) dentro de esta instancia.'
+              : markerKind + ' · Ubicación de la instancia. No hay jugadores conectados dentro.',
+            entries),
+          isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
+        visibleInstanceMarkers++;
+      });
     });
 
     let visibleFlightMarkers = 0;
@@ -1236,7 +1256,8 @@
       const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
       ? currentView.continent
       : activeMap;
-    const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
+    const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
+      || (currentView.level === 'world' && activeMap === 'azeroth' && marker.map === 'northrend'))
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
     visibleWorldMarkers.forEach(marker => {
       const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId));
