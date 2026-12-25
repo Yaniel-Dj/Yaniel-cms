@@ -222,41 +222,42 @@
 
   // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
   // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
-  // Coordenadas en porcentaje para los mapas general y de cada continente.
+  // Travel and world-boss markers are attached to their real WotLK zone IDs.
+  // Their position is resolved through WorldMapArea.dbc like players and taxi nodes.
   const worldMapMarkers = [
-    {map:'azeroth',x:31,y:51,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
-    {map:'azeroth',x:30,y:36,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
-    {map:'azeroth',x:23,y:43,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Ashenvale'},
-    {map:'azeroth',x:18,y:75,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
-    {map:'azeroth',x:80,y:82,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
-    {map:'azeroth',x:81,y:36,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
-    {map:'azeroth',x:84,y:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
-    {map:'azeroth',x:80,y:59,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
-    {map:'azeroth',x:81,y:76,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'azeroth',x:80,y:88,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
-    {map:'azeroth',x:84,y:22,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+    {map:'azeroth',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
+    {map:'azeroth',areaId:16,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
+    {map:'azeroth',areaId:331,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Vallefresno'},
+    {map:'azeroth',areaId:357,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
+    {map:'azeroth',areaId:33,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
+    {map:'azeroth',areaId:1497,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
+    {map:'azeroth',areaId:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
+    {map:'azeroth',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
+    {map:'azeroth',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
+    {map:'azeroth',areaId:4,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
+    {map:'azeroth',areaId:3487,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
 
-    {map:'kalimdor',x:62,y:52,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
-    {map:'kalimdor',x:61,y:35,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
-    {map:'kalimdor',x:49,y:43,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Ashenvale'},
-    {map:'kalimdor',x:40,y:75,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
+    {map:'kalimdor',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
+    {map:'kalimdor',areaId:16,icon:'worldboss.png',type:'worldboss',title:'Azuregos',detail:'Jefe del mundo · Azshara'},
+    {map:'kalimdor',areaId:331,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Vallefresno'},
+    {map:'kalimdor',areaId:357,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Feralas'},
 
-    {map:'eastern-kingdoms',x:41,y:88,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
-    {map:'eastern-kingdoms',x:42,y:36,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
-    {map:'eastern-kingdoms',x:61,y:45,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
-    {map:'eastern-kingdoms',x:43,y:63,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
-    {map:'eastern-kingdoms',x:48,y:76,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'eastern-kingdoms',x:50,y:89,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
-    {map:'eastern-kingdoms',x:54,y:20,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
+    {map:'eastern-kingdoms',areaId:33,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
+    {map:'eastern-kingdoms',areaId:1497,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
+    {map:'eastern-kingdoms',areaId:47,icon:'worldboss.png',type:'worldboss',title:'Dragón de la Pesadilla',detail:'Seradane · Tierras del Interior'},
+    {map:'eastern-kingdoms',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
+    {map:'eastern-kingdoms',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
+    {map:'eastern-kingdoms',areaId:4,icon:'portal.png',type:'portal',title:'Portal de las Tierras Devastadas',detail:'Acceso al Portal Oscuro'},
+    {map:'eastern-kingdoms',areaId:3487,icon:'portal.png',type:'portal',title:'Orbe de traslado de Lunargenta',detail:'Conexión con las Ruinas de Lordaeron · Horda'},
 
-    {map:'outland',x:51,y:63,icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
-    {map:'outland',x:64,y:45,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
-    {map:'outland',x:65,y:43,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
-    {map:'outland',x:63,y:80,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
+    {map:'outland',areaId:3703,icon:'portal.png',type:'portal',title:'Shattrath',detail:'Portales a las capitales de Azeroth · Alianza y Horda'},
+    {map:'outland',areaId:3483,icon:'portal.png',type:'portal',title:'Portal de la Península del Fuego Infernal',detail:'Conexión con las Tierras Devastadas'},
+    {map:'outland',areaId:3483,icon:'worldboss.png',type:'worldboss',title:'Señor de la Muerte Kazzak',detail:'Jefe del mundo · Península del Fuego Infernal'},
+    {map:'outland',areaId:3520,icon:'worldboss.png',type:'worldboss',title:'Caminante del Destino',detail:'Jefe del mundo · Valle Sombraluna'},
 
-    {map:'northrend',x:74,y:78,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
-    {map:'northrend',x:49,y:46,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'}
-  ];  // WorldMapArea.dbc is the authoritative bridge between zone IDs, world positions
+    {map:'northrend',areaId:3537,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
+    {map:'northrend',areaId:4395,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'}
+  ]; // WorldMapArea.dbc is the authoritative bridge between zone IDs, world positions
   // and the map image on which a zone is displayed. It is shipped locally with the CMS.
   const areaSlugById = {
     1:'dun-morogh',3:'badlands',4:'blasted-lands',8:'swamp-of-sorrows',10:'duskwood',
@@ -393,6 +394,13 @@
       return 'outland';
     }
     if (id === 571) return 'northrend';
+    const instanceAreaId = instanceAreaById[id];
+    if (instanceAreaId) {
+      const instanceArea = mapAreas.find(area => Number(area.area_id) === Number(instanceAreaId));
+      if (instanceArea) return areaRegion(instanceArea);
+    }
+    if (outlandInstances.has(id)) return 'outland';
+    if (northrendInstances.has(id)) return 'northrend';
     return '';
   }
 
@@ -523,7 +531,7 @@
           drawSegment();
           return;
         }
-        const projected = projectForCurrentView(point.x, point.y, Number(point.map_id));
+        const projected = projectForCurrentView(point.x, point.y, Number(point.map_id), point);
         if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y)) {
           drawSegment();
           return;
@@ -685,7 +693,7 @@
     current.forEach(player => {
       const mapId = Number(player.map_id);
       if (!mapIds.has(mapId)) { noPosition.push(player); return; }
-      const point = projectForCurrentView(player.position_x, player.position_y, mapId);
+      const point = projectForCurrentView(player.position_x, player.position_y, mapId, player);
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
         noPosition.push(player);
         return;
@@ -734,11 +742,12 @@
       const oldX = instanceX[layerIndex]?.[id];
       const oldY = instanceY[layerIndex]?.[id];
       if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
-      const region = layerIndex === 1 ? 'outland'
-        : layerIndex === 2 ? 'northrend'
-        : (oldX < 500 ? 'kalimdor' : 'eastern-kingdoms');
-      if (!getActiveRegionKeys().includes(region)) return;
-      const point = transformProjectedPoint({x:oldX,y:oldY},region);
+      const areaId = instanceAreaById[Number(id)];
+      const area = areaId ? mapAreas.find(item => Number(item.area_id) === Number(areaId)) : null;
+      const region = areaRegion(area);
+      if (!area || !getActiveRegionKeys().includes(region)) return;
+      const point = mapPointForRegion(region, areaAnchor(area,region));
+      if (!point) return;
       const isRaid = raidMapIds.has(Number(id));
       if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
       const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
@@ -759,7 +768,7 @@
       if (factionFilterValue && faction !== 'neutral' && faction !== factionFilterValue) return;
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && !String(node.name || '').toLocaleLowerCase().includes(searchValue)) return;
-      const point = projectForCurrentView(node.x, node.y, Number(node.map_id));
+      const point = projectForCurrentView(node.x, node.y, Number(node.map_id), node);
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
       const label = node.name + ' · Maestro de vuelo ' + factionLabel;
@@ -774,7 +783,7 @@
       if (!serviceMatchesLayer(service)) return;
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && ![service.name, service.detail, service.type].join(' ').toLocaleLowerCase().includes(searchValue)) return;
-      const point = projectForCurrentView(service.x, service.y, Number(service.map_id));
+      const point = projectForCurrentView(service.x, service.y, Number(service.map_id), service);
       if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const detail = service.detail ? ' · ' + service.detail : '';
       const label = service.name + detail;
@@ -790,7 +799,7 @@
       mapPlaces.forEach(place => {
         if (!recordMatchesCurrentMap(place)) return;
         if (placeSearchTerm && !String(place.name || '').toLocaleLowerCase().includes(placeSearchTerm)) return;
-        const point = projectForCurrentView(place.x, place.y, Number(place.map_id));
+        const point = projectForCurrentView(place.x, place.y, Number(place.map_id), place);
         if (!Number.isFinite(point.x) || !Number.isFinite(point.y)
             || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
         const label = place.name + (place.area_id ? ' · Área #' + place.area_id : '');
@@ -805,7 +814,11 @@
     const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
       && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
     visibleWorldMarkers.forEach(marker => {
-      makeMarker([], marker.x / 100 * MAP_WIDTH, marker.y / 100 * MAP_HEIGHT, marker.icon, marker.title,
+      const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId));
+      const region = areaRegion(area);
+      const point = mapPointForRegion(region, areaAnchor(area,region));
+      if (!point) return;
+      makeMarker([], point.x, point.y, marker.icon, marker.title,
         () => showSelection(marker.title, marker.detail, []),
         'is-world-marker is-' + marker.type);
     });
@@ -1049,7 +1062,6 @@
     });
     renderBreadcrumbs();
     renderZonePicker();
-    continentProjectionTransform = computeContinentProjectionTransform();
     setMapImage(src, label);
     renderMarkers();
     renderHotspots();
@@ -1246,11 +1258,12 @@
       try { flightRoutes = JSON.parse(freshRoot.dataset.flightRoutes || '[]'); } catch (_) { flightRoutes = []; }
       try { mapServices = JSON.parse(freshRoot.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
       try { mapPlaces = JSON.parse(freshRoot.dataset.mapPlaces || '[]'); } catch (_) { mapPlaces = []; }
+      try { mapAreas = JSON.parse(freshRoot.dataset.mapAreas || '[]'); } catch (_) { mapAreas = []; }
       root.dataset.flightNodes = freshRoot.dataset.flightNodes || '[]';
       root.dataset.flightRoutes = freshRoot.dataset.flightRoutes || '[]';
       root.dataset.mapServices = freshRoot.dataset.mapServices || '[]';
       root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]';
-      continentProjectionTransform = computeContinentProjectionTransform();
+      root.dataset.mapAreas = freshRoot.dataset.mapAreas || '[]';
       // Refresh every server-rendered statistic and the directory, not only markers.
       // Replacing these data regions keeps the active map, zoom and filter controls intact.
       const freshStats = freshRoot.querySelector('.world-map-stats');
