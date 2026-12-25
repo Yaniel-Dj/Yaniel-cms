@@ -337,6 +337,8 @@ $checks = [
         && str_contains($mapDataService, "TaxiNodes.dbc', 24")
         && str_contains($mapDataService, "TaxiPath.dbc', 4")
         && str_contains($mapDataService, "TaxiPathNode.dbc', 11")
+        && str_contains($mapDataService, "'horde' => (int) ($record[23] ?? 0) > 0")
+        && str_contains($mapDataService, "'alliance' => (int) ($record[24] ?? 0) > 0")
         && str_contains($mapDataService, "Env::get('WORLD_DBC_PATH'"),
     'world_dbc_path_defaults_to_private_storage_folder_and_documented_override_is_optional' => str_contains($mapDataService, "'storage' . DIRECTORY_SEPARATOR . 'dbc'")
         && str_contains($envExample, 'WORLD_DBC_PATH=')
@@ -350,8 +352,10 @@ $checks = [
     'azeroth_world_overview_includes_northrend_instances' => str_contains($js, '? [0,2]')
         && str_contains($js, 'instanceGroupsByLayer')
         && str_contains($js, "currentView.level === 'world' && activeMap === 'azeroth'"),
-    'flight_nodes_and_routes_use_anchor_calibrated_continent_projection' => str_contains($js, 'function getContinentFeatureTransform(region)')
-        && str_contains($js, 'function projectMapFeature(x,y,mapId,record={})')
+    'flight_nodes_and_routes_use_containing_world_map_area_projection' => str_contains($js, 'function projectMapFeature(x,y,mapId,record={})')
+        && str_contains($js, 'const containing=mapAreas.filter(area =>')
+        && str_contains($js, 'if (!area) return null;')
+        && str_contains($js, 'return areaPositionInContinent(area,{')
         && str_contains($js, 'const projected = projectMapFeature(point.x, point.y, Number(point.map_id), point)')
         && str_contains($js, 'const point = projectMapFeature(node.x, node.y, Number(node.map_id), node)'),
     'travel_portals_use_exact_zone_coordinates_not_zone_centers' => str_contains($js, 'function worldPointFromZonePercent(area, zoneX, zoneY)')
@@ -407,6 +411,8 @@ $checks = [
         && str_contains($js, 'const MAP_HEIGHT = 668;')
         && str_contains($js, 'function fitMapToViewport()')
         && str_contains($js, 'Math.max(0.1, Math.min(2.8, calculated))')
+        && str_contains($js, 'stage.style.zoom = String(zoom)')
+        && str_contains($js, 'let pinchZoomFrame = 0;')
         && str_contains($js, 'availableWidth / baseWidth, availableHeight / baseHeight')
         && str_contains($css, 'height:min(72vh,760px)')
         && str_contains($css, 'width:1002px;height:668px')
