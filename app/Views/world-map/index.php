@@ -66,7 +66,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
          data-marker-base="<?= Http::escape($mapMarkerBase) ?>"
          data-asset-version="<?= (int) $mapAssetVersion ?>"
          data-refresh-url="<?= Http::escape($mapDataUrl) ?>"
-         data-refresh-seconds="3">
+         data-refresh-seconds="10">
   <header class="page-heading world-map-heading">
     <div class="eyebrow">ATLAS DEL REINO · WRATH OF THE LICH KING</div>
     <div class="world-map-title-row">
@@ -78,7 +78,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <span aria-hidden="true">↻</span> Actualizar
       </button>
     </div>
-    <p class="world-map-updated">Consulta <?= Http::escape(date('d/m/Y H:i:s')) ?> · actualización automática cada 3 segundos</p>
+    <p class="world-map-updated">Consulta <?= Http::escape(date('d/m/Y H:i:s')) ?> · actualización automática cada 10 segundos</p>
   </header>
 
   <?php if (!empty($worldMapDatabaseError)): ?>
