@@ -289,7 +289,12 @@ $checks = [
         && str_contains($view, 'data-map-layer="places"')
         && str_contains($js, "mapPlaces.forEach(place =>")
         && str_contains($js, 'visiblePlaceMarkers')
-        && str_contains($js, "'places': visiblePlaces.length") || str_contains($js, 'places: visiblePlaces.length'),
+        && str_contains($js, 'places: visiblePlaces.length'),
+    'city_and_town_layer_is_single_and_in_everything_preset' => substr_count($view, 'data-map-layer="places"') === 1
+        && str_contains($js, "'zones','cities','places']"),
+    'area_poi_coordinates_are_used_for_projection_and_live_refresh' => str_contains($js, 'mapPlaces.forEach(place => addSample(place.map_id,place.x,place.y))')
+        && str_contains($js, "root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]'")
+        && str_contains($js, "activeLayers.has('places')"),
     'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
         && str_contains($view, '/assets/img/world-map/markers/city.svg')
         && is_file($root . '/assets/img/world-map/markers/city.svg'),
