@@ -44,3 +44,26 @@ jobs:
           if [ "$RESULT" = "success" ]; then TITLE="✅ Pruebas PHP superadas"; COLOR=5763719; else TITLE="❌ Fallaron las pruebas PHP"; COLOR=15548997; fi
           PAYLOAD=$(jq -n --arg title "$TITLE" --arg repo "$REPO" --arg branch "$BRANCH" --arg commit "${COMMIT:0:7}" --arg url "$RUN_URL" --argjson color "$COLOR" '{username:"Yaniel CMS",embeds:[{title:$title,color:$color,description:("**Repositorio:** "+$repo+"\n**Rama:** "+$branch+"\n**Commit:** `"+$commit+"`\n[Ver ejecución]("+$url+")"),footer:{text:"Yaniel CMS • Control de calidad PHP"}}]}')
           curl --fail --silent --show-error -H "Content-Type: application/json" -d "$PAYLOAD" "$WEBHOOK"
+
+      - name: Build one-time world map image ZIP
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'PACKAGE_WORLD_MAP_IMAGES')
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package/assets/images/world-map/areas/northrend
+          mkdir -p package/assets/images/world-map/areas/outland/cities
+          cp assets/images/world-map/areas/northrend/*.webp package/assets/images/world-map/areas/northrend/
+          cp assets/images/world-map/areas/outland/*.webp package/assets/images/world-map/areas/outland/
+          cp assets/images/world-map/areas/outland/cities/shattrath-city.webp package/assets/images/world-map/areas/outland/cities/
+          cd package
+          zip -qr ../YanielCMS-mapas-faltantes.zip assets
+          cd ..
+          unzip -t YanielCMS-mapas-faltantes.zip
+      - name: Upload one-time world map image ZIP
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'PACKAGE_WORLD_MAP_IMAGES')
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-mapas-faltantes
+          path: YanielCMS-mapas-faltantes.zip
+          if-no-files-found: error
+          retention-days: 14
