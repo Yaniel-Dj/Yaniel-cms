@@ -175,14 +175,18 @@ final class WorldMapDataService
         $fac = $faction ? 'ct.' . $this->q($faction) : '0';
         $zoneExpr = $zone ? 'c.' . $this->q($zone) : '0';
         $mask = 16 | 32 | 64 | 65536 | 1048576;
+        $serviceFilter = '((' . $flags . ") & $mask) <> 0";
+        if ($subname) {
+            $subnameSql = 'LOWER(COALESCE(ct.' . $this->q($subname) . ",''))";
+            $serviceFilter .= " OR {$subnameSql} LIKE '%weapon master%' OR {$subnameSql} LIKE '%maestro de armas%'";
+        }
         $sql = 'SELECT c.' . $this->q($guid) . ' AS guid, c.' . $this->q($entry) . ' AS entry, '
             . 'c.' . $this->q($map) . ' AS map_id, ' . $zoneExpr . ' AS zone_id, '
             . 'c.' . $this->q($x) . ' AS x, c.' . $this->q($y) . ' AS y, '
             . 'ct.' . $this->q($name) . ' AS name, ' . $sub . ' AS subname, '
             . $fac . ' AS faction_id, ' . $flags . ' AS npcflag '
             . 'FROM creature c INNER JOIN creature_template ct ON ct.' . $this->q($templateEntry) . ' = c.' . $this->q($entry)
-            . ' WHERE c.' . $this->q($map) . ' IN (0,1,530,571,609) AND ((' . $flags . ") & $mask) <> 0"
-            . ($subname ? ' OR LOWER(COALESCE(ct.' . $this->q($subname) . ",'')) LIKE '%weapon master%' OR LOWER(COALESCE(ct." . $this->q($subname) . ",'')) LIKE '%maestro de armas%'" : '')
+            . ' WHERE c.' . $this->q($map) . ' IN (0,1,530,571,609) AND (' . $serviceFilter . ')'
             . ' ORDER BY c.' . $this->q($map) . ', ct.' . $this->q($name) . ' LIMIT 1200';
 
         $services = [];
