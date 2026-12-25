@@ -342,6 +342,14 @@ $checks = [
         && str_contains($envExample, 'WORLD_DBC_PATH=')
         && is_file($root . '/storage/dbc/README.txt')
         && is_file($root . '/storage/dbc/.htaccess'),
+    'azeroth_world_overview_includes_northrend_flight_nodes_services_and_pois' => str_contains($js, "['kalimdor','eastern-kingdoms','northrend']")
+        && str_contains($js, "['kalimdor','eastern-kingdoms','northrend'].includes(region)")
+        && str_contains($js, "playerLayer === 'northrend'")
+        && str_contains($js, "marker.map === 'northrend'")
+        && str_contains($js, "activeMap === 'azeroth' && area && areaRegion(area) === 'northrend'"),
+    'azeroth_world_overview_includes_northrend_instances' => str_contains($js, '? [0,2]')
+        && str_contains($js, 'instanceGroupsByLayer')
+        && str_contains($js, "currentView.level === 'world' && activeMap === 'azeroth'"),
     'flight_nodes_and_routes_are_rendered_as_interactive_map_layers' => str_contains($view, 'data-flight-nodes')
         && str_contains($view, 'data-flight-routes')
         && str_contains($view, 'data-map-routes')
