@@ -2,9 +2,19 @@
 
 Guía de instalación y configuración del puente entre el canal personalizado **Global** de Worldserver y la página `/chat-global` de Yaniel CMS.
 
-El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna compatible. Como cada fork y revisión puede cambiar opciones de configuración y el esquema de canales, comprueba siempre las opciones de tu propio `worldserver.conf.dist` antes de añadirlas. La versión actual del puente es **1.2.0** e incorpora el programador de avisos secuenciales del Panel GM.
+El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna compatible. Como cada fork y revisión puede cambiar opciones de configuración y el esquema de canales, comprueba siempre las opciones de tu propio `worldserver.conf.dist` antes de añadirlas. La versión actual del puente es **1.4.0** e incorpora anuncios en pantalla con refresco de duración y una rotación continua de avisos del Panel GM.
 
 ## Qué hace
+
+## Cómo se repiten los avisos del Panel GM
+
+- El intervalo configurado es el tiempo entre avisos que salen en pantalla.
+- Con un único texto, vuelve a mostrarse al cumplirse ese intervalo.
+- Con varios textos, el sistema los muestra uno detrás de otro y vuelve al primero al terminar la lista. Cada texto vuelve a aparecer cuando le toca su turno en la rotación.
+- El Lua refresca el mismo aviso en pantalla cada 2 segundos, hasta 5 veces y sin prolongarlo más allá del intervalo disponible. Esto compensa que `SendAreaTriggerMessage` no tenga un parámetro de duración.
+- La rotación continúa hasta que se use **Detener secuencia** en el Panel GM. Al detenerla, los avisos dejan de repetirse y pueden eliminarse del historial.
+- El estado **Activo · se repite** significa que la secuencia está en rotación, no que esté esperando un único envío.
+
 
 - Lee los mensajes del canal personalizado del juego llamado `Global`.
 - Guarda el nombre del personaje, el mensaje, el canal y la fecha en la base `characters`.
@@ -14,15 +24,18 @@ El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna comp
 - Elimina los mensajes del chat que tengan más de 24 horas.
 - Permite que una sola cuenta web autorizada envíe anuncios del sistema a todos los jugadores conectados.
 - Añade desde el Panel GM hasta 50 anuncios por secuencia y los difunde en orden con un intervalo configurable de 1 a 3600 segundos.
-- Permite cancelar una secuencia mientras sus anuncios sigan pendientes.
+- Mantiene cada anuncio visible refrescando el mensaje de pantalla cada 2 segundos durante la mayor parte del intervalo configurado (hasta 5 refrescos).
+- Repite continuamente la secuencia: con una línea, el mismo anuncio vuelve a salir en cada intervalo; con varias líneas, se muestran en orden y la lista vuelve a empezar al terminar.
+- Mantiene la secuencia activa hasta que la cuenta autorizada pulse **Detener secuencia** en el Panel GM.
+- Al añadir otra secuencia, se coloca detrás de las secuencias que ya están en rotación.
 - No permite que los visitantes ni otros GM envíen anuncios desde la página.
 
-**Importante:** el formulario web envía un anuncio del sistema mediante `SendWorldMessage`. No publica como personaje ni escribe dentro del canal `Global`.
+**Importante:** los avisos del Panel GM se muestran en el centro de la pantalla mediante `Player:SendAreaTriggerMessage`, con formato rojo. El API de Eluna no acepta una duración personalizada para ese mensaje; por eso el Lua vuelve a enviarlo cada 2 segundos durante el intervalo disponible. No publica como personaje ni escribe dentro del canal `Global`.
 
 ## 1. Requisitos
 
 - Worldserver compilado con Eluna habilitado.
-- Eluna debe exponer `RegisterPlayerEvent`, `CharDBQueryAsync`, `CharDBExecute`, `CreateLuaEvent` y `SendWorldMessage`.
+- Eluna debe exponer `RegisterPlayerEvent`, `CharDBQueryAsync`, `CharDBExecute`, `CreateLuaEvent`, `GetPlayersInWorld` y `Player:SendAreaTriggerMessage`.
 - Un canal personalizado llamado exactamente `Global` (la comparación de mayúsculas/minúsculas no importa).
 - Yaniel CMS con los archivos PHP, CSS y JavaScript del Chat Global instalados.
 - La conexión MySQL de Yaniel CMS debe apuntar a la misma base de datos de personajes que usa Worldserver.
