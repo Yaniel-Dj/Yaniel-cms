@@ -291,11 +291,13 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
 
 <?php endif; ?>
 
+<div hidden data-gm-ticket-notification-seed="<?= Http::escape((string)(json_encode($ticketNotifications??[], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) ?: '[]')) ?>"></div>
 <script>
 (() => {
   const badge = document.querySelector('[data-gm-ticket-count]');
-  if (!badge) return;
-  let lastCount = Number(badge.textContent || 0);
+  const seed = document.querySelector('[data-gm-ticket-notification-seed]');
+  if (!badge || !seed) return;
+
   const toast = document.createElement('a');
   toast.className = 'gm-ticket-toast';
   toast.href = '/admin?tab=consultas&estado=nuevas';
@@ -303,8 +305,136 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
   toast.hidden = true;
   document.body.append(toast);
 
-  const refreshCount = async () => {
-    if (document.hidden) return;
+  let knownEvents = new Set();
+  try {
+    const initial = JSON.parse(seed.getAttribute('data-gm-ticket-notification-seed') || '[]');
+    initial.forEach(ticket => knownEvents.add(eventKey(ticket)));
+  } catch (_) {}
+
+  let soundEnabled = false;
+  let audioContext = null;
+  const status = document.querySelector('[data-gm-notification-status]');
+
+  function eventKey(ticket) {
+    return [
+      Number(ticket.id || 0),
+      Number(ticket.needMoreHelp || 0),
+      Number(ticket.lastModifiedTime || ticket.createTime || 0)
+    ].join(':');
+  }
+
+  function playNotificationSound() {
+    if (!soundEnabled || !audioContext) return;
+    try {
+      const now = audioContext.currentTime;
+      [740, 980].forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, now + index * 0.14);
+        gain.gain.setValueAtTime(0.0001, now + index * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + index * 0.14 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.14 + 0.18);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now + index * 0.14);
+        oscillator.stop(now + index * 0.14 + 0.2);
+      });
+    } catch (_) {}
+  }
+
+  function notifyTicket(ticket) {
+    const name = String(ticket.name || 'Un jugador');
+    const description = String(ticket.description || '').replace(/\s+/g, ' ').slice(0, 150);
+    const ticketId = Number(ticket.id || 0);
+
+    toast.textContent = 'Nueva consulta #' + ticketId + ' · ' + name + ' · Ver ahora';
+    toast.href = '/admin?tab=consultas&estado=nuevas&buscar=' + encodeURIComponent(name);
+    toast.hidden = false;
+    playNotificationSound();
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification('Nueva consulta GM · #' + ticketId, {
+          body: description ? name + ': ' + description : name + ' ha solicitado ayuda.',
+          icon: '/favicon.svg',
+          tag: 'yaniel-gm-ticket-' + ticketId
+        });
+      } catch (_) {}
+    }
+  }
+
+  document.querySelector('[data-gm-notifications-enable]')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      if ('Notification' in window && Notification.permission === 'default') {
+        await Notification.requestPermission();
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioContext = audioContext || new AudioContextClass();
+        if (audioContext.state === 'suspended') await audioContext.resume();
+        soundEnabled = true;
+      }
+      if (status) {
+        const permission = !('Notification' in window)
+          ? 'Este navegador no admite notificaciones; se mostrarán avisos dentro del panel.'
+          : Notification.permission === 'granted'
+            ? 'Avisos del navegador y sonido activados.'
+            : 'Avisos dentro del panel activados. El navegador no concedió permiso para notificaciones.';
+        status.textContent = permission;
+      }
+      button.textContent = soundEnabled ? 'Avisos y sonido activados' : 'Avisos activados';
+    } catch (_) {
+      if (status) status.textContent = 'Los avisos del panel siguen activos; el navegador no permitió activar sonido o notificaciones.';
+      button.textContent = 'Avisos del panel activos';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  async function copyCommand(button) {
+    const command = button.getAttribute('data-copy-gm-command') || '';
+    if (!command) return;
+    const original = button.textContent;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(command);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = command;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.append(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('clipboard unavailable');
+      }
+      button.textContent = 'Comando copiado';
+      const card = button.closest('.gm-ticket-card');
+      const copyStatus = card?.querySelector('[data-gm-copy-status]');
+      if (copyStatus) copyStatus.textContent = 'Copiado: ' + command + ' · Pégalo en el chat del juego con tu personaje GM.';
+    } catch (_) {
+      const card = button.closest('.gm-ticket-card');
+      const copyStatus = card?.querySelector('[data-gm-copy-status]');
+      if (copyStatus) copyStatus.textContent = 'Copia este comando manualmente: ' + command;
+      button.textContent = 'Ver comando';
+    }
+    window.setTimeout(() => { button.textContent = original; }, 2200);
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-copy-gm-command]');
+    if (button) copyCommand(button);
+  });
+
+  let refreshInProgress = false;
+  async function refreshNotifications() {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
     try {
       const response = await fetch('/admin/consultas/resumen', {
         credentials: 'same-origin',
@@ -314,23 +444,31 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
       if (!response.ok) return;
       const payload = await response.json();
       if (!payload || !payload.ok || !payload.counts) return;
+
       const newCount = Number(payload.counts.new || 0);
       badge.textContent = String(newCount);
       badge.hidden = newCount <= 0;
-      if (newCount > lastCount) {
-        const difference = newCount - lastCount;
-        toast.textContent = difference === 1
-          ? 'Nueva consulta de un jugador · Ver ahora'
-          : difference + ' nuevas consultas de jugadores · Ver ahora';
-        toast.hidden = false;
-      }
-      lastCount = newCount;
-    } catch (error) {
-      // Las notificaciones son auxiliares y no deben afectar al panel GM.
-    }
-  };
 
-  window.setInterval(refreshCount, 15000);
+      const pending = Array.isArray(payload.notifications) ? payload.notifications : [];
+      const fresh = [];
+      pending.forEach(ticket => {
+        const key = eventKey(ticket);
+        if (!knownEvents.has(key)) {
+          knownEvents.add(key);
+          fresh.push(ticket);
+        }
+      });
+      while (knownEvents.size > 2000) knownEvents.delete(knownEvents.values().next().value);
+      fresh.reverse().forEach(notifyTicket);
+    } catch (_) {
+      // A temporary connection failure must not interrupt the admin panel.
+    } finally {
+      refreshInProgress = false;
+    }
+  }
+
+  window.setInterval(refreshNotifications, 3000);
+  refreshNotifications();
 })();
 </script>
 

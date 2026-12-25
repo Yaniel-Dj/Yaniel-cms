@@ -3,10 +3,14 @@
   <div class="section-heading">
     <div>
       <h2>Consultas enviadas desde el juego</h2>
-      <p class="muted">Bandeja conectada a la base de datos characters. El contador se comprueba cada 15 segundos.</p>
+      <p class="muted">Avisos casi instantáneos, consulta de ubicación y accesos rápidos para atender al jugador.</p>
     </div>
-    <a class="button button-small" href="/admin?tab=consultas&amp;estado=<?= rawurlencode((string)($ticketFilter??'abiertas')) ?>&amp;buscar=<?= rawurlencode((string)($ticketSearch??'')) ?>">Actualizar lista</a>
+    <div class="gm-ticket-heading-actions">
+      <button class="button button-small" type="button" data-gm-notifications-enable>Activar avisos y sonido</button>
+      <a class="button button-small" href="/admin?tab=consultas&amp;estado=<?= rawurlencode((string)($ticketFilter??'abiertas')) ?>&amp;buscar=<?= rawurlencode((string)($ticketSearch??'')) ?>">Actualizar lista</a>
+    </div>
   </div>
+  <p class="gm-ticket-notification-status muted" data-gm-notification-status>El panel revisa nuevas consultas cada 3 segundos. Los avisos del navegador requieren permiso.</p>
   <div class="gm-ticket-stats">
     <div class="gm-ticket-stat"><strong><?= (int)($ticketCounts['new']??0) ?></strong><span>Nuevas sin revisar</span></div>
     <div class="gm-ticket-stat"><strong><?= (int)($ticketCounts['open']??0) ?></strong><span>Abiertas</span></div>
@@ -60,9 +64,29 @@
           </div>
         </div>
         <div class="gm-ticket-description"><?= nl2br(Http::escape($ticket['description']??'')) ?></div>
+        <?php
+          $locationOnline = (int)($ticket['characterOnline']??0) === 1;
+          $locationMapId = (int)($ticket['currentMapId']??$ticket['mapId']??0);
+          $locationSource = (string)($ticket['locationSource']??'ticket');
+          $locationSourceLabel = $locationSource === 'character' ? 'Última posición guardada del personaje' : 'Posición capturada al abrir la consulta';
+        ?>
+        <section class="gm-ticket-location" aria-label="Ubicación del personaje">
+          <div class="gm-ticket-location-status">
+            <span>Estado actual</span>
+            <strong class="<?= $locationOnline?'is-online':'is-offline' ?>"><?= $locationOnline?'En línea':'Desconectado' ?></strong>
+          </div>
+          <div class="gm-ticket-location-place">
+            <span><?= Http::escape($locationSourceLabel) ?></span>
+            <strong><?= Http::escape((string)($ticket['currentLocationName']??'Ubicación no disponible')) ?></strong>
+            <small><?= Http::escape((string)($ticket['currentMapName']??('Mapa #'.$locationMapId))) ?> · Mapa ID <?= $locationMapId ?> · Zona ID <?= (int)($ticket['currentZoneId']??0) ?></small>
+          </div>
+          <div class="gm-ticket-location-coords">
+            <span>Coordenadas registradas (X · Y · Z)</span>
+            <strong><?= number_format((float)($ticket['currentPosX']??$ticket['posX']??0),2,'.','') ?> · <?= number_format((float)($ticket['currentPosY']??$ticket['posY']??0),2,'.','') ?> · <?= number_format((float)($ticket['currentPosZ']??$ticket['posZ']??0),2,'.','') ?></strong>
+          </div>
+        </section>
         <div class="gm-ticket-meta">
-          <span>Mapa: <strong><?= (int)($ticket['mapId']??0) ?></strong></span>
-          <span>Posición: <strong><?= number_format((float)($ticket['posX']??0),2,'.','') ?>, <?= number_format((float)($ticket['posY']??0),2,'.','') ?>, <?= number_format((float)($ticket['posZ']??0),2,'.','') ?></strong></span>
+          <span>Consulta abierta en mapa <strong>#<?= (int)($ticket['mapId']??0) ?></strong> · <?= number_format((float)($ticket['posX']??0),2,'.','') ?>, <?= number_format((float)($ticket['posY']??0),2,'.','') ?>, <?= number_format((float)($ticket['posZ']??0),2,'.','') ?></span>
           <span>Asignado a cuenta: <strong><?= (int)($ticket['assignedTo']??0) ?: 'Sin asignar' ?></strong></span>
         </div>
         <?php if(trim((string)($ticket['comment']??''))!==''): ?>
@@ -73,6 +97,11 @@
         <?php endif; ?>
         <?php if($ticketType===0): ?>
           <div class="gm-ticket-actions">
+            <a class="button button-small button-gold" href="/admin/consultas/mapa?id=<?= $ticketId ?>">Ver ubicación en el mapa</a>
+            <?php if(!empty($ticket['appearCommand'])): ?>
+              <button class="button button-small" type="button" data-copy-gm-command="<?= Http::escape((string)$ticket['appearCommand']) ?>">Copiar .appear</button>
+            <?php endif; ?>
+            <button class="button button-small" type="button" data-copy-gm-command="<?= Http::escape((string)($ticket['goTicketCommand']??('.go ticket '.$ticketId))) ?>">Copiar .go ticket</button>
             <?php if($ticketViewed===0): ?>
               <form method="post" action="/admin/accion" class="inline-form">
                 <?= Csrf::field() ?>
@@ -104,6 +133,7 @@
               <input type="hidden" name="id" value="<?= $ticketId ?>">
               <button class="button button-small button-danger" type="submit" name="action" value="ticket_close">Cerrar consulta</button>
             </form>
+            <span class="gm-ticket-copy-status" data-gm-copy-status aria-live="polite">Los comandos se copian para ejecutarlos dentro del juego con tu personaje GM.</span>
           </div>
         <?php else: ?>
           <p class="muted gm-ticket-closed-at">Última modificación: <?= (int)($ticket['lastModifiedTime']??0)>0?date('d/m/Y H:i:s',(int)$ticket['lastModifiedTime']):'—' ?></p>
