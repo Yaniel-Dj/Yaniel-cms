@@ -231,8 +231,7 @@
 
   const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
 
-  // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
-  // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
+  // Coordenadas y marcadores del atlas sobre los mapas originales (966x732).
   // Travel and world-boss markers are attached to their real WotLK zone IDs.
   // Their position is resolved through WorldMapArea.dbc like players and taxi nodes.
   const worldMapMarkers = [
@@ -477,9 +476,14 @@
     return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
   }
 
-  function getProjectedRegionBounds(region) {
+  function getProjectedRegionBounds(region, includeStartingIsles=true) {
+    const detachedStartingAreas = new Set([3430,3433,3487,3524,3525,3557,4080]);
     const points = [];
-    mapAreas.filter(area => Number(area.area_id) > 0 && areaRegion(area) === region)
+    mapAreas.filter(area => Number(area.area_id) > 0
+        && areaRegion(area) === region
+        && (includeStartingIsles
+          || Number(area.map_id) !== 530
+          || !detachedStartingAreas.has(Number(area.area_id))))
       .forEach(area => {
         const bounds = getProjectedAreaBounds(area);
         if (!bounds) return;
@@ -988,7 +992,9 @@
 
     if (currentView.level === 'world' && activeMap === 'azeroth') {
       ['kalimdor','eastern-kingdoms'].forEach(region => {
-        const bounds = getProjectedRegionBounds(region);
+        // Position world-map continent buttons over the mainland footprint. The
+        // detached starting islands remain clickable as zone markers after zooming in.
+        const bounds = getProjectedRegionBounds(region,false);
         if (!bounds) return;
         addHotspot({
           label:'Abrir ' + continentData[region].label,
