@@ -11,7 +11,7 @@ local QUEUE_TABLE = "yaniel_server_announcement_queue"
 local SCHEDULE_TABLE = "yaniel_server_announcement_schedule"
 local STATE_TABLE = "yaniel_global_bridge_state"
 
-local SCRIPT_VERSION = "1.2.0"
+local SCRIPT_VERSION = "1.3.0"
 local POLL_INTERVAL_MS = 1000
 local HEARTBEAT_INTERVAL_SECONDS = 10
 local CHAT_RETENTION_SECONDS = 24 * 60 * 60
@@ -177,26 +177,52 @@ local function onChannelChat(event, player, message, chatType, language, channel
     )
 end
 
--- Send the red center-screen notification to every online player.
--- Player objects are obtained fresh and used synchronously; none are captured
--- by an asynchronous database callback or retained between Lua events.
-local function sendCenterScreenNotification(message)
+-- Send a red center-screen area-trigger message to every online player.
+-- SendAreaTriggerMessage is the same screen-message mechanism used by
+-- AzerothCore's administrator ".send message" command. WoW color markup
+-- makes the complete announcement red.
+--
+-- Player userdata is fetched and used synchronously here. Never store it or
+-- capture it in an asynchronous database callback.
+local function sendCenterScreenAnnouncement(message)
+    local messageText = tostring(message or "")
+    if messageText == "" then
+        return false, 0
+    end
+
+    local screenText = "|cffff0000" .. messageText .. "|r"
+
     local ok, players = pcall(function()
         return GetPlayersInWorld()
     end)
 
     if not ok or type(players) ~= "table" then
+        print("[Yaniel CMS] ERROR: GetPlayersInWorld() no devolvio una lista valida.")
         return false, 0
     end
 
     local sentCount = 0
+    local failedCount = 0
+
     for _, player in pairs(players) do
         local sent = pcall(function()
-            player:SendNotification(tostring(message))
+            if not player then
+                error("Player invalido")
+            end
+
+            player:SendAreaTriggerMessage(screenText)
         end)
+
         if sent then
             sentCount = sentCount + 1
+        else
+            failedCount = failedCount + 1
         end
+    end
+
+    if failedCount > 0 then
+        print("[Yaniel CMS] Aviso en pantalla: " .. tostring(sentCount) ..
+            " enviado(s), " .. tostring(failedCount) .. " fallido(s).")
     end
 
     return sentCount > 0, sentCount
@@ -219,7 +245,7 @@ local function sendNextAnnouncement()
                     local message = query:GetString(1)
 
                     if id > lastAnnouncementId then
-                        local sent = sendCenterScreenNotification(message)
+                        local sent = sendCenterScreenAnnouncement(message)
 
                         if sent then
                             lastAnnouncementId = id
@@ -260,7 +286,7 @@ local function sendNextScheduledAnnouncement()
                     local id = query:GetUInt64(0)
                     local message = query:GetString(1)
 
-                    local sent, recipientCount = sendCenterScreenNotification(message)
+                    local sent, recipientCount = sendCenterScreenAnnouncement(message)
 
                     if sent then
                         CharDBExecute(
