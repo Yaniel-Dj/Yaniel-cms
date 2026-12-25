@@ -350,6 +350,15 @@ $checks = [
     'azeroth_world_overview_includes_northrend_instances' => str_contains($js, '? [0,2]')
         && str_contains($js, 'instanceGroupsByLayer')
         && str_contains($js, "currentView.level === 'world' && activeMap === 'azeroth'"),
+    'flight_nodes_and_routes_use_anchor_calibrated_continent_projection' => str_contains($js, 'function getContinentFeatureTransform(region)')
+        && str_contains($js, 'function projectMapFeature(x,y,mapId,record={})')
+        && str_contains($js, 'const projected = projectMapFeature(point.x, point.y, Number(point.map_id), point)')
+        && str_contains($js, 'const point = projectMapFeature(node.x, node.y, Number(node.map_id), node)'),
+    'travel_portals_use_exact_zone_coordinates_not_zone_centers' => str_contains($js, 'function worldPointFromZonePercent(area, zoneX, zoneY)')
+        && str_contains($js, "zoneCoords:[58.6,58.7]")
+        && str_contains($js, "zoneCoords:[49.5,14.8]")
+        && str_contains($js, "zoneCoords:[54.6,45.1]")
+        && str_contains($js, "zoneCoords:[89.4,50.2]"),
     'flight_nodes_and_routes_are_rendered_as_interactive_map_layers' => str_contains($view, 'data-flight-nodes')
         && str_contains($view, 'data-flight-routes')
         && str_contains($view, 'data-map-routes')
