@@ -11,7 +11,7 @@ local QUEUE_TABLE = "yaniel_server_announcement_queue"
 local SCHEDULE_TABLE = "yaniel_server_announcement_schedule"
 local STATE_TABLE = "yaniel_global_bridge_state"
 
-local SCRIPT_VERSION = "1.3.0"
+local SCRIPT_VERSION = "1.4.0"
 local POLL_INTERVAL_MS = 1000
 local HEARTBEAT_INTERVAL_SECONDS = 10
 local CHAT_RETENTION_SECONDS = 24 * 60 * 60
@@ -178,27 +178,18 @@ local function onChannelChat(event, player, message, chatType, language, channel
 end
 
 -- Send a red center-screen area-trigger message to every online player.
--- SendAreaTriggerMessage is the same screen-message mechanism used by
--- AzerothCore's administrator ".send message" command. WoW color markup
--- makes the complete announcement red.
---
--- Player userdata is fetched and used synchronously here. Never store it or
--- capture it in an asynchronous database callback.
-local function sendCenterScreenAnnouncement(message)
-    local messageText = tostring(message or "")
-    if messageText == "" then
-        return false, 0
-    end
-
-    local screenText = "|cffff0000" .. messageText .. "|r"
-
+-- The Eluna API has no duration argument for SendAreaTriggerMessage. To keep
+-- the announcement visible longer, refresh the same screen message every
+-- 2 seconds, but never beyond the interval before the next announcement.
+-- Player userdata is fetched fresh on every refresh and is never retained.
+local function sendScreenTextToAllPlayers(screenText)
     local ok, players = pcall(function()
         return GetPlayersInWorld()
     end)
 
     if not ok or type(players) ~= "table" then
         print("[Yaniel CMS] ERROR: GetPlayersInWorld() no devolvio una lista valida.")
-        return false, 0
+        return 0, 0
     end
 
     local sentCount = 0
@@ -209,7 +200,6 @@ local function sendCenterScreenAnnouncement(message)
             if not player then
                 error("Player invalido")
             end
-
             player:SendAreaTriggerMessage(screenText)
         end)
 
@@ -218,6 +208,29 @@ local function sendCenterScreenAnnouncement(message)
         else
             failedCount = failedCount + 1
         end
+    end
+
+    return sentCount, failedCount
+end
+
+local function sendCenterScreenAnnouncement(message, intervalSeconds)
+    local messageText = tostring(message or "")
+    if messageText == "" then
+        return false, 0
+    end
+
+    local screenText = "|cffff0000" .. messageText .. "|r"
+    local sentCount, failedCount = sendScreenTextToAllPlayers(screenText)
+
+    -- A screen-message packet does not accept a custom display duration.
+    -- Refresh it every 2 seconds for most of the available interval.
+    local interval = math.max(1, tonumber(intervalSeconds) or 10)
+    local refreshCount = math.min(5, math.max(0, math.floor((interval - 1) / 2)))
+
+    if sentCount > 0 and refreshCount > 0 then
+        CreateLuaEvent(function(eventId, delay, repeats)
+            sendScreenTextToAllPlayers(screenText)
+        end, 2000, refreshCount)
     end
 
     if failedCount > 0 then
@@ -270,37 +283,67 @@ local function sendNextAnnouncement()
     end
 end
 
+local nextScheduledAnnouncementAt = 0
+
 local function sendNextScheduledAnnouncement()
-    if not initialized or scheduleQueryRunning then
+    if not initialized or scheduleQueryRunning or os.time() < nextScheduledAnnouncementAt then
         return
     end
 
     scheduleQueryRunning = true
     local ok = pcall(function()
         CharDBQueryAsync(
-            "SELECT id, message FROM " .. SCHEDULE_TABLE ..
+            "SELECT id, message, interval_seconds FROM " .. SCHEDULE_TABLE ..
             " WHERE status = 0 AND send_at <= NOW()" ..
             " ORDER BY send_at ASC, id ASC LIMIT 1",
             function(query)
-                if query then
-                    local id = query:GetUInt64(0)
-                    local message = query:GetString(1)
-
-                    local sent, recipientCount = sendCenterScreenAnnouncement(message)
-
-                    if sent then
-                        CharDBExecute(
-                            "UPDATE " .. SCHEDULE_TABLE ..
-                            " SET status = 1, sent_at = NOW() WHERE id = " ..
-                            tostring(id) .. " AND status = 0"
-                        )
-                        print("[Yaniel CMS] Aviso en pantalla enviado a " .. tostring(recipientCount) .. " jugador(es) (ID " .. tostring(id) .. ").")
-                    else
-                        print("[Yaniel CMS] No se pudo mostrar el aviso programado; no hay jugadores válidos conectados (ID " .. tostring(id) .. ").")
-                    end
+                if not query then
+                    scheduleQueryRunning = false
+                    return
                 end
 
-                scheduleQueryRunning = false
+                local id = query:GetUInt64(0)
+                local message = query:GetString(1)
+                local intervalSeconds = math.max(1, query:GetUInt32(2) or 1)
+
+                local sent, recipientCount = sendCenterScreenAnnouncement(message, intervalSeconds)
+
+                if not sent then
+                    print("[Yaniel CMS] No se pudo mostrar el aviso programado; se volvera a intentar (ID " .. tostring(id) .. ").")
+                    scheduleQueryRunning = false
+                    return
+                end
+
+                -- Keep status=0: an active announcement rotates to the end of
+                -- the queue instead of being marked as permanently completed.
+                -- This makes one message repeat every interval, or multiple
+                -- messages rotate in order until the admin cancels their batch.
+                nextScheduledAnnouncementAt = os.time() + intervalSeconds
+
+                CharDBQueryAsync(
+                    "SELECT GREATEST(NOW(), COALESCE(MAX(send_at), NOW())) FROM " ..
+                    SCHEDULE_TABLE .. " WHERE status = 0",
+                    function(lastQuery)
+                        if lastQuery then
+                            local lastScheduledAt = lastQuery:GetString(0)
+                            if type(lastScheduledAt) == "string" and lastScheduledAt ~= "" then
+                                CharDBExecute(
+                                    "UPDATE " .. SCHEDULE_TABLE ..
+                                    " SET send_at = DATE_ADD(GREATEST(NOW(), " .. sqlText(lastScheduledAt) ..
+                                    "), INTERVAL interval_seconds SECOND), sent_at = NOW()" ..
+                                    " WHERE id = " .. tostring(id) .. " AND status = 0"
+                                )
+                                print("[Yaniel CMS] Aviso en pantalla enviado a " .. tostring(recipientCount) ..
+                                    " jugador(es). Se repetira al final de la secuencia (ID " .. tostring(id) ..
+                                    ", intervalo " .. tostring(intervalSeconds) .. " s).")
+                            else
+                                print("[Yaniel CMS] No se pudo calcular la siguiente repeticion del aviso ID " .. tostring(id) .. ".")
+                            end
+                        end
+
+                        scheduleQueryRunning = false
+                    end
+                )
             end
         )
     end)
