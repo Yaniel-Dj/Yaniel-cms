@@ -932,9 +932,7 @@
     renderHotspots();
     renderFlightRoutes();
     refreshLayerCounts();
-    zoom = 1;
-    setZoom(1);
-    viewport.scrollTo({left:0,top:0,behavior:'smooth'});
+    viewport.scrollTo({left:0,top:0,behavior:'auto'});
   }
 
   function openContinent(continent) {
