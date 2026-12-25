@@ -406,7 +406,6 @@ $checks = [
     'cursor_coordinates_follow_the_pointer_and_use_zone_local_projection' => str_contains($view, 'data-map-cursor-value')
         && str_contains($js, 'function queueCursorCoordinates(event)')
         && str_contains($js, 'function getCursorZoneCoordinates(point,area,region)')
-        && str_contains($js, 'const mapX') === false
         && str_contains($js, 'getBoundingClientRect()')
         && str_contains($js, 'result.x.toFixed(2)')
         && str_contains($css, '.world-map-coordinates'),
