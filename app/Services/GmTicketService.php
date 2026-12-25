@@ -101,8 +101,8 @@ final class GmTicketService
         $message = preg_replace('/\s+/u', ' ', $message) ?? '';
         $message = trim($message);
 
-        if ($message === '' || mb_strlen($message) > 400) {
-            throw new RuntimeException('Escribe una respuesta de entre 1 y 400 caracteres.');
+        if ($message === '' || mb_strlen($message) > 400 || strlen($message) > 450) {
+            throw new RuntimeException('La respuesta debe tener entre 1 y 400 caracteres y no superar 450 bytes.');
         }
 
         $soap = new SoapService();
