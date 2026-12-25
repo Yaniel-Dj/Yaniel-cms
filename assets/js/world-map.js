@@ -9,7 +9,7 @@
   const localAssetUrl = (base, file) => {
     const baseUrl = new URL(base, document.baseURI);
     if (!baseUrl.pathname.endsWith('/')) baseUrl.pathname += '/';
-    const url = new URL(String(file).replace(/^\\/+/, ''), baseUrl);
+    const url = new URL(String(file).replace(/^[/]+/, ''), baseUrl);
     if (assetVersion) url.searchParams.set('v', assetVersion);
     return url.href;
   };
@@ -572,7 +572,7 @@
     button.setAttribute('aria-label', label);
     button.title = label;
     const img = document.createElement('img');
-    img.src = /\.(?:png|svg)$/i.test(icon) ? markerImageBase + icon : imageBase + icon;
+    img.src = /\.(?:png|svg)$/i.test(icon) ? localAssetUrl(markerImageBase, icon) : localAssetUrl(imageBase, icon);
     img.alt = '';
     img.draggable = false;
     button.appendChild(img);
