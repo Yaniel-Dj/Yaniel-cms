@@ -1652,10 +1652,25 @@
   root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
   root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => fitMapToViewport());
 
+  let pendingWheelZoom = 0;
+  let pendingWheelFocus = null;
+  let wheelZoomFrame = 0;
   window.addEventListener('resize', () => fitMapToViewport(), {passive:true});
   viewport?.addEventListener('wheel', event => {
     event.preventDefault();
-    setZoom(zoom + (event.deltaY < 0 ? 0.12 : -0.12),event.clientX,event.clientY);
+    pendingWheelZoom += event.deltaY < 0 ? 0.12 : -0.12;
+    pendingWheelFocus = {x:event.clientX,y:event.clientY};
+    // Collapse a burst of wheel events into one layout/paint per animation frame.
+    if (!wheelZoomFrame) {
+      wheelZoomFrame = window.requestAnimationFrame(() => {
+        const delta = pendingWheelZoom;
+        const focus = pendingWheelFocus;
+        pendingWheelZoom = 0;
+        pendingWheelFocus = null;
+        wheelZoomFrame = 0;
+        if (focus && delta) setZoom(zoom + delta,focus.x,focus.y);
+      });
+    }
   }, {passive:false});
   viewport?.addEventListener('dblclick', event => {
     if (event.target.closest('.world-map-marker,.world-map-hotspot')) return;
