@@ -993,9 +993,9 @@
       : null;
     if (dbcArea?.name) return dbcArea.name;
 
-    if (fallbackLabel && !/^\\d+$/.test(String(fallbackLabel).trim())) return fallbackLabel;
+    if (fallbackLabel && !/^\d+$/.test(String(fallbackLabel).trim())) return fallbackLabel;
     const slugLabel = String(slug || '').replace(/-/g, ' ').trim();
-    return slugLabel ? slugLabel.replace(/\\b\\w/g, letter => letter.toLocaleUpperCase()) : (continent?.label || 'Zona');
+    return slugLabel ? slugLabel.replace(/\b\w/g, letter => letter.toLocaleUpperCase()) : (continent?.label || 'Zona');
   }
 
   function projectAreaCenter(area) {
