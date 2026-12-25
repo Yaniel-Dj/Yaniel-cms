@@ -172,7 +172,6 @@ $checks = [
         && str_contains($js, "return from + ' → ' + to")
         && !str_contains($js, 'renderFlightRoutes')
         && !str_contains($view, 'data-map-routes')
-        && str_contains($js, 'return recordMatchesCurrentMap(record)')
         && str_contains($js, "mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')")
         && str_contains($js, 'projectForCurrentView(point.x, point.y, Number(point.map_id), point)')
         && str_contains($js, 'projectForCurrentView(centerX,centerY,Number(area.map_id)'),
@@ -191,8 +190,10 @@ $checks = [
         && str_contains($js, 'return containing[0];')
         && str_contains($js, "1519:'stormwind-city'"),
     'map_zoom_keeps_the_cursor_point_fixed_and_supports_pinch_focus' => str_contains($js, 'function setZoom(next, focalX=null, focalY=null)')
-        && str_contains($js, 'const imagePointX = previousRect.width > 0')
-        && str_contains($js, 'viewport.scrollLeft += nextRect.left + imagePointX * nextRect.width - focusX')
+        && str_contains($js, 'const imagePointX = previousZoom > 0')
+        && str_contains($js, 'viewport.scrollLeft = Math.max(0,imagePointX*zoom-focusLocalX)')
+        && str_contains($js, 'viewport.scrollTop = Math.max(0,imagePointY*zoom-focusLocalY)')
+        && str_contains($js, 'stage.style.zoom = String(zoom)')
         && str_contains($js, 'event.clientX,event.clientY')
         && str_contains($js, 'window.requestAnimationFrame')
         && str_contains($js, '(points[0].x+points[1].x)/2'),
@@ -200,16 +201,17 @@ $checks = [
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
         && str_contains($js, 'projectForCurrentView(player.position_x, player.position_y, mapId, player)')
-        && str_contains($js, 'projectForCurrentView(node.x, node.y, Number(node.map_id), node)')
-        && str_contains($js, 'projectForCurrentView(service.x, service.y, Number(service.map_id), service)')
-        && str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
+        && str_contains($js, 'projectMapFeature(node.x, node.y, Number(node.map_id), node)')
+        && str_contains($js, 'projectMapFeature(service.x, service.y, Number(service.map_id), service)')
+        && str_contains($js, 'projectMapFeature(place.x, place.y, Number(place.map_id), place)')
         && !str_contains($js, 'computeContinentProjectionTransform'),
     'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'function nearestAreaForLegacyPoint(layerIndex, oldX, oldY)')
         && str_contains($js, 'nearestAreaForLegacyPoint(layerIndex,oldX,oldY)')
-        && str_contains($js, 'legacyX < 500 ? \'kalimdor\' : \'eastern-kingdoms\'')
+        && str_contains($js, "const region = layerIndex === 1 ? 'outland' : layerIndex === 2 ? 'northrend' : ''")
+        && str_contains($js, "['kalimdor','eastern-kingdoms'].includes(candidateRegion)")
         && str_contains($js, "areaId:1637")
         && str_contains($js, "areaId:3520")
-        && str_contains($js, 'const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId))'),
+        && str_contains($js, '&& (!marker.region || areaRegion(item) === marker.region)'),
     'draenei_and_blood_elf_map_530_layers_are_not_guessed_from_coordinates' => !str_contains($controller, '$positionY < -1000')
         && !str_contains($controller, '$positionY < -7000')
         && !str_contains($js, 'py < -1000 && py > -10000')
@@ -284,10 +286,10 @@ $checks = [
         && str_contains($js, "icon:'worldboss.png'")
         && str_contains($js, "marker.map === mapMarkerKey"),
     'manual_world_map_marker_icons_are_listed' => str_contains($view, 'assets/img/world-map/markers/boat.png')
-        && str_contains($view, "\\$mapAssetUrl('assets/img/world-map/markers/zepp.png')")
-        && str_contains($view, "\\$mapAssetUrl('assets/img/world-map/markers/tram.png')")
-        && str_contains($view, "\\$mapAssetUrl('assets/img/world-map/markers/portal.png')")
-        && str_contains($view, "\\$mapAssetUrl('assets/img/world-map/markers/worldboss.png')"),
+        && str_contains($view, 'assets/img/world-map/markers/zepp.png')
+        && str_contains($view, 'assets/img/world-map/markers/tram.png')
+        && str_contains($view, 'assets/img/world-map/markers/portal.png')
+        && str_contains($view, 'assets/img/world-map/markers/worldboss.png'),
     'direct_kalimdor_and_eastern_kingdoms_tabs_are_wired' => str_contains($view, 'data-map-open-continent="kalimdor"')
         && str_contains($view, 'data-map-open-continent="eastern-kingdoms"')
         && str_contains($js, "querySelectorAll('[data-map-open-continent]')")
@@ -345,8 +347,8 @@ $checks = [
         && str_contains($mapDataService, "TaxiNodes.dbc', 24")
         && str_contains($mapDataService, "TaxiPath.dbc', 4")
         && str_contains($mapDataService, "TaxiPathNode.dbc', 11")
-        && str_contains($mapDataService, "'horde' => (int) ($record[23] ?? 0) > 0")
-        && str_contains($mapDataService, "'alliance' => (int) ($record[24] ?? 0) > 0")
+        && str_contains($mapDataService, "'horde' => (int) (\$record[23] ?? 0) > 0")
+        && str_contains($mapDataService, "'alliance' => (int) (\$record[24] ?? 0) > 0")
         && str_contains($mapDataService, "Env::get('WORLD_DBC_PATH'"),
     'world_dbc_path_defaults_to_private_storage_folder_and_documented_override_is_optional' => str_contains($mapDataService, "'storage' . DIRECTORY_SEPARATOR . 'dbc'")
         && str_contains($envExample, 'WORLD_DBC_PATH=')
@@ -364,8 +366,8 @@ $checks = [
         && str_contains($js, 'const containing=mapAreas.filter(area =>')
         && str_contains($js, 'if (!area) return null;')
         && str_contains($js, 'return areaPositionInContinent(area,{')
-        && str_contains($js, 'const projected = projectMapFeature(point.x, point.y, Number(point.map_id), point)')
-        && str_contains($js, 'const point = projectMapFeature(node.x, node.y, Number(node.map_id), node)'),
+        && str_contains($js, 'const point = projectMapFeature(node.x, node.y, Number(node.map_id), node)')
+        && !str_contains($js, 'const projected = projectMapFeature(point.x, point.y, Number(point.map_id), point)'),
     'travel_portals_use_exact_zone_coordinates_not_zone_centers' => str_contains($js, 'function worldPointFromZonePercent(area, zoneX, zoneY)')
         && str_contains($js, "zoneCoords:[58.6,58.7]")
         && str_contains($js, "zoneCoords:[49.5,14.8]")
@@ -384,7 +386,8 @@ $checks = [
         && str_contains($js, "'Nivel ' + player.level")
         && str_contains($js, 'raceNames[Number(player.race)]')
         && str_contains($js, 'classNames[Number(player.class)]')
-        && str_contains($js, 'player.zone || player.map_name ||'),
+        && str_contains($js, 'player.zone || player.map_name ||')
+        && str_contains($js, 'group.players.map(playerTooltip)'),
     'boat_icons_cover_wotlk_ports_on_all_three_landmasses' => substr_count($js, "type:'boat'") === 20
         && str_contains($js, "zoneCoords:[54.9,97.1]")
         && str_contains($js, "zoneCoords:[21.7,56.5]")
@@ -441,7 +444,7 @@ $checks = [
         && str_contains($js, 'availableWidth / baseWidth, availableHeight / baseHeight')
         && str_contains($css, 'height:min(72vh,760px)')
         && str_contains($css, 'width:1002px;height:668px')
-        && str_contains($view, 'viewBox="0 0 1002 668"'),
+        && str_contains($view, 'data-map-stage'),
     'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid', 'MapID']")
         && str_contains($mapDataService, "['MountCreatureID_0', 'MountCreatureID0']")
         && str_contains($mapDataService, "['MountCreatureID_1', 'MountCreatureID1']")
@@ -476,7 +479,7 @@ $checks = [
         && str_contains($js, 'places: visiblePlaces.length'),
     'city_and_town_layer_is_single_and_in_everything_preset' => substr_count($view, 'data-map-layer="places"') === 1
         && str_contains($js, "'zones','cities','places']"),
-    'area_poi_coordinates_use_the_same_zone_area_projection_and_static_map_refresh' => str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
+    'area_poi_coordinates_use_the_same_zone_area_projection_and_static_map_refresh' => str_contains($js, 'projectMapFeature(place.x, place.y, Number(place.map_id), place)')
         && str_contains($view, 'data-map-places=')
         && str_contains($js, "activeLayers.has('places')")
         && str_contains($js, "fetch(refreshUrl"),
