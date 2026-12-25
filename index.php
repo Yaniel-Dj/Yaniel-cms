@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController};
+use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController};
 
 $router = new Router();
 $home = new HomeController();
@@ -25,6 +25,7 @@ $xpCalculator = new XpCalculatorController();
 $zonesByLevel = new ZonesByLevelController();
 $transportRoutes = new TransportRoutesController();
 $admin = new AdminController();
+$globalChat = new GlobalChatController();
 
 $router->get('/', [$home, 'index']);
 $router->post('/login', [$auth, 'login']);
@@ -95,6 +96,9 @@ foreach ($legacyAdminTabs as $legacyPath => $tabName) {
 }
 $router->get('/admin', [$admin, 'index']);
 $router->post('/admin/accion', [$admin, 'action']);
+$router->get('/chat-global', [$globalChat, 'index']);
+$router->get('/chat-global/datos', [$globalChat, 'data']);
+$router->post('/chat-global/anuncio', [$globalChat, 'announce']);
 $router->get('/salud', static function (): void {
     header('Content-Type: application/json; charset=UTF-8');
     echo json_encode(['application' => 'Yaniel CMS MVC', 'status' => 'ok'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
