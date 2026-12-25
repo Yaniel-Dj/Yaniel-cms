@@ -1,8 +1,0 @@
-# Los archivos DBC son leídos por PHP y no deben servirse como descargas HTTP.
-<IfModule mod_authz_core.c>
-    Require all denied
-</IfModule>
-<IfModule !mod_authz_core.c>
-    Order allow,deny
-    Deny from all
-</IfModule>
