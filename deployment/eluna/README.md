@@ -6,16 +6,6 @@ El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna comp
 
 ## Qué hace
 
-## Cómo se repiten los avisos del Panel GM
-
-- El intervalo configurado es el tiempo entre avisos que salen en pantalla.
-- Con un único texto, vuelve a mostrarse al cumplirse ese intervalo.
-- Con varios textos, el sistema los muestra uno detrás de otro y vuelve al primero al terminar la lista. Cada texto vuelve a aparecer cuando le toca su turno en la rotación.
-- El Lua refresca el mismo aviso en pantalla cada 2 segundos, hasta 5 veces y sin prolongarlo más allá del intervalo disponible. Esto compensa que `SendAreaTriggerMessage` no tenga un parámetro de duración.
-- La rotación continúa hasta que se use **Detener secuencia** en el Panel GM. Al detenerla, los avisos dejan de repetirse y pueden eliminarse del historial.
-- El estado **Activo · se repite** significa que la secuencia está en rotación, no que esté esperando un único envío.
-
-
 - Lee los mensajes del canal personalizado del juego llamado `Global`.
 - Guarda el nombre del personaje, el mensaje, el canal y la fecha en la base `characters`.
 - Muestra los mensajes en `/chat-global` para los visitantes de Yaniel CMS.
@@ -29,6 +19,15 @@ El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna comp
 - Mantiene la secuencia activa hasta que la cuenta autorizada pulse **Detener secuencia** en el Panel GM.
 - Al añadir otra secuencia, se coloca detrás de las secuencias que ya están en rotación.
 - No permite que los visitantes ni otros GM envíen anuncios desde la página.
+
+## Cómo se repiten los avisos del Panel GM
+
+- El intervalo configurado es el tiempo entre avisos que salen en pantalla.
+- Con un único texto, vuelve a mostrarse al cumplirse ese intervalo.
+- Con varios textos, el sistema los muestra uno detrás de otro y vuelve al primero al terminar la lista. Cada texto vuelve a aparecer cuando le toca su turno en la rotación.
+- El Lua refresca el mismo aviso en pantalla cada 2 segundos, hasta 5 veces y sin prolongarlo más allá del intervalo disponible. Esto compensa que `SendAreaTriggerMessage` no tenga un parámetro de duración.
+- La rotación continúa hasta que se use **Detener secuencia** en el Panel GM. Al detenerla, los avisos dejan de repetirse y pueden eliminarse del historial.
+- El estado **Activo · se repite** significa que la secuencia está en rotación, no que esté esperando un único envío.
 
 **Importante:** los avisos del Panel GM se muestran en el centro de la pantalla mediante `Player:SendAreaTriggerMessage`, con formato rojo. El API de Eluna no acepta una duración personalizada para ese mensaje; por eso el Lua vuelve a enviarlo cada 2 segundos durante el intervalo disponible. No publica como personaje ni escribe dentro del canal `Global`.
 
