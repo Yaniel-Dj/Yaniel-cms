@@ -330,8 +330,6 @@
     const mapId = Number(mapIdOverride ?? record.map_id);
     const zoneId = Number(record.zone_id || record.area_id || 0);
     const exact = areaById(mapId, zoneId);
-    if (exact) return exact;
-
     const worldX = Number(record.position_x ?? record.x);
     const worldY = Number(record.position_y ?? record.y);
     if (Number.isFinite(worldX) && Number.isFinite(worldY)) {
@@ -342,6 +340,8 @@
         && Number(area.loc_top) !== Number(area.loc_bottom));
       const containing = candidates.filter(area => areaContainsWorldPoint(area,worldX,worldY));
       if (containing.length) {
+        // Prefer the smallest DBC rectangle that actually contains the live position.
+        // A parent zone_id can otherwise override a nested city such as Stormwind.
         containing.sort((a,b) => {
           const sizeA = Math.abs((Number(a.loc_right)-Number(a.loc_left))
             * (Number(a.loc_bottom)-Number(a.loc_top)));
@@ -351,8 +351,7 @@
         });
         return containing[0];
       }
-      // Taxi nodes occasionally sit just outside rounded zone bounds; use the nearest
-      // authoritative zone rectangle instead of placing the marker in open water.
+      if (exact) return exact;
       let nearest = null, nearestDistance = Infinity;
       candidates.forEach(area => {
         const centerX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
@@ -362,7 +361,7 @@
       });
       if (nearest && nearestDistance < 6500) return nearest;
     }
-    return null;
+    return exact || null;
   }
 
   function areaAnchor(area, regionOverride='') {
@@ -1301,11 +1300,17 @@
     return Math.max(0.1, Math.min(2.8, calculated));
   }
 
-  function setZoom(next) {
+  function setZoom(next, focalX=null, focalY=null) {
+    const previousZoom = zoom;
+    const previousRect = stage.getBoundingClientRect();
+    const viewportRect = viewport.getBoundingClientRect();
+    const focusX = Number.isFinite(focalX) ? focalX : viewportRect.left + viewport.clientWidth / 2;
+    const focusY = Number.isFinite(focalY) ? focalY : viewportRect.top + viewport.clientHeight / 2;
+    const imagePointX = previousRect.width > 0 ? (focusX - previousRect.left) / previousRect.width : 0.5;
+    const imagePointY = previousRect.height > 0 ? (focusY - previousRect.top) / previousRect.height : 0.5;
+
     zoom = Math.min(2.8, Math.max(fitZoom, next));
-    // Keep the image centered while it fits; switch to top-left scrolling once
-    // the user zooms beyond the viewport so no map edge becomes unreachable.
-    viewport?.classList.toggle('is-map-zoomed', zoom > fitZoom + 0.001);
+    viewport.classList.toggle('is-map-zoomed', zoom > fitZoom + 0.001);
     stage.style.width = (baseWidth * zoom) + 'px';
     stage.style.height = (baseHeight * zoom) + 'px';
     stage.style.transform = 'none';
@@ -1321,6 +1326,13 @@
       routesLayer.style.width = '100%';
       routesLayer.style.height = '100%';
       routesLayer.setAttribute('viewBox', '0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
+    }
+
+    // Keep the exact map point beneath the cursor after resizing, as in the WotLK map.
+    if (zoom > fitZoom + 0.001 && previousZoom > 0) {
+      const nextRect = stage.getBoundingClientRect();
+      viewport.scrollLeft += nextRect.left + imagePointX * nextRect.width - focusX;
+      viewport.scrollTop += nextRect.top + imagePointY * nextRect.height - focusY;
     }
     if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
   }
@@ -1643,12 +1655,12 @@
   window.addEventListener('resize', () => fitMapToViewport(), {passive:true});
   viewport?.addEventListener('wheel', event => {
     event.preventDefault();
-    setZoom(zoom + (event.deltaY < 0 ? 0.12 : -0.12));
+    setZoom(zoom + (event.deltaY < 0 ? 0.12 : -0.12),event.clientX,event.clientY);
   }, {passive:false});
   viewport?.addEventListener('dblclick', event => {
     if (event.target.closest('.world-map-marker,.world-map-hotspot')) return;
     event.preventDefault();
-    setZoom(zoom + 0.28);
+    setZoom(zoom + 0.28,event.clientX,event.clientY);
   });
   viewport?.addEventListener('contextmenu', event => {
     if (currentView.level === 'world') return;
@@ -1676,7 +1688,7 @@
     if (activePointers.size === 2 && pinchDistance > 0) {
       const points=[...activePointers.values()];
       const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
-      setZoom(pinchZoom*distance/pinchDistance);
+      setZoom(pinchZoom*distance/pinchDistance,(points[0].x+points[1].x)/2,(points[0].y+points[1].y)/2);
       return;
     }
     if (!dragging || !dragStart) return;
