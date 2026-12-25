@@ -63,7 +63,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
     <div class="world-map-title-row">
       <div>
         <h1><?= $focusedPlayer ? 'Ubicación de ' . Http::escape((string)$focusedPlayer['name']) : 'Mapa del reino' ?></h1>
-        <p><?= $focusedPlayer ? 'Vista privada de la última posición registrada del personaje.' : 'Localiza a los personajes conectados sobre los mapas originales de AzerothCore.' ?></p>
+        <p><?= $focusedPlayer ? ((($focusedPlayer['source'] ?? '') === 'character') ? 'Vista privada de la última posición guardada del personaje.' : 'No se encontró el registro del personaje; se muestra la posición capturada cuando abrió la consulta.') : 'Localiza a los personajes conectados sobre los mapas originales de AzerothCore.' ?></p>
       </div>
       <?php if (!$focusedPlayer): ?>
         <button type="button" class="world-map-refresh" data-map-refresh>
@@ -81,7 +81,7 @@ $mapMarkerBase = ($webRoot !== '' ? $webRoot : '') . '/assets/img/world-map/mark
         <strong class="<?= !empty($focusedPlayer['online']) ? 'is-online' : 'is-offline' ?>"><?= !empty($focusedPlayer['online']) ? 'En línea' : 'Desconectado' ?></strong>
       </div>
       <div>
-        <span>Última ubicación registrada</span>
+        <span><?= (($focusedPlayer['source'] ?? '') === 'character') ? 'Última ubicación guardada' : 'Ubicación al abrir la consulta' ?></span>
         <strong><?= Http::escape((string)$focusedPlayer['locationName']) ?></strong>
         <small><?= Http::escape((string)$focusedPlayer['mapName']) ?> · Mapa #<?= (int)$focusedPlayer['mapId'] ?> · Zona #<?= (int)$focusedPlayer['zoneId'] ?></small>
       </div>
