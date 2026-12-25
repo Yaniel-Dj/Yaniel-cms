@@ -27,7 +27,10 @@ $checks = [
     'eluna_captures_only_custom_global_channel' => str_contains($lua, 'RegisterPlayerEvent(22')
         && str_contains($lua, 'CHAT_CHANNEL_NAME = "Global"')
         && str_contains($lua, 'signedChannelId >= 0'),
-    'eluna_announcements_are_world_messages' => str_contains($lua, 'SendWorldMessage('),
+    'eluna_announcements_are_world_messages' => str_contains($lua, 'local function sendCenterScreenAnnouncement(message)')
+        && str_contains($lua, 'GetPlayersInWorld()')
+        && str_contains($lua, 'player:SendAreaTriggerMessage(screenText)')
+        && str_contains($lua, '"|cffff0000" .. messageText .. "|r"'),
     'browser_renders_messages_as_text' => str_contains($js, 'body.textContent')
         && !str_contains($js, 'innerHTML'),
     'deployment_source_is_not_web_accessible' => str_contains($htaccess, '|deployment'),
