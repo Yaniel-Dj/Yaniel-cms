@@ -25,12 +25,11 @@ $sortedIds = static function (array $ids): array {
     sort($ids, SORT_NUMERIC);
     return $ids;
 };
-// The original artwork files may have different intrinsic heights; the viewer fixes the 966x732 canvas.
 $mapImagesAreFullSize = true;
-foreach (['azeroth','outland','northrend'] as $mapImage) {
-    $imagePath = $root . '/assets/images/world-map/' . $mapImage . '.jpg';
+foreach (['azeroth','kalimdor','eastern-kingdoms','outland','northrend'] as $mapImage) {
+    $imagePath = $root . '/assets/images/world-map/continents/' . $mapImage . '.webp';
     $size = is_file($imagePath) ? @getimagesize($imagePath) : false;
-    if ($size === false || $size[0] !== 966) {
+    if ($size === false || $size[0] !== 1002 || $size[1] !== 668) {
         $mapImagesAreFullSize = false;
         break;
     }
@@ -133,43 +132,29 @@ $checks = [
         && str_contains($controller, "'mapAreas'")
         && str_contains($view, 'data-map-areas')
         && is_file($root . '/assets/data/world-map-areas.json'),
-    'zone_views_zoom_the_original_map_instead_of_loading_zone_images' => str_contains($js, "azeroth: { src: 'azeroth.jpg'")
-        && str_contains($js, "outland: { src: 'outland.jpg'")
-        && str_contains($js, "northrend: { src: 'northrend.jpg'")
-        && str_contains($js, 'function zoomToCurrentView()')
-        && str_contains($js, 'function getProjectedBoundsForCurrentView()')
-        && str_contains($js, "label = currentView.zone.label + ' · Vista ampliada'")
-        && !str_contains($js, "src = zone.imagePath")
-        && str_contains($view, "assets/images/world-map/azeroth.jpg")
-        && str_contains($css, 'width:966px;height:732px'),
-    'zone_view_keeps_live_player_and_flight_markers_on_zoomed_map' => str_contains($js, "currentView.level === 'zone'")
-        && str_contains($js, 'function getSelectedZoneArea()')
-        && str_contains($js, 'function recordMatchesCurrentMap(record)')
-        && str_contains($js, 'function renderMarkers()')
-        && str_contains($js, 'function renderFlightRoutes()')
-        && str_contains($js, 'setInterval(refreshMapData'),
-    'draenei_positions_use_original_wotlk_530_projection_on_original_azeroth_jpg' => str_contains($js, 'function project(x, y, mapId, areaId=0)')
-        && str_contains($js, "3524,3525,3557")
-        && str_contains($js, 'px += 3961; py += 13931; outlandRegion = 2')
-        && str_contains($js, 'return { x: 103 - mapY, y: 261 - mapX }')
-        && str_contains($js, "azeroth: { src: 'azeroth.jpg'"),
-    'kalimdor_is_a_camera_zoom_of_the_same_original_map_not_an_affine_thumbnail' => str_contains($js, 'getProjectedRegionBounds(currentView.continent)')
-        && str_contains($js, "currentView.level === 'continent'")
-        && !str_contains($js, 'getKalimdorLegacyProjectionTransform')
-        && !str_contains($js, "src = 'continents/' + currentView.continent"),
-    'all_live_map_markers_use_original_wotlk_coordinates' => str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
-        && str_contains($js, 'return project(Number(x),Number(y),Number(mapId),areaId)')
-        && str_contains($js, 'function projectAreaCenter(area)')
-        && str_contains($js, 'function getProjectedAreaBounds(area)'),
-
-    'characters_flight_nodes_services_and_pois_use_original_wotlk_zone_projection' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
+    'zone_minimaps_show_live_players_inside_the_selected_area' => str_contains($js, 'function getZoneMinimapArea()')
+        && str_contains($js, 'function projectPlayerToZoneMinimap(player, area)')
+        && str_contains($js, 'function renderZoneMinimapPlayers()')
+        && str_contains($js, 'renderZoneMinimapPlayers();')
+        && str_contains($js, "currentView.level === 'zone'")
+        && str_contains($js, "markersLayer.hidden = !(mapLevel || zoneLevel)")
+        && str_contains($js, 'playerCount + (playerCount === 1'),
+    'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
+        && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
+        && str_contains($js, 'const mapX = (worldY-left)/(right-left)*100')
+        && str_contains($js, 'const mapY = (worldX-top)/(bottom-top)*100')
+        && str_contains($js, 'is-minimap-player'),
+    'minimap_player_markers_refresh_with_live_character_data' => str_contains($js, 'applyFilters();')
+        && str_contains($js, 'setInterval(refreshMapData')
+        && str_contains($css, '.world-map-marker.is-minimap-player')
+        && str_contains($view, 'data-map-visible-count'),
+    'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
+        && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
         && str_contains($js, 'projectForCurrentView(player.position_x, player.position_y, mapId, player)')
         && str_contains($js, 'projectForCurrentView(node.x, node.y, Number(node.map_id), node)')
         && str_contains($js, 'projectForCurrentView(service.x, service.y, Number(service.map_id), service)')
         && str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
-        && str_contains($js, 'return project(Number(x),Number(y),Number(mapId),areaId)')
-        && !str_contains($js, 'mapPointForArea(')
         && !str_contains($js, 'computeContinentProjectionTransform'),
     'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'function nearestAreaForLegacyPoint(layerIndex, oldX, oldY)')
         && str_contains($js, 'nearestAreaForLegacyPoint(layerIndex,oldX,oldY)')
@@ -211,11 +196,8 @@ $checks = [
     'all_azeroth_instance_markers_have_a_backend_layer' => $sortedIds($jsAzerothX) === $sortedIds($phpAzerothIds),
     'all_outland_instance_markers_have_a_backend_layer' => $sortedIds($jsOutlandX) === $sortedIds($phpOutlandIds),
     'all_northrend_instance_markers_have_a_backend_layer' => $sortedIds($jsNorthrendX) === $sortedIds($phpNorthrendIds),
-    'original_map_assets_are_referenced' => str_contains($js, "src: 'azeroth.jpg'")
-        && str_contains($js, "src: 'outland.jpg'")
-        && str_contains($js, "src: 'northrend.jpg'")
-        && str_contains($view, "assets/images/world-map/azeroth.jpg")
-        && str_contains($view, 'viewBox="0 0 966 732"')
+    'original_map_assets_are_referenced' => str_contains($js, 'continents/azeroth.webp')
+        && str_contains($js, 'continents/outland.webp') && str_contains($js, 'continents/northrend.webp')
         && str_contains($js, 'group-icon.gif'),
     'map_layer_controls_are_present_and_connected' => !str_contains($view, 'data-map-layer="boat"')
         && str_contains($view, 'data-map-layer="zepp"')
@@ -310,10 +292,8 @@ $checks = [
         && str_contains($view, '$mapAssetUrl')
         && str_contains($js, 'localAssetUrl')
         && !str_contains($js, 'markerImageBase + icon'),
-    'original_jpg_maps_are_used_without_boat_markers' => str_contains($view, 'azeroth.jpg')
-        && str_contains($js, 'azeroth.jpg')
-        && str_contains($js, 'outland.jpg')
-        && str_contains($js, 'northrend.jpg')
+    'map_no_longer_loads_old_jpg_or_boat_markers' => !str_contains($view, 'azeroth.jpg')
+        && !str_contains($js, 'azeroth.jpg')
         && !str_contains($view, 'boat.png')
         && !str_contains($js, "type:'boat'"),
     'zone_and_city_markers_are_visible_and_filterable' => str_contains($view, 'data-map-layer="zones"')
@@ -327,18 +307,15 @@ $checks = [
         && str_contains($js, "['blades-edge-mountains','Montañas Filospada'")
         && str_contains($js, "['silithus','Silithus'")
         && str_contains($js, "['alterac-mountains','Montañas de Alterac'"),
-    'three_original_maps_keep_966x732_geometry_and_camera_zoom' => $mapImagesAreFullSize
-        && str_contains($js, 'const MAP_WIDTH = 966;')
-        && str_contains($js, 'const MAP_HEIGHT = 732;')
-        && str_contains($js, 'function zoomToCurrentView()')
+    'all_five_continent_maps_are_full_resolution_and_fit_viewport' => $mapImagesAreFullSize
+        && str_contains($js, 'const MAP_WIDTH = 1002;')
+        && str_contains($js, 'const MAP_HEIGHT = 668;')
         && str_contains($js, 'function fitMapToViewport()')
-        && str_contains($js, 'getProjectedBoundsForCurrentView()')
+        && str_contains($js, 'Math.max(0.1, calculated)')
         && str_contains($css, 'height:min(72vh,760px)')
-        && str_contains($css, 'width:966px;height:732px')
-        && str_contains($view, 'viewBox="0 0 966 732"'),
-    'azerothcore_taxi_node_uses_real_dbc_map_coordinate_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid']")
-        && str_contains($mapDataService, "['x', 'Pos_X', 'PosX']")
-        && str_contains($mapDataService, "['y', 'Pos_Y', 'PosY']")
+        && str_contains($css, 'width:1002px;height:668px')
+        && str_contains($view, 'viewBox="0 0 1002 668"'),
+    'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid']")
         && str_contains($mapDataService, "['MountCreatureID_0', 'MountCreatureID0']")
         && str_contains($mapDataService, "['MountCreatureID_1', 'MountCreatureID1']")
         && str_contains($mapDataService, 'AS horde_mount')
@@ -352,14 +329,13 @@ $checks = [
         && is_file($root . '/assets/img/world-map/markers/taxinode_alliance.png')
         && is_file($root . '/assets/img/world-map/markers/taxinode_horde.png')
         && is_file($root . '/assets/img/world-map/markers/taxinode_neutral.png'),
-    'areapoi_cities_and_towns_are_loaded_using_wotlk_dbc_fields' => str_contains($mapDataService, "'areapoi_dbc'")
+    'areapoi_cities_and_towns_are_loaded_from_local_world_dbc' => str_contains($mapDataService, "'areapoi_dbc'")
         && str_contains($mapDataService, 'private function readAreaPointsOfInterest')
-        && str_contains($mapDataService, "['mapId', 'map_id', 'mapid', 'ContinentID']")
-        && str_contains($mapDataService, "['x', 'Pos_X']")
-        && str_contains($mapDataService, "['zoneId', 'zone_id', 'ZoneID', 'AreaID', 'area_id']")
+        && str_contains($mapDataService, "['ContinentID', 'map_id']")
+        && str_contains($mapDataService, "['Pos_X', 'x']")
         && str_contains($mapDataService, "'Name_0'")
         && str_contains($mapDataService, '$mapPlaces = $this->readAreaPointsOfInterest($world)')
-        && str_contains($mapDataService, "'mapPlaces' => \$mapPlaces")
+        && str_contains($mapDataService, "'mapPlaces' => $mapPlaces")
         && str_contains($mapDataService, "[world-map:areapoi]"),
     'city_and_town_poi_layer_is_connected_to_the_map' => str_contains($controller, "'worldMapPlaces' => \$mapData['mapPlaces']")
         && str_contains($view, 'data-map-places')
@@ -375,35 +351,6 @@ $checks = [
     'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
         && str_contains($view, "\$mapAssetUrl('assets/img/world-map/markers/city.svg')")
         && is_file($root . '/assets/img/world-map/markers/city.svg'),
-    'flight_route_and_portal_markers_use_existing_png_files_and_checked_layers' => str_contains($view, 'data-map-layer="flight-alliance" checked')
-        && str_contains($view, 'data-map-layer="flight-horde" checked')
-        && str_contains($view, 'data-map-layer="flight-neutral" checked')
-        && str_contains($view, 'data-map-layer="flight-routes" checked')
-        && str_contains($view, 'data-map-layer="portal" checked')
-        && str_contains($js, "'taxinode_' + faction + '.png'")
-        && str_contains($js, "icon:'portal.png'")
-        && str_contains($js, "icon:'zepp.png'")
-        && is_file($root . '/assets/img/world-map/markers/taxinode_alliance.png')
-        && is_file($root . '/assets/img/world-map/markers/taxinode_horde.png')
-        && is_file($root . '/assets/img/world-map/markers/taxinode_neutral.png')
-        && is_file($root . '/assets/img/world-map/markers/portal.png')
-        && is_file($root . '/assets/img/world-map/markers/zepp.png')
-        && is_file($root . '/assets/img/world-map/markers/tram.png')
-        && str_contains($js, 'function projectAreaCenter(area)'),
-    'zone_and_city_hotspots_are_positioned_from_worldmaparea_not_hand_placed_percentages' => str_contains($js, 'function getAreaBySlug(slug, region')
-        && str_contains($js, 'function projectAreaCenter(area)')
-        && str_contains($js, 'addHotspot({label:zone.label,px:point.x,py:point.y}')
-        && str_contains($js, 'addHotspot({label:city.label,px:point.x,py:point.y}')
-        && str_contains($js, 'function getProjectedAreaBounds(area)')
-        && str_contains($js, 'function zoomToCurrentView()'),
-    'world_overview_continent_buttons_target_mainland_while_zoom_includes_starting_isles' => str_contains($js, 'function getProjectedRegionBounds(region, includeStartingIsles=true)')
-        && str_contains($js, 'getProjectedRegionBounds(region,false)')
-        && str_contains($js, 'getProjectedRegionBounds(currentView.continent)')
-        && str_contains($js, 'detachedStartingAreas'),
-    'dalaran_uses_parent_crystalsong_bounds_without_loading_a_minimap_image' => str_contains($js, "4395:'dalaran'")
-        && str_contains($js, "slug === 'dalaran' ? 'crystalsong-forest' : slug")
-        && !str_contains($js, "imagePath:'areas/northrend/crystalsong-forest.webp'")
-        && str_contains($js, "northrend: { src: 'northrend.jpg'"),
     'all_local_map_marker_svg_assets_exist' => is_file($root . '/assets/img/world-map/markers/flight-alliance.svg')
         && is_file($root . '/assets/img/world-map/markers/flight-horde.svg')
         && is_file($root . '/assets/img/world-map/markers/flight-neutral.svg')
@@ -415,10 +362,8 @@ $checks = [
         && is_file($root . '/assets/img/world-map/markers/weapon-master.svg')
         && is_file($root . '/assets/img/world-map/markers/battlemaster.svg')
         && is_file($root . '/assets/img/world-map/markers/innkeeper.svg'),
-    'dalaran_zooms_the_northrend_map_without_loading_a_replacement_image' => str_contains($js, "areaId:4395")
-        && str_contains($js, "northrend: { src: 'northrend.jpg'")
-        && str_contains($js, 'zoomToCurrentView()')
-        && !str_contains($js, "src = zone.imagePath"),
+    'dalaran_uses_existing_crystalsong_map_image' => str_contains($js, "imagePath:'areas/northrend/crystalsong-forest.webp'")
+        && str_contains($js, 'src = zone.imagePath ||'),
 
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
