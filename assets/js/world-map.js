@@ -637,7 +637,7 @@
           return;
         }
         const projected = projectForCurrentView(point.x, point.y, Number(point.map_id), point);
-        if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y)) {
+        if (!projected || !Number.isFinite(projected.x) || !Number.isFinite(projected.y)) {
           drawSegment();
           return;
         }
@@ -970,7 +970,7 @@
       const mapId = Number(player.map_id);
       if (!mapIds.has(mapId)) { noPosition.push(player); return; }
       const point = projectForCurrentView(player.position_x, player.position_y, mapId, player);
-      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
         noPosition.push(player);
         return;
       }
@@ -1046,7 +1046,7 @@
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && !String(node.name || '').toLocaleLowerCase().includes(searchValue)) return;
       const point = projectForCurrentView(node.x, node.y, Number(node.map_id), node);
-      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const factionLabel = faction === 'neutral' ? 'Neutral' : (faction === 'horde' ? 'Horda' : 'Alianza');
       const label = node.name + ' · Maestro de vuelo ' + factionLabel;
       makeMarker([], point.x, point.y, 'taxinode_' + faction + '.png', label,
@@ -1061,7 +1061,7 @@
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && ![service.name, service.detail, service.type].join(' ').toLocaleLowerCase().includes(searchValue)) return;
       const point = projectForCurrentView(service.x, service.y, Number(service.map_id), service);
-      if (!Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y) || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
       const detail = service.detail ? ' · ' + service.detail : '';
       const label = service.name + detail;
       makeMarker([], point.x, point.y, (service.type || 'trainer') + '.svg', label,
@@ -1077,7 +1077,7 @@
         if (!recordMatchesCurrentMap(place)) return;
         if (placeSearchTerm && !String(place.name || '').toLocaleLowerCase().includes(placeSearchTerm)) return;
         const point = projectForCurrentView(place.x, place.y, Number(place.map_id), place);
-        if (!Number.isFinite(point.x) || !Number.isFinite(point.y)
+        if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
             || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
         const label = place.name + (place.area_id ? ' · Área #' + place.area_id : '');
         makeMarker([], point.x, point.y, 'city.svg', label,
