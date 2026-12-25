@@ -77,6 +77,15 @@ final class PublicPageController
         ]);
     }
 
+    public function chooseClass(): void
+    {
+        View::render('guides/choose-class', [
+            'pageTitle' => 'Elegir una clase · WotLK 3.3.5a',
+            'pageStylesheets' => ['/assets/css/guides-choose-class.css'],
+            'pageScripts' => ['/assets/js/guides-choose-class.js'],
+        ]);
+    }
+
     public function factions(): void
     {
         $stats=['alliance_total'=>0,'horde_total'=>0,'alliance_online'=>0,'horde_online'=>0];
