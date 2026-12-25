@@ -1295,8 +1295,10 @@
   function calculateFitZoom() {
     const availableWidth = Math.max(240, viewport?.clientWidth || MAP_WIDTH);
     const availableHeight = Math.max(240, viewport?.clientHeight || Math.min(560, MAP_HEIGHT));
-    const calculated = Math.min(1, availableWidth / baseWidth, availableHeight / baseHeight);
-    return Math.max(0.1, calculated);
+    // Fit the complete native image into the viewport. Small zone maps may
+    // scale above 100%; large continent maps scale down without being stretched.
+    const calculated = Math.min(availableWidth / baseWidth, availableHeight / baseHeight);
+    return Math.max(0.1, Math.min(2.8, calculated));
   }
 
   function setZoom(next) {
@@ -1594,12 +1596,32 @@
     root.querySelectorAll('[data-map-faction-preset]').forEach(item => item.classList.toggle('is-active', item === button));
     applyFilters();
   }));
-  root.querySelector('[data-map-fullscreen]')?.addEventListener('click', async () => {
-    const target = root.querySelector('.world-map-explorer');
+  const fullscreenButton = root.querySelector('[data-map-fullscreen]');
+  const fullscreenTarget = root.querySelector('[data-map-fullscreen-target]');
+
+  fullscreenButton?.addEventListener('click', async () => {
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await target?.requestFullscreen?.();
-    } catch (_) { /* El navegador puede bloquear pantalla completa. */ }
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await fullscreenTarget?.requestFullscreen?.();
+      }
+    } catch (_) {
+      // El navegador puede bloquear pantalla completa; el mapa normal sigue operativo.
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isMapFullscreen = document.fullscreenElement === fullscreenTarget;
+    if (fullscreenButton) {
+      fullscreenButton.textContent = isMapFullscreen ? 'Salir de pantalla completa' : '⛶ Pantalla completa';
+      fullscreenButton.setAttribute(
+        'aria-label',
+        isMapFullscreen ? 'Salir de pantalla completa' : 'Abrir el mapa a pantalla completa'
+      );
+    }
+    // Recalculate after the browser has applied the fullscreen dimensions.
+    window.requestAnimationFrame(() => fitMapToViewport());
   });
   // Delegation keeps zone cards interactive after each live directory refresh.
   root.addEventListener('click', event => {
