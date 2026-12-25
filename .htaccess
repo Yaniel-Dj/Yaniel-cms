@@ -6,7 +6,7 @@ ServerSignature Off
     RewriteEngine On
 
     # Never expose application source, private content, database migrations or tests.
-    RewriteRule ^(?:app|storage|database|tests|public)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:app|storage|database|tests|public|deployment)(?:/|$) - [F,L,NC]
 
     # Block dotfiles and local environment configuration.
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
