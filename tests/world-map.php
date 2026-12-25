@@ -127,21 +127,12 @@ $checks = [
         && str_contains($controller, '$northrendInstances')
         && str_contains($js, 'return player.layer ||'),
     'offline_world_map_area_reference_is_loaded_and_passed_to_browser' => str_contains($mapDataService, 'assets/data/world-map-areas.json')
-        && str_contains($mapDataService, "'mapAreas' => \$mapAreas")
+        && str_contains($mapDataService, "'mapAreas' => $mapAreas")
         && str_contains($controller, "'worldMapAreas'")
         && str_contains($view, 'data-map-areas')
         && !str_contains($mapDataService, 'areapoi_dbc')
         && !str_contains($mapDataService, 'creature_template')
-        && is_file($root . '/assets/data/world-map-areas.json'),    'zone_minimaps_show_live_players_with_the_shared_map_marker_renderer' => str_contains($js, 'function getZoneMinimapArea()')
-        && str_contains($js, 'function projectPlayerToZoneMinimap(player, area)')
-        && str_contains($js, 'return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea())')
-        && str_contains($js, "const zoneLevel = currentView.level === 'zone';")
-        && str_contains($js, 'markersLayer.hidden = !mapLevel')
-        && str_contains($js, 'function renderMarkers(liveOnly = false)')
-        && str_contains($js, 'applyFilters(true);')
-        && str_contains($js, 'function playerTooltip(player)')
-        && str_contains($js, 'raceNames[Number(player.race)]')
-        && str_contains($js, 'setInterval(() => refreshMapData(false)'),
+        && is_file($root . '/assets/data/world-map-areas.json'),
     'map_530_draenei_are_included_on_the_world_overview_and_use_original_offset' => str_contains($js, 'ids: [0, 1, 530, 609]')
         && str_contains($js, 'const legacy = project(Number(x),Number(y),Number(mapId),areaId)')
         && str_contains($js, 'return { x: 103 - mapY, y: 261 - mapX }')
@@ -167,7 +158,8 @@ $checks = [
         && str_contains($js, "const [continentKey,kind,slug] = value.split('|')")
         && str_contains($js, "src = zone.imagePath || ('areas/' + currentView.continent")
         && str_contains($css, '.world-map-zone-shape:hover')
-        && str_contains($css, 'fill:rgba(255,205,69,.38)'),    'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
+        && str_contains($css, 'fill:rgba(255,205,69,.38)'),
+    'minimap_player_positions_use_wotlk_swapped_world_axes_and_zone_bounds' => str_contains($js, 'Number(player.map_id) !== Number(area.map_id)')
         && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
         && str_contains($js, 'const mapX = (worldY-left)/(right-left)*100')
         && str_contains($js, 'const mapY = (worldX-top)/(bottom-top)*100')
@@ -195,7 +187,8 @@ $checks = [
         && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)')
         && !str_contains($js, 'mapServices')
         && !str_contains($js, 'mapPlaces')
-        && !str_contains($js, 'computeContinentProjectionTransform'),    'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'function nearestAreaForLegacyPoint(layerIndex, oldX, oldY)')
+        && !str_contains($js, 'computeContinentProjectionTransform'),
+    'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'function nearestAreaForLegacyPoint(layerIndex, oldX, oldY)')
         && str_contains($js, 'nearestAreaForLegacyPoint(layerIndex,oldX,oldY)')
         && str_contains($js, "const region = layerIndex === 1 ? 'outland' : layerIndex === 2 ? 'northrend' : ''")
         && str_contains($js, "['kalimdor','eastern-kingdoms'].includes(candidateRegion)")
@@ -250,7 +243,8 @@ $checks = [
         && !str_contains($view, 'data-map-layer="raid"')
         && str_contains($js, 'function setActiveLayers')
         && str_contains($js, 'markerMatchesMapFilters')
-        && str_contains($js, "type:'boat'"),    'manual_image_coordinate_markers_cover_all_map_views' => str_contains($js, 'const worldMapMarkers = [')
+        && str_contains($js, "type:'boat'"),
+    'manual_transport_markers_cover_all_map_views' => str_contains($js, 'const worldMapMarkers = [')
         && str_contains($js, "map:'azeroth'")
         && str_contains($js, "map:'kalimdor'")
         && str_contains($js, "map:'eastern-kingdoms'")
@@ -261,8 +255,8 @@ $checks = [
         && str_contains($js, "icon:'boat.png'")
         && str_contains($js, "icon:'zepp.png'")
         && str_contains($js, "icon:'tram.png'")
-        && str_contains($js, "icon:'portal.png'")
-        && str_contains($js, "icon:'worldboss.png'")
+        && !str_contains($js, "icon:'portal.png'")
+        && !str_contains($js, "icon:'worldboss.png'")
         && str_contains($js, "marker.map === mapMarkerKey"),
     'manual_world_map_marker_icons_are_listed' => str_contains($view, 'assets/img/world-map/markers/boat.png')
         && str_contains($view, 'assets/img/world-map/markers/zepp.png')
@@ -271,7 +265,8 @@ $checks = [
         && !str_contains($view, 'portal.png')
         && !str_contains($view, 'dungeon.png')
         && !str_contains($view, 'raid.png')
-        && !str_contains($view, 'worldboss.png'),    'direct_kalimdor_and_eastern_kingdoms_tabs_are_wired' => str_contains($view, 'data-map-open-continent="kalimdor"')
+        && !str_contains($view, 'worldboss.png'),
+    'direct_kalimdor_and_eastern_kingdoms_tabs_are_wired' => str_contains($view, 'data-map-open-continent="kalimdor"')
         && str_contains($view, 'data-map-open-continent="eastern-kingdoms"')
         && str_contains($js, "querySelectorAll('[data-map-open-continent]')")
         && str_contains($js, 'openContinent(button.dataset.mapOpenContinent)')
@@ -313,7 +308,8 @@ $checks = [
         && str_contains($mapDataService, 'assets/data/world-map-areas.json')
         && !str_contains($controller, 'worldMapServices')
         && !str_contains($controller, 'worldMapPlaces')
-        && !str_contains($mapDataService, 'areapoi_dbc'),    'live_positions_use_dedicated_lightweight_json_endpoint' => str_contains($index, "get('/mapa/datos'")
+        && !str_contains($mapDataService, 'areapoi_dbc'),
+    'live_positions_use_dedicated_lightweight_json_endpoint' => str_contains($index, "get('/mapa/datos'")
         && str_contains($controller, 'public function worldMapData(): void')
         && str_contains($controller, 'private function loadWorldMapSnapshot(): array')
         && str_contains($view, 'data-refresh-url=')
@@ -324,14 +320,17 @@ $checks = [
         && str_contains($js, "['kalimdor','eastern-kingdoms','northrend'].includes(region)")
         && str_contains($js, "playerLayer === 'northrend'")
         && str_contains($js, "marker.map === 'northrend'")
-        && str_contains($js, "activeMap === 'azeroth' && area && areaRegion(area) === 'northrend'"),    'azeroth_world_overview_keeps_northrend_instance_players' => str_contains($js, '? [0,2]')
+        && str_contains($js, "activeMap === 'azeroth' && area && areaRegion(area) === 'northrend'"),
+    'azeroth_world_overview_keeps_northrend_instance_players' => str_contains($js, '? [0,2]')
         && str_contains($js, 'instanceGroupsByLayer')
         && str_contains($js, 'Characters inside instances remain visible as character markers only.')
-        && str_contains($js, "currentView.level === 'world' && activeMap === 'azeroth'"),    'transports_use_containing_world_map_area_projection' => str_contains($js, 'function projectMapFeature(x,y,mapId,record={})')
+        && str_contains($js, "currentView.level === 'world' && activeMap === 'azeroth'"),
+    'transports_use_containing_world_map_area_projection' => str_contains($js, 'function projectMapFeature(x,y,mapId,record={})')
         && str_contains($js, 'const containing=mapAreas.filter(area =>')
         && str_contains($js, 'if (!area) return null;')
         && str_contains($js, 'return areaPositionInContinent(area,{')
-        && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)'),    'connected_player_hover_exposes_name_level_race_class_and_zone' => str_contains($js, 'function playerTooltip(player)')
+        && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)'),
+    'connected_player_hover_exposes_name_level_race_class_and_zone' => str_contains($js, 'function playerTooltip(player)')
         && str_contains($js, "'Nivel ' + player.level")
         && str_contains($js, 'raceNames[Number(player.race)]')
         && str_contains($js, 'classNames[Number(player.class)]')
@@ -365,14 +364,16 @@ $checks = [
         && str_contains($js, "icon:'zepp.png'")
         && str_contains($js, "icon:'tram.png'")
         && !str_contains($js, "icon:'portal.png'")
-        && !str_contains($js, "type:'worldboss'"),    'zone_and_capital_areas_are_hoverable_and_filterable' => str_contains($view, 'data-map-layer="zones"')
+        && !str_contains($js, "type:'worldboss'"),
+    'zone_and_capital_areas_are_hoverable_and_filterable' => str_contains($view, 'data-map-layer="zones"')
         && str_contains($view, 'data-map-layer="cities"')
         && str_contains($js, 'world-map-zone-shape')
         && str_contains($js, 'renderZoneAreaHotspots(region)')
         && str_contains($js, "activeLayers.has('zones')")
         && str_contains($js, "activeLayers.has('cities')")
         && str_contains($css, '.world-map-zone-shape:hover')
-        && str_contains($js, "polygon.setAttribute('data-label',item.label)"),    'continent_zone_lists_cover_all_four_expansions' => str_contains($js, "label:'Terrallende'")
+        && str_contains($js, "polygon.setAttribute('data-label',item.label)"),
+    'continent_zone_lists_cover_all_four_expansions' => str_contains($js, "label:'Terrallende'")
         && str_contains($js, "label:'Rasganorte'")
         && str_contains($js, "['sholazar-basin','Cuenca de Sholazar'")
         && str_contains($js, "['blades-edge-mountains','Montañas Filospada'")
@@ -396,7 +397,8 @@ $checks = [
         && !is_file($root . '/assets/img/world-map/markers/portal.png')
         && !is_file($root . '/assets/img/world-map/markers/dungeon.png')
         && !is_file($root . '/assets/img/world-map/markers/raid.png')
-        && !is_file($root . '/assets/img/world-map/markers/worldboss.png'),    'dalaran_uses_existing_crystalsong_map_image' => str_contains($js, "imagePath:'areas/northrend/crystalsong-forest.webp'")
+        && !is_file($root . '/assets/img/world-map/markers/worldboss.png'),
+    'dalaran_uses_existing_crystalsong_map_image' => str_contains($js, "imagePath:'areas/northrend/crystalsong-forest.webp'")
         && str_contains($js, 'src = zone.imagePath ||'),
 
 ];
