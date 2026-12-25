@@ -241,7 +241,7 @@ final class ServerAnnouncementScheduleService
         $statement->execute([$batchId]);
 
         if ($statement->rowCount() < 1) {
-            throw new RuntimeException('La secuencia ya no tiene anuncios pendientes o no existe.');
+            throw new RuntimeException('La secuencia ya no tiene anuncios activos o no existe.');
         }
 
         return $statement->rowCount();
