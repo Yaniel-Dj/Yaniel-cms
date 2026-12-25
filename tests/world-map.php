@@ -161,13 +161,14 @@ $checks = [
         && str_contains($js, 'function projectAreaCenter(area)')
         && str_contains($js, 'function getProjectedAreaBounds(area)'),
 
-    'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
-        && str_contains($js, 'function areaAnchor(area')
+    'characters_flight_nodes_services_and_pois_use_original_wotlk_zone_projection' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
         && str_contains($js, 'projectForCurrentView(player.position_x, player.position_y, mapId, player)')
         && str_contains($js, 'projectForCurrentView(node.x, node.y, Number(node.map_id), node)')
         && str_contains($js, 'projectForCurrentView(service.x, service.y, Number(service.map_id), service)')
         && str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
+        && str_contains($js, 'return project(Number(x),Number(y),Number(mapId),areaId)')
+        && !str_contains($js, 'mapPointForArea(')
         && !str_contains($js, 'computeContinentProjectionTransform'),
     'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'function nearestAreaForLegacyPoint(layerIndex, oldX, oldY)')
         && str_contains($js, 'nearestAreaForLegacyPoint(layerIndex,oldX,oldY)')
@@ -357,7 +358,7 @@ $checks = [
         && str_contains($mapDataService, "['zoneId', 'zone_id', 'ZoneID', 'AreaID', 'area_id']")
         && str_contains($mapDataService, "'Name_0'")
         && str_contains($mapDataService, '$mapPlaces = $this->readAreaPointsOfInterest($world)')
-        && str_contains($mapDataService, "'mapPlaces' => $mapPlaces")
+        && str_contains($mapDataService, "'mapPlaces' => \$mapPlaces")
         && str_contains($mapDataService, "[world-map:areapoi]"),
     'city_and_town_poi_layer_is_connected_to_the_map' => str_contains($controller, "'worldMapPlaces' => \$mapData['mapPlaces']")
         && str_contains($view, 'data-map-places')
