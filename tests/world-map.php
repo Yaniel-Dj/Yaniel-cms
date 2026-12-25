@@ -138,8 +138,9 @@ $checks = [
         && str_contains($js, 'projectForCurrentView(service.x, service.y, Number(service.map_id), service)')
         && str_contains($js, 'projectForCurrentView(place.x, place.y, Number(place.map_id), place)')
         && !str_contains($js, 'computeContinentProjectionTransform'),
-    'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'const instanceAreaById =')
-        && str_contains($js, 'const areaId = instanceAreaById[Number(id)]')
+    'instance_and_transport_icons_use_world_map_area_ids' => str_contains($js, 'function nearestAreaForLegacyPoint(layerIndex, oldX, oldY)')
+        && str_contains($js, 'nearestAreaForLegacyPoint(layerIndex,oldX,oldY)')
+        && str_contains($js, 'legacyX < 500 ? \'kalimdor\' : \'eastern-kingdoms\'')
         && str_contains($js, "areaId:1637")
         && str_contains($js, "areaId:3520")
         && str_contains($js, 'const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId))'),
@@ -147,7 +148,7 @@ $checks = [
         && !str_contains($controller, '$positionY < -7000')
         && !str_contains($js, 'py < -1000 && py > -10000')
         && !str_contains($js, 'py < -7000 && px < 0'),
-    'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId)')
+    'original_coordinate_projection_is_adapted' => str_contains($js, 'function project(x, y, mapId, areaId=0)')
         && str_contains($js, '0.051446') && str_contains($js, '0.050085') && str_contains($js, '0.025140')
         && str_contains($js, 'px -= 10349') && str_contains($js, 'py += 6357')
         && str_contains($js, 'px += 3961') && str_contains($js, 'py += 13931')
