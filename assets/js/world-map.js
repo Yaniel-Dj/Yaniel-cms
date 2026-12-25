@@ -747,17 +747,25 @@
     button.className = 'world-map-hotspot is-' + kind;
     button.style.left = config.x + '%';
     button.style.top = config.y + '%';
-    button.style.width = (config.width || 5.2) + '%';
-    button.style.height = (config.height || 6.2) + '%';
+    button.style.width = (config.width || (kind === 'city' ? 3.2 : 2.8)) + '%';
+    button.style.height = (config.height || (kind === 'city' ? 4.3 : 4)) + '%';
     if (config.clipPath) button.style.clipPath = config.clipPath;
     button.dataset.label = config.label;
     button.setAttribute('aria-label', config.label);
     button.title = config.label;
-    const label = document.createElement('span');
-    label.className = 'world-map-hotspot-label';
-    label.textContent = config.shortLabel || (kind === 'continent' ? config.label : (kind === 'city' ? '★' : '•'));
-    label.setAttribute('aria-hidden', 'true');
-    button.appendChild(label);
+    if (kind === 'continent') {
+      const label = document.createElement('span');
+      label.className = 'world-map-hotspot-label';
+      label.textContent = config.shortLabel || config.label;
+      label.setAttribute('aria-hidden', 'true');
+      button.appendChild(label);
+    } else {
+      const icon = document.createElement('img');
+      icon.src = markerImageBase + (kind === 'city' ? 'capital.svg' : 'zone.svg');
+      icon.alt = '';
+      icon.draggable = false;
+      button.appendChild(icon);
+    }
     button.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
@@ -766,35 +774,42 @@
     hotspotsLayer.appendChild(button);
   }
 
+  function getHotspotContinentKey() {
+    if (currentView.level === 'continent') return currentView.continent;
+    if (currentView.level === 'world' && (activeMap === 'outland' || activeMap === 'northrend')) return activeMap;
+    return '';
+  }
+
   function renderHotspots() {
     if (!hotspotsLayer) return;
     hotspotsLayer.replaceChildren();
     if (currentView.level === 'world' && activeMap === 'azeroth') {
       addHotspot({
-        label:'Kalimdor · abrir mapa',shortLabel:'KALIMDOR',x:22,y:53,width:39,height:84,
-        clipPath:'polygon(37% 0,67% 5%,91% 24%,100% 52%,83% 82%,63% 100%,28% 94%,5% 72%,0 39%,14% 15%)'
+        label:'Abrir Kalimdor',shortLabel:'KALIMDOR',x:23,y:58,width:29,height:66,
+        clipPath:'polygon(35% 0,72% 4%,100% 24%,93% 59%,73% 94%,35% 100%,4% 76%,0 40%,14% 13%)'
       }, () => openContinent('kalimdor'), 'continent');
       addHotspot({
-        label:'Reinos del Este · abrir mapa',shortLabel:'REINOS DEL ESTE',x:82,y:48,width:34,height:96,
-        clipPath:'polygon(45% 0,74% 5%,100% 25%,93% 57%,77% 83%,53% 100%,23% 94%,0 66%,5% 31%,23% 8%)'
+        label:'Abrir Reinos del Este',shortLabel:'REINOS DEL ESTE',x:82,y:55,width:27,height:74,
+        clipPath:'polygon(45% 0,76% 5%,100% 30%,90% 63%,69% 96%,33% 100%,0 70%,4% 31%,24% 8%)'
       }, () => openContinent('eastern-kingdoms'), 'continent');
       addHotspot({
-        label:'Rasganorte · abrir mapa',shortLabel:'RASGANORTE',x:53,y:19,width:38,height:35,
-        clipPath:'polygon(14% 17%,39% 0,73% 5%,100% 38%,87% 85%,53% 100%,18% 82%,0 49%)'
+        label:'Abrir Rasganorte',shortLabel:'RASGANORTE',x:52,y:18,width:29,height:30,
+        clipPath:'polygon(16% 12%,43% 0,78% 8%,100% 44%,84% 88%,49% 100%,13% 77%,0 42%)'
       }, () => switchMap('northrend'), 'continent');
       return;
     }
-    if (currentView.level !== 'continent') return;
-    const continent = continentData[currentView.continent];
+
+    const continentKey = getHotspotContinentKey();
+    const continent = continentData[continentKey];
     if (!continent) return;
     if (activeLayers.has('zones')) {
       continent.zones.forEach(zone => {
-        addHotspot({label:zone.label,x:zone.x,y:zone.y,width:3.2,height:4.5,shortLabel:'•'}, () => openZone(currentView.continent, zone), 'zone');
+        addHotspot({label:zone.label,x:zone.x,y:zone.y}, () => openZone(continentKey, zone), 'zone');
       });
     }
     if (activeLayers.has('cities')) {
       continent.cities.forEach(city => {
-        addHotspot({label:city.label,x:city.x,y:city.y,width:3.7,height:4.8,shortLabel:'★'}, () => openZone(currentView.continent, city), 'city');
+        addHotspot({label:city.label,x:city.x,y:city.y}, () => openZone(continentKey, city), 'city');
       });
     }
   }
@@ -845,9 +860,10 @@
 
   function renderZonePicker() {
     if (!zonePicker || !zoneSelect) return;
-    const continent = continentData[currentView.continent];
+    const continentKey = getHotspotContinentKey();
+    const continent = continentData[continentKey];
     const zones = continent ? continent.zones.concat(continent.cities) : [];
-    zonePicker.hidden = currentView.level !== 'continent' || zones.length === 0;
+    zonePicker.hidden = zones.length === 0;
     zoneSelect.replaceChildren();
     const placeholder = document.createElement('option');
     placeholder.value = '';
@@ -862,7 +878,7 @@
     zoneSelect.value = '';
   }
 
-  function renderCurrentView() {
+    function renderCurrentView() {
     let src = mapConfig[activeMap].src;
     let label = mapConfig[activeMap].label;
     if (currentView.level === 'continent') {
@@ -870,7 +886,7 @@
       label = continentData[currentView.continent].label + ' · Zonas';
     } else if (currentView.level === 'zone') {
       const zone = currentView.zone;
-      src = 'areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp';
+      src = 'areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + (zone.imageSlug || zone.slug) + '.webp';
       label = zone.label;
     }
     root.querySelector('[data-map-label]').textContent = label;
@@ -927,9 +943,10 @@
     if (!value) return;
     const isCity = value.startsWith('city:');
     const slug = value.slice(value.indexOf(':') + 1);
-    const continent = continentData[currentView.continent];
+    const continentKey = getHotspotContinentKey();
+    const continent = continentData[continentKey];
     const zone = continent?.zones.concat(continent.cities).find(item => item.slug === slug && Boolean(item.city) === isCity);
-    if (zone) openZone(currentView.continent, zone);
+    if (zone) openZone(continentKey, zone);
   });
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
