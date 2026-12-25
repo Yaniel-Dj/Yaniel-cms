@@ -284,8 +284,11 @@
     const allowedMaps = getCurrentDataMapIds();
     const svgNamespace = 'http://www.w3.org/2000/svg';
     flightRoutes.forEach(route => {
-      const showAlliance = Boolean(route.alliance) && activeLayers.has('flight-alliance');
-      const showHorde = Boolean(route.horde) && activeLayers.has('flight-horde');
+      const factionFilterValue = factionFilter?.value || '';
+      const showAlliance = Boolean(route.alliance) && activeLayers.has('flight-alliance')
+        && (!factionFilterValue || factionFilterValue === 'alliance');
+      const showHorde = Boolean(route.horde) && activeLayers.has('flight-horde')
+        && (!factionFilterValue || factionFilterValue === 'horde');
       if (!showAlliance && !showHorde) return;
       const faction = showAlliance && showHorde ? 'neutral' : (showHorde ? 'horde' : 'alliance');
       if (placeSearch?.value) {
@@ -925,6 +928,7 @@
 
   switchMap(activeMap);
   setZoom(1);
+  setActiveLayers([...activeLayers]);
   refreshLayerCounts();
   applyFilters();
   // The original Playermap refreshes its live data every five seconds without
@@ -971,6 +975,13 @@
       const freshPlayers = JSON.parse(freshRoot.dataset.players || '[]');
       players = Array.isArray(freshPlayers) ? freshPlayers : [];
       root.dataset.players = freshRoot.dataset.players || '[]';
+      try { flightNodes = JSON.parse(freshRoot.dataset.flightNodes || '[]'); } catch (_) { flightNodes = []; }
+      try { flightRoutes = JSON.parse(freshRoot.dataset.flightRoutes || '[]'); } catch (_) { flightRoutes = []; }
+      try { mapServices = JSON.parse(freshRoot.dataset.mapServices || '[]'); } catch (_) { mapServices = []; }
+      root.dataset.flightNodes = freshRoot.dataset.flightNodes || '[]';
+      root.dataset.flightRoutes = freshRoot.dataset.flightRoutes || '[]';
+      root.dataset.mapServices = freshRoot.dataset.mapServices || '[]';
+      continentProjectionTransform = computeContinentProjectionTransform();
       // Refresh every server-rendered statistic and the directory, not only markers.
       // Replacing these data regions keeps the active map, zoom and filter controls intact.
       const freshStats = freshRoot.querySelector('.world-map-stats');
