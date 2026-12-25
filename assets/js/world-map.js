@@ -104,6 +104,7 @@
   // so the expensive WotLK coordinate conversion runs only when the user changes the map.
   const flightRouteGeometryCache = new Map();
   const FLIGHT_ROUTE_CACHE_LIMIT = 8;
+  let lastStaticVisibleMarkerCount = 0;
 
   // Las rutas apuntan solo a imágenes que ya están guardadas en el CMS.
   const continentData = {
@@ -1060,9 +1061,19 @@
     }
   }
 
-  function renderMarkers() {
+  function renderMarkers(liveOnly = false) {
     if (!markersLayer) return;
-    markersLayer.replaceChildren();
+    if (liveOnly) {
+      // Player positions change on every poll; flight masters, instance locations,
+      // transports, services, and POIs do not. Keep those DOM nodes untouched.
+      markersLayer.querySelectorAll(
+        '.world-map-marker.is-group, .world-map-marker.is-instance, ' +
+        '.world-map-marker.is-alliance:not(.is-flight-node), ' +
+        '.world-map-marker.is-horde:not(.is-flight-node)'
+      ).forEach(marker => marker.remove());
+    } else {
+      markersLayer.replaceChildren();
+    }
     const mapLevel = currentView.level === 'world'
       || currentView.level === 'continent'
       || currentView.level === 'zone';
@@ -1169,7 +1180,13 @@
       visibleInstanceMarkers++;
     });
 
-        let visibleFlightMarkers = 0;
+    let visibleFlightMarkers = 0;
+    let visibleServiceMarkers = 0;
+    let visiblePlaceMarkers = 0;
+    let visibleWorldMarkerCount = 0;
+
+    if (!liveOnly) {
+      flightNodes.forEach(node => {
     flightNodes.forEach(node => {
       if (!flightNodeMatchesCurrentView(node)) return;
       const faction = flightFaction(node);
@@ -1188,8 +1205,7 @@
       visibleFlightMarkers++;
     });
 
-    let visibleServiceMarkers = 0;
-    mapServices.forEach(service => {
+      mapServices.forEach(service => {
       if (!serviceMatchesLayer(service)) return;
       const searchValue = (placeSearch?.value || '').trim().toLocaleLowerCase();
       if (searchValue && ![service.name, service.detail, service.type].join(' ').toLocaleLowerCase().includes(searchValue)) return;
@@ -1203,8 +1219,7 @@
       visibleServiceMarkers++;
     });
 
-    let visiblePlaceMarkers = 0;
-    if (activeLayers.has('places')) {
+      if (activeLayers.has('places')) {
       const placeSearchTerm = (placeSearch?.value || '').trim().toLocaleLowerCase();
       mapPlaces.forEach(place => {
         if (!recordMatchesCurrentMap(place)) return;
@@ -1220,7 +1235,7 @@
       });
     }
 
-    const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
+      const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
       ? currentView.continent
       : activeMap;
     const visibleWorldMarkers = worldMapMarkers.filter(marker => marker.map === mapMarkerKey
@@ -1245,11 +1260,14 @@
         'is-world-marker is-' + marker.type);
     });
 
-    renderZoneAndCityButtons();
+      renderZoneAndCityButtons();
+      visibleWorldMarkerCount = visibleWorldMarkers.length;
+      lastStaticVisibleMarkerCount = visibleWorldMarkerCount
+        + visibleFlightMarkers + visibleServiceMarkers + visiblePlaceMarkers;
+    }
 
     const visiblePlayerMarkers = activeLayers.has('players') ? groups.size : 0;
-    const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + visibleWorldMarkers.length
-      + visibleFlightMarkers + visibleServiceMarkers + visiblePlaceMarkers;
+    const visibleTotal = visiblePlayerMarkers + visibleInstanceMarkers + lastStaticVisibleMarkerCount;
     if (visibleCount) visibleCount.textContent = visibleTotal + ' elementos visibles';
     if (!visibleTotal) {
       showSelection('No hay elementos visibles', 'Activa alguna capa o cambia los filtros para mostrar puntos en el mapa.', []);
@@ -1257,7 +1275,7 @@
     refreshLayerCounts();
   }
 
-    function applyFilters() {
+    function applyFilters(liveOnly = false) {
     filteredPlayers = players.filter(playerMatches);
     root.querySelectorAll('[data-player]').forEach(link => {
       const name = link.dataset.name || '';
@@ -1271,8 +1289,8 @@
       const hasPlayers = [...card.querySelectorAll('[data-player]')].some(link => !link.hidden);
       card.classList.toggle('is-hidden', !hasPlayers);
     });
-    renderMarkers();
-    renderHotspots();
+    renderMarkers(liveOnly);
+    if (!liveOnly) renderHotspots();
   }
 
   function calculateFitZoom() {
@@ -1549,7 +1567,7 @@
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
   root.querySelectorAll('[data-map-open-continent]').forEach(button => button.addEventListener('click', () => openContinent(button.dataset.mapOpenContinent)));
-  [search, classFilter].forEach(control => control?.addEventListener('input', applyFilters));
+  [search, classFilter].forEach(control => control?.addEventListener('input', () => applyFilters()));
   factionFilter?.addEventListener('input', () => {
     applyFilters();
     renderFlightRoutes();
@@ -1732,8 +1750,8 @@
         updated.textContent = 'Última consulta: ' + data.updatedAt + ' · posiciones consultadas cada ' + refreshSeconds + ' segundos';
       }
 
-      // Re-project current coordinates immediately; keep continent, zoom and filters.
-      applyFilters();
+      // Only repaint live character/instance markers; retain the static world layers.
+      applyFilters(true);
     } catch (_) {
       // A temporary network hiccup must not interrupt map interaction.
     } finally {
