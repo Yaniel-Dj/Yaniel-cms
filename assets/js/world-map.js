@@ -22,6 +22,9 @@
 
   const viewport = root.querySelector('[data-map-viewport]');
   const stage = root.querySelector('[data-map-stage]');
+  const mapContent = root.querySelector('[data-map-content]');
+  const routesLayer = root.querySelector('[data-map-routes]');
+  const cursorValue = root.querySelector('[data-map-cursor-value]');
   const image = root.querySelector('[data-map-image]');
   const markersLayer = root.querySelector('[data-map-markers]');
   const hotspotsLayer = root.querySelector('[data-map-hotspots]');
@@ -236,38 +239,101 @@
   // Transport markers are attached to their real WotLK zone IDs.
   // Their position is resolved through the local WorldMapArea reference like players.
   const worldMapMarkers = [
-    {map:'azeroth',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
-    {map:'azeroth',areaId:33,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
-    {map:'azeroth',areaId:1497,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
-    {map:'azeroth',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
-    {map:'azeroth',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'kalimdor',areaId:1637,icon:'zepp.png',type:'zepp',title:'Orgrimmar',detail:'Torre de zepelines · Horda'},
-    {map:'eastern-kingdoms',areaId:33,icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Torre de zepelines · Vega de Tuercespina · Horda'},
-    {map:'eastern-kingdoms',areaId:1497,icon:'zepp.png',type:'zepp',title:'Entrañas',detail:'Torre de zepelines · Horda'},
-    {map:'eastern-kingdoms',areaId:1537,icon:'tram.png',type:'tram',title:'Forjaz',detail:'Tranvía Subterráneo hacia Ventormenta · Alianza'},
-    {map:'eastern-kingdoms',areaId:1519,icon:'tram.png',type:'tram',title:'Ventormenta',detail:'Tranvía Subterráneo hacia Forjaz · Alianza'},
-    {map:'northrend',areaId:3537,icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Zepelín hacia Entrañas · Horda'},
-    {map:'kalimdor',areaId:141,region:'kalimdor',zoneCoords:[54.9,97.1],icon:'boat.png',type:'boat',title:'Aldea Rut’theran',detail:'Barco · Aldea Rut’theran → Auberdine · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[33.2,39.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Aldea Rut’theran · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[30.6,40.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Amarre de Valaar · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:3524,region:'kalimdor',zoneCoords:[20.1,54.2],icon:'boat.png',type:'boat',title:'Amarre de Valaar',detail:'Barco · Amarre de Valaar → Auberdine · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[32.3,44.1],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[31.1,39.6],icon:'boat.png',type:'boat',title:'Fortaleza Plumaluna',detail:'Barco · Fortaleza Plumaluna → Costa Olvidada · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[43.2,42.9],icon:'boat.png',type:'boat',title:'Costa Olvidada',detail:'Barco · Costa Olvidada → Fortaleza Plumaluna · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:15,region:'kalimdor',zoneCoords:[71,56],icon:'boat.png',type:'boat',title:'Isla Theramore',detail:'Barco · Isla Theramore → Puerto de Menethil · Alianza',showInWorldOverview:true},
-    {map:'kalimdor',areaId:17,region:'kalimdor',zoneCoords:[63.8,38.8],icon:'boat.png',type:'boat',title:'Trinquete',detail:'Barco · Trinquete → Bahía del Botín · Neutral',showInWorldOverview:true},
-    {map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[21.7,56.5],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Auberdine · Alianza',showInWorldOverview:true},
-    {map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[17.2,25.3],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Fortaleza Denuedo · Alianza',showInWorldOverview:true},
-    {map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.7,63.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Isla Theramore · Alianza',showInWorldOverview:true},
-    {map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.4,56.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Valgarde · Alianza',showInWorldOverview:true},
-    {map:'eastern-kingdoms',areaId:33,region:'eastern-kingdoms',zoneCoords:[25.7,73.1],icon:'boat.png',type:'boat',title:'Bahía del Botín',detail:'Barco · Bahía del Botín → Trinquete · Neutral',showInWorldOverview:true},
-    {map:'northrend',areaId:3537,region:'northrend',zoneCoords:[59.9,69.7],icon:'boat.png',type:'boat',title:'Fortaleza Denuedo',detail:'Barco · Fortaleza Denuedo → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
-    {map:'northrend',areaId:495,region:'northrend',zoneCoords:[61.5,62.8],icon:'boat.png',type:'boat',title:'Valgarde',detail:'Barco · Valgarde → Puerto de Menethil · Alianza',showInWorldOverview:true},
-    {map:'northrend',areaId:495,region:'northrend',zoneCoords:[23.1,57.7],icon:'boat.png',type:'boat',title:'Komawa',detail:'Barco · Komawa → Puerto Moa’ki · Neutral',showInWorldOverview:true},
-    {map:'northrend',areaId:65,region:'northrend',zoneCoords:[50,78.6],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Komawa · Neutral',showInWorldOverview:true},
-    {map:'northrend',areaId:65,region:'northrend',zoneCoords:[47.6,79.1],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Unu’pe · Neutral',showInWorldOverview:true},
-    {map:'northrend',areaId:3537,region:'northrend',zoneCoords:[79,54.1],icon:'boat.png',type:'boat',title:'Unu’pe',detail:'Barco · Unu’pe → Puerto Moa’ki · Neutral',showInWorldOverview:true},
-  ]; // WorldMapArea.dbc is the authoritative bridge between zone IDs, world positions
+    {id:'zeppelin-orgrimmar-north',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Oeste',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
+    {id:'zeppelin-orgrimmar-south',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Norte',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
+    {id:'zeppelin-gromgol',map:'azeroth',areaId:33,region:'eastern-kingdoms',zoneCoords:[31.5,29.1],icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Destinos: Orgrimmar y Entrañas · Horda'},
+    {id:'zeppelin-undercity-main',map:'azeroth',areaId:85,region:'eastern-kingdoms',zoneCoords:[61.9,58.9],icon:'zepp.png',type:'zepp',title:'Torre principal de zepelines de Entrañas',detail:'Destinos: Orgrimmar y Campamento Grom’gol · Horda'},
+    {id:'zeppelin-undercity-northrend',map:'azeroth',areaId:85,region:'eastern-kingdoms',zoneCoords:[58.7,59.1],icon:'zepp.png',type:'zepp',title:'Torre norte de zepelines de Entrañas',detail:'Destino: Campo Venganza · Horda'},
+    {id:'zeppelin-vengeance',map:'azeroth',areaId:495,region:'northrend',zoneCoords:[77.5,28],icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Destino: Entrañas · Horda'},
+    {id:'zeppelin-warsong',map:'azeroth',areaId:3537,region:'northrend',zoneCoords:[41.3,53.6],icon:'zepp.png',type:'zepp',title:'Bastión Grito de Guerra',detail:'Destino: Orgrimmar · Horda'},
+    {id:'zeppelin-thunder-bluff',map:'azeroth',areaId:215,region:'kalimdor',zoneCoords:[13.5,25.4],icon:'zepp.png',type:'zepp',title:'Cima del Trueno',detail:'Destino: Orgrimmar · Horda'},
+    {id:'tram-ironforge',map:'azeroth',areaId:1537,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Forjaz',detail:'Conexión directa con Ventormenta · Alianza'},
+    {id:'tram-stormwind',map:'azeroth',areaId:1519,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Ventormenta',detail:'Conexión directa con Forjaz · Alianza'},
+    {id:'zeppelin-orgrimmar-north',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Oeste',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
+    {id:'zeppelin-orgrimmar-south',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Norte',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
+    {id:'zeppelin-thunder-bluff',map:'kalimdor',areaId:215,region:'kalimdor',zoneCoords:[13.5,25.4],icon:'zepp.png',type:'zepp',title:'Cima del Trueno',detail:'Destino: Orgrimmar · Horda'},
+    {id:'zeppelin-gromgol',map:'eastern-kingdoms',areaId:33,region:'eastern-kingdoms',zoneCoords:[31.5,29.1],icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Destinos: Orgrimmar y Entrañas · Horda'},
+    {id:'zeppelin-undercity-main',map:'eastern-kingdoms',areaId:85,region:'eastern-kingdoms',zoneCoords:[61.9,58.9],icon:'zepp.png',type:'zepp',title:'Torre principal de zepelines de Entrañas',detail:'Destinos: Orgrimmar y Campamento Grom’gol · Horda'},
+    {id:'zeppelin-undercity-northrend',map:'eastern-kingdoms',areaId:85,region:'eastern-kingdoms',zoneCoords:[58.7,59.1],icon:'zepp.png',type:'zepp',title:'Torre norte de zepelines de Entrañas',detail:'Destino: Campo Venganza · Horda'},
+    {id:'tram-ironforge',map:'eastern-kingdoms',areaId:1537,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Forjaz',detail:'Conexión directa con Ventormenta · Alianza'},
+    {id:'tram-stormwind',map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Ventormenta',detail:'Conexión directa con Forjaz · Alianza'},
+    {id:'zeppelin-vengeance',map:'northrend',areaId:495,region:'northrend',zoneCoords:[77.5,28],icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Destino: Entrañas · Horda'},
+    {id:'zeppelin-warsong',map:'northrend',areaId:3537,region:'northrend',zoneCoords:[41.3,53.6],icon:'zepp.png',type:'zepp',title:'Bastión Grito de Guerra',detail:'Destino: Orgrimmar · Horda'},
+    {id:'boat-ruttheran',map:'kalimdor',areaId:141,region:'kalimdor',zoneCoords:[54.9,97.1],icon:'boat.png',type:'boat',title:'Aldea Rut’theran',detail:'Barco · Aldea Rut’theran → Auberdine · Alianza',showInWorldOverview:true},
+    {id:'boat-auberdine-ruttheran',map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[33.2,39.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Aldea Rut’theran · Alianza',showInWorldOverview:true},
+    {id:'boat-auberdine-valaar',map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[30.6,40.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Amarre de Valaar · Alianza',showInWorldOverview:true},
+    {id:'boat-valaar',map:'kalimdor',areaId:3524,region:'kalimdor',zoneCoords:[20.1,54.2],icon:'boat.png',type:'boat',title:'Amarre de Valaar',detail:'Barco · Amarre de Valaar → Auberdine · Alianza',showInWorldOverview:true},
+    {id:'boat-auberdine-stormwind',map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[32.3,44.1],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
+    {id:'boat-feathermoon',map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[31.1,39.6],icon:'boat.png',type:'boat',title:'Fortaleza Plumaluna',detail:'Barco · Fortaleza Plumaluna → Costa Olvidada · Alianza',showInWorldOverview:true},
+    {id:'boat-forgotten-coast',map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[43.2,42.9],icon:'boat.png',type:'boat',title:'Costa Olvidada',detail:'Barco · Costa Olvidada → Fortaleza Plumaluna · Alianza',showInWorldOverview:true},
+    {id:'boat-theramore',map:'kalimdor',areaId:15,region:'kalimdor',zoneCoords:[71,56],icon:'boat.png',type:'boat',title:'Isla Theramore',detail:'Barco · Isla Theramore → Puerto de Menethil · Alianza',showInWorldOverview:true},
+    {id:'boat-ratchet',map:'kalimdor',areaId:17,region:'kalimdor',zoneCoords:[63.8,38.8],icon:'boat.png',type:'boat',title:'Trinquete',detail:'Barco · Trinquete → Bahía del Botín · Neutral',showInWorldOverview:true},
+    {id:'boat-stormwind-auberdine',map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[21.7,56.5],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Auberdine · Alianza',showInWorldOverview:true},
+    {id:'boat-stormwind-valiance',map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[17.2,25.3],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Fortaleza Denuedo · Alianza',showInWorldOverview:true},
+    {id:'boat-menethil-theramore',map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.7,63.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Isla Theramore · Alianza',showInWorldOverview:true},
+    {id:'boat-menethil-valgarde',map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.4,56.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Valgarde · Alianza',showInWorldOverview:true},
+    {id:'boat-booty-bay',map:'eastern-kingdoms',areaId:33,region:'eastern-kingdoms',zoneCoords:[25.7,73.1],icon:'boat.png',type:'boat',title:'Bahía del Botín',detail:'Barco · Bahía del Botín → Trinquete · Neutral',showInWorldOverview:true},
+    {id:'boat-valiance',map:'northrend',areaId:3537,region:'northrend',zoneCoords:[59.9,69.7],icon:'boat.png',type:'boat',title:'Fortaleza Denuedo',detail:'Barco · Fortaleza Denuedo → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
+    {id:'boat-valgarde',map:'northrend',areaId:495,region:'northrend',zoneCoords:[61.5,62.8],icon:'boat.png',type:'boat',title:'Valgarde',detail:'Barco · Valgarde → Puerto de Menethil · Alianza',showInWorldOverview:true},
+    {id:'boat-kamagua',map:'northrend',areaId:495,region:'northrend',zoneCoords:[23.1,57.7],icon:'boat.png',type:'boat',title:'Komawa',detail:'Barco · Komawa → Puerto Moa’ki · Neutral',showInWorldOverview:true},
+    {id:'boat-moaki-kamagua',map:'northrend',areaId:65,region:'northrend',zoneCoords:[50,78.6],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Komawa · Neutral',showInWorldOverview:true},
+    {id:'boat-moaki-unupe',map:'northrend',areaId:65,region:'northrend',zoneCoords:[47.6,79.1],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Unu’pe · Neutral',showInWorldOverview:true},
+    {id:'boat-unupe',map:'northrend',areaId:3537,region:'northrend',zoneCoords:[79,54.1],icon:'boat.png',type:'boat',title:'Unu’pe',detail:'Barco · Unu’pe → Puerto Moa’ki · Neutral',showInWorldOverview:true},
+  ];
+  const worldMapRoutes = [
+    {id:'boat-ruttheran-auberdine',layer:'boat',label:'Barco: Aldea Rut’theran ↔ Auberdine',from:'boat-ruttheran',to:'boat-auberdine-ruttheran'},
+    {id:'boat-valaar-auberdine',layer:'boat',label:'Barco: Amarre de Valaar ↔ Auberdine',from:'boat-valaar',to:'boat-auberdine-valaar'},
+    {id:'boat-feathermoon-forgotten',layer:'boat',label:'Barco: Fortaleza Plumaluna ↔ Costa Olvidada',from:'boat-feathermoon',to:'boat-forgotten-coast'},
+    {id:'boat-theramore-menethil',layer:'boat',label:'Barco: Isla Theramore ↔ Puerto de Menethil',from:'boat-theramore',to:'boat-menethil-theramore'},
+    {id:'boat-menethil-valgarde',layer:'boat',label:'Barco: Puerto de Menethil ↔ Valgarde',from:'boat-menethil-valgarde',to:'boat-valgarde'},
+    {id:'boat-stormwind-auberdine',layer:'boat',label:'Barco: Puerto de Ventormenta ↔ Auberdine',from:'boat-stormwind-auberdine',to:'boat-auberdine-stormwind'},
+    {id:'boat-stormwind-valiance',layer:'boat',label:'Barco: Puerto de Ventormenta ↔ Fortaleza Denuedo',from:'boat-stormwind-valiance',to:'boat-valiance'},
+    {id:'boat-moaki-kamagua',layer:'boat',label:'Barco: Puerto Moa’ki ↔ Komawa',from:'boat-moaki-kamagua',to:'boat-kamagua'},
+    {id:'boat-moaki-unupe',layer:'boat',label:'Barco: Puerto Moa’ki ↔ Unu’pe',from:'boat-moaki-unupe',to:'boat-unupe'},
+    {id:'boat-ratchet-booty-bay',layer:'boat',label:'Barco: Trinquete ↔ Bahía del Botín',from:'boat-ratchet',to:'boat-booty-bay'},
+    {id:'zepp-gromgol-orgrimmar',layer:'zepp',label:'Zepelín: Campamento Grom’gol ↔ Orgrimmar',from:'zeppelin-gromgol',to:'zeppelin-orgrimmar-north'},
+    {id:'zepp-gromgol-undercity',layer:'zepp',label:'Zepelín: Campamento Grom’gol ↔ Entrañas',from:'zeppelin-gromgol',to:'zeppelin-undercity-main'},
+    {id:'zepp-orgrimmar-undercity',layer:'zepp',label:'Zepelín: Orgrimmar ↔ Entrañas',from:'zeppelin-orgrimmar-north',to:'zeppelin-undercity-main'},
+    {id:'zepp-undercity-vengeance',layer:'zepp',label:'Zepelín: Entrañas ↔ Campo Venganza',from:'zeppelin-undercity-northrend',to:'zeppelin-vengeance'},
+    {id:'zepp-orgrimmar-warsong',layer:'zepp',label:'Zepelín: Orgrimmar ↔ Bastión Grito de Guerra',from:'zeppelin-orgrimmar-south',to:'zeppelin-warsong'},
+    {id:'zepp-orgrimmar-thunderbluff',layer:'zepp',label:'Zepelín: Orgrimmar ↔ Cima del Trueno',from:'zeppelin-orgrimmar-south',to:'zeppelin-thunder-bluff'},
+    {id:'tram-ironforge-stormwind',layer:'tram',label:'Tranvía Subterráneo: Forjaz ↔ Ventormenta',from:'tram-ironforge',to:'tram-stormwind'}
+  ];
+
+
+  function renderTransportRoutes(projectedPoints) {
+    if (!routesLayer) return;
+    routesLayer.replaceChildren();
+    const visibleRoutes = worldMapRoutes.filter(route =>
+      activeLayers.has(route.layer)
+      && projectedPoints.has(route.from)
+      && projectedPoints.has(route.to)
+    );
+    if (!visibleRoutes.length) return;
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    visibleRoutes.forEach((route,index) => {
+      const from = projectedPoints.get(route.from);
+      const to = projectedPoints.get(route.to);
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const length = Math.hypot(dx,dy) || 1;
+      const bend = (index % 2 === 0 ? 1 : -1) * Math.min(34,length * 0.14);
+      const controlX = (from.x + to.x) / 2 - (dy / length) * bend;
+      const controlY = (from.y + to.y) / 2 + (dx / length) * bend;
+      const path = document.createElementNS(svgNs,'path');
+      path.setAttribute('class','world-map-route is-' + route.layer);
+      path.setAttribute('d','M ' + from.x.toFixed(2) + ' ' + from.y.toFixed(2)
+        + ' Q ' + controlX.toFixed(2) + ' ' + controlY.toFixed(2)
+        + ' ' + to.x.toFixed(2) + ' ' + to.y.toFixed(2));
+      const title = document.createElementNS(svgNs,'title');
+      title.textContent = route.label;
+      path.appendChild(title);
+      routesLayer.appendChild(path);
+    });
+  }
+
+  // WorldMapArea.dbc is the authoritative bridge between zone IDs, world positions
   // and the map image on which a zone is displayed. It is shipped locally with the CMS.
   const areaSlugById = {
     1:'dun-morogh',3:'badlands',4:'blasted-lands',8:'swamp-of-sorrows',10:'duskwood',
@@ -542,6 +608,92 @@
     point.x += (localX-.5)*areaWidth;
     point.y += (localY-.5)*areaHeight;
     return point;
+  }
+
+
+  function areaImageScale(area,region) {
+    const isDraeneiStart = Number(area.map_id) === 530
+      && [3524,3525,3557].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 1;
+    const isBloodElfStart = Number(area.map_id) === 530
+      && [3430,3433,3487,4080].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 0;
+    if (isDraeneiStart) return {x:0.56,y:1.05};
+    if (isBloodElfStart) return {x:0.60,y:1.0};
+    return ({
+      'kalimdor':{x:0.52,y:0.88},
+      'eastern-kingdoms':{x:0.29,y:0.90},
+      'outland':{x:0.82,y:0.86},
+      'northrend':{x:0.88,y:0.90}
+    })[region] || {x:1,y:1};
+  }
+
+  function getCursorZoneCoordinates(point,area,region) {
+    if (!point || !area || !region) return null;
+    const anchor = areaAnchor(area,region);
+    const anchorPoint = mapPointForRegion(region,anchor);
+    const bounds = getRegionCoordinateBounds(region);
+    if (!anchorPoint || !bounds) return null;
+    const left = Number(area.loc_left),right = Number(area.loc_right);
+    const top = Number(area.loc_top),bottom = Number(area.loc_bottom);
+    const spanY = bounds.maxWorldY-bounds.minWorldY;
+    const spanX = bounds.maxWorldX-bounds.minWorldX;
+    if (![left,right,top,bottom,spanY,spanX].every(Number.isFinite)
+        || left === right || top === bottom || spanY <= 0 || spanX <= 0) return null;
+    const scale = areaImageScale(area,region);
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*scale.x;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*scale.y;
+    if (areaWidth <= 0 || areaHeight <= 0) return null;
+    const x = 0.5 + (point.x-anchorPoint.x)/areaWidth;
+    const y = 0.5 + (point.y-anchorPoint.y)/areaHeight;
+    if (x < -0.02 || x > 1.02 || y < -0.02 || y > 1.02) return null;
+    return {x:Math.max(0,Math.min(100,x*100)),y:Math.max(0,Math.min(100,y*100))};
+  }
+
+  let cursorCoordinateFrame = 0;
+  let pendingCursorCoordinate = null;
+
+  function queueCursorCoordinates(event) {
+    if (!cursorValue || !mapContent) return;
+    pendingCursorCoordinate = {
+      clientX:event.clientX,
+      clientY:event.clientY,
+      target:event.target
+    };
+    if (cursorCoordinateFrame) return;
+    cursorCoordinateFrame = window.requestAnimationFrame(() => {
+      cursorCoordinateFrame = 0;
+      const pending = pendingCursorCoordinate;
+      pendingCursorCoordinate = null;
+      if (!pending) return;
+      const rect = mapContent.getBoundingClientRect();
+      if (!rect.width || !rect.height
+          || pending.clientX < rect.left || pending.clientX > rect.right
+          || pending.clientY < rect.top || pending.clientY > rect.bottom) return;
+      const point = {
+        x:(pending.clientX-rect.left)/rect.width*MAP_WIDTH,
+        y:(pending.clientY-rect.top)/rect.height*MAP_HEIGHT
+      };
+      let result = null;
+      let context = 'Mapa';
+      if (currentView.level === 'zone') {
+        result = {x:point.x/MAP_WIDTH*100,y:point.y/MAP_HEIGHT*100};
+        context = currentView.zone?.label || 'Zona';
+      } else {
+        const region = currentView.level === 'continent'
+          ? currentView.continent
+          : (['outland','northrend'].includes(activeMap) ? activeMap : '');
+        const shape = pending.target?.closest?.('.world-map-zone-shape');
+        if (region && shape?.dataset.zoneSlug) {
+          const area = getAreaForZoneSlug(shape.dataset.zoneSlug,region);
+          result = getCursorZoneCoordinates(point,area,region);
+          context = shape.dataset.label || area?.name || continentData[region]?.label || 'Zona';
+        }
+      }
+      if (!result) result = {x:point.x/MAP_WIDTH*100,y:point.y/MAP_HEIGHT*100};
+      const value = context + ' · X: ' + result.x.toFixed(2) + ' · Y: ' + result.y.toFixed(2);
+      if (cursorValue.textContent !== value) cursorValue.textContent = value;
+    });
   }
 
   function nearestAreaForLegacyPoint(layerIndex, oldX, oldY) {
@@ -1104,6 +1256,7 @@
         || (currentView.level === 'world' && activeMap === 'azeroth'
           && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
         && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+      const projectedTransportPoints = new Map();
       let visibleTransportMarkers = 0;
       visibleWorldMarkers.forEach(marker => {
         const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId)
@@ -1125,11 +1278,13 @@
         };
         const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord);
         if (!point) return;
+        if (marker.id) projectedTransportPoints.set(marker.id,point);
         makeMarker([],point.x,point.y,marker.icon,marker.title + '\\n' + marker.detail,
           () => showSelection(marker.title,marker.detail,[]),
           'is-world-marker is-' + marker.type);
         visibleTransportMarkers++;
       });
+      renderTransportRoutes(projectedTransportPoints);
       const visibleCapitals = renderZoneAndCityButtons();
       lastStaticVisibleMarkerCount = visibleTransportMarkers + visibleCapitals;
     }
@@ -1185,12 +1340,17 @@
     const isZoomed = zoom > fitZoom + 0.001;
     viewport.classList.toggle('is-map-zoomed',isZoomed);
 
-    // CSS zoom scales the existing map layers together. Keeping their native
-    // dimensions avoids resizing every marker and image on every wheel tick.
-    stage.style.width = baseWidth + 'px';
-    stage.style.height = baseHeight + 'px';
-    stage.style.transform = 'none';
-    stage.style.zoom = String(zoom);
+    // Scale one composited plane. The outer stage is only a scroll-size spacer;
+    // child images, SVGs and player markers are not re-laid out on every wheel tick.
+    stage.style.width = (baseWidth * zoom) + 'px';
+    stage.style.height = (baseHeight * zoom) + 'px';
+    if (mapContent) {
+      mapContent.style.width = baseWidth + 'px';
+      mapContent.style.height = baseHeight + 'px';
+      mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')';
+    } else {
+      stage.style.transform = 'scale(' + zoom + ')';
+    }
 
     if (isZoomed) {
       viewport.scrollLeft = Math.max(0,imagePointX*zoom-focusLocalX);
@@ -1634,7 +1794,10 @@
   });
   let pinchZoomFrame = 0;
   let pendingPinchZoom = null;
+  let dragFrame = 0;
+  let pendingDragPosition = null;
   viewport?.addEventListener('pointermove', event => {
+    queueCursorCoordinates(event);
     if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if (activePointers.size === 2 && pinchDistance > 0) {
       const points=[...activePointers.values()];
@@ -1656,8 +1819,23 @@
       return;
     }
     if (!dragging || !dragStart) return;
-    viewport.scrollLeft=dragStart.left-(event.clientX-dragStart.x);
-    viewport.scrollTop=dragStart.top-(event.clientY-dragStart.y);
+    pendingDragPosition = {
+      left:dragStart.left-(event.clientX-dragStart.x),
+      top:dragStart.top-(event.clientY-dragStart.y)
+    };
+    if (!dragFrame) {
+      dragFrame = window.requestAnimationFrame(() => {
+        dragFrame = 0;
+        const position = pendingDragPosition;
+        pendingDragPosition = null;
+        if (!position) return;
+        viewport.scrollLeft = position.left;
+        viewport.scrollTop = position.top;
+      });
+    }
+  });
+  viewport?.addEventListener('pointerleave', () => {
+    if (cursorValue) cursorValue.textContent = 'X: — · Y: —';
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(type => viewport?.addEventListener(type, event => {
     activePointers.delete(event.pointerId);
