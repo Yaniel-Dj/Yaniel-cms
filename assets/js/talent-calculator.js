@@ -15,6 +15,10 @@
   let data = null;
   let glyphCatalog = null;
   let glyphClassIcons = null;
+  let characterData = null;
+  let currentRace = '';
+  const racesByClass = {};
+
   const defaultGlyphIcon = '/assets/img/calculador-talentos/shared/global/glyphs/glyph-placeholder.svg';
   const glyphRuneIconDir = '/assets/img/calculador-talentos/shared/global/glyphs/client-runes';
   const glyphClassIconDir = '/assets/img/calculador-talentos/shared/global/glyphs';
@@ -290,6 +294,9 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (!saved || typeof saved !== 'object' || !saved.specs) return;
+      if (saved.racesByClass && typeof saved.racesByClass === 'object') {
+        Object.assign(racesByClass, saved.racesByClass);
+      }
       if (saved.glyphSpecs && typeof saved.glyphSpecs === 'object') Object.assign(glyphSpecs, saved.glyphSpecs);
       Object.entries(data.classes).forEach(([classKey, classInfo]) => {
         const pair = saved.specs[classKey];
@@ -319,6 +326,7 @@
         specs,
         lockedSpecs,
         glyphSpecs,
+        racesByClass,
         activeSpec
       }));
     } catch (error) {
@@ -363,6 +371,104 @@
     const cleanDescription = String(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     return talent.descriptionsEs ? cleanDescription : i18n.description(cleanDescription);
   });
+
+  const attributeDefinitions = [
+    { key: 'strength', label: 'Fuerza', short: 'FUE' },
+    { key: 'agility', label: 'Agilidad', short: 'AGI' },
+    { key: 'stamina', label: 'Aguante', short: 'AGU' },
+    { key: 'intellect', label: 'Intelecto', short: 'INT' },
+    { key: 'spirit', label: 'Espíritu', short: 'ESP' }
+  ];
+
+  function allowedRaces() {
+    if (!characterData || !characterData.races) return [];
+    return Object.entries(characterData.races).filter(([, race]) =>
+      Array.isArray(race.classes) && race.classes.includes(currentClass)
+    );
+  }
+
+  function ensureCurrentRace() {
+    const allowed = allowedRaces();
+    if (!allowed.length) {
+      currentRace = '';
+      return;
+    }
+    const savedRace = racesByClass[currentClass];
+    if (savedRace && allowed.some(([key]) => key === savedRace)) {
+      currentRace = savedRace;
+    } else if (!allowed.some(([key]) => key === currentRace)) {
+      currentRace = allowed[0][0];
+    }
+    racesByClass[currentClass] = currentRace;
+  }
+
+  function formatSigned(value) {
+    const number = Number(value || 0);
+    return number > 0 ? '+' + number : String(number);
+  }
+
+  function renderCharacterPanel() {
+    if (!characterData || !characterData.races || !characterData.classStats) return;
+    const raceSelect = $('talent-race');
+    const racialsList = $('talent-racials-list');
+    const attributesGrid = $('talent-attributes-grid');
+    if (!raceSelect || !racialsList || !attributesGrid) return;
+
+    ensureCurrentRace();
+    const allowed = allowedRaces();
+    raceSelect.innerHTML = allowed.map(([key, race]) =>
+      '<option value="' + esc(key) + '">' + esc(race.label) + '</option>'
+    ).join('');
+    raceSelect.value = currentRace;
+
+    const race = characterData.races[currentRace];
+    if (!race) return;
+    $('talent-race-faction').textContent = race.faction || '';
+    $('talent-race-faction').classList.toggle('is-horde', race.faction === 'Horda');
+
+    racialsList.innerHTML = (race.racials || []).map((racial) =>
+      '<article class="talent-racial-item">'
+        + '<span class="talent-racial-type ' + (racial[1] === 'Activa' ? 'is-active' : 'is-passive') + '">' + esc(racial[1]) + '</span>'
+        + '<div><strong>' + esc(racial[0]) + '</strong><p>' + esc(racial[2]) + '</p></div>'
+      + '</article>'
+    ).join('');
+
+    const classRows = characterData.classStats[currentClass] || [];
+    const requestedLevel = Math.max(10, Math.min(80, Math.trunc(Number(level.value) || 80)));
+    const statRow = classRows.find((entry) => Number(entry.level) === requestedLevel)
+      || classRows.find((entry) => Number(entry.level) > requestedLevel)
+      || classRows[classRows.length - 1];
+    if (!statRow) {
+      attributesGrid.innerHTML = '<p class="talent-attributes-empty">No hay estadísticas base disponibles para esta clase.</p>';
+      return;
+    }
+
+    attributesGrid.innerHTML = attributeDefinitions.map((attribute) => {
+      const baseValue = Number(statRow[attribute.key] || 0);
+      const flatBonus = Number((race.stats && race.stats[attribute.key]) || 0);
+      const percentBonus = Number((race.percent && race.percent[attribute.key]) || 0);
+      const beforePercent = baseValue + flatBonus;
+      const percentValue = percentBonus ? Math.floor(beforePercent * percentBonus / 100) : 0;
+      const finalValue = beforePercent + percentValue;
+      let detail = 'Base de clase: ' + baseValue;
+      if (flatBonus) detail += ' · Raza: ' + formatSigned(flatBonus);
+      if (percentBonus) detail += ' · Racial: +' + percentBonus + '%';
+      if (!flatBonus && !percentBonus) detail += ' · Sin modificador racial';
+      return '<article class="talent-attribute-card">'
+        + '<span class="talent-attribute-short">' + attribute.short + '</span>'
+        + '<strong class="talent-attribute-value">' + finalValue + '</strong>'
+        + '<span class="talent-attribute-name">' + attribute.label + '</span>'
+        + '<small>' + esc(detail) + '</small>'
+      + '</article>';
+    }).join('');
+
+    const shownLevel = Number(statRow.level);
+    const dkNote = currentClass === 'Deathknight' && requestedLevel < 55
+      ? ' · Caballero de la Muerte: estadísticas desde el nivel inicial 55'
+      : '';
+    $('talent-attributes-level').textContent = 'Nivel ' + shownLevel + ' · ' + classData().label + ' · ' + race.label;
+    $('talent-attributes-note').textContent = 'Valores base sin equipo. Se suman los modificadores raciales fijos y se aplican las raciales porcentuales de intelecto o espíritu. Las bonificaciones de talentos elegidos se detallan en «Qué gana tu personaje».' + dkNote;
+  }
 
   function setStatus(message) {
     status.textContent = message || '';
@@ -654,6 +760,7 @@
     const currentRanks = ranks();
     updateSummary();
     renderGlyphs();
+    renderCharacterPanel();
     persistSpecs();
 
     treesEl.innerHTML = current.trees.map((tree, treeIndex) => {
@@ -863,7 +970,7 @@
 
   function encodeBuild() {
     const payload = {
-      c: currentClass, l: Number(level.value), s: activeSpec,
+      c: currentClass, l: Number(level.value), s: activeSpec, race: currentRace,
       r: ranks(),
       p: specs[currentClass] ? specs[currentClass][0] : ranks(),
       q: specs[currentClass] ? specs[currentClass][1] : {},
@@ -919,6 +1026,14 @@
       const build = decodeBuild(encoded);
       if (!build || !data.classes[build.c]) throw new Error('Clase no válida.');
       currentClass = build.c;
+      const sharedRace = String(build.race || '');
+      if (characterData && characterData.races[sharedRace]
+        && characterData.races[sharedRace].classes.includes(currentClass)) {
+        currentRace = sharedRace;
+        racesByClass[currentClass] = sharedRace;
+      } else {
+        ensureCurrentRace();
+      }
 
       if (Number.isFinite(Number(build.l))) {
         level.value = String(Math.max(10, Math.min(80, Math.trunc(Number(build.l)))));
@@ -969,6 +1084,7 @@
     hideTooltip();
     currentClass = button.dataset.class;
     ensureSpecs(currentClass);
+    ensureCurrentRace();
     selectedTree = 0;
     selectedTalentId = null;
     renderPicker();
@@ -1101,6 +1217,17 @@
   $('talent-reset-all').addEventListener('click', resetAll);
   $('talent-share').addEventListener('click', share);
 
+  $('talent-race').addEventListener('change', () => {
+    const nextRace = $('talent-race').value;
+    if (!characterData || !characterData.races[nextRace]
+      || !characterData.races[nextRace].classes.includes(currentClass)) return;
+    currentRace = nextRace;
+    racesByClass[currentClass] = nextRace;
+    persistSpecs();
+    renderCharacterPanel();
+    setStatus('Raza seleccionada: ' + characterData.races[nextRace].label + '. Se han actualizado sus facultades y atributos raciales.');
+  });
+
   level.addEventListener('change', () => {
     hideTooltip();
     const value = Math.trunc(Number(level.value));
@@ -1132,15 +1259,28 @@
         }
       });
       data = json;
+      return fetch(root.dataset.characterDataUrl, { cache: 'no-cache' }).then((response) => {
+        if (!response.ok) throw new Error('No se pudo cargar la base local de razas y atributos (HTTP ' + response.status + ').');
+        return response.json();
+      });
+    })
+    .then((characterJson) => {
+      if (!characterJson || characterJson.version !== 'wotlk-3.3.5a'
+        || !characterJson.races || Object.keys(characterJson.races).length !== 10
+        || !characterJson.classStats || Object.keys(characterJson.classStats).length !== 10) {
+        throw new Error('La base de razas y atributos no corresponde a WotLK 3.3.5a o está incompleta.');
+      }
+      characterData = characterJson;
       restoreSpecs();
       ensureSpecs(currentClass);
+      ensureCurrentRace();
       loadBuild();
       updateSpecControls();
       renderPicker();
       render();
       loadGlyphCatalog().catch((error) => { const message = 'No se pudo cargar el catálogo local de glifos 3.3.5a: ' + (error && error.message ? error.message : 'archivo no disponible') + '.'; $('talent-glyph-note').textContent = message; $('talent-glyphs').hidden = true; setStatus(message); });
       if (selectedTalentId === null && !new URLSearchParams(window.location.search).has('build')) {
-        setStatus('Guerrero seleccionado. Elige talentos en cualquiera de sus tres árboles.');
+        setStatus('Guerrero seleccionado. Elige raza y distribuye los talentos de sus tres árboles.');
       }
     })
     .catch((error) => {
