@@ -179,7 +179,7 @@
         ['zuldrak','Zul’Drak',63,42]
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
-        {slug:'dalaran',imagePath:'areas/northrend/crystalsong-forest.webp',label:'Dalaran',x:49,y:46,city:true}
+        {slug:'dalaran',label:'Dalaran',x:49,y:46,city:true}
       ]
     }
   };
@@ -289,7 +289,7 @@
     65:'dragonblight',66:'zuldrak',67:'the-storm-peaks',210:'icecrown',
     394:'grizzly-hills',495:'howling-fjord',2817:'crystalsong-forest',
     3537:'borean-tundra',3711:'sholazar-basin',4197:'wintergrasp',4742:'hrothgars-landing',
-    4298:'eastern-plaguelands',4395:'crystalsong-forest'
+    4298:'scarlet-enclave',4395:'dalaran'
   };
 
   function areaRegion(area) {
@@ -397,12 +397,7 @@
 
   function getSelectedZoneArea() {
     if (currentView.level !== 'zone' || !currentView.zone) return null;
-    const slug = currentView.zone.slug || '';
-    const idEntry = Object.entries(areaSlugById).find(([, value]) => value === slug);
-    if (!idEntry) return null;
-    const areaId = Number(idEntry[0]);
-    return mapAreas.find(area => Number(area.area_id) === areaId
-      && areaRegion(area) === currentView.continent) || null;
+    return getAreaBySlug(currentView.zone.slug || '',currentView.continent);
   }
 
   function recordMatchesCurrentMap(record) {
@@ -450,7 +445,10 @@
   }
 
   function getAreaBySlug(slug, region='') {
-    const idEntry = Object.entries(areaSlugById).find(([,value]) => value === slug);
+    // Dalaran's own WorldMapArea row has zero map bounds (it is a floor inside
+    // Crystalsong). Use the parent Crystalsong rectangle for the camera and hotspot.
+    const resolvedSlug = slug === 'dalaran' ? 'crystalsong-forest' : slug;
+    const idEntry = Object.entries(areaSlugById).find(([,value]) => value === resolvedSlug);
     if (!idEntry) return null;
     const id = Number(idEntry[0]);
     return mapAreas.find(area => Number(area.area_id) === id
