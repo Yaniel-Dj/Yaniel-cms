@@ -115,13 +115,16 @@ final class WorldMapDataService
         $id = $this->pick($c, ['ID']);
         // AzerothCore 3.3.5a TaxiNodes.dbc schema: ID, map_id, x, y, z,
         // name[16], MountCreatureID[0] (Horde), MountCreatureID[1] (Alliance).
-        $map = $this->pick($c, ['map_id', 'ContinentID', 'mapid']);
-        $x = $this->pick($c, ['x', 'Pos_X', 'PosX']);
-        $y = $this->pick($c, ['y', 'Pos_Y', 'PosY']);
-        $z = $this->pick($c, ['z', 'Pos_Z', 'PosZ']);
+        $map = $this->pick($c, ['map_id', 'ContinentID', 'mapid', 'MapID']);
+        $x = $this->pick($c, ['x', 'Pos_X', 'PosX', 'LocX']);
+        $y = $this->pick($c, ['y', 'Pos_Y', 'PosY', 'LocY']);
+        $z = $this->pick($c, ['z', 'Pos_Z', 'PosZ', 'LocZ']);
+        // Position/name data is sufficient to draw every flight master. Faction
+        // mount columns are optional in community DBC-to-SQL exports; missing
+        // columns make the marker neutral instead of suppressing all flight icons.
         $hordeMount = $this->pick($c, ['MountCreatureID_0', 'MountCreatureID0']);
         $allianceMount = $this->pick($c, ['MountCreatureID_1', 'MountCreatureID1']);
-        if (!$id || !$map || !$x || !$y || !$hordeMount || !$allianceMount) return [];
+        if (!$id || !$map || !$x || !$y) return [];
 
         $names = [];
         foreach (['name_0', 'Name_Lang_enUS', 'name_1', 'Name_Lang_esES', 'Name_Lang_esMX', 'Name_lang', 'Name'] as $candidate) {
@@ -135,8 +138,9 @@ final class WorldMapDataService
         $sql = 'SELECT ' . $this->q($id) . ' AS id, ' . $this->q($map) . ' AS map_id, '
             . $this->q($x) . ' AS x, ' . $this->q($y) . ' AS y, '
             . ($z ? $this->q($z) : '0') . ' AS z, ' . $nameExpr . ' AS name, '
-            . $this->q($hordeMount) . ' AS horde_mount, ' . $this->q($allianceMount) . ' AS alliance_mount '
-            . 'FROM taxinodes_dbc WHERE ' . $this->q($map) . ' IN (0,1,530,571) '
+            . ($hordeMount ? $this->q($hordeMount) : '0') . ' AS horde_mount, '
+            . ($allianceMount ? $this->q($allianceMount) : '0') . ' AS alliance_mount '
+            . 'FROM taxinodes_dbc WHERE ' . $this->q($map) . ' IN (0,1,530,571,609) '
             . 'ORDER BY ' . $this->q($id) . ' LIMIT 500';
 
         $nodes = [];
@@ -163,9 +167,9 @@ final class WorldMapDataService
         $path = $this->pick($nc, ['PathID', 'path']);
         $index = $this->pick($nc, ['NodeIndex', 'nodeIndex', 'index']);
         // TaxiPathNode.dbc schema: PathID, NodeIndex, ContinentID, LocX, LocY, LocZ...
-        $map = $this->pick($nc, ['ContinentID', 'map_id', 'mapid']);
-        $x = $this->pick($nc, ['LocX', 'x', 'Pos_X']);
-        $y = $this->pick($nc, ['LocY', 'y', 'Pos_Y']);
+        $map = $this->pick($nc, ['ContinentID', 'map_id', 'mapid', 'MapID']);
+        $x = $this->pick($nc, ['LocX', 'x', 'Pos_X', 'PosX']);
+        $y = $this->pick($nc, ['LocY', 'y', 'Pos_Y', 'PosY']);
         if (!$id || !$from || !$to || !$path || !$index || !$map || !$x || !$y) return [];
 
         $nodeById = [];
