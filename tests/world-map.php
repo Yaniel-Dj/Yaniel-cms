@@ -187,10 +187,10 @@ $checks = [
         && str_contains($js, 'function setActiveLayers')
         && str_contains($js, 'markerMatchesMapFilters')
         && !str_contains($js, "type:'boat'"),
-    'dungeon_and_raid_markers_use_local_png_assets' => str_contains($js, 'markerImageBase')
+    'dungeon_and_raid_markers_use_local_png_assets' => str_contains($js, 'localAssetUrl(markerImageBase, icon)')
         && str_contains($js, "'dungeon.png'") && str_contains($js, "'raid.png'")
-        && str_contains($view, '/assets/img/world-map/markers/dungeon.png')
-        && str_contains($view, '/assets/img/world-map/markers/raid.png'),
+        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/dungeon.png')")
+        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/raid.png')"),
     'raid_instances_are_distinguished_from_dungeons' => str_contains($js, 'const raidMapIds = new Set(')
         && str_contains($js, 'isRaid ? \'raid.png\' : \'dungeon.png\'')
         && str_contains($css, '.world-map-marker.is-raid img'),
@@ -206,11 +206,11 @@ $checks = [
         && str_contains($js, "icon:'portal.png'")
         && str_contains($js, "icon:'worldboss.png'")
         && str_contains($js, "marker.map === mapMarkerKey"),
-    'manual_world_map_marker_icons_are_listed' => !str_contains($view, '/assets/img/world-map/markers/boat.png')
-        && str_contains($view, '/assets/img/world-map/markers/zepp.png')
-        && str_contains($view, '/assets/img/world-map/markers/tram.png')
-        && str_contains($view, '/assets/img/world-map/markers/portal.png')
-        && str_contains($view, '/assets/img/world-map/markers/worldboss.png'),
+    'manual_world_map_marker_icons_are_listed' => !str_contains($view, "mapAssetUrl('assets/img/world-map/markers/boat.png')")
+        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/zepp.png')")
+        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/tram.png')")
+        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/portal.png')")
+        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/worldboss.png')"),
     'direct_kalimdor_and_eastern_kingdoms_tabs_are_wired' => str_contains($view, 'data-map-open-continent="kalimdor"')
         && str_contains($view, 'data-map-open-continent="eastern-kingdoms"')
         && str_contains($js, "querySelectorAll('[data-map-open-continent]')")
@@ -268,7 +268,11 @@ $checks = [
         && str_contains($js, 'visibleServiceMarkers'),
     'world_and_page_assets_are_versioned_to_prevent_stale_map' => str_contains($layout, '$versionedPageAsset')
         && str_contains($layout, '$scriptUrl = $versionedPageAsset')
-        && str_contains($layout, '$stylesheetUrl = $versionedPageAsset'),
+        && str_contains($layout, '$stylesheetUrl = $versionedPageAsset')
+        && str_contains($view, 'data-asset-version=')
+        && str_contains($view, '$mapAssetUrl')
+        && str_contains($js, 'localAssetUrl')
+        && !str_contains($js, 'markerImageBase + icon'),
     'map_no_longer_loads_old_jpg_or_boat_markers' => !str_contains($view, 'azeroth.jpg')
         && !str_contains($js, 'azeroth.jpg')
         && !str_contains($view, 'boat.png')
@@ -290,18 +294,22 @@ $checks = [
         && str_contains($js, 'function fitMapToViewport()')
         && str_contains($js, 'Math.max(0.1, calculated)')
         && str_contains($css, 'height:min(72vh,760px)')
-        && str_contains($css, 'width:1002px;height:668px'),
+        && str_contains($css, 'width:1002px;height:668px')
+        && str_contains($view, 'viewBox="0 0 1002 668"'),
     'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid']")
         && str_contains($mapDataService, "['MountCreatureID_0', 'MountCreatureID0']")
         && str_contains($mapDataService, "['MountCreatureID_1', 'MountCreatureID1']")
         && str_contains($mapDataService, 'AS horde_mount')
         && str_contains($mapDataService, 'AS alliance_mount'),
-    'map_icons_use_local_svg_files_for_factions_and_services' => str_contains($view, 'flight-alliance.svg')
-        && str_contains($view, 'flight-horde.svg')
-        && str_contains($view, 'flight-neutral.svg')
-        && str_contains($js, "'flight-' + faction + '.svg'")
+    'map_flight_and_service_icons_use_local_assets' => str_contains($view, 'taxinode_alliance.png')
+        && str_contains($view, 'taxinode_horde.png')
+        && str_contains($view, 'taxinode_neutral.png')
+        && str_contains($js, "'taxinode_' + faction + '.png'")
         && str_contains($js, "(service.type || 'trainer') + '.svg'")
-        && str_contains($js, "kind === 'city' ? 'capital.svg' : 'zone.svg'"),
+        && str_contains($js, "kind === 'city' ? 'capital.svg' : 'zone.svg'")
+        && is_file($root . '/assets/img/world-map/markers/taxinode_alliance.png')
+        && is_file($root . '/assets/img/world-map/markers/taxinode_horde.png')
+        && is_file($root . '/assets/img/world-map/markers/taxinode_neutral.png'),
     'areapoi_cities_and_towns_are_loaded_from_local_world_dbc' => str_contains($mapDataService, "'areapoi_dbc'")
         && str_contains($mapDataService, 'private function readAreaPointsOfInterest')
         && str_contains($mapDataService, "['ContinentID', 'map_id']")
@@ -322,7 +330,7 @@ $checks = [
         && str_contains($js, "root.dataset.mapPlaces = freshRoot.dataset.mapPlaces || '[]'")
         && str_contains($js, "activeLayers.has('places')"),
     'city_and_town_layer_uses_local_city_icon' => str_contains($js, "'city.svg'")
-        && str_contains($view, '/assets/img/world-map/markers/city.svg')
+        && str_contains($view, "mapAssetUrl('assets/img/world-map/markers/city.svg')")
         && is_file($root . '/assets/img/world-map/markers/city.svg'),
     'all_local_map_marker_svg_assets_exist' => is_file($root . '/assets/img/world-map/markers/flight-alliance.svg')
         && is_file($root . '/assets/img/world-map/markers/flight-horde.svg')
