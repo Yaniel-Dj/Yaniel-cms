@@ -739,7 +739,7 @@
         if (region && shape?.dataset.zoneSlug) {
           const area = getAreaForZoneSlug(shape.dataset.zoneSlug,region);
           result = getCursorZoneCoordinates(point,area,region);
-          context = shape.dataset.label || area?.name || continentData[region]?.label || 'Zona';
+          context = resolveZoneHoverLabel(region, shape.dataset.zoneSlug, area, shape.dataset.label);
         }
       }
       if (!result) result = {x:point.x/MAP_WIDTH*100,y:point.y/MAP_HEIGHT*100};
@@ -977,6 +977,25 @@
       && Number(area.loc_top) !== Number(area.loc_bottom)
     );
     return candidates[0] || null;
+  }
+
+  function resolveZoneHoverLabel(region, slug, area, fallbackLabel='') {
+    const continent = continentData[region];
+    const knownZone = continent
+      ? continent.zones.concat(continent.cities).find(item => item.slug === slug)
+      : null;
+    if (knownZone && knownZone.label) return knownZone.label;
+
+    const areaId = Number(area?.area_id || 0);
+    const dbcArea = areaId
+      ? mapAreas.find(item => Number(item.area_id) === areaId
+        && areaRegion(item) === region && item.name)
+      : null;
+    if (dbcArea?.name) return dbcArea.name;
+
+    if (fallbackLabel && !/^\\d+$/.test(String(fallbackLabel).trim())) return fallbackLabel;
+    const slugLabel = String(slug || '').replace(/-/g, ' ').trim();
+    return slugLabel ? slugLabel.replace(/\\b\\w/g, letter => letter.toLocaleUpperCase()) : (continent?.label || 'Zona');
   }
 
   function projectAreaCenter(area) {
