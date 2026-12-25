@@ -5,6 +5,8 @@
 
   const imageBase = root.dataset.imageBase || '/assets/images/world-map/';
   const markerImageBase = root.dataset.markerBase || '/assets/img/world-map/markers/';
+  const MAP_WIDTH = 1002;
+  const MAP_HEIGHT = 668;
   let players = [];
   let flightNodes = [];
   let flightRoutes = [];
@@ -75,8 +77,9 @@
       )
       : 'azeroth';
   let zoom = 1;
-  let baseWidth = 966;
-  let baseHeight = 732;
+  let fitZoom = 1;
+  let baseWidth = MAP_WIDTH;
+  let baseHeight = MAP_HEIGHT;
   let currentView = {level:'world', continent:'', zone:null};
   const viewHistory = [];
   let dragging = false;
@@ -609,8 +612,15 @@
     renderHotspots();
   }
 
+  function calculateFitZoom() {
+    const availableWidth = Math.max(240, viewport?.clientWidth || MAP_WIDTH);
+    const availableHeight = Math.max(240, viewport?.clientHeight || Math.min(560, MAP_HEIGHT));
+    const calculated = Math.min(1, availableWidth / baseWidth, availableHeight / baseHeight);
+    return Math.max(0.45, calculated);
+  }
+
   function setZoom(next) {
-    zoom = Math.min(2.8, Math.max(1, next));
+    zoom = Math.min(2.8, Math.max(fitZoom, next));
     stage.style.width = (baseWidth * zoom) + 'px';
     stage.style.height = (baseHeight * zoom) + 'px';
     stage.style.transform = 'none';
@@ -622,16 +632,30 @@
       hotspotsLayer.style.width = '100%';
       hotspotsLayer.style.height = '100%';
     }
+    if (routesLayer) {
+      routesLayer.style.width = '100%';
+      routesLayer.style.height = '100%';
+      routesLayer.setAttribute('viewBox', '0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
+    }
     if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+  }
+
+  function fitMapToViewport() {
+    fitZoom = calculateFitZoom();
+    setZoom(fitZoom);
+    viewport?.scrollTo({left:0,top:0,behavior:'auto'});
   }
 
   function setMapImage(src, label) {
     const syncSize = () => {
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
-        baseWidth = 966;
-        baseHeight = Math.round(baseWidth * image.naturalHeight / image.naturalWidth);
+        baseWidth = image.naturalWidth;
+        baseHeight = image.naturalHeight;
+      } else {
+        baseWidth = MAP_WIDTH;
+        baseHeight = MAP_HEIGHT;
       }
-      setZoom(zoom);
+      fitMapToViewport();
     };
     image.addEventListener('load', syncSize, {once:true});
     image.src = imageBase + src;
@@ -876,8 +900,9 @@
   const refreshButton = root.querySelector('[data-map-refresh]');
   root.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => setZoom(zoom + 0.2));
   root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
-  root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => { setZoom(1); viewport.scrollTo({left:0,top:0,behavior:'smooth'}); });
+  root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => fitMapToViewport());
 
+  window.addEventListener('resize', () => fitMapToViewport(), {passive:true});
   viewport?.addEventListener('wheel', event => {
     event.preventDefault();
     setZoom(zoom + (event.deltaY < 0 ? 0.12 : -0.12));
@@ -927,7 +952,7 @@
   }));
 
   switchMap(activeMap);
-  setZoom(1);
+  fitMapToViewport();
   setActiveLayers([...activeLayers]);
   refreshLayerCounts();
   applyFilters();
