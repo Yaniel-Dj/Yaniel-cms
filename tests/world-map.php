@@ -360,8 +360,8 @@ $checks = [
     'azerothcore_taxi_node_uses_correct_map_and_faction_columns' => str_contains($mapDataService, "['map_id', 'ContinentID', 'mapid', 'MapID']")
         && str_contains($mapDataService, "['MountCreatureID_0', 'MountCreatureID0']")
         && str_contains($mapDataService, "['MountCreatureID_1', 'MountCreatureID1']")
-        && str_contains($mapDataService, "'0') . ' AS horde_mount'")
-        && str_contains($mapDataService, "'0') . ' AS alliance_mount'")
+        && str_contains($mapDataService, "($hordeMount ? $this->q($hordeMount) : '0')")
+        && str_contains($mapDataService, "($allianceMount ? $this->q($allianceMount) : '0')")
         && str_contains($mapDataService, 'IN (0,1,530,571,609)')
         && str_contains($mapDataService, 'AS horde_mount')
         && str_contains($mapDataService, 'AS alliance_mount'),
