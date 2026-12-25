@@ -113,43 +113,4 @@
   </div>
 <?php endif; ?>
 
-<script>
-(() => {
-  const badge = document.querySelector('[data-gm-ticket-count]');
-  if (!badge) return;
-  let lastCount = Number(badge.textContent || 0);
-  const toast = document.createElement('a');
-  toast.className = 'gm-ticket-toast';
-  toast.href = '/admin?tab=consultas&estado=nuevas';
-  toast.setAttribute('role', 'status');
-  toast.hidden = true;
-  document.body.append(toast);
-  const refreshCount = async () => {
-    if (document.hidden) return;
-    try {
-      const response = await fetch('/admin/consultas/resumen', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-        headers: { 'Accept': 'application/json' }
-      });
-      if (!response.ok) return;
-      const payload = await response.json();
-      if (!payload || !payload.ok || !payload.counts) return;
-      const newCount = Number(payload.counts.new || 0);
-      badge.textContent = String(newCount);
-      badge.hidden = newCount <= 0;
-      if (newCount > lastCount) {
-        const difference = newCount - lastCount;
-        toast.textContent = difference === 1
-          ? 'Nueva consulta de un jugador · Ver ahora'
-          : difference + ' nuevas consultas de jugadores · Ver ahora';
-        toast.hidden = false;
-      }
-      lastCount = newCount;
-    } catch (error) {
-      // Un fallo del contador no debe afectar al panel GM.
-    }
-  };
-  window.setInterval(refreshCount, 15000);
-})();
-</script>
+
