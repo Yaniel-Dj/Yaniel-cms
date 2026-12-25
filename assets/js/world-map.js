@@ -1190,9 +1190,8 @@
 
     if (activeLayers.has('players')) {
       groups.forEach(group => {
-        const names = group.players.map(player => player.name).join(', ');
         if (group.players.length > 1) {
-          makeMarker(group, group.x, group.y, 'group-icon.gif', group.players.length + ' jugadores: ' + names,
+          makeMarker(group, group.x, group.y, 'group-icon.gif', group.players.length + ' personajes\\n' + group.players.map(playerTooltip).join('\\n'),
             () => showSelection(group.players.length + ' jugadores en este punto', 'Personajes agrupados en la misma posición.', group.players), 'is-group');
         } else {
           const player = group.players[0];
