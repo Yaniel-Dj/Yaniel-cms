@@ -48,6 +48,7 @@ $router->get('/guias', [$pages, 'guides']);
 $router->get('/guias/macros', [$pages, 'macroGuides']);
 $router->get('/guias/profesiones', [$pages, 'professionGuides']);
 $router->get('/guias/campos-de-batalla', [$pages, 'battlegroundGuides']);
+$router->get('/guias/elegir-clase', [$pages, 'chooseClass']);
 $router->get('/facciones', [$pages, 'factions']);
 $router->get('/ranking', [$pages, 'ranking']);
 $router->get('/mapa', [$pages, 'worldMap']);
