@@ -680,9 +680,8 @@
     return transform;
   }
 
-  // Flight masters and static travel markers use the same DBC world coordinates
-  // as the client. Fit the DBC projection to the known zone anchors for each
-  // continent instead of offsetting from a guessed zone center and scale factor.
+  // Flight masters and static travel markers use DBC world coordinates mapped
+  // through the smallest containing WorldMapArea rectangle for their zone.
   function projectMapFeature(x,y,mapId,record={}) {
     if (currentView.level!=='continent') {
       return projectForCurrentView(x,y,mapId,record);
@@ -698,6 +697,7 @@
     const containing=mapAreas.filter(area =>
       Number(area.map_id)===numericMapId
       && Number(area.area_id)>0
+      && Boolean(areaSlugById[Number(area.area_id)])
       && areaContainsWorldPoint(area,worldX,worldY)
     ).sort((a,b) =>
       Math.abs((Number(a.loc_right)-Number(a.loc_left))*(Number(a.loc_bottom)-Number(a.loc_top)))
