@@ -680,12 +680,117 @@
     refreshLayerCounts();
   }
 
+  // Resolve the selected zone image to its exact WotLK WorldMapArea.dbc bounds.
+  // The zone map uses its own local 0..100 coordinate system, not continent coordinates.
+  function getZoneMinimapArea() {
+    if (currentView.level !== 'zone' || !currentView.zone) return null;
+    let slug = currentView.zone.slug || '';
+    if (currentView.zone.imagePath) {
+      const file = currentView.zone.imagePath.split('/').pop() || '';
+      slug = file.replace(/\\.webp$/i, '');
+    }
+    const candidates = mapAreas.filter(area =>
+      areaSlugById[Number(area.area_id)] === slug
+      && areaRegion(area) === currentView.continent
+      && Number.isFinite(Number(area.loc_left))
+      && Number.isFinite(Number(area.loc_right))
+      && Number.isFinite(Number(area.loc_top))
+      && Number.isFinite(Number(area.loc_bottom))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom)
+    );
+    return candidates[0] || null;
+  }
+
+  function projectPlayerToZoneMinimap(player, area) {
+    if (!area || Number(player.map_id) !== Number(area.map_id)) return null;
+    const worldX = Number(player.position_x);
+    const worldY = Number(player.position_y);
+    if (!Number.isFinite(worldX) || !Number.isFinite(worldY)
+        || !areaContainsWorldPoint(area,worldX,worldY)) return null;
+
+    const left = Number(area.loc_left);
+    const right = Number(area.loc_right);
+    const top = Number(area.loc_top);
+    const bottom = Number(area.loc_bottom);
+    // AzerothCore Map2ZoneCoordinates swaps the axes: horizontal map position
+    // comes from world Y and vertical map position comes from world X.
+    const mapX = (worldY-left)/(right-left)*100;
+    const mapY = (worldX-top)/(bottom-top)*100;
+    if (!Number.isFinite(mapX) || !Number.isFinite(mapY)
+        || mapX < 0 || mapX > 100 || mapY < 0 || mapY > 100) return null;
+    return {x:mapX/100*MAP_WIDTH,y:mapY/100*MAP_HEIGHT};
+  }
+
+  function renderZoneMinimapPlayers() {
+    const area = getZoneMinimapArea();
+    if (!area) {
+      if (visibleCount) visibleCount.textContent = 'No hay límites de coordenadas para este minimapa';
+      showSelection('Minimapa sin coordenadas', 'No se encontró el área correspondiente en WorldMapArea.dbc.', []);
+      return;
+    }
+    if (!activeLayers.has('players')) {
+      if (visibleCount) visibleCount.textContent = 'Capa de personajes desactivada';
+      return;
+    }
+
+    const groups = new Map();
+    filteredPlayers.forEach(player => {
+      const point = projectPlayerToZoneMinimap(player,area);
+      if (!point) return;
+      let group = null;
+      for (const candidate of groups.values()) {
+        if (Math.hypot(candidate.x-point.x,candidate.y-point.y) < 7) {
+          group = candidate;
+          break;
+        }
+      }
+      if (!group) {
+        group = {mapId:Number(player.map_id),x:point.x,y:point.y,players:[]};
+        groups.set(String(groups.size),group);
+      }
+      group.players.push(player);
+    });
+
+    let playerCount = 0;
+    groups.forEach(group => {
+      playerCount += group.players.length;
+      const names = group.players.map(player => player.name).join(', ');
+      if (group.players.length > 1) {
+        makeMarker(group,group.x,group.y,'group-icon.gif',
+          group.players.length + ' jugadores: ' + names,
+          () => showSelection(group.players.length + ' jugadores en ' + currentView.zone.label,
+            'Personajes agrupados en esta zona.',group.players),'is-group is-minimap-player');
+      } else {
+        const player = group.players[0];
+        makeMarker(group,group.x,group.y,factionIcon(player.faction),
+          player.name + ' · Nivel ' + player.level,
+          () => showSelection(player.name,
+            currentView.zone.label + ' · Nivel ' + player.level + ' · ' + (classNames[player.class] || 'Clase desconocida'),
+            [player]),player.faction === 'horde' ? 'is-horde is-minimap-player' : 'is-alliance is-minimap-player');
+      }
+    });
+
+    if (visibleCount) {
+      visibleCount.textContent = playerCount + (playerCount === 1 ? ' personaje en ' : ' personajes en ') + currentView.zone.label;
+    }
+    if (playerCount === 0) {
+      showSelection('No hay personajes en esta zona',
+        'Cuando un personaje entre en ' + currentView.zone.label + ', aparecerá aquí automáticamente.',[]);
+    }
+  }
+
   function renderMarkers() {
     if (!markersLayer) return;
     markersLayer.replaceChildren();
     const mapLevel = currentView.level === 'world' || currentView.level === 'continent';
-    markersLayer.hidden = !mapLevel;
-    if (selection) selection.hidden = !mapLevel;
+    const zoneLevel = currentView.level === 'zone';
+    markersLayer.hidden = !(mapLevel || zoneLevel);
+    if (selection) selection.hidden = !(mapLevel || zoneLevel);
+    if (zoneLevel) {
+      renderZoneMinimapPlayers();
+      return;
+    }
     if (!mapLevel) {
       if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || 'el mapa');
       return;
