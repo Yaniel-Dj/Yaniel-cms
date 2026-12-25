@@ -20,7 +20,12 @@ El script captura **canales personalizados** cuyo nombre sea exactamente Global 
 
 Los canales integrados del cliente, como General o Comercio, no se capturan. Si tu canal Global es un canal personalizado creado por los jugadores o configurado por el reino, se detectará por su registro en characters.channels.
 
-## 3. Permisos de MySQL
+
+## 3. Retención del historial
+
+El puente elimina automáticamente de `yaniel_global_chat_messages` los mensajes cuya fecha sea anterior a las últimas 24 horas. La limpieza se ejecuta al iniciar el puente y después cada 24 horas. No hace falta programar tareas externas ni ejecutar SQL manualmente.
+
+## 4. Permisos de MySQL
 
 El usuario MySQL de worldserver debe tener permisos para crear y modificar las tres tablas nuevas en la base characters.
 
@@ -30,7 +35,7 @@ El usuario MySQL configurado en Yaniel CMS necesita:
 
 No es necesario que el instalador de Yaniel CMS modifique las bases auth, characters o world. Las tablas de integración las crea el propio script Eluna usando la conexión de worldserver.
 
-## 4. Autorizar una sola cuenta web
+## 5. Autorizar una sola cuenta web
 
 En el archivo .env de Yaniel CMS configura:
 
@@ -42,7 +47,7 @@ Solo esa cuenta ve el formulario de anuncios y puede insertar mensajes en la col
 
 Si tu cuenta de acceso no se llama YANIEL, cambia el valor por su nombre real. Mantén .env fuera de Git.
 
-## 5. Qué verá cada usuario
+## 6. Qué verá cada usuario
 
 - Todos los visitantes pueden consultar los mensajes recientes del canal Global en /chat-global.
 - Los mensajes del juego aparecen con el nombre del personaje que los escribió.
