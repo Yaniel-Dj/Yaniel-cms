@@ -165,7 +165,7 @@
         ['zuldrak','Zul’Drak',63,42]
       ].map(([slug,label,x,y])=>({slug,label,x,y})),
       cities:[
-        {slug:'dalaran',imageSlug:'crystalsong-forest',label:'Dalaran',x:49,y:46,city:true}
+        {slug:'dalaran',imagePath:'areas/northrend/crystalsong-forest.webp',label:'Dalaran',x:49,y:46,city:true}
       ]
     }
   };
@@ -406,12 +406,14 @@
     const svgNamespace = 'http://www.w3.org/2000/svg';
     flightRoutes.forEach(route => {
       const factionFilterValue = factionFilter?.value || '';
+      const sharedRoute = Boolean(route.alliance) && Boolean(route.horde);
       const showAlliance = Boolean(route.alliance) && activeLayers.has('flight-alliance')
         && (!factionFilterValue || factionFilterValue === 'alliance');
       const showHorde = Boolean(route.horde) && activeLayers.has('flight-horde')
         && (!factionFilterValue || factionFilterValue === 'horde');
-      if (!showAlliance && !showHorde) return;
-      const faction = showAlliance && showHorde ? 'neutral' : (showHorde ? 'horde' : 'alliance');
+      const showNeutral = sharedRoute && activeLayers.has('flight-neutral') && !factionFilterValue;
+      if (!showAlliance && !showHorde && !showNeutral) return;
+      const faction = showNeutral || (showAlliance && showHorde) ? 'neutral' : (showHorde ? 'horde' : 'alliance');
       if (placeSearch?.value) {
         const term = placeSearch.value.trim().toLocaleLowerCase();
         const endpointIds = new Set([Number(route.from), Number(route.to)]);
@@ -529,11 +531,12 @@
   }
 
   function refreshLayerCounts() {
-    const allowedMaps = getCurrentDataMapIds();
+    const continentKey = getHotspotContinentKey();
     const visibleNodes = flightNodes.filter(recordMatchesCurrentMap);
     const visibleRoutes = flightRoutes.filter(route => route.points.some(recordMatchesCurrentMap));
     const visibleServices = mapServices.filter(recordMatchesCurrentMap);
     const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
+    const layerIndex = continentKey === 'outland' ? 1 : continentKey === 'northrend' ? 2 : 0;
     const counts = {
       players: currentPlayers.length,
       'flight-alliance': visibleNodes.filter(node => flightFaction(node) === 'alliance').length,
@@ -550,10 +553,10 @@
       portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === activeMap).length,
       tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === activeMap).length,
       worldboss: worldMapMarkers.filter(marker => marker.type === 'worldboss' && marker.map === activeMap).length,
-      dungeon: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === (activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0) && !raidMapIds.has(Number(player.map_id))).length,
-      raid: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === (activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0) && raidMapIds.has(Number(player.map_id))).length,
-      zones: continentData[currentView.continent]?.zones.length || 0,
-      cities: continentData[currentView.continent]?.cities.length || 0
+      dungeon: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === layerIndex && !raidMapIds.has(Number(player.map_id))).length,
+      raid: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === layerIndex && raidMapIds.has(Number(player.map_id))).length,
+      zones: continentData[continentKey]?.zones.length || 0,
+      cities: continentData[continentKey]?.cities.length || 0
     };
     root.querySelectorAll('[data-map-layer-count]').forEach(node => {
       node.textContent = String(counts[node.dataset.mapLayerCount] ?? 0);
@@ -926,7 +929,7 @@
       label = continentData[currentView.continent].label + ' · Zonas';
     } else if (currentView.level === 'zone') {
       const zone = currentView.zone;
-      src = 'areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + (zone.imageSlug || zone.slug) + '.webp';
+      src = zone.imagePath || ('areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp');
       label = zone.label;
     }
     root.querySelector('[data-map-label]').textContent = label;
