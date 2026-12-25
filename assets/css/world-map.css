@@ -280,3 +280,12 @@
   .world-map-hotspot.is-zone,.world-map-hotspot.is-city{width:25px!important;height:25px!important}
   .world-map-text-marker.world-map-text-marker{width:23px;height:23px}
 }
+
+.world-map-legend-glyph{
+  display:inline-grid;place-items:center;width:17px;height:17px;flex:0 0 17px;
+  border:1px solid rgba(225,190,105,.35);border-radius:5px;
+  background:rgba(0,0,0,.2);font-size:11px;font-weight:900;line-height:1
+}
+.world-map-legend-glyph.is-flight{color:#e9d18e}
+.world-map-legend-glyph.is-route{color:#f0d17b;font-size:15px}
+.world-map-legend-glyph.is-service{color:#f0d17b;font-size:7px}
