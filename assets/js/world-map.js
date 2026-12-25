@@ -1047,7 +1047,7 @@
     }
 
     // Characters inside instances remain visible as character markers only.
-    // No static dungeon, raid, portal or world-boss markers are rendered.
+    // Only connected-character markers are rendered at these instance positions.
     let visibleInstancePlayerMarkers = 0;
     const currentMapKey = (currentView.level === 'continent' || currentView.level === 'zone')
       ? currentView.continent
