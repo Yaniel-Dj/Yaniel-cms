@@ -179,7 +179,9 @@ $classNames = [
         <span><img src="/assets/images/world-map/allia.gif" alt=""> Alianza</span>
         <span><img src="/assets/images/world-map/horde.gif" alt=""> Horda</span>
         <span><img src="/assets/images/world-map/group-icon.gif" alt=""> Grupo de jugadores</span>
-        <span><img src="/assets/img/world-map/markers/flight-neutral.svg" alt=""> Maestro de vuelo</span>
+        <span><img src="/assets/img/world-map/markers/flight-alliance.svg" alt=""> Vuelo Alianza</span>
+        <span><img src="/assets/img/world-map/markers/flight-horde.svg" alt=""> Vuelo Horda</span>
+        <span><img src="/assets/img/world-map/markers/flight-neutral.svg" alt=""> Vuelo neutral</span>
         <span><span class="world-map-route-swatch"></span> Ruta de vuelo</span>
         <span><img src="/assets/img/world-map/markers/class-trainer.svg" alt=""> Instructor</span>
         <span><img src="/assets/img/world-map/markers/dungeon.png" alt=""> Mazmorra</span>
@@ -189,7 +191,7 @@ $classNames = [
         <span><img src="/assets/img/world-map/markers/portal.png" alt=""> Portal</span>
         <span><img src="/assets/img/world-map/markers/worldboss.png" alt=""> Jefe del mundo</span>
       </div>
-      <p class="world-map-map-note" data-map-note>Haz clic sobre Kalimdor o Reinos del Este en el mapa de Azeroth para abrir el continente. Después pulsa una zona del mapa o selecciónala en el desplegable para abrir su imagen local. Usa la rueda o el doble clic para acercar, arrastra para moverte y haz clic derecho para volver al nivel anterior. Los marcadores de personajes conectados se muestran en la vista general. Las zonas iniciales de los Elfos de sangre (Isla del Caminante del Sol / Eversong) y los Draenei (Ammen Vale / Azuremyst y Bloodmyst) usan el mapa técnico 530, pero se proyectan sobre Azeroth: Reinos del Este para los Elfos de sangre y Kalimdor para los Draenei. Las coordenadas normales de Terrallende se dibujan en su propio mapa. El Bastión de Ébano (mapa 609), donde empiezan los Caballeros de la Muerte, también se proyecta sobre Azeroth.</p>
+      <p class="world-map-map-note" data-map-note>Elige Mundo, Kalimdor, Reinos del Este, Terrallende o Rasganorte. En cada mapa, los iconos de zonas y ciudades abren su imagen local; también puedes usar el selector. Los maestros de vuelo, sus rutas, transportes, jefes e instructores se muestran en capas independientes y se pueden seleccionar. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todo el atlas y sus iconos se sirven desde el CMS, sin cargar imágenes externas. Las zonas iniciales de Elfos de sangre, Draenei y Caballeros de la Muerte se proyectan en su continente visual correspondiente.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
         <span class="world-map-selection-icon">⌖</span>
