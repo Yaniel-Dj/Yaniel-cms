@@ -5,7 +5,7 @@
 <?php
 $adminTabIcons=['items'=>'▣','noticias'=>'✦','reglas'=>'⚑','usuarios'=>'♙','personajes'=>'⚔','codigos'=>'✧','rifas'=>'🎟','monturas'=>'♞','teletransporte'=>'⌖','anuncios'=>'📢'];
 $adminTabs=['items'=>'Tienda','noticias'=>'Noticias','reglas'=>'Reglas','usuarios'=>'Cuentas','personajes'=>'Personajes','codigos'=>'Códigos','rifas'=>'Rifas','monturas'=>'Monturas','teletransporte'=>'Teletransporte'];
-if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Anuncios del servidor';
+if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
 ?>
 <?php foreach($adminTabs as $key=>$label): ?>
 <a class="chip <?= $tab===$key?'active':'' ?>" href="/admin?tab=<?= $key ?>" <?= $tab===$key?'aria-current="page"':'' ?>><span class="admin-tab-icon" aria-hidden="true"><?= $adminTabIcons[$key] ?></span><span><?= $label ?></span></a>
@@ -203,8 +203,8 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Anuncios del servido
 <section class="panel admin-panel">
   <div class="section-heading">
     <div>
-      <h2>Secuencia de anuncios del servidor</h2>
-      <p class="muted">Escribe un anuncio por línea. Worldserver los difundirá en orden, respetando el intervalo en segundos. Solo esta cuenta autorizada puede utilizar esta herramienta.</p>
+      <h2>Secuencia de avisos en pantalla</h2>
+      <p class="muted">Escribe un aviso por línea. Worldserver lo mostrará en rojo en el centro de la pantalla de los jugadores conectados, uno detrás de otro según el intervalo. Solo esta cuenta autorizada puede utilizar esta herramienta.</p>
     </div>
     <span class="tag"><?= !empty($announcementState['bridgeOnline']) ? 'Worldserver conectado' : 'Puente desconectado' ?></span>
   </div>
@@ -222,15 +222,15 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Anuncios del servido
       <input id="announcement-interval" type="number" name="interval_seconds" min="1" max="3600" value="10" required>
     </label>
     <small class="muted">Máximo 50 anuncios por secuencia y 240 caracteres por anuncio. El primero sale al llegar su turno; los siguientes se separan por el intervalo elegido. Si ya hay una secuencia pendiente, esta se añadirá detrás para que no se mezclen.</small>
-    <button class="button button-gold" type="submit" <?= empty($announcementState['bridgeOnline']) ? 'disabled' : '' ?>>Añadir secuencia al servidor</button>
+    <button class="button button-gold" type="submit" <?= empty($announcementState['bridgeOnline']) ? 'disabled' : '' ?>>Programar avisos en pantalla</button>
   </form>
 </section>
 
 <section class="panel admin-panel">
   <div class="section-heading">
     <div>
-      <h2>Cola de anuncios</h2>
-      <p class="muted">Los anuncios pendientes se pueden cancelar antes de que Worldserver los publique.</p>
+      <h2>Cola de avisos</h2>
+      <p class="muted">Los avisos pendientes se pueden cancelar antes de que Worldserver los muestre.</p>
     </div>
     <span class="tag"><?= count($announcementState['rows'] ?? []) ?> registros</span>
   </div>
