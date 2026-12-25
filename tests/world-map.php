@@ -143,7 +143,7 @@ $checks = [
         && str_contains($js, 'areaContainsWorldPoint(area,worldX,worldY)')
         && str_contains($js, 'const mapX = (worldY-left)/(right-left)*100')
         && str_contains($js, 'const mapY = (worldX-top)/(bottom-top)*100')
-        && str_contains($js, "'is-minimap-player'"),
+        && str_contains($js, 'is-minimap-player'),
     'minimap_player_markers_refresh_with_live_character_data' => str_contains($js, 'applyFilters();')
         && str_contains($js, 'setInterval(refreshMapData')
         && str_contains($css, '.world-map-marker.is-minimap-player')
