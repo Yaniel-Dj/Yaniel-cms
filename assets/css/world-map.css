@@ -318,3 +318,8 @@
   background:rgba(7,17,27,.62);box-shadow:0 1px 4px rgba(0,0,0,.72)
 }
 .world-map-layer-grid img{object-fit:contain}
+
+/* Character pins on individual zone/minimap images. */
+.world-map-marker.is-minimap-player{width:24px;height:24px;z-index:4}
+.world-map-marker.is-minimap-player img{width:23px;height:23px}
+.world-map-marker.is-minimap-player.is-group img{width:25px;height:25px}
