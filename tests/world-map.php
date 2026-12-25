@@ -148,6 +148,22 @@ $checks = [
         && str_contains($js, 'setInterval(refreshMapData')
         && str_contains($css, '.world-map-marker.is-minimap-player')
         && str_contains($view, 'data-map-visible-count'),
+    'draenei_isles_have_dedicated_positions_on_azeroth_overview' => str_contains($js, 'const draeneiWorldMapAnchors = {')
+        && str_contains($js, '3524:{x:.075,y:.275')
+        && str_contains($js, '3525:{x:.050,y:.215')
+        && str_contains($js, '3557:{x:.082,y:.285')
+        && str_contains($js, 'isDraeneiStartingArea(area)')
+        && str_contains($js, 'x:specialAnchor.x*MAP_WIDTH')
+        && str_contains($js, 'y:specialAnchor.y*MAP_HEIGHT'),
+    'draenei_island_anchors_match_kalimdor_artwork' => str_contains($js, "['azuremyst-isle','Isla Bruma Azur',34,27]")
+        && str_contains($js, "['bloodmyst-isle','Isla Bruma de Sangre',30,20]")
+        && str_contains($js, "{slug:'exodar',label:'El Exodar',x:35,y:29,city:true}"),
+    'all_live_map_markers_use_actual_local_area_coordinates' => str_contains($js, 'function mapPointForArea(area, region, anchor, record)')
+        && str_contains($js, 'const localX = (worldY-left)/(right-left)')
+        && str_contains($js, 'const localY = (worldX-top)/(bottom-top)')
+        && str_contains($js, 'const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH')
+        && str_contains($js, 'const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT')
+        && str_contains($js, 'return mapPointForArea(area,region,anchor,normalized)'),
     'characters_flight_nodes_services_and_pois_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
