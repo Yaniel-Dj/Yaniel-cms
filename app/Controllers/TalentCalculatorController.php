@@ -27,6 +27,7 @@ final class TalentCalculatorController
             'talentDataUrl' => '/assets/data/wotlk-talent-data.json?v=' . rawurlencode($assetVersion('assets/data/wotlk-talent-data.json')),
             'glyphDataUrl' => '/assets/data/wotlk-glyph-data-335a-es.json?v=' . rawurlencode($assetVersion('assets/data/wotlk-glyph-data-335a-es.json')),
             'glyphClassIconsUrl' => '/assets/data/wotlk-glyph-class-icons.json?v=' . rawurlencode($assetVersion('assets/data/wotlk-glyph-class-icons.json')),
+            'characterDataUrl' => '/assets/data/wotlk-character-data-335a.json?v=' . rawurlencode($assetVersion('assets/data/wotlk-character-data-335a.json')),
         ]);
     }
 }
