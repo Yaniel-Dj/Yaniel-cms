@@ -63,7 +63,7 @@
         <div class="gm-ticket-meta">
           <span>Mapa: <strong><?= (int)($ticket['mapId']??0) ?></strong></span>
           <span>Posición: <strong><?= number_format((float)($ticket['posX']??0),2,'.','') ?>, <?= number_format((float)($ticket['posY']??0),2,'.','') ?>, <?= number_format((float)($ticket['posZ']??0),2,'.','') ?></strong></span>
-          <span>Asignado a GUID: <strong><?= (int)($ticket['assignedTo']??0) ?: 'Sin asignar' ?></strong></span>
+          <span>Asignado a cuenta: <strong><?= (int)($ticket['assignedTo']??0) ?: 'Sin asignar' ?></strong></span>
         </div>
         <?php if(trim((string)($ticket['comment']??''))!==''): ?>
           <div class="gm-ticket-note"><strong>Nota interna del GM</strong><p><?= nl2br(Http::escape($ticket['comment'])) ?></p></div>
