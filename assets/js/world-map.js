@@ -272,7 +272,15 @@
   }
 
   function recordMatchesCurrentMap(record) {
-    const region = mapRegionFor(record.map_id, record.x ?? record.position_x, record.y ?? record.position_y);
+    let region = mapRegionFor(record.map_id, record.x ?? record.position_x, record.y ?? record.position_y);
+    if (!region) {
+      const mapId = Number(record.map_id);
+      if (outlandInstances.has(mapId)) region = 'outland';
+      else if (northrendInstances.has(mapId)) region = 'northrend';
+      else if (typeof instanceX[0]?.[mapId] === 'number' && typeof instanceY[0]?.[mapId] === 'number') {
+        region = instanceX[0][mapId] < 500 ? 'kalimdor' : 'eastern-kingdoms';
+      }
+    }
     return getActiveRegionKeys().includes(region);
   }
 
@@ -318,6 +326,21 @@
     mapServices.forEach(service => addSample(service.map_id,service.x,service.y));
     flightRoutes.forEach(route => route.points.forEach(point => addSample(point.map_id,point.x,point.y)));
     players.forEach(player => addSample(player.map_id,player.position_x,player.position_y));
+    Object.entries(instanceX[0] || {}).forEach(([id,x]) => {
+      const y = instanceY[0]?.[id];
+      if (typeof y === 'number' && x !== 0 && y !== 0) {
+        const region = x < 500 ? 'kalimdor' : 'eastern-kingdoms';
+        if (samples.has(region)) samples.get(region).push({x,y});
+      }
+    });
+    Object.entries(instanceX[1] || {}).forEach(([id,x]) => {
+      const y = instanceY[1]?.[id];
+      if (typeof y === 'number' && x !== 0 && y !== 0 && samples.has('outland')) samples.get('outland').push({x,y});
+    });
+    Object.entries(instanceX[2] || {}).forEach(([id,x]) => {
+      const y = instanceY[2]?.[id];
+      if (typeof y === 'number' && x !== 0 && y !== 0 && samples.has('northrend')) samples.get('northrend').push({x,y});
+    });
 
     const transforms = {};
     samples.forEach((points,region) => {
@@ -590,32 +613,36 @@
     }
 
     let visibleInstanceMarkers = 0;
-    if (currentView.level === 'world') {
-      const layerIndex = activeMap === 'outland' ? 1 : activeMap === 'northrend' ? 2 : 0;
-      const instanceGroups = new Map();
-      noPosition.forEach(player => {
-        const id = Number(player.map_id);
-        if (instanceLayer(id) !== layerIndex) return;
-        if (!instanceGroups.has(id)) instanceGroups.set(id, []);
-        instanceGroups.get(id).push(player);
-      });
-      instanceGroups.forEach((entries, id) => {
-        const x = instanceX[layerIndex]?.[id];
-        const y = instanceY[layerIndex]?.[id];
-        if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return;
-        const isRaid = raidMapIds.has(Number(id));
-        if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
-        const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
-        const markerKind = isRaid ? 'Banda' : 'Mazmorra';
-        const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
-        makeMarker(entries, x, y, markerIcon, label,
-          () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
-          isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
-        visibleInstanceMarkers++;
-      });
-    }
+    const currentMapKey = currentView.level === 'continent' ? currentView.continent : activeMap;
+    const layerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
+    const instanceGroups = new Map();
+    noPosition.forEach(player => {
+      const id = Number(player.map_id);
+      if (instanceLayer(id) !== layerIndex) return;
+      if (!instanceGroups.has(id)) instanceGroups.set(id, []);
+      instanceGroups.get(id).push(player);
+    });
+    instanceGroups.forEach((entries, id) => {
+      const oldX = instanceX[layerIndex]?.[id];
+      const oldY = instanceY[layerIndex]?.[id];
+      if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
+      const region = layerIndex === 1 ? 'outland'
+        : layerIndex === 2 ? 'northrend'
+        : (oldX < 500 ? 'kalimdor' : 'eastern-kingdoms');
+      if (!getActiveRegionKeys().includes(region)) return;
+      const point = transformProjectedPoint({x:oldX,y:oldY},region);
+      const isRaid = raidMapIds.has(Number(id));
+      if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
+      const markerIcon = isRaid ? 'raid.png' : 'dungeon.png';
+      const markerKind = isRaid ? 'Banda' : 'Mazmorra';
+      const label = entries[0].zone + ' · ' + entries.length + ' jugador(es)';
+      makeMarker(entries, point.x, point.y, markerIcon, label,
+        () => showSelection(entries[0].zone, markerKind + ' · Jugadores dentro de esta instancia.', entries),
+        isRaid ? 'is-instance is-raid' : 'is-instance is-dungeon');
+      visibleInstanceMarkers++;
+    });
 
-    let visibleFlightMarkers = 0;
+        let visibleFlightMarkers = 0;
     flightNodes.forEach(node => {
       if (!mapEntityMatchesCurrentView(node)) return;
       const faction = flightFaction(node);
