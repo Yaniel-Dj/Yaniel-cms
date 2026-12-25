@@ -200,6 +200,117 @@
     {map:'northrend',x:500,y:365,icon:'portal.png',type:'portal',title:'Dalaran',detail:'Portal de regreso a la Ciudadela Violeta'},
   ];
 
+  function getCurrentDataMapIds() {
+    if (currentView.level === 'continent') {
+      return currentView.continent === 'kalimdor' ? [1] : [0];
+    }
+    return mapConfig[activeMap]?.ids || [];
+  }
+
+  function mapEntityMatchesCurrentView(mapId) {
+    return getCurrentDataMapIds().includes(Number(mapId));
+  }
+
+  function playerMatchesCurrentView(player) {
+    if (currentView.level === 'world') return getMapKey(player) === activeMap;
+    if (currentView.level !== 'continent') return false;
+    const expected = currentView.continent === 'kalimdor' ? 'Kalimdor' : 'Reinos del Este';
+    return player.continent === expected;
+  }
+
+  function computeContinentProjectionTransform() {
+    if (currentView.level !== 'continent') return null;
+    const mapIdsForView = getCurrentDataMapIds();
+    const samples = [];
+    flightNodes.filter(node => mapIdsForView.includes(Number(node.map_id))).forEach(node => {
+      samples.push(project(node.x, node.y, Number(node.map_id)));
+    });
+    mapServices.filter(service => mapIdsForView.includes(Number(service.map_id))).forEach(service => {
+      samples.push(project(service.x, service.y, Number(service.map_id)));
+    });
+    flightRoutes.forEach(route => route.points.forEach(point => {
+      if (mapIdsForView.includes(Number(point.map_id))) {
+        samples.push(project(point.x, point.y, Number(point.map_id)));
+      }
+    }));
+    if (samples.length < 2) return null;
+    const xs = samples.map(point => point.x);
+    const ys = samples.map(point => point.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    if (maxX - minX < 1 || maxY - minY < 1) return null;
+    return {mapIds:mapIdsForView,minX,maxX,minY,maxY};
+  }
+
+  let continentProjectionTransform = null;
+
+  function projectForCurrentView(x, y, mapId) {
+    const point = project(x, y, mapId);
+    const transform = continentProjectionTransform;
+    if (currentView.level !== 'continent' || !transform || !transform.mapIds.includes(Number(mapId))) {
+      return point;
+    }
+    return {
+      x: 205 + ((point.x - transform.minX) / (transform.maxX - transform.minX)) * 556,
+      y: 65 + ((point.y - transform.minY) / (transform.maxY - transform.minY)) * 602
+    };
+  }
+
+  function makeTextMarker(x, y, glyph, label, extraClass, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'world-map-marker world-map-text-marker ' + extraClass;
+    button.style.left = (x / 966 * 100) + '%';
+    button.style.top = (y / 732 * 100) + '%';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    const icon = document.createElement('span');
+    icon.textContent = glyph;
+    icon.setAttribute('aria-hidden', 'true');
+    button.appendChild(icon);
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      onClick();
+    });
+    markersLayer.appendChild(button);
+  }
+
+  function renderFlightRoutes() {
+    if (!routesLayer) return;
+    routesLayer.replaceChildren();
+    routesLayer.hidden = !activeLayers.has('flight-routes') || currentView.level === 'zone';
+    if (routesLayer.hidden) return;
+
+    const allowedMaps = getCurrentDataMapIds();
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    flightRoutes.forEach(route => {
+      const faction = route.alliance && route.horde ? 'neutral' : (route.horde ? 'horde' : 'alliance');
+      let segment = [];
+      const drawSegment = () => {
+        if (segment.length < 2) { segment = []; return; }
+        const path = document.createElementNS(svgNamespace, 'path');
+        path.setAttribute('d', segment.map((point, index) => (index ? 'L ' : 'M ') + point.x.toFixed(1) + ' ' + point.y.toFixed(1)).join(' '));
+        path.setAttribute('class', 'world-map-flight-route is-' + faction);
+        path.setAttribute('aria-label', 'Ruta de vuelo ' + faction);
+        routesLayer.appendChild(path);
+        segment = [];
+      };
+      route.points.forEach(point => {
+        if (!allowedMaps.includes(Number(point.map_id))) {
+          drawSegment();
+          return;
+        }
+        const projected = projectForCurrentView(point.x, point.y, Number(point.map_id));
+        if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y)) {
+          drawSegment();
+          return;
+        }
+        segment.push(projected);
+      });
+      drawSegment();
+    });
+  }
+
   function playerMatches(player) {
     const term = (search?.value || '').trim().toLocaleLowerCase();
     const searchable = [player.name, player.zone, player.guild, player.continent].join(' ').toLocaleLowerCase();
@@ -231,6 +342,15 @@
       onClick();
     });
     markersLayer.appendChild(button);
+  }
+
+  function serviceMatchesLayer(service) {
+    const type = service.type || 'trainer';
+    return activeLayers.has(type) && mapEntityMatchesCurrentView(service.map_id);
+  }
+
+  function flightFaction(node) {
+    return node.alliance && node.horde ? 'neutral' : (node.horde ? 'horde' : 'alliance');
   }
 
   function showSelection(title, subtitle, entries) {
