@@ -2,7 +2,7 @@
 
 Guía de instalación y configuración del puente entre el canal personalizado **Global** de Worldserver y la página `/chat-global` de Yaniel CMS.
 
-El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna compatible. Como cada fork y revisión puede cambiar opciones de configuración y el esquema de canales, comprueba siempre las opciones de tu propio `worldserver.conf.dist` antes de añadirlas.
+El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna compatible. Como cada fork y revisión puede cambiar opciones de configuración y el esquema de canales, comprueba siempre las opciones de tu propio `worldserver.conf.dist` antes de añadirlas. La versión actual del puente es **1.1.0** e incorpora el programador de anuncios secuenciales del Panel GM.
 
 ## Qué hace
 
@@ -13,6 +13,8 @@ El puente está preparado para ZerothCore/AzerothCore y derivados con Eluna comp
 - Mantiene el área del chat en un recuadro con desplazamiento interno: el historial no hace crecer toda la página y, si el visitante sube a leer mensajes anteriores, la actualización no lo fuerza al final.
 - Elimina los mensajes del chat que tengan más de 24 horas.
 - Permite que una sola cuenta web autorizada envíe anuncios del sistema a todos los jugadores conectados.
+- Añade desde el Panel GM hasta 50 anuncios por secuencia y los difunde en orden con un intervalo configurable de 1 a 3600 segundos.
+- Permite cancelar una secuencia mientras sus anuncios sigan pendientes.
 - No permite que los visitantes ni otros GM envíen anuncios desde la página.
 
 **Importante:** el formulario web envía un anuncio del sistema mediante `SendWorldMessage`. No publica como personaje ni escribe dentro del canal `Global`.
@@ -97,7 +99,7 @@ La tabla `channels` pertenece a la base de personajes. El script necesita encont
 
 1. Copia `yaniel_global_chat.lua` a la carpeta `lua_scripts` que carga tu Worldserver.
 2. Comprueba que solo exista **una copia activa** del script. No lo dupliques en otra subcarpeta que también cargue Eluna.
-3. Usa la versión actual del repositorio: **1.0.2**.
+3. Usa la versión actual del repositorio: **1.1.0**.
 4. Reinicia `worldserver` (recomendado) o usa el mecanismo de recarga de Lua que soporte tu compilación.
 
 Archivo del puente:
@@ -110,8 +112,9 @@ Al cargarse, el script crea automáticamente estas tablas en la base `characters
 - `yaniel_global_chat_messages`: mensajes capturados del canal Global.
 - `yaniel_server_announcement_queue`: anuncios pendientes enviados desde la web.
 - `yaniel_global_bridge_state`: estado y heartbeat del puente.
+- `yaniel_server_announcement_schedule`: secuencias del Panel GM, sus mensajes, orden, intervalo y estado.
 
-No tienes que importar un SQL manual para esas tres tablas.
+No tienes que importar un SQL manual para esas cuatro tablas.
 
 En el registro de Worldserver deberías ver mensajes similares a:
 
@@ -131,8 +134,8 @@ La versión 1.0.1 y posteriores obtiene el nombre del personaje mientras el call
 Worldserver usa las credenciales configuradas en su `worldserver.conf`, especialmente `CharacterDatabaseInfo`. El usuario MySQL de Worldserver necesita:
 
 - Lectura de la tabla `channels`.
-- Permiso para crear las tres tablas `yaniel_*`.
-- `SELECT`, `INSERT`, `UPDATE` y `DELETE` sobre las tablas `yaniel_*` que utiliza el puente.
+- Permiso para crear las cuatro tablas `yaniel_*`.
+- `SELECT`, `INSERT`, `UPDATE` y `DELETE` sobre las tablas `yaniel_*` que utiliza el puente, incluida la cola de anuncios programados.
 
 Yaniel CMS usa la configuración de su archivo local `.env`. La conexión `characters` debe apuntar al mismo esquema de personajes:
 
@@ -148,6 +151,7 @@ El usuario MySQL de Yaniel CMS necesita:
 
 - `SELECT` sobre `yaniel_global_chat_messages` y `yaniel_global_bridge_state`.
 - `SELECT` e `INSERT` sobre `yaniel_server_announcement_queue`.
+- `SELECT`, `INSERT` y `UPDATE` sobre `yaniel_server_announcement_schedule` (leer la cola, insertar secuencias y cancelar mensajes pendientes).
 
 Si utilizas `root` en un servidor local puede funcionar, pero para producción es preferible crear un usuario exclusivo con permisos mínimos. No publiques contraseñas en GitHub; el archivo `.env` debe permanecer fuera del repositorio.
 
@@ -199,9 +203,32 @@ Sustituye `YANIEL` por el nombre real de tu cuenta web. No uses el nombre del pe
 
 Los anuncios se encolan en `yaniel_server_announcement_queue`. El Lua los recoge y ejecuta `SendWorldMessage`, por lo que aparecen como mensajes del sistema para los jugadores conectados. No son mensajes normales del canal Global ni aparecen como escritos por un personaje.
 
-## 8. Retención automática de 24 horas
+## 8. Programar anuncios secuenciales desde el Panel GM
 
-La versión 1.0.2 del Lua elimina de `yaniel_global_chat_messages` los mensajes con más de 24 horas:
+La cuenta autorizada (la misma definida en `GLOBAL_ANNOUNCE_USERNAME`) verá una pestaña **Anuncios del servidor** dentro de `/admin`. Los demás GM no verán esa pestaña y tampoco podrán utilizar sus acciones mediante una petición directa.
+
+1. Entra al Panel GM con la cuenta autorizada.
+2. Abre **Anuncios del servidor**.
+3. Escribe un anuncio por línea. Cada línea se enviará como un mensaje independiente.
+4. Elige el intervalo entre mensajes, de **1 a 3600 segundos**.
+5. Pulsa **Añadir secuencia al servidor**.
+
+Reglas de la secuencia:
+
+- Se permiten hasta 50 anuncios por lote y hasta 240 caracteres por anuncio.
+- Si no hay mensajes pendientes, el primer anuncio se publica en cuanto lo procesa Worldserver; los siguientes respetan el intervalo elegido.
+- Si ya existe una secuencia pendiente, el nuevo lote se añade detrás de ella para evitar que se mezclen o se publiquen a la vez.
+- La cola muestra el texto, el orden, la hora prevista y el estado de cada anuncio.
+- Puedes cancelar un lote que todavía tenga anuncios pendientes. Los mensajes ya publicados no se pueden retirar.
+- El Lua revisa la cola aproximadamente una vez por segundo. El momento real puede retrasarse ligeramente si Worldserver o MySQL están ocupados.
+- Los anuncios aparecen como mensajes del sistema con el prefijo `[Servidor]` para todos los jugadores conectados. No se publican dentro del canal Global ni como mensaje de un personaje.
+- La programación queda guardada en MySQL. Si Worldserver se reinicia, los mensajes pendientes permanecen en la cola y se procesan al volver a iniciar el puente.
+
+La tabla `yaniel_server_announcement_schedule` se crea automáticamente con el Lua 1.1.0. No hay que importar SQL manualmente. El usuario MySQL del CMS necesita `SELECT`, `INSERT` y `UPDATE` sobre esa tabla; Worldserver necesita leerla y actualizar el estado de cada mensaje.
+
+## 9. Retención automática de 24 horas
+
+La versión 1.1.0 del Lua elimina de `yaniel_global_chat_messages` los mensajes con más de 24 horas:
 
 - Hace una limpieza al iniciar el puente.
 - Después repite la limpieza cada 24 horas mientras Worldserver está funcionando.
@@ -210,7 +237,7 @@ La versión 1.0.2 del Lua elimina de `yaniel_global_chat_messages` los mensajes 
 
 Esta retención es independiente de `PreserveCustomChannelDuration`, que pertenece al mantenimiento de canales personalizados del core y no al historial de mensajes de Yaniel CMS.
 
-## 9. Prueba completa
+## 10. Prueba completa
 
 Haz estas pruebas en orden:
 
@@ -228,9 +255,10 @@ LIMIT 10;
 
 5. Abre `/chat-global` y confirma que aparece el mensaje. La página actualiza los mensajes cada 4 segundos.
 6. Inicia sesión en Yaniel CMS con la cuenta autorizada y envía un anuncio de prueba. Comprueba que los jugadores conectados lo reciben como mensaje del sistema.
-7. Prueba con otra cuenta GM: debe poder leer el chat, pero no enviar anuncios.
+7. Prueba la pestaña **Anuncios del servidor** con tu cuenta autorizada: programa tres mensajes con intervalo de 5 segundos y comprueba que aparezcan en orden.
+8. Prueba con otra cuenta GM: debe poder leer el chat, pero no ver ni utilizar el programador de anuncios.
 
-## 10. Diagnóstico de errores
+## 11. Diagnóstico de errores
 
 ### La página muestra 404
 
@@ -262,13 +290,25 @@ Revisa la configuración del canal, la contraseña, la lista de baneos y el valo
 
 ### Error “Player expected, got pointer to nonexisting (invalidated) object”
 
-Asegúrate de que estás usando la versión actual del Lua de Yaniel CMS (1.0.2). No uses copias anteriores que pasen el objeto `Player` a una consulta asíncrona.
+Asegúrate de que estás usando la versión actual del Lua de Yaniel CMS (1.1.0). No uses copias anteriores que pasen el objeto `Player` a una consulta asíncrona.
+
+### No aparece la pestaña Anuncios del servidor
+
+Comprueba que has iniciado sesión con una cuenta GM cuyo nombre coincide con `GLOBAL_ANNOUNCE_USERNAME`. La comparación no distingue mayúsculas/minúsculas. Las otras cuentas GM no tienen acceso a esta herramienta.
+
+### El programador dice que no está creado
+
+Actualiza `yaniel_global_chat.lua` a la versión 1.1.0, reinicia Worldserver y comprueba que exista `yaniel_server_announcement_schedule` en la base `characters`. El usuario MySQL del CMS necesita `SELECT`, `INSERT` y `UPDATE` sobre esa tabla.
+
+### Los anuncios programados no aparecen
+
+Comprueba que el heartbeat esté activo, que `yaniel_server_announcement_schedule` tenga filas con `status = 0` y que `send_at` sea igual o anterior a `NOW()`. El Lua publica un anuncio pendiente por ciclo de revisión, aproximadamente una vez por segundo.
 
 ### El anuncio no se envía
 
 Comprueba que el heartbeat del puente esté activo, que el usuario MySQL del CMS tenga `SELECT` e `INSERT` sobre `yaniel_server_announcement_queue`, y que `GLOBAL_ANNOUNCE_USERNAME` coincida con la cuenta de la sesión web.
 
-## 11. Referencias técnicas
+## 12. Referencias técnicas
 
 - [Eluna: RegisterPlayerEvent](https://www.azerothcore.org/eluna/Global/RegisterPlayerEvent.html) — evento `PLAYER_EVENT_ON_CHANNEL_CHAT` número 22.
 - [AzerothCore: tabla channels](https://www.azerothcore.org/wiki/channels) — esquema y valores de facción en canales personalizados.
