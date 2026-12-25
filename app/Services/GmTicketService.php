@@ -144,6 +144,7 @@ final class GmTicketService
                     'zone_id' => (int) ($ticket['currentZoneId'] ?? 0),
                     'position_x' => (float) ($ticket['currentPosX'] ?? 0),
                     'position_y' => (float) ($ticket['currentPosY'] ?? 0),
+                    'position_z' => (float) ($ticket['currentPosZ'] ?? 0),
                 ];
             } else {
                 $tickets[$index]['currentMapId'] = (int) ($ticket['mapId'] ?? 0);
@@ -171,6 +172,7 @@ final class GmTicketService
                 $tickets[$index]['currentZoneId'] = (int) ($location['zone_id'] ?? 0);
                 $tickets[$index]['currentPosX'] = (float) ($location['position_x'] ?? 0);
                 $tickets[$index]['currentPosY'] = (float) ($location['position_y'] ?? 0);
+                $tickets[$index]['currentPosZ'] = (float) ($location['position_z'] ?? 0);
                 $tickets[$index]['locationSource'] = 'character';
             }
         }
