@@ -438,10 +438,6 @@
     return areaContainsWorldPoint(selectedArea,worldX,worldY);
   }
 
-  function mapEntityMatchesCurrentView(record) {
-    return recordMatchesCurrentMap(record);
-  }
-
   function playerMatchesCurrentView(player) {
     if (currentView.level === 'world') {
       const playerLayer = getMapKey(player);
@@ -790,41 +786,24 @@
   }
 
   function renderZoneAndCityButtons() {
-    // Wowcalc uses a zone selector and discrete map pins; do not place large,
-    // hand-drawn clickable polygons over the zone names.
-    if (currentView.level !== 'continent' && currentView.level !== 'zone') return;
-    const region = currentView.continent;
+    const region = currentView.level === 'continent'
+      ? currentView.continent
+      : (currentView.level === 'world' && ['outland','northrend'].includes(activeMap) ? activeMap : '');
     const continent = continentData[region];
-    if (!continent) return;
+    if (!continent || !activeLayers.has('cities')) return 0;
 
-    if (currentView.level === 'continent' && activeLayers.has('zones')) {
-      continent.zones.forEach(zone => {
-        const area = getAreaForZoneSlug(zone.slug,region);
-        if (!area) return;
-        const point = projectAreaCenter(area);
-        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
-        makeMarker([],point.x,point.y,'zone.svg',zone.label,
-          () => openZone(region,zone),'is-zone-pin');
-      });
-    }
-
-    if (currentView.level === 'continent' && activeLayers.has('cities')) {
-      continent.cities.forEach(city => {
-        const area = getAreaForZoneSlug(city.slug,region);
-        // Prefer the DBC-derived position; use the curated local map position
-        // if a city has no WorldMapArea row in the installed client data.
-        const point = area
-          ? projectAreaCenter(area)
-          : {x:Number(city.x)/100*MAP_WIDTH,y:Number(city.y)/100*MAP_HEIGHT};
-        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
-        makeMarker([],point.x,point.y,'capital.svg',city.label,
-          () => openZone(region,city),'is-city-pin');
-      });
-    }
-  }
-  function serviceMatchesLayer(service) {
-    const type = service.type || 'trainer';
-    return activeLayers.has(type) && mapEntityMatchesCurrentView(service);
+    let visibleCapitals = 0;
+    continent.cities.forEach(city => {
+      const area = getAreaForZoneSlug(city.slug,region);
+      const point = area
+        ? projectAreaCenter(area)
+        : {x:Number(city.x)/100*MAP_WIDTH,y:Number(city.y)/100*MAP_HEIGHT};
+      if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+      makeMarker([],point.x,point.y,'capital.svg',city.label,
+        () => openZone(region,city),'is-capital');
+      visibleCapitals++;
+    });
+    return visibleCapitals;
   }
 
   function showSelection(title, subtitle, entries) {
@@ -867,43 +846,16 @@
     return true;
   }
 
-  function countInstanceLocations(layerIndex, raid) {
-    if (currentView.level === 'zone') return 0;
-    return Object.entries(instanceX[layerIndex] || {}).filter(([id, x]) => {
-      const y = instanceY[layerIndex]?.[id];
-      if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return false;
-      if (raidMapIds.has(Number(id)) !== raid) return false;
-      const area = nearestAreaForLegacyPoint(layerIndex,x,y);
-      const region = areaRegion(area);
-      return Boolean(area && region && getActiveRegionKeys().includes(region));
-    }).length;
-  }
-
   function refreshLayerCounts() {
     const continentKey = getHotspotContinentKey();
-
-    const visibleServices = mapServices.filter(recordMatchesCurrentMap);
-    const visiblePlaces = mapPlaces.filter(recordMatchesCurrentMap);
     const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
-    const layerIndex = continentKey === 'outland' ? 1 : continentKey === 'northrend' ? 2 : 0;
     const counts = {
       players: currentPlayers.length,
-      'class-trainer': visibleServices.filter(service => service.type === 'class-trainer').length,
-      'profession-trainer': visibleServices.filter(service => service.type === 'profession-trainer').length,
-      trainer: visibleServices.filter(service => service.type === 'trainer').length,
-      'weapon-master': visibleServices.filter(service => service.type === 'weapon-master').length,
-      battlemaster: visibleServices.filter(service => service.type === 'battlemaster').length,
-      innkeeper: visibleServices.filter(service => service.type === 'innkeeper').length,
-      places: visiblePlaces.length,
       zepp: worldMapMarkers.filter(marker => marker.type === 'zepp' && marker.map === (continentKey || activeMap)).length,
-      portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === (continentKey || activeMap)).length,
       tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === (continentKey || activeMap)).length,
       boat: worldMapMarkers.filter(marker => marker.type === 'boat'
         && (marker.map === (continentKey || activeMap)
           || (!continentKey && activeMap === 'azeroth' && marker.showInWorldOverview === true))).length,
-      worldboss: worldMapMarkers.filter(marker => marker.type === 'worldboss' && marker.map === (continentKey || activeMap)).length,
-      dungeon: countInstanceLocations(layerIndex,false),
-      raid: countInstanceLocations(layerIndex,true),
       zones: continentData[continentKey]?.zones.length || 0,
       cities: continentData[continentKey]?.cities.length || 0
     };
