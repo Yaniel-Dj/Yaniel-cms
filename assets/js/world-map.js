@@ -13,8 +13,8 @@
     if (assetVersion) url.searchParams.set('v', assetVersion);
     return url.href;
   };
-  const MAP_WIDTH = 1002;
-  const MAP_HEIGHT = 668;
+  const MAP_WIDTH = 966;
+  const MAP_HEIGHT = 732;
   let players = [];
   let flightNodes = [];
   let flightRoutes = [];
@@ -46,10 +46,12 @@
   const activeLayers = new Set(layerInputs.filter(input => input.checked).map(input => input.dataset.mapLayer));
   const visibleCount = root.querySelector('[data-map-visible-count]');
   const zoomLabel = root.querySelector('[data-map-zoom-reset]');
+  // Same three background maps and 966x732 geometry as the original Playermap.
+  // Continent/zone navigation zooms this image; it does not load replacement thumbnails.
   const mapConfig = {
-    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor y Rasganorte', ids: [0, 1, 609] },
-    outland: { src: 'continents/outland.webp', label: 'Terrallende', ids: [530] },
-    northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
+    azeroth: { src: 'azeroth.jpg', label: 'Azeroth · Kalimdor y Reinos del Este', ids: [0, 1, 530, 609] },
+    outland: { src: 'outland.jpg', label: 'Terrallende', ids: [530] },
+    northrend: { src: 'northrend.jpg', label: 'Rasganorte', ids: [571] }
   };
   const layerPresets = {
     leveling: ['players','flight-alliance','flight-horde','flight-neutral','flight-routes'],
@@ -531,17 +533,36 @@
   }
 
   function getActiveRegionKeys() {
-    if (currentView.level === 'continent') return [currentView.continent];
+    if (currentView.level === 'continent' || currentView.level === 'zone') return [currentView.continent];
     if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms'];
     if (activeMap === 'outland' || activeMap === 'northrend') return [activeMap];
     return [];
+  }
+
+  function getSelectedZoneArea() {
+    if (currentView.level !== 'zone' || !currentView.zone) return null;
+    const slug = currentView.zone.slug || '';
+    const idEntry = Object.entries(areaSlugById).find(([, value]) => value === slug);
+    if (!idEntry) return null;
+    const areaId = Number(idEntry[0]);
+    return mapAreas.find(area => Number(area.area_id) === areaId
+      && areaRegion(area) === currentView.continent) || null;
   }
 
   function recordMatchesCurrentMap(record) {
     const area = getAreaForRecord(record);
     const region = area ? areaRegion(area)
       : mapRegionFor(record.map_id,record.position_x ?? record.x,record.position_y ?? record.y,record.zone_id || record.area_id);
-    return getActiveRegionKeys().includes(region);
+    if (!getActiveRegionKeys().includes(region)) return false;
+    if (currentView.level !== 'zone') return true;
+
+    const selectedArea = getSelectedZoneArea();
+    if (!selectedArea || Number(record.map_id) !== Number(selectedArea.map_id)) return false;
+    const areaId = Number(record.zone_id || record.area_id || 0);
+    if (areaId && areaId === Number(selectedArea.area_id)) return true;
+    const worldX = Number(record.position_x ?? record.x);
+    const worldY = Number(record.position_y ?? record.y);
+    return areaContainsWorldPoint(selectedArea,worldX,worldY);
   }
 
   function mapEntityMatchesCurrentView(record) {
@@ -550,7 +571,6 @@
 
   function playerMatchesCurrentView(player) {
     if (currentView.level === 'world') return getMapKey(player) === activeMap && recordMatchesCurrentMap(player);
-    if (currentView.level !== 'continent') return false;
     return recordMatchesCurrentMap(player);
   }
 
@@ -602,22 +622,60 @@
     return best;
   }
 
+  function getAreaBySlug(slug, region='') {
+    const idEntry = Object.entries(areaSlugById).find(([,value]) => value === slug);
+    if (!idEntry) return null;
+    const id = Number(idEntry[0]);
+    return mapAreas.find(area => Number(area.area_id) === id
+      && (!region || areaRegion(area) === region)) || null;
+  }
+
+  function projectAreaCenter(area) {
+    if (!area) return null;
+    const worldX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+    const worldY = (Number(area.loc_left)+Number(area.loc_right))/2;
+    return project(worldX,worldY,Number(area.map_id),Number(area.area_id));
+  }
+
+  function getProjectedAreaBounds(area) {
+    if (!area) return null;
+    const left = Number(area.loc_left), right = Number(area.loc_right);
+    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+    if (![left,right,top,bottom].every(Number.isFinite) || left === right || top === bottom) return null;
+    const points = [
+      project(top,left,Number(area.map_id),Number(area.area_id)),
+      project(top,right,Number(area.map_id),Number(area.area_id)),
+      project(bottom,left,Number(area.map_id),Number(area.area_id)),
+      project(bottom,right,Number(area.map_id),Number(area.area_id))
+    ];
+    const xs = points.map(point => point.x), ys = points.map(point => point.y);
+    return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
+  }
+
+  function getProjectedRegionBounds(region) {
+    const points = [];
+    mapAreas.filter(area => Number(area.area_id) > 0 && areaRegion(area) === region)
+      .forEach(area => {
+        const bounds = getProjectedAreaBounds(area);
+        if (!bounds) return;
+        points.push({x:bounds.minX,y:bounds.minY},{x:bounds.maxX,y:bounds.maxY});
+      });
+    if (!points.length) return null;
+    const xs = points.map(point => point.x), ys = points.map(point => point.y);
+    return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};
+  }
+
+  function getProjectedBoundsForCurrentView() {
+    if (currentView.level === 'zone') return getProjectedAreaBounds(getSelectedZoneArea());
+    if (currentView.level === 'continent') return getProjectedRegionBounds(currentView.continent);
+    return null;
+  }
+
   function projectForCurrentView(x, y, mapId, record={}) {
     const normalized = {...record,map_id:Number(mapId),x:Number(x),y:Number(y)};
-    const area = findMapArea(normalized,Number(mapId))
-      || findMapArea({...normalized,zone_id:Number(normalized.zone_id || normalized.area_id || 0)},Number(mapId));
-    const region = area ? areaRegion(area)
-      : mapRegionFor(mapId,x,y,normalized.zone_id || normalized.area_id);
-    let anchor = areaAnchor(area,region);
-    if (!anchor && region) {
-      const fallbacks = {
-        kalimdor:{x:52,y:56},'eastern-kingdoms':{x:50,y:54},
-        outland:{x:51,y:55},northrend:{x:49,y:52}
-      };
-      anchor = fallbacks[region];
-    }
-    if (area && anchor) return mapPointForArea(area,region,anchor,normalized);
-    return mapPointForRegion(region,anchor);
+    const area = findMapArea(normalized,Number(mapId));
+    const areaId = Number(normalized.zone_id || normalized.area_id || area?.area_id || 0);
+    return project(Number(x),Number(y),Number(mapId),areaId);
   }
 
     function renderFlightRoutes() {
