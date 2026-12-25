@@ -1,6 +1,6 @@
 <?php
-use Yaniel\\Core\\Http;
-use Yaniel\\Support\\CharacterIcons;
+use Yaniel\Core\Http;
+use Yaniel\Support\CharacterIcons;
 
 $zones = $zones ?? [];
 $total = (int) ($total ?? 0);
