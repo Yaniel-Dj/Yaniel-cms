@@ -145,7 +145,28 @@ final class ServerAnnouncementScheduleService
                 ]);
                 $baseTime = (string) $baseStatement->fetchColumn();
             } else {
-                $baseTime = (string) $pdo->query('SELECT NOW()')->fetchColumn();
+                // Keep spacing between separate batches as well, even when
+                // the previous batch has just finished and no pending rows remain.
+                $lastSent = $pdo->query(
+                    'SELECT sent_at, interval_seconds
+                     FROM ' . self::TABLE . '
+                     WHERE status = 1 AND sent_at IS NOT NULL
+                     ORDER BY sent_at DESC, id DESC
+                     LIMIT 1'
+                )->fetch();
+
+                if (is_array($lastSent)) {
+                    $baseStatement = $pdo->prepare(
+                        'SELECT GREATEST(NOW(), DATE_ADD(?, INTERVAL ? SECOND))'
+                    );
+                    $baseStatement->execute([
+                        (string) $lastSent['sent_at'],
+                        (int) $lastSent['interval_seconds'],
+                    ]);
+                    $baseTime = (string) $baseStatement->fetchColumn();
+                } else {
+                    $baseTime = (string) $pdo->query('SELECT NOW()')->fetchColumn();
+                }
             }
 
             $batchId = bin2hex(random_bytes(16));
