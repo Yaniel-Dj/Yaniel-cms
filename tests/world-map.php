@@ -194,7 +194,7 @@ $checks = [
         && str_contains($js, 'nearestAreaForLegacyPoint(layerIndex,oldX,oldY)')
         && str_contains($js, "const region = layerIndex === 1 ? 'outland' : layerIndex === 2 ? 'northrend' : ''")
         && str_contains($js, "['kalimdor','eastern-kingdoms'].includes(candidateRegion)")
-        && str_contains($js, "areaId:1637")
+        && str_contains($js, "areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7]")
         && str_contains($js, "areaId:3537")
         && str_contains($js, '&& (!marker.region || areaRegion(item) === marker.region)'),
     'draenei_and_blood_elf_map_530_layers_are_not_guessed_from_coordinates' => !str_contains($controller, '$positionY < -1000')
@@ -387,7 +387,8 @@ $checks = [
         && str_contains($js, 'const MAP_HEIGHT = 668;')
         && str_contains($js, 'function fitMapToViewport()')
         && str_contains($js, 'Math.max(0.1, Math.min(2.8, calculated))')
-        && str_contains($js, 'stage.style.zoom = String(zoom)')
+        && str_contains($js, 'stage.style.width = (baseWidth * zoom)')
+        && str_contains($js, "mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')")
         && str_contains($js, 'let pinchZoomFrame = 0;')
         && str_contains($js, 'availableWidth / baseWidth, availableHeight / baseHeight')
         && str_contains($css, 'height:min(72vh,760px)')
