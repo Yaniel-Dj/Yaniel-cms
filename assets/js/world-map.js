@@ -826,6 +826,18 @@
     return true;
   }
 
+  function countInstanceLocations(layerIndex, raid) {
+    if (currentView.level === 'zone') return 0;
+    return Object.entries(instanceX[layerIndex] || {}).filter(([id, x]) => {
+      const y = instanceY[layerIndex]?.[id];
+      if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return false;
+      if (raidMapIds.has(Number(id)) !== raid) return false;
+      const area = nearestAreaForLegacyPoint(layerIndex,x,y);
+      const region = areaRegion(area);
+      return Boolean(area && region && getActiveRegionKeys().includes(region));
+    }).length;
+  }
+
   function refreshLayerCounts() {
     const continentKey = getHotspotContinentKey();
     const visibleNodes = flightNodes.filter(flightNodeMatchesCurrentView);
@@ -851,8 +863,8 @@
       portal: worldMapMarkers.filter(marker => marker.type === 'portal' && marker.map === (continentKey || activeMap)).length,
       tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === (continentKey || activeMap)).length,
       worldboss: worldMapMarkers.filter(marker => marker.type === 'worldboss' && marker.map === (continentKey || activeMap)).length,
-      dungeon: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === layerIndex && !raidMapIds.has(Number(player.map_id))).length,
-      raid: currentPlayers.filter(player => instanceLayer(Number(player.map_id)) === layerIndex && raidMapIds.has(Number(player.map_id))).length,
+      dungeon: countInstanceLocations(layerIndex,false),
+      raid: countInstanceLocations(layerIndex,true),
       zones: continentData[continentKey]?.zones.length || 0,
       cities: continentData[continentKey]?.cities.length || 0
     };
@@ -1046,8 +1058,9 @@
       instanceGroups.get(id).push(player);
     });
     // Draw every supported dungeon/raid location even when nobody is inside.
+    // Do not place continent coordinates on a selected zone minimap.
     // If online characters are present in an instance, attach them to the same icon.
-    const instanceIds = new Set([
+    const instanceIds = new Set(currentView.level === 'zone' ? [] : [
       ...Object.keys(instanceX[layerIndex] || {}),
       ...instanceGroups.keys()
     ]);
