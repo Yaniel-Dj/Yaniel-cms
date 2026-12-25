@@ -198,6 +198,32 @@ final class ServerAnnouncementScheduleService
         }
     }
 
+    /**
+     * Delete one sent or cancelled announcement from the admin history.
+     * Pending entries must be cancelled first to avoid removing a live schedule.
+     */
+    public function deleteAnnouncement(int $announcementId): void
+    {
+        if ($announcementId <= 0) {
+            throw new RuntimeException('Identificador de anuncio no válido.');
+        }
+
+        $pdo = $this->charactersDb();
+        $this->assertScheduleTable($pdo);
+
+        $statement = $pdo->prepare(
+            'DELETE FROM ' . self::TABLE . '
+             WHERE id = ? AND status IN (1, 2)'
+        );
+        $statement->execute([$announcementId]);
+
+        if ($statement->rowCount() < 1) {
+            throw new RuntimeException(
+                'No se pudo eliminar el anuncio. Si está pendiente, cancela primero su secuencia.'
+            );
+        }
+    }
+
     public function cancelBatch(string $batchId): int
     {
         if (!preg_match('/^[a-f0-9]{32}$/D', $batchId)) {
