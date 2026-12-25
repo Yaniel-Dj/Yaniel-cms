@@ -290,22 +290,6 @@
     4298:'eastern-plaguelands',4395:'crystalsong-forest'
   };
 
-  const instanceAreaById = {
-    2:40,13:17,17:14,30:85,33:130,34:12,35:1,36:1,43:8,44:8,
-    47:51,48:38,70:12,90:267,109:1377,129:357,189:16,209:493,
-    229:440,230:440,249:215,269:493,289:618,309:14,329:17,349:405,
-    369:331,389:406,409:14,429:1377,449:17,450:405,451:405,
-    469:331,489:618,509:440,529:14,531:14,532:17,534:357,
-    540:3483,542:3483,543:3483,544:3483,545:3521,546:3521,
-    547:3521,548:3521,550:3523,552:3523,553:3523,554:3523,
-    555:3519,556:3519,557:3519,558:3519,559:3518,562:3518,
-    564:3520,565:3520,
-    533:210,574:3537,575:3537,576:65,578:65,599:2817,
-    600:394,601:394,602:67,603:67,604:495,608:4197,
-    615:3537,616:3537,617:3711,619:65,624:4742,631:210,
-    632:210,649:210,650:210,658:495,668:3537,724:210
-  };
-
   function areaRegion(area) {
     if (!area) return '';
     const displayMap = Number(area.display_map_id);
@@ -416,13 +400,12 @@
       return 'outland';
     }
     if (id === 571) return 'northrend';
-    const instanceAreaId = instanceAreaById[id];
-    if (instanceAreaId) {
-      const instanceArea = mapAreas.find(area => Number(area.area_id) === Number(instanceAreaId));
-      if (instanceArea) return areaRegion(instanceArea);
-    }
     if (outlandInstances.has(id)) return 'outland';
     if (northrendInstances.has(id)) return 'northrend';
+    if (Object.prototype.hasOwnProperty.call(instanceX[0] || {}, id)) {
+      const legacyX = Number(instanceX[0][id]);
+      if (legacyX > 0) return legacyX < 500 ? 'kalimdor' : 'eastern-kingdoms';
+    }
     return '';
   }
 
@@ -764,11 +747,10 @@
       const oldX = instanceX[layerIndex]?.[id];
       const oldY = instanceY[layerIndex]?.[id];
       if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
-      const areaId = instanceAreaById[Number(id)];
-      const area = areaId ? mapAreas.find(item => Number(item.area_id) === Number(areaId)) : null;
+      const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
       const region = areaRegion(area);
       if (!area || !getActiveRegionKeys().includes(region)) return;
-      const point = mapPointForRegion(region, areaAnchor(area,region));
+      const point = mapPointForRegion(region,areaAnchor(area,region));
       if (!point) return;
       const isRaid = raidMapIds.has(Number(id));
       if (!activeLayers.has(isRaid ? 'raid' : 'dungeon')) return;
