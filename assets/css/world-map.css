@@ -25,9 +25,9 @@
 .world-map-zoom-controls{display:flex;gap:5px}
 .world-map-zoom-controls button{min-width:34px;height:31px;border:1px solid rgba(160,184,213,.2);border-radius:7px;background:#0d1826;color:#e8edf5;cursor:pointer}
 .world-map-zoom-controls button:nth-child(2){min-width:60px;color:#d8c28f;font-size:10px}
-.world-map-viewport{width:100%;max-height: min(72vh,760px);overflow:auto;border:1px solid rgba(177,155,106,.3);border-radius:10px;background:#050a11;cursor:grab;overscroll-behavior:contain;scrollbar-color:#6b5835 #101722}
+.world-map-viewport{width:100%;height:min(72vh,760px);min-height:320px;max-height:min(72vh,760px);overflow:auto;border:1px solid rgba(177,155,106,.3);border-radius:10px;background:#050a11;cursor:grab;overscroll-behavior:contain;scrollbar-color:#6b5835 #101722}
 .world-map-viewport:active{cursor:grabbing}
-.world-map-stage{position:relative;width:966px;height:732px;flex:none;transform:none;transform-origin:top left}
+.world-map-stage{position:relative;width:1002px;height:668px;flex:none;transform:none;transform-origin:top left}
 .world-map-background{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:fill;user-select:none;pointer-events:none}
 .world-map-markers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .world-map-marker{position:absolute;z-index:2;display:grid;place-items:center;width:19px;height:19px;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;filter:drop-shadow(0 1px 2px #000)}
@@ -289,3 +289,21 @@
 .world-map-legend-glyph.is-flight{color:#e9d18e}
 .world-map-legend-glyph.is-route{color:#f0d17b;font-size:15px}
 .world-map-legend-glyph.is-service{color:#f0d17b;font-size:7px}
+
+/* Mapas 1002x668: el lienzo conserva el aspecto original y se ajusta al viewport. */
+.world-map-routes{view-transition-name:world-map-routes}
+.world-map-hotspot.is-zone,.world-map-hotspot.is-city{
+  display:grid;place-items:center;width:25px!important;height:25px!important;
+  padding:2px;border:1px solid rgba(240,211,139,.58);border-radius:50%;
+  background:rgba(7,15,25,.82);box-shadow:0 2px 7px rgba(0,0,0,.65)
+}
+.world-map-hotspot.is-zone img{width:16px;height:16px;object-fit:contain}
+.world-map-hotspot.is-city img{width:19px;height:19px;object-fit:contain}
+.world-map-hotspot.is-zone:hover,.world-map-hotspot.is-city:hover,
+.world-map-hotspot.is-zone:focus-visible,.world-map-hotspot.is-city:focus-visible{
+  z-index:8;transform:translate(-50%,-50%) scale(1.32)
+}
+.world-map-marker.is-flight-node img{width:24px;height:24px}
+.world-map-marker.is-service img{width:23px;height:23px}
+.world-map-marker.is-service.is-battlemaster img,
+.world-map-marker.is-service.is-weapon-master img{width:25px;height:25px}
