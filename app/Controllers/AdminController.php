@@ -457,7 +457,7 @@ final class AdminController
     private function scheduleServerAnnouncements(): void
     {
         $this->assertCanManageServerAnnouncements();
-        $count = (new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->schedule(
+        $count = (new \Yaniel\Services\ServerAnnouncementScheduleService())->schedule(
             (string) ($_POST['announcement_messages'] ?? ''),
             (int) ($_POST['interval_seconds'] ?? 5),
             (int) Auth::id()
@@ -468,7 +468,7 @@ final class AdminController
     private function cancelServerAnnouncementBatch(string $batchId): void
     {
         $this->assertCanManageServerAnnouncements();
-        $count = (new \\Yaniel\\Services\\ServerAnnouncementScheduleService())->cancelBatch($batchId);
+        $count = (new \Yaniel\Services\ServerAnnouncementScheduleService())->cancelBatch($batchId);
         Flash::set('success', $count . ' anuncio(s) pendiente(s) cancelado(s).');
     }
 
