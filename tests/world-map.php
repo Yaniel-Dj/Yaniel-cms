@@ -430,6 +430,12 @@ $checks = [
         && str_contains($js, 'getBoundingClientRect()')
         && str_contains($js, 'result.x.toFixed(2)')
         && str_contains($css, '.world-map-coordinates'),
+    'clicking_a_zone_opens_a_zoomed_local_continent_minimap' => str_contains($js, 'function zoomToZoneBounds(bounds)')
+        && str_contains($js, 'openZone(region, item, mapBounds)')
+        && str_contains($js, "src = 'continents/' + currentView.continent + '.webp'")
+        && str_contains($js, 'setMapImage(src, label, currentView.level === \'zone\'')
+        && str_contains($js, 'zoom = Math.min(8, Math.max(fitZoom, next))')
+        && str_contains($js, 'selectedZone.mapBounds = {x,y,width:w,height:h}'),
     'local_wotlk_dbc_metadata_is_valid_and_used_before_json_fallback' => (function () use ($root, $mapDataService): bool {
         $schemas = [
             'AreaTable.dbc' => [36, 144],
