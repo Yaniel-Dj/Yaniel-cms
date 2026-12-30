@@ -126,6 +126,9 @@ $checks['armory_guild_name_links_to_its_guild_detail'] = str_contains($html, 'hr
 $checks['detail_view_renders_original_equipment_slots'] = str_contains($html, 'Test Helm') && str_contains($html, 'contenedor-3d');
 $checks['layout_loads_armory_stylesheet'] = str_contains($html, '/assets/css/armory.css');
 $checks['layout_loads_external_3d_libraries_and_viewer'] = str_contains($html, '/js/three.min.js') && str_contains($html, '/assets/js/armory-viewer.js');
+$checks['armory_has_achievements_button_filtered_to_selected_character'] =
+    str_contains($html, 'href="/logros?search=TestHunter"')
+    && str_contains($html, '>Logros</a>');
 
 ob_start();
 View::render('armory/index', [

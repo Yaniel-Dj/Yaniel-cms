@@ -48,6 +48,7 @@ $preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=talentos<?= $preservedSearch ?>" class="char-tab <?= $tab === 'talentos' ? 'active' : '' ?>">Talentos</a>
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=monturas<?= $preservedSearch ?>" class="char-tab <?= $tab === 'monturas' ? 'active' : '' ?>">Monturas</a>
   <a href="/armeria?guid=<?= (int) $character['guid'] ?>&amp;tab=mascotas<?= $preservedSearch ?>" class="char-tab <?= $tab === 'mascotas' ? 'active' : '' ?>">Mascotas</a>
+  <a href="/logros?search=<?= rawurlencode((string) $character['name']) ?>" class="char-tab" title="Ver el ranking de logros de este personaje">Logros</a>
 </nav>
 
 <?php if ($tab === 'equipo'): ?>
