@@ -90,6 +90,7 @@ $passwordMaxLength = 16;
                     </div>
                 </form>
             </section>
+            <?php endif; ?>
 
             <section class="seccion-cuenta<?= $activeTab === 'inicio' ? ' activa' : '' ?>" id="inicio">
                 <div class="account-welcome-panel"><div><span class="account-eyebrow">PANEL DE JUGADOR</span><h2>Bienvenido, <?= Http::escape($displayName) ?></h2><p>Este es el resumen de tu cuenta de Yaniel. Desde el menú puedes administrar el perfil, la seguridad y tus personajes.</p></div><div class="account-welcome-mark">✦</div></div>
