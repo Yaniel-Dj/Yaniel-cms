@@ -1537,9 +1537,6 @@
     const continentArea = mapAreas.find(area => Number(area.map_id) === mapId && Number(area.area_id) === 0);
     if (!grid || !continentArea) return 0;
 
-    // Cada celda del ZMP contiene un AreaTable ID. La cuadrícula derivada ya
-    // traduce ese ID a su WorldMapArea padre, de modo que la zona sigue su
-    // silueta real en vez de usar el rectángulo aproximado del DBC.
     const itemsByAreaId = new Map();
     continent.zones.forEach(item => {
       if (!activeLayers.has('zones')) return;
@@ -1565,8 +1562,9 @@
     if (![left, right, top, bottom, horizontalSpan, verticalSpan].every(Number.isFinite)
         || horizontalSpan <= 0 || verticalSpan <= 0) return 0;
 
-    // Coordenadas idénticas a la cuadrícula de 128x128 del cliente:
-    // cada celda ocupa medio ADT (1600/3 unidades de mundo).
+    // El ZMP está en coordenadas globales del continente. Las ilustraciones
+    // locales tienen una composición distinta; cada silueta se registra sobre
+    // el mismo ancla y la misma escala que ya usan los jugadores y capitales.
     const gridCenter = 32;
     const cellX = column => ((left - (gridCenter - column / 2) * (1600 / 3)) / horizontalSpan) * MAP_WIDTH;
     const cellY = row => ((top - (gridCenter - row / 2) * (1600 / 3)) / verticalSpan) * MAP_HEIGHT;
@@ -1576,29 +1574,34 @@
     const groups = new Map();
 
     for (let row = 0; row < gridSize; row++) {
-      const y1 = fmt(cellY(row));
-      const y2 = fmt(cellY(row + 1));
+      const y1 = cellY(row);
+      const y2 = cellY(row + 1);
       for (let column = 0; column < gridSize; column++) {
         const areaId = Number(grid[row * gridSize + column] || 0);
         if (!areaId || !itemsByAreaId.has(areaId)) continue;
 
         let group = groups.get(areaId);
         if (!group) {
-          group = {item:itemsByAreaId.get(areaId).item, fillParts:[], edgeParts:[]};
+          const target = itemsByAreaId.get(areaId);
+          group = {
+            item: target.item,
+            area: target.area,
+            cells: [],
+            minX: Infinity,
+            minY: Infinity,
+            maxX: -Infinity,
+            maxY: -Infinity
+          };
           groups.set(areaId, group);
         }
 
-        const x1 = fmt(cellX(column));
-        const x2 = fmt(cellX(column + 1));
-        const width = fmt(x2 - x1);
-        const height = fmt(y2 - y1);
-        group.fillParts.push('M' + x1 + ' ' + y1 + 'h' + width + 'v' + height + 'h-' + width + 'Z');
-
-        // Las líneas solo siguen los límites exteriores y los bordes entre zonas.
-        if (areaAt(row - 1, column) !== areaId) group.edgeParts.push('M' + x1 + ' ' + y1 + 'H' + x2);
-        if (areaAt(row, column + 1) !== areaId) group.edgeParts.push('M' + x2 + ' ' + y1 + 'V' + y2);
-        if (areaAt(row + 1, column) !== areaId) group.edgeParts.push('M' + x1 + ' ' + y2 + 'H' + x2);
-        if (areaAt(row, column - 1) !== areaId) group.edgeParts.push('M' + x1 + ' ' + y1 + 'V' + y2);
+        const x1 = cellX(column);
+        const x2 = cellX(column + 1);
+        group.cells.push({row, column});
+        group.minX = Math.min(group.minX, x1, x2);
+        group.maxX = Math.max(group.maxX, x1, x2);
+        group.minY = Math.min(group.minY, y1, y2);
+        group.maxY = Math.max(group.maxY, y1, y2);
       }
     }
 
@@ -1610,7 +1613,40 @@
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-label', 'Zonas seleccionables de ' + continent.label);
 
-    groups.forEach(({item, fillParts, edgeParts}) => {
+    groups.forEach(({item, area, cells, minX, minY, maxX, maxY}, areaId) => {
+      const anchor = mapPointForRegion(region, item, true);
+      const scale = areaImageScale(area, region);
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+      const targetX = anchor && Number.isFinite(anchor.x) ? anchor.x : centerX;
+      const targetY = anchor && Number.isFinite(anchor.y) ? anchor.y : centerY;
+      const scaleX = anchor ? scale.x : 1;
+      const scaleY = anchor ? scale.y : 1;
+      const mapPoint = (x, y) => ({
+        x: targetX + (x - centerX) * scaleX,
+        y: targetY + (y - centerY) * scaleY
+      });
+      const fillParts = [];
+      const edgeParts = [];
+
+      cells.forEach(({row, column}) => {
+        const p1 = mapPoint(cellX(column), cellY(row));
+        const p2 = mapPoint(cellX(column + 1), cellY(row + 1));
+        const x1 = fmt(Math.min(p1.x, p2.x));
+        const x2 = fmt(Math.max(p1.x, p2.x));
+        const y1 = fmt(Math.min(p1.y, p2.y));
+        const y2 = fmt(Math.max(p1.y, p2.y));
+        const width = fmt(x2 - x1);
+        const height = fmt(y2 - y1);
+        fillParts.push('M' + x1 + ' ' + y1 + 'h' + width + 'v' + height + 'h-' + width + 'Z');
+
+        if (areaAt(row - 1, column) !== areaId) edgeParts.push('M' + x1 + ' ' + y1 + 'H' + x2);
+        if (areaAt(row, column + 1) !== areaId) edgeParts.push('M' + x2 + ' ' + y1 + 'V' + y2);
+        if (areaAt(row + 1, column) !== areaId) edgeParts.push('M' + x1 + ' ' + y2 + 'H' + x2);
+        if (areaAt(row, column - 1) !== areaId) edgeParts.push('M' + x1 + ' ' + y1 + 'V' + y2);
+      });
+
+      if (!fillParts.length) return;
       const shape = document.createElementNS(svgNs, 'g');
       shape.setAttribute('class', 'world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
       shape.setAttribute('tabindex', '0');
@@ -1622,6 +1658,8 @@
       const fill = document.createElementNS(svgNs, 'path');
       fill.setAttribute('class', 'world-map-zone-fill');
       fill.setAttribute('d', fillParts.join(' '));
+      fill.setAttribute('fill', 'rgba(255,255,255,.001)');
+      fill.setAttribute('pointer-events', 'all');
       const outline = document.createElementNS(svgNs, 'path');
       outline.setAttribute('class', 'world-map-zone-outline');
       outline.setAttribute('d', edgeParts.join(' '));
@@ -1630,7 +1668,7 @@
       const title = document.createElementNS(svgNs, 'title');
       title.textContent = 'Abrir minimapa de ' + item.label;
       shape.appendChild(title);
-      shape.addEventListener('click', event => {
+      const openSelectedZone = event => {
         event.preventDefault();
         event.stopPropagation();
         let mapBounds = null;
@@ -1640,21 +1678,14 @@
             mapBounds = {x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height};
           }
         } catch (_) {
-          // The zone picker below can still open the zone using its DBC bounds.
+          // openZone calcula los límites equivalentes desde WorldMapArea.dbc.
         }
         openZone(region, item, mapBounds);
-      });
+      };
+      shape.addEventListener('click', openSelectedZone);
       shape.addEventListener('keydown', event => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        let mapBounds = null;
-        try {
-          const bounds = shape.getBBox();
-          if (bounds && bounds.width > 0 && bounds.height > 0) {
-            mapBounds = {x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height};
-          }
-        } catch (_) {}
-        openZone(region, item, mapBounds);
+        openSelectedZone(event);
       });
       svg.appendChild(shape);
     });
