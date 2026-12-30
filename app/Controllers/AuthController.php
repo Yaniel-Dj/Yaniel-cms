@@ -107,7 +107,7 @@ final class AuthController
             }
 
             $pair = $this->srp->createVerifier($username, $password);
-            $expansion = max(0, min(3, (int) Yaniel\Core\Env::get('GAME_EXPANSION', '2')));
+            $expansion = max(0, min(3, (int) \Yaniel\Core\Env::get('GAME_EXPANSION', '2')));
             $this->accounts->create($username, $pair['salt'], $pair['verifier'], $ip, $expansion);
             Flash::set('success', Translator::t('register_ok'));
             Http::redirect('/#login');
