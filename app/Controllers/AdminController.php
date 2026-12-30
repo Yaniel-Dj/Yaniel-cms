@@ -548,7 +548,7 @@ final class AdminController
         if ($id <= 0) {
             throw new \RuntimeException('Cuenta no válida.');
         }
-        \Yaniel\Services\\SocialRank::assign($id, $rank);
+        \Yaniel\Services\SocialRank::assign($id, $rank);
     }
 
     private function userGm(int $id,int $level): void
