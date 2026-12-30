@@ -1539,6 +1539,9 @@
     image.addEventListener('error', () => {
       if (request !== mapImageRequest) return;
       if (fallbackSrc) {
+        // Keep the selected area explicit when its dedicated local minimap is
+        // unavailable; the continent image is only a visible fallback.
+        root.querySelector('[data-map-label]').textContent = label + ' · Vista alternativa';
         setMapImage(fallbackSrc, label, zoneBounds, null, true);
       } else {
         root.querySelector('[data-map-label]').textContent = label + ' · No se pudo cargar el mapa';
