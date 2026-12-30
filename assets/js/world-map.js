@@ -1407,7 +1407,7 @@
     const imagePointX = previousZoom > 0 ? (focusLocalX + viewport.scrollLeft - oldOriginX) / previousZoom : baseWidth/2;
     const imagePointY = previousZoom > 0 ? (focusLocalY + viewport.scrollTop - oldOriginY) / previousZoom : baseHeight/2;
 
-    zoom = Math.min(2.8, Math.max(fitZoom, next));
+    zoom = Math.min(8, Math.max(fitZoom, next));
     const isZoomed = zoom > fitZoom + 0.001;
     viewport.classList.toggle('is-map-zoomed',isZoomed);
 
