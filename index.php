@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AchievementsController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController};
+use Yaniel\Controllers\{AccountController, AchievementsController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController, FriendsController};
 
 $router = new Router();
 $home = new HomeController();
@@ -28,6 +28,7 @@ $admin = new AdminController();
 $globalChat = new GlobalChatController();
 $forum = new ForumController();
 $achievements = new AchievementsController();
+$friends = new FriendsController();
 
 $router->get('/', [$home, 'index']);
 $router->post('/login', [$auth, 'login']);
@@ -106,6 +107,8 @@ $router->post('/admin/accion', [$admin, 'action']);
 $router->get('/chat-global', [$globalChat, 'index']);
 $router->get('/chat-global/datos', [$globalChat, 'data']);
 $router->post('/chat-global/anuncio', [$globalChat, 'announce']);
+$router->get('/amigos', [$friends, 'index']);
+$router->post('/amigos/accion', [$friends, 'action']);
 $router->get('/foro', [$forum, 'index']);
 $router->get('/foro/seccion', [$forum, 'section']);
 $router->get('/foro/tema', [$forum, 'topic']);

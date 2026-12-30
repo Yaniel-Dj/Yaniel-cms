@@ -1,0 +1,6 @@
+.yaniel-rank{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:.3rem;padding:.18rem .52rem;border:1px solid currentColor;border-radius:999px;font-size:.65rem;font-weight:800;letter-spacing:.055em;line-height:1.35;text-transform:uppercase;background:rgba(10,14,22,.72);text-shadow:0 0 8px currentColor;box-shadow:0 0 10px color-mix(in srgb,currentColor 24%,transparent)}
+.yaniel-rank--player{color:#36d879}.yaniel-rank--vip{color:#f3d34a}.yaniel-rank--ultravip{color:#ff9138}
+.yaniel-rank--gm-1{color:#4ca5ff;animation:yr-blue 3.8s ease-in-out infinite}.yaniel-rank--gm-2{color:#b28aff;animation:yr-violet 4.2s ease-in-out infinite}.yaniel-rank--gm-3{color:#ff83c7;animation:yr-pink 4s ease-in-out infinite}.yaniel-rank--administrator{color:#ff6464;animation:yr-red 3.4s ease-in-out infinite}
+.yaniel-rank:hover{filter:brightness(1.2);box-shadow:0 0 16px currentColor}
+@keyframes yr-blue{50%{filter:brightness(1.35);box-shadow:0 0 15px #4ca5ff}}@keyframes yr-violet{50%{filter:brightness(1.4);box-shadow:0 0 16px #b28aff}}@keyframes yr-pink{50%{filter:brightness(1.35);box-shadow:0 0 16px #ff83c7}}@keyframes yr-red{50%{filter:brightness(1.45);box-shadow:0 0 18px #ff6464}}
+@media(prefers-reduced-motion:reduce){.yaniel-rank{animation:none!important;transition:none!important}}

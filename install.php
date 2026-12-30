@@ -234,6 +234,7 @@ function runShopMigrations(array $cfg, string $root): array
         ['009', '009_account_security_logs.sql', ['web_account_security_logs']],
         ['010', '010_forum.sql', ['web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies']],
         ['011', '011_forum_social.sql', ['web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications']],
+        ['012', '012_social_friends_ranks.sql', ['web_account_social_profiles', 'web_account_friendships']],
     ];
     $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
     $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
@@ -255,7 +256,7 @@ function runShopMigrations(array $cfg, string $root): array
         'web_account_points', 'web_gift_codes', 'web_gift_redemptions',
         'web_rifas', 'web_rifas_boletos', 'web_shop_categories',
         'web_shop_items', 'web_shop_purchases', 'web_operation_requests',
-        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles', 'web_account_security_logs', 'web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies', 'web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications',
+        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles', 'web_account_security_logs', 'web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies', 'web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications', 'web_account_social_profiles', 'web_account_friendships', 'web_account_social_profiles', 'web_account_friendships',
     ];
     $placeholders = implode(',', array_fill(0, count($requiredTables), '?'));
     $verify = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ($placeholders)");

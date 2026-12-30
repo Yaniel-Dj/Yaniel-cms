@@ -59,6 +59,8 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <link rel="stylesheet" href="/assets/css/user-menu.css?v=<?= Http::escape($userMenuCssVersion) ?>">
   <?php $avatarFrameCssFile = dirname(__DIR__,3).'/assets/css/avatar-frame.css'; $avatarFrameCssVersion = is_file($avatarFrameCssFile) ? (string) filemtime($avatarFrameCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/avatar-frame.css?v=<?= Http::escape($avatarFrameCssVersion) ?>">
+  <?php $socialRanksCss = dirname(__DIR__,3).'/assets/css/social-ranks.css'; $socialRanksCssVersion = is_file($socialRanksCss) ? (string) filemtime($socialRanksCss) : '1'; ?>
+  <link rel="stylesheet" href="/assets/css/social-ranks.css?v=<?= Http::escape($socialRanksCssVersion) ?>">
   <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?>
     <?php $stylesheetUrl = $versionedPageAsset((string) $stylesheet); ?>
     <link rel="stylesheet" href="<?= Http::escape($stylesheetUrl) ?>">
@@ -91,6 +93,7 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
       <div class="user-menu-dropdown">
         <?php if(Auth::check()): ?>
           <a class="user-menu-item" href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a>
+          <a class="user-menu-item" href="/amigos"><?= $navIcon('users') ?><span>Amigos</span></a>
           <?php if(Auth::isAdmin()): ?>
             <a class="user-menu-item user-menu-gm" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a>
           <?php endif; ?>

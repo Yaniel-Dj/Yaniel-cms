@@ -11,6 +11,7 @@ $registeredAt = is_string($profile['registered_at'] ?? null) ? strtotime($profil
     <div class="forum-profile-main">
       <span class="eyebrow">PERFIL DE LA COMUNIDAD</span>
       <h1><?= Http::escape($author['name']) ?></h1>
+      <?php if (!empty($author['rank'])): ?><span class="<?= Http::escape($author['rank']['class']) ?>"><?= Http::escape($author['rank']['label']) ?></span><?php endif; ?>
       <p><?= !empty($author['is_staff']) ? 'Equipo del reino' : 'Miembro de la comunidad' ?></p>
       <small><?= $registeredAt ? 'Cuenta registrada el ' . date('d/m/Y', $registeredAt) : 'Miembro de Yaniel CMS' ?></small>
     </div>

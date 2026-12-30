@@ -554,12 +554,10 @@ final class ForumRepository
             error_log('[forum:author:' . $accountId . '] ' . $error->getMessage());
         }
 
+        $rank = \Yaniel\Services\SocialRank::forAccount($accountId);
         return [
-            'id' => $accountId,
-            'name' => $displayName,
-            'gm_level' => $gmLevel,
-            'is_staff' => $gmLevel > 0,
-            'avatar_url' => $avatarUrl,
+            'id' => $accountId, 'name' => $displayName, 'gm_level' => $gmLevel,
+            'is_staff' => $gmLevel > 0, 'rank' => $rank, 'avatar_url' => $avatarUrl,
         ];
     }
 

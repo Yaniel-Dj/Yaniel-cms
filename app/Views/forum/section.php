@@ -46,7 +46,7 @@ use Yaniel\Core\Http;
             </div>
             <a class="forum-topic-title" href="/foro/tema?id=<?= (int) $topic['id'] ?>"><?= Http::escape($topic['title']) ?></a>
             <p><?= Http::escape($excerpt) ?></p>
-            <span class="forum-topic-byline">Por <a href="/foro/usuario?id=<?= (int) $author['id'] ?>"><?= Http::escape($author['name']) ?></a> · <?= date('d/m/Y H:i', strtotime((string) $topic['created_at']) ?: time()) ?></span>
+            <span class="forum-topic-byline">Por <a href="/foro/usuario?id=<?= (int) $author['id'] ?>"><?= Http::escape($author['name']) ?></a> <?php if (!empty($author['rank'])): ?><span class="<?= Http::escape($author['rank']['class']) ?>"><?= Http::escape($author['rank']['label']) ?></span><?php endif; ?> · <?= date('d/m/Y H:i', strtotime((string) $topic['created_at']) ?: time()) ?></span>
           </div>
           <div class="forum-topic-replies"><strong><?= (int) $topic['replies_count'] ?></strong><small>Respuestas</small></div>
           <div class="forum-topic-last">
