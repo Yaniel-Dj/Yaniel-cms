@@ -129,6 +129,7 @@ final class ForumController
             'authors' => $authors,
             'currentPage' => $page,
             'totalPages' => $pages,
+            'totalReplies' => $totalReplies,
             'canReply' => Auth::check() && $gmLevel >= (int) $topic['reply_gm_level'] && (int) $topic['is_locked'] === 0,
             'canEditTopic' => Auth::check()
                 && ((int) $topic['author_account_id'] === $currentAccountId || $gmLevel > 0)
