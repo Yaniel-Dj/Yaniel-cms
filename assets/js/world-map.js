@@ -1476,10 +1476,17 @@
         viewport.clientHeight / (bounds.height * padding)
       ))
     );
-    const rect = viewport.getBoundingClientRect();
-    const focusX = rect.left + (bounds.x + bounds.width / 2) * fitZoom - viewport.scrollLeft;
-    const focusY = rect.top + (bounds.y + bounds.height / 2) * fitZoom - viewport.scrollTop;
-    setZoom(target, focusX, focusY);
+    // Primero se aplica la escala y después se desplaza el lienzo para que
+    // el centro de los límites de la zona quede en el centro visible del viewport.
+    // No se ancla al punto que estaba bajo el cursor ni se omiten los márgenes
+    // que aparecen cuando la imagen ajustada queda centrada en el viewport.
+    setZoom(target);
+    viewport.scrollLeft = Math.max(0,
+      (bounds.x + bounds.width / 2) * zoom - viewport.clientWidth / 2
+    );
+    viewport.scrollTop = Math.max(0,
+      (bounds.y + bounds.height / 2) * zoom - viewport.clientHeight / 2
+    );
   }
 
   let mapImageRequest = 0;
