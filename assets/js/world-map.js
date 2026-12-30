@@ -1439,7 +1439,26 @@
     viewport?.scrollTo({left:0,top:0,behavior:'auto'});
   }
 
-  function setMapImage(src, label) {
+  function zoomToZoneBounds(bounds) {
+    if (!bounds || !viewport || !Number.isFinite(bounds.x) || !Number.isFinite(bounds.y)
+        || !Number.isFinite(bounds.width) || !Number.isFinite(bounds.height)
+        || bounds.width <= 0 || bounds.height <= 0) return;
+
+    const padding = 1.18;
+    const target = Math.min(
+      8,
+      Math.max(fitZoom, Math.min(
+        viewport.clientWidth / (bounds.width * padding),
+        viewport.clientHeight / (bounds.height * padding)
+      ))
+    );
+    const rect = viewport.getBoundingClientRect();
+    const focusX = rect.left + (bounds.x + bounds.width / 2) * fitZoom - viewport.scrollLeft;
+    const focusY = rect.top + (bounds.y + bounds.height / 2) * fitZoom - viewport.scrollTop;
+    setZoom(target, focusX, focusY);
+  }
+
+  function setMapImage(src, label, zoneBounds=null) {
     const syncSize = () => {
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
         baseWidth = image.naturalWidth;
@@ -1449,6 +1468,7 @@
         baseHeight = MAP_HEIGHT;
       }
       fitMapToViewport();
+      if (zoneBounds) window.requestAnimationFrame(() => zoomToZoneBounds(zoneBounds));
     };
     image.addEventListener('load', syncSize, {once:true});
     image.src = localAssetUrl(imageBase, src);
@@ -1606,12 +1626,28 @@
       shape.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
-        openZone(region, item);
+        let mapBounds = null;
+        try {
+          const bounds = shape.getBBox();
+          if (bounds && bounds.width > 0 && bounds.height > 0) {
+            mapBounds = {x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height};
+          }
+        } catch (_) {
+          // The zone picker below can still open the zone using its DBC bounds.
+        }
+        openZone(region, item, mapBounds);
       });
       shape.addEventListener('keydown', event => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        openZone(region, item);
+        let mapBounds = null;
+        try {
+          const bounds = shape.getBBox();
+          if (bounds && bounds.width > 0 && bounds.height > 0) {
+            mapBounds = {x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height};
+          }
+        } catch (_) {}
+        openZone(region, item, mapBounds);
       });
       svg.appendChild(shape);
     });
@@ -1748,7 +1784,9 @@
       label = continentData[currentView.continent].label + ' · Zonas';
     } else if (currentView.level === 'zone') {
       const zone = currentView.zone;
-      src = zone.imagePath || ('areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp');
+      // No zone-specific minimap files are bundled yet. Reuse the local
+      // continent map and zoom to the exact selectable ZMP silhouette.
+      src = 'continents/' + currentView.continent + '.webp';
       label = zone.label;
     }
     root.querySelector('[data-map-label]').textContent = label;
@@ -1761,7 +1799,7 @@
     });
     renderBreadcrumbs();
     renderZonePicker();
-    setMapImage(src, label);
+    setMapImage(src, label, currentView.level === 'zone' ? currentView.zone.mapBounds || null : null);
     renderMarkers();
     renderHotspots();
 
@@ -1776,10 +1814,36 @@
     renderCurrentView();
   }
 
-  function openZone(continent, zone) {
+  function openZone(continent, zone, mapBounds=null) {
     if (!continentData[continent] || !zone) return;
+    const selectedZone = {...zone};
+    if (mapBounds) {
+      selectedZone.mapBounds = mapBounds;
+    } else {
+      // Fallback for the dropdown: use the selected zone's DBC rectangle
+      // projected into the continent map's coordinate space.
+      const area = getAreaForZoneSlug(zone.slug, continent);
+      const mapId = zmpRegionMapIds[continent];
+      const continentArea = mapAreas.find(entry =>
+        Number(entry.map_id) === mapId && Number(entry.area_id) === 0
+      );
+      if (area && continentArea) {
+        const left = Number(continentArea.loc_left), right = Number(continentArea.loc_right);
+        const top = Number(continentArea.loc_top), bottom = Number(continentArea.loc_bottom);
+        const width = left - right, height = top - bottom;
+        const x1 = (left - Number(area.loc_left)) / width * MAP_WIDTH;
+        const x2 = (left - Number(area.loc_right)) / width * MAP_WIDTH;
+        const y1 = (top - Number(area.loc_top)) / height * MAP_HEIGHT;
+        const y2 = (top - Number(area.loc_bottom)) / height * MAP_HEIGHT;
+        const x = Math.min(x1,x2), y = Math.min(y1,y2);
+        const w = Math.abs(x2-x1), h = Math.abs(y2-y1);
+        if ([x,y,w,h].every(Number.isFinite) && w > 0 && h > 0) {
+          selectedZone.mapBounds = {x,y,width:w,height:h};
+        }
+      }
+    }
     viewHistory.push({...currentView});
-    currentView = {level:'zone',continent,zone};
+    currentView = {level:'zone',continent,zone:selectedZone};
     renderCurrentView();
   }
 
