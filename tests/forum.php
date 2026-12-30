@@ -11,6 +11,8 @@ $migration = (string) file_get_contents($root . '/database/migrations/010_forum.
 $indexView = (string) file_get_contents($root . '/app/Views/forum/index.php');
 $sectionView = (string) file_get_contents($root . '/app/Views/forum/section.php');
 $topicView = (string) file_get_contents($root . '/app/Views/forum/topic.php');
+$visuals = (string) file_get_contents($root . '/app/Services/ForumVisuals.php');
+require_once $root . '/app/Services/ForumVisuals.php';
 
 $checks = [
     'forum_controller_is_registered' => str_contains($router, 'ForumController')
@@ -41,6 +43,12 @@ $checks = [
     'official_announcements_are_gm_post_only' => str_contains($migration, "'anuncios-oficiales'") && str_contains($migration, 'SELECT id,')
         && str_contains($migration, "10, 3, 0"),
     'forum_index_has_categories_and_section_activity' => str_contains($indexView, '$sections[') && str_contains($indexView, '$section[\'last_activity\']'),
+    'forum_index_uses_original_blizzcms_artwork' => str_contains($indexView, 'ForumVisuals::categoryIcon') && str_contains($indexView, 'ForumVisuals::sectionIcon'),
+    'forum_section_uses_original_blizzcms_artwork' => str_contains($sectionView, 'ForumVisuals::sectionIcon'),
+    'forum_visuals_use_local_forum_asset_directory' => str_contains($visuals, "'/assets/images/forums/forums/'"),
+    'forum_original_artwork_contains_twenty_png_files' => count(glob($root . '/assets/images/forums/forums/forum_*.png') ?: []) === 20,
+    'forum_visual_map_returns_known_blizzcms_icons' => \Yaniel\Services\ForumVisuals::sectionIcon('mazmorras-y-bandas') === '/assets/images/forums/forums/forum_001.png'
+        && \Yaniel\Services\ForumVisuals::sectionIcon('ayuda-en-el-juego') === '/assets/images/forums/forums/forum_018.png',
     'forum_section_has_topic_list_and_empty_state' => str_contains($sectionView, '$topics') && str_contains($sectionView, 'Esta sección todavía está vacía'),
     'installer_registers_forum_migration' => str_contains($installer, "'010', '010_forum.sql'"),
     'installer_verifies_forum_tables' => str_contains($installer, "'web_forum_categories'") && str_contains($installer, "'web_forum_replies'"),
