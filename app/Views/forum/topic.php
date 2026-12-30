@@ -22,7 +22,7 @@ $topicReaction = $topicReaction ?? ['count' => 0, 'reacted' => false];
       <aside class="forum-post-author">
         <a href="/foro/usuario?id=<?= (int) $topicAuthor['id'] ?>"><img src="<?= Http::escape($topicAuthor['avatar_url']) ?>" alt="" loading="lazy"></a>
         <strong><a href="/foro/usuario?id=<?= (int) $topicAuthor['id'] ?>"><?= Http::escape($topicAuthor['name']) ?></a></strong>
-        <?php if (!empty($topicAuthor['rank'])): ?><span class="<?= Http::escape($topicAuthor['rank']['class']) ?>"><?= Http::escape($topicAuthor['rank']['label']) ?></span><?php endif; ?>
+        <?php if (!empty($topicAuthor['rank']['image'])): ?><img class="yaniel-rank-image" src="<?= Http::escape($topicAuthor['rank']['image']) ?>" alt="<?= Http::escape($topicAuthor['rank']['label']) ?>" title="<?= Http::escape($topicAuthor['rank']['label']) ?>" loading="lazy"><?php elseif (!empty($topicAuthor['rank'])): ?><span class="<?= Http::escape($topicAuthor['rank']['class']) ?>"><?= Http::escape($topicAuthor['rank']['label']) ?></span><?php endif; ?>
         <?php if (!empty($topicAuthor['is_staff'])): ?><span class="forum-author-role">Equipo del reino</span><?php else: ?><span class="forum-author-role">Jugador</span><?php endif; ?>
       </aside>
       <div class="forum-post-content">
@@ -64,7 +64,7 @@ $topicReaction = $topicReaction ?? ['count' => 0, 'reacted' => false];
           <aside class="forum-reply-author">
             <a href="/foro/usuario?id=<?= (int) $replyAuthor['id'] ?>"><img src="<?= Http::escape($replyAuthor['avatar_url']) ?>" alt="" loading="lazy"></a>
             <strong><a href="/foro/usuario?id=<?= (int) $replyAuthor['id'] ?>"><?= Http::escape($replyAuthor['name']) ?></a></strong>
-            <?php if (!empty($replyAuthor['rank'])): ?><span class="<?= Http::escape($replyAuthor['rank']['class']) ?>"><?= Http::escape($replyAuthor['rank']['label']) ?></span><?php endif; ?>
+            <?php if (!empty($replyAuthor['rank']['image'])): ?><img class="yaniel-rank-image" src="<?= Http::escape($replyAuthor['rank']['image']) ?>" alt="<?= Http::escape($replyAuthor['rank']['label']) ?>" title="<?= Http::escape($replyAuthor['rank']['label']) ?>" loading="lazy"><?php elseif (!empty($replyAuthor['rank'])): ?><span class="<?= Http::escape($replyAuthor['rank']['class']) ?>"><?= Http::escape($replyAuthor['rank']['label']) ?></span><?php endif; ?>
             <?php if (!empty($replyAuthor['is_staff'])): ?><span class="forum-author-role">Equipo</span><?php endif; ?>
           </aside>
           <div class="forum-reply-content">

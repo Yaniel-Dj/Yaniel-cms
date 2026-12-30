@@ -14,5 +14,5 @@ final class SocialRank {
   try{$q=Database::connection('shop')->prepare('SELECT rank_key FROM web_account_social_profiles WHERE account_id=? LIMIT 1');$q->execute([$id]);$key=(string)($q->fetchColumn()?:'player');if($key==='vip')return self::make('vip','VIP');if($key==='ultravip')return self::make('ultravip','ULTRAVIP');}catch(Throwable $e){error_log('[social-rank:profile] '.$e->getMessage());}
   return self::make('player','JUGADOR');
  }
- private static function make(string $key,string $label):array{return ['key'=>$key,'label'=>$label,'class'=>'yaniel-rank yaniel-rank--'.$key];}
+ private static function make(string $key,string $label):array {\n  $images = [\n   'administrator' => '/assets/images/social-ranks/administrador-brillos.gif',\n   'gm-1' => '/assets/images/social-ranks/gm-nivel-1-brillos.gif',\n   'gm-2' => '/assets/images/social-ranks/gm-nivel-2-brillos.gif',\n   'gm-3' => '/assets/images/social-ranks/gm-nivel-3-brillos.gif',\n   'vip' => '/assets/images/social-ranks/vip-brillos.gif',\n  ];\n  return ['key'=>$key,'label'=>$label,'class'=>'yaniel-rank yaniel-rank--'.$key,'image'=>$images[$key] ?? null];\n }
 }
