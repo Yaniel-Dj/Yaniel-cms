@@ -115,6 +115,11 @@ $router->post('/foro/editar', [$forum, 'editTopic']);
 $router->post('/foro/respuesta/eliminar', [$forum, 'deleteReply']);
 $router->post('/foro/moderar', [$forum, 'moderate']);
 $router->get('/foro/avatar', [$forum, 'avatar']);
+$router->get('/foro/notificaciones', [$forum, 'notifications']);
+$router->post('/foro/notificaciones/leer', [$forum, 'markNotificationsRead']);
+$router->post('/foro/reaccion', [$forum, 'react']);
+$router->get('/foro/usuario', [$forum, 'profile']);
+$router->get('/foro/imagen', [$forum, 'image']);
 $router->get('/salud', static function (): void {
     header('Content-Type: application/json; charset=UTF-8');
     echo json_encode(['application' => 'Yaniel CMS MVC', 'status' => 'ok'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

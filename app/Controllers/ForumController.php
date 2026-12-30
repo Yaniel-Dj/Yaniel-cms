@@ -6,7 +6,7 @@ namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth, Csrf, Flash, Guard, Http, View};
 use Yaniel\Models\{AccountProfileRepository, AccountRepository, ForumRepository};
-use Yaniel\Services\ProfileAvatarCatalog;
+use Yaniel\Services\{ForumImageService, ProfileAvatarCatalog};
 
 final class ForumController
 {
@@ -43,6 +43,7 @@ final class ForumController
             'sections' => $sections,
             'authors' => $authors,
             'stats' => $forum->stats(),
+            'unreadNotificationCount' => Auth::check() ? $forum->unreadNotificationCount((int) Auth::id()) : 0,
             'flash' => Flash::take(),
         ]);
     }
@@ -83,6 +84,7 @@ final class ForumController
             'currentPage' => $page,
             'totalPages' => $pages,
             'canCreateTopic' => $gmLevel >= (int) $section['topic_gm_level'],
+            'unreadNotificationCount' => Auth::check() ? $forum->unreadNotificationCount((int) Auth::id()) : 0,
             'flash' => Flash::take(),
         ]);
     }
@@ -114,6 +116,15 @@ final class ForumController
         }
         $authors = $forum->authors($authorIds);
         $currentAccountId = (int) (Auth::id() ?? 0);
+        $attachmentRows = $forum->attachmentsForTopic($topicId);
+        $attachmentsByTarget = ['topic' => [], 'reply' => []];
+        foreach ($attachmentRows as $attachment) {
+            $type = (string) $attachment['target_type'];
+            $targetId = (int) $attachment['target_id'];
+            $attachmentsByTarget[$type][$targetId][] = $attachment;
+        }
+        $topicReactionRows = $forum->reactionSummaries('topic', [$topicId], $currentAccountId);
+        $replyReactionRows = $forum->reactionSummaries('reply', array_column($replies, 'id'), $currentAccountId);
         $replyPermissions = [];
         foreach ($replies as $reply) {
             $replyDate = strtotime((string) $reply['created_at']) ?: 0;
@@ -130,6 +141,10 @@ final class ForumController
             'currentPage' => $page,
             'totalPages' => $pages,
             'totalReplies' => $totalReplies,
+            'attachmentsByTarget' => $attachmentsByTarget,
+            'topicReaction' => $topicReactionRows[$topicId] ?? ['count' => 0, 'reacted' => false],
+            'replyReactions' => $replyReactionRows,
+            'unreadNotificationCount' => Auth::check() ? $forum->unreadNotificationCount((int) Auth::id()) : 0,
             'canReply' => Auth::check() && $gmLevel >= (int) $topic['reply_gm_level'] && (int) $topic['is_locked'] === 0,
             'canEditTopic' => Auth::check()
                 && ((int) $topic['author_account_id'] === $currentAccountId || $gmLevel > 0)
@@ -170,15 +185,24 @@ final class ForumController
                 Http::redirect('/foro/crear?id=' . $sectionId);
             }
 
-            $topicId = $forum->createTopic($sectionId, (int) Auth::id(), $title, $content);
-            Flash::set('success', 'Tu tema se ha publicado correctamente.');
-            Http::redirect('/foro/tema?id=' . $topicId);
+            $stored = [];
+            try {
+                $stored = ForumImageService::storeUploads($_FILES['images'] ?? []);
+                $topicId = $forum->createTopic($sectionId, (int) Auth::id(), $title, $content, $stored);
+                Flash::set('success', 'Tu tema se ha publicado correctamente.');
+                Http::redirect('/foro/tema?id=' . $topicId);
+            } catch (Throwable $error) {
+                ForumImageService::deleteStored($stored);
+                Flash::set('error', $error->getMessage());
+                Http::redirect('/foro/crear?id=' . $sectionId);
+            }
         }
 
         View::render('forum/new-topic', [
             'pageTitle' => 'Crear tema · ' . $section['name'],
             'pageStylesheets' => ['/assets/css/forum.css'],
             'section' => $section,
+            'unreadNotificationCount' => $forum->unreadNotificationCount((int) Auth::id()),
             'flash' => Flash::take(),
         ]);
     }
@@ -208,10 +232,13 @@ final class ForumController
             Http::redirect('/foro/tema?id=' . $topicId);
         }
 
+        $stored = [];
         try {
-            $forum->addReply($topicId, (int) Auth::id(), $content);
+            $stored = ForumImageService::storeUploads($_FILES['images'] ?? []);
+            $forum->addReply($topicId, (int) Auth::id(), $content, $stored);
             Flash::set('success', 'Tu respuesta se ha publicado.');
         } catch (Throwable $error) {
+            ForumImageService::deleteStored($stored);
             Flash::set('error', $error->getMessage());
         }
         Http::redirect('/foro/tema?id=' . $topicId);
@@ -282,7 +309,9 @@ final class ForumController
             return;
         }
 
+        $attachments = $forum->attachmentsForTarget('reply', $replyId);
         $forum->deleteReply($replyId);
+        ForumImageService::deleteStored($attachments);
         Flash::set('success', 'La respuesta se ha eliminado.');
         Http::redirect('/foro/tema?id=' . (int) $reply['topic_id']);
     }
@@ -306,7 +335,9 @@ final class ForumController
 
         $action = (string) ($_POST['action'] ?? '');
         if ($action === 'delete') {
+            $attachments = $forum->attachmentsForTopic($topicId);
             $forum->deleteTopic($topicId);
+            ForumImageService::deleteStored($attachments);
             Flash::set('success', 'El tema y sus respuestas se han eliminado.');
             Http::redirect('/foro/seccion?id=' . (int) $topic['forum_id']);
         }
@@ -321,6 +352,100 @@ final class ForumController
             ? ($current === 1 ? 'El tema ya no está fijado.' : 'El tema se ha fijado.')
             : ($current === 1 ? 'El tema se ha reabierto.' : 'El tema se ha cerrado.'));
         Http::redirect('/foro/tema?id=' . $topicId);
+    }
+
+    public function notifications(): void
+    {
+        Guard::login();
+        $forum = new ForumRepository();
+        $notifications = $forum->notificationsForAccount((int) Auth::id());
+        $actorIds = array_map(static fn(array $item): int => (int) $item['actor_account_id'], $notifications);
+        View::render('forum/notifications', [
+            'pageTitle' => 'Notificaciones del foro',
+            'pageStylesheets' => ['/assets/css/forum.css'],
+            'notifications' => $notifications,
+            'authors' => $forum->authors($actorIds),
+            'unreadNotificationCount' => $forum->unreadNotificationCount((int) Auth::id()),
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function markNotificationsRead(): void
+    {
+        Guard::login();
+        Guard::post();
+        (new ForumRepository())->markNotificationsRead((int) Auth::id());
+        Flash::set('success', 'Has marcado tus notificaciones como leídas.');
+        Http::redirect('/foro/notificaciones');
+    }
+
+    public function react(): void
+    {
+        Guard::login();
+        Guard::post();
+        $entityType = (string) ($_POST['entity_type'] ?? '');
+        $entityId = max(0, (int) ($_POST['entity_id'] ?? 0));
+        try {
+            $result = (new ForumRepository())->toggleReaction($entityType, $entityId, (int) Auth::id());
+            Flash::set('success', $result['reacted'] ? 'Has reaccionado a la publicación.' : 'Has retirado tu reacción.');
+            Http::redirect('/foro/tema?id=' . (int) $result['topic_id']);
+        } catch (Throwable $error) {
+            Flash::set('error', $error->getMessage());
+            Http::redirect('/foro');
+        }
+    }
+
+    public function profile(): void
+    {
+        $accountId = max(0, (int) ($_GET['id'] ?? 0));
+        $forum = new ForumRepository();
+        $profile = $accountId > 0 ? $forum->profileSummary($accountId) : null;
+        if ($profile === null) {
+            $this->notFound();
+            return;
+        }
+
+        View::render('forum/profile', [
+            'pageTitle' => 'Perfil del foro · ' . $profile['author']['name'],
+            'pageStylesheets' => ['/assets/css/forum.css'],
+            'profile' => $profile,
+            'unreadNotificationCount' => Auth::check() ? $forum->unreadNotificationCount((int) Auth::id()) : 0,
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function image(): void
+    {
+        $attachmentId = max(0, (int) ($_GET['id'] ?? 0));
+        $attachment = $attachmentId > 0 ? (new ForumRepository())->attachmentById($attachmentId) : null;
+        if ($attachment === null) {
+            http_response_code(404);
+            exit;
+        }
+
+        $mime = (string) $attachment['mime_type'];
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+            http_response_code(404);
+            exit;
+        }
+        $path = ForumImageService::path((string) $attachment['filename']);
+        if ($path === null || !is_file($path) || !is_readable($path)) {
+            http_response_code(404);
+            exit;
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        if ($finfo->file($path) !== $mime) {
+            http_response_code(404);
+            exit;
+        }
+        header('Content-Type: ' . $mime);
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: inline');
+        header('Cache-Control: public, max-age=86400');
+        header('Content-Length: ' . (string) filesize($path));
+        readfile($path);
+        exit;
     }
 
     public function avatar(): void
