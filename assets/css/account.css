@@ -600,3 +600,78 @@
     min-width:128px!important;min-height:128px!important;
   }
 }
+
+
+/* Galería de avatares predeterminados y selector accesible de perfil. */
+.account-avatar-picker{
+  margin-top:16px;
+  padding:22px;
+  border:1px solid rgba(212,175,55,.2);
+  background:linear-gradient(145deg,rgba(12,27,45,.96),rgba(5,14,26,.96));
+}
+.account-avatar-picker-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:18px;
+}
+.account-avatar-picker-heading h2{margin:4px 0 6px;color:#f1d58f;font-size:20px}
+.account-avatar-picker-heading p{margin:0;color:#9aacc2;font-size:12px;line-height:1.5}
+.account-avatar-count{
+  flex:0 0 auto;padding:6px 10px;border:1px solid rgba(218,181,91,.22);
+  border-radius:20px;background:rgba(218,181,91,.08);color:#e7c675;
+  font-size:10px;font-weight:800;white-space:nowrap;
+}
+.account-avatar-grid{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;
+}
+.account-avatar-option{position:relative;display:block;min-width:0;cursor:pointer}
+.account-avatar-radio{
+  position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;
+}
+.account-avatar-option-card{
+  display:flex;min-height:132px;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;padding:11px 7px;border:1px solid rgba(145,170,202,.17);
+  border-radius:11px;background:rgba(3,12,23,.62);text-align:center;
+  transition:border-color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.account-avatar-option-card img{
+  display:block;width:84px;height:84px;border:2px solid rgba(166,185,211,.25);
+  border-radius:50%;background:#071321;object-fit:cover;
+}
+.account-avatar-option-card strong{
+  max-width:100%;color:#c7d2e1;font-size:10px;font-weight:700;line-height:1.3;
+  overflow-wrap:anywhere;
+}
+.account-avatar-option:hover .account-avatar-option-card{
+  transform:translateY(-2px);border-color:rgba(218,181,91,.55);
+  background:rgba(218,181,91,.07);
+}
+.account-avatar-radio:checked + .account-avatar-option-card{
+  border-color:#d9b65b;background:rgba(218,181,91,.12);
+  box-shadow:inset 0 0 0 1px rgba(218,181,91,.25),0 0 18px rgba(218,181,91,.09);
+}
+.account-avatar-radio:checked + .account-avatar-option-card img{
+  border-color:#e8c875;box-shadow:0 0 0 3px rgba(218,181,91,.13);
+}
+.account-avatar-radio:checked + .account-avatar-option-card strong{color:#ffe3a0}
+.account-avatar-radio:focus-visible + .account-avatar-option-card{
+  outline:2px solid #f0d28a;outline-offset:3px;
+}
+.account-avatar-picker-actions{
+  display:flex;justify-content:flex-end;margin-top:18px;padding-top:15px;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.account-avatar-upload-form{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.account-avatar-upload-form input[type=file]{max-width:100%}
+@media(max-width:1050px){.account-avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){.account-avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}}
+@media(max-width:520px){
+  .account-avatar-picker{padding:14px}
+  .account-avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .account-avatar-option-card{min-height:118px;padding:8px 5px}
+  .account-avatar-option-card img{width:70px;height:70px}
+  .account-avatar-picker-heading{flex-direction:column}
+  .account-avatar-picker-actions .button{width:100%}
+}
