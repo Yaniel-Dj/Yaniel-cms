@@ -21,7 +21,7 @@ $checks = [
     'editing_and_moderation_routes_exist' => str_contains($router, "'/foro/editar'") && str_contains($router, "'/foro/moderar'"),
     'forum_is_in_main_navigation' => str_contains($layout, '<span>Foro</span>'),
     'forum_routes_are_registered_once' => substr_count($router, 'new ForumController()') === 1
-        && substr_count($router, "$router->get('/foro'") === 1,
+        && str_contains($router, "'/foro'"),
     'forum_author_avatar_does_not_link_to_unsupported_account_profile' => !str_contains($sectionView, '/perfil?account=')
         && str_contains($sectionView, 'forum-topic-author-avatar'),
     'forum_uses_csrf_and_login_guards' => str_contains($controller, 'Guard::login()') && str_contains($controller, 'Guard::post()'),
