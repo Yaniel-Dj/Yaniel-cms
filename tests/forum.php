@@ -13,6 +13,9 @@ $sectionView = (string) file_get_contents($root . '/app/Views/forum/section.php'
 $topicView = (string) file_get_contents($root . '/app/Views/forum/topic.php');
 $visuals = (string) file_get_contents($root . '/app/Services/ForumVisuals.php');
 $socialRank = (string) file_get_contents($root . '/app/Services/SocialRank.php');
+$adminController = (string) file_get_contents($root . '/app/Controllers/AdminController.php');
+$adminView = (string) file_get_contents($root . '/app/Views/admin/index.php');
+$socialRankMigration = (string) file_get_contents($root . '/database/migrations/012_social_friends_ranks.sql');
 $socialMigration = (string) file_get_contents($root . '/database/migrations/011_forum_social.sql');
 $imageService = (string) file_get_contents($root . '/app/Services/ForumImageService.php');
 $profileView = (string) file_get_contents($root . '/app/Views/forum/profile.php');
@@ -31,6 +34,21 @@ $checks = [
         && str_contains($socialRank, "'ultravip' => '/assets/images/social-ranks/ultravip-brillos.gif'"),
     'administrator_badge_keeps_gm_level_four_threshold' => str_contains($socialRank, 'if ($gmLevel >= 4)')
         && str_contains($socialRank, "self::make('administrator', 'ADMINISTRADOR')"),
+    'gm_badges_are_derived_from_emulator_account_access' => str_contains($socialRank, 'AccountRepository())->gmLevel($id)')
+        && str_contains($socialRank, "self::make('gm-1', 'GM NIVEL 1')")
+        && str_contains($socialRank, "self::make('gm-2', 'GM NIVEL 2')")
+        && str_contains($socialRank, "self::make('gm-3', 'GM NIVEL 3')"),
+    'normal_accounts_default_to_player_and_social_rank_is_whitelisted' => str_contains($socialRank, "default => 'JUGADOR'")
+        && str_contains($socialRank, "['player', 'vip', 'ultravip']"),
+    'vip_assignment_action_is_admin_guarded' => str_contains($adminController, "case 'user_social_rank'")
+        && str_contains($adminController, 'Guard::admin(); Guard::post();')
+        && str_contains($adminController, String.raw`\Yaniel\Services\SocialRank::assign`),
+    'gm_panel_exposes_vip_and_ultravip_for_normal_accounts' => str_contains($adminView, 'user_social_rank')
+        && str_contains($adminView, "'vip'=>'VIP'")
+        && str_contains($adminView, "'ultravip'=>'UltraVIP'")
+        && str_contains($adminView, 'Insignia GM automática'),
+    'social_rank_migration_creates_account_rank_storage' => str_contains($socialRankMigration, 'CREATE TABLE IF NOT EXISTS web_account_social_profiles')
+        && str_contains($socialRankMigration, "ENUM('player','vip','ultravip')"),
     'forum_controller_is_registered' => str_contains($router, 'ForumController')
         && str_contains($router, "new ForumController()"),
     'public_forum_index_route_exists' => str_contains($router, "'/foro'"),
