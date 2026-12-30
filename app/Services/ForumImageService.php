@@ -56,6 +56,10 @@ final class ForumImageService
                     throw new RuntimeException('La subida de una imagen no es válida.');
                 }
 
+                $actualSize = (int) @filesize($temporary);
+                if ($actualSize < 1 || $actualSize > self::MAX_BYTES) {
+                    throw new RuntimeException('Cada imagen debe pesar como máximo 5 MB.');
+                }
                 $info = @getimagesize($temporary);
                 if (!is_array($info) || empty($info[0]) || empty($info[1])
                     || ((int) $info[0] * (int) $info[1]) > self::MAX_PIXELS) {
@@ -83,7 +87,7 @@ final class ForumImageService
                 $stored[] = [
                     'filename' => $filename,
                     'mime_type' => $mime,
-                    'file_size' => (int) filesize($destination),
+                    'file_size' => $actualSize,
                 ];
             }
             return $stored;

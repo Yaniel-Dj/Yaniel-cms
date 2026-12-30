@@ -468,8 +468,11 @@ final class ForumRepository
     public function attachmentById(int $attachmentId): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, target_type, target_id, filename, mime_type, file_size
-             FROM web_forum_attachments WHERE id = ? LIMIT 1'
+            "SELECT id, target_type, target_id, filename, mime_type, file_size,
+                    CASE WHEN target_type = 'topic' THEN target_id
+                         ELSE (SELECT topic_id FROM web_forum_replies WHERE id = target_id LIMIT 1)
+                    END AS topic_id
+             FROM web_forum_attachments WHERE id = ? LIMIT 1"
         );
         $statement->execute([$attachmentId]);
         $attachment = $statement->fetch();

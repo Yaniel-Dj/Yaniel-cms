@@ -12,6 +12,11 @@ $indexView = (string) file_get_contents($root . '/app/Views/forum/index.php');
 $sectionView = (string) file_get_contents($root . '/app/Views/forum/section.php');
 $topicView = (string) file_get_contents($root . '/app/Views/forum/topic.php');
 $visuals = (string) file_get_contents($root . '/app/Services/ForumVisuals.php');
+$socialMigration = (string) file_get_contents($root . '/database/migrations/011_forum_social.sql');
+$imageService = (string) file_get_contents($root . '/app/Services/ForumImageService.php');
+$profileView = (string) file_get_contents($root . '/app/Views/forum/profile.php');
+$notificationsView = (string) file_get_contents($root . '/app/Views/forum/notifications.php');
+$toolbarView = (string) file_get_contents($root . '/app/Views/forum/toolbar.php');
 require_once $root . '/app/Services/ForumVisuals.php';
 
 $checks = [
@@ -52,6 +57,26 @@ $checks = [
     'forum_section_has_topic_list_and_empty_state' => str_contains($sectionView, '$topics') && str_contains($sectionView, 'Esta sección todavía está vacía'),
     'installer_registers_forum_migration' => str_contains($installer, "'010', '010_forum.sql'"),
     'installer_verifies_forum_tables' => str_contains($installer, "'web_forum_categories'") && str_contains($installer, "'web_forum_replies'"),
+    'social_migration_creates_notifications_reactions_and_attachments' => str_contains($socialMigration, 'web_forum_notifications')
+        && str_contains($socialMigration, 'web_forum_reactions') && str_contains($socialMigration, 'web_forum_attachments'),
+    'social_migration_is_registered_and_verified_by_installer' => str_contains($installer, "'011', '011_forum_social.sql'")
+        && str_contains($installer, "'web_forum_notifications'") && str_contains($installer, "'web_forum_reactions'"),
+    'forum_notifications_and_reactions_have_routes' => str_contains($router, "'/foro/notificaciones'")
+        && str_contains($router, "'/foro/reaccion'") && str_contains($router, "'/foro/notificaciones/leer'"),
+    'forum_public_profiles_and_images_have_routes' => str_contains($router, "'/foro/usuario'") && str_contains($router, "'/foro/imagen'"),
+    'forum_image_uploads_are_limited_and_mime_checked' => str_contains($imageService, 'MAX_FILES = 3')
+        && str_contains($imageService, 'MAX_BYTES = 5242880') && str_contains($imageService, "'image/webp'"),
+    'forum_images_are_uploaded_as_multipart' => str_contains($indexView, 'ForumVisuals::categoryIcon') === false
+        || str_contains($newTopicView = (string) file_get_contents($root . '/app/Views/forum/new-topic.php'), 'enctype="multipart/form-data"'),
+    'forum_topic_and_reply_views_render_attachments_and_reactions' => str_contains($topicView, 'forum-attachments')
+        && str_contains($topicView, 'forum-reaction-button'),
+    'forum_author_links_open_public_profiles' => str_contains($sectionView, '/foro/usuario?id=')
+        && str_contains($topicView, '/foro/usuario?id='),
+    'forum_profile_and_notification_views_exist' => str_contains($profileView, 'reactions_received')
+        && str_contains($notificationsView, 'Marcar todas como leídas')
+        && str_contains($toolbarView, 'forum-unread-badge'),
+    'forum_notification_delivery_avoids_self_notifications' => str_contains($repository, '$recipientId !== $authorId')
+        && str_contains($repository, '$recipientId !== $accountId'),
 ];
 
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));

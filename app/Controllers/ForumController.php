@@ -417,9 +417,19 @@ final class ForumController
     public function image(): void
     {
         $attachmentId = max(0, (int) ($_GET['id'] ?? 0));
-        $attachment = $attachmentId > 0 ? (new ForumRepository())->attachmentById($attachmentId) : null;
+        $forum = new ForumRepository();
+        $attachment = $attachmentId > 0 ? $forum->attachmentById($attachmentId) : null;
         if ($attachment === null) {
             http_response_code(404);
+            exit;
+        }
+        $topic = $forum->topic((int) ($attachment['topic_id'] ?? 0));
+        if ($topic === null) {
+            http_response_code(404);
+            exit;
+        }
+        if ($this->currentGmLevel() < (int) $topic['min_gm_level']) {
+            http_response_code(403);
             exit;
         }
 

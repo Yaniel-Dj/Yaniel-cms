@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS web_forum_attachments (
     target_type ENUM('topic', 'reply') NOT NULL,
     target_id BIGINT UNSIGNED NOT NULL,
     uploader_account_id INT UNSIGNED NOT NULL,
-    filename CHAR(52) NOT NULL,
+    filename VARCHAR(53) NOT NULL,
     mime_type VARCHAR(40) NOT NULL,
     file_size INT UNSIGNED NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
