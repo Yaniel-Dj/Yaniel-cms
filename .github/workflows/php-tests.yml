@@ -30,6 +30,8 @@ jobs:
           if [ "${#PHP_FILES[@]}" -eq 0 ]; then echo "No se encontraron archivos PHP."; exit 1; fi
           printf 'Archivos PHP encontrados: %s\n' "${#PHP_FILES[@]}"
           for file in "${PHP_FILES[@]}"; do php -l "$file"; done
+      - name: Ejecutar pruebas de integración estática del foro
+        run: php tests/forum.php
       - name: Avisar resultado en Discord (solo push)
         if: always() && github.event_name == 'push'
         env:
