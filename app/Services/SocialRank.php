@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Services;
+namespace Yaniel\Services;
 
 use Throwable;
-use Yaniel\\Core\\Database;
-use Yaniel\\Models\\AccountRepository;
+use Yaniel\Core\Database;
+use Yaniel\Models\AccountRepository;
 
 /**
- * Resolves the visible community badge for an account.
- * GM permissions always take precedence over shop/social ranks.
+ * GM ranks are detected from the emulator. Normal accounts default to Player;
+ * only a level-4 GM can manually assign VIP or UltraVIP in the GM panel.
  */
 final class SocialRank
 {
@@ -26,45 +26,59 @@ final class SocialRank
     public static function forAccount(int $id): array
     {
         $gmLevel = 0;
-
         try {
             $gmLevel = (new AccountRepository())->gmLevel($id);
         } catch (Throwable $error) {
             error_log('[social-rank:gm] ' . $error->getMessage());
         }
 
-        // AzerothCore administrator is GM level 4. Do not lower this threshold.
-        if ($gmLevel >= 4) {
-            return self::make('administrator', 'ADMINISTRADOR');
-        }
-        if ($gmLevel === 3) {
-            return self::make('gm-3', 'GM NIVEL 3');
-        }
-        if ($gmLevel === 2) {
-            return self::make('gm-2', 'GM NIVEL 2');
-        }
-        if ($gmLevel === 1) {
-            return self::make('gm-1', 'GM NIVEL 1');
-        }
+        if ($gmLevel >= 4) return self::make('administrator', 'ADMINISTRADOR');
+        if ($gmLevel === 3) return self::make('gm-3', 'GM NIVEL 3');
+        if ($gmLevel === 2) return self::make('gm-2', 'GM NIVEL 2');
+        if ($gmLevel === 1) return self::make('gm-1', 'GM NIVEL 1');
 
+        return self::make(self::storedKey($id), match (self::storedKey($id)) {
+            'vip' => 'VIP',
+            'ultravip' => 'ULTRAVIP',
+            default => 'JUGADOR',
+        });
+    }
+
+    /** Returns the manually assigned social rank; unknown/missing values default to Player. */
+    public static function storedKey(int $id): string
+    {
+        if ($id <= 0) return 'player';
         try {
             $query = Database::connection('shop')->prepare(
                 'SELECT rank_key FROM web_account_social_profiles WHERE account_id = ? LIMIT 1'
             );
             $query->execute([$id]);
             $key = (string) ($query->fetchColumn() ?: 'player');
-
-            if ($key === 'vip') {
-                return self::make('vip', 'VIP');
-            }
-            if ($key === 'ultravip') {
-                return self::make('ultravip', 'ULTRAVIP');
-            }
+            return in_array($key, ['player', 'vip', 'ultravip'], true) ? $key : 'player';
         } catch (Throwable $error) {
             error_log('[social-rank:profile] ' . $error->getMessage());
+            return 'player';
+        }
+    }
+
+    /** Only called from the GM panel, which is protected by Guard::admin() (GM level 4). */
+    public static function assign(int $accountId, string $key): void
+    {
+        if ($accountId <= 0 || !in_array($key, ['player', 'vip', 'ultravip'], true)) {
+            throw new \InvalidArgumentException('El rango social seleccionado no es válido.');
         }
 
-        return self::make('player', 'JUGADOR');
+        $account = Database::connection('auth')->prepare('SELECT id FROM account WHERE id = ? LIMIT 1');
+        $account->execute([$accountId]);
+        if (!$account->fetchColumn()) {
+            throw new \RuntimeException('La cuenta seleccionada no existe.');
+        }
+
+        $query = Database::connection('shop')->prepare(
+            'INSERT INTO web_account_social_profiles (account_id, rank_key) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE rank_key = VALUES(rank_key)'
+        );
+        $query->execute([$accountId, $key]);
     }
 
     private static function make(string $key, string $label): array
