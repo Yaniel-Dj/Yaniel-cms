@@ -365,6 +365,14 @@ require_once $root . '/app/Services/ContentSeedService.php';
 $lockFile = $root . '/storage/.installed';
 $envFile = $root . '/.env';
 $alreadyInstalled = is_file($lockFile) || is_file($envFile);
+
+// El instalador no queda disponible públicamente después de la instalación.
+// Para mantenimiento, el propietario debe crear storage/.allow-installer y eliminarlo al terminar.
+if ($alreadyInstalled && !is_file($root . '/storage/.allow-installer')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=UTF-8');
+    exit('Instalador bloqueado. Para mantenimiento, crea storage/.allow-installer en el servidor y bórralo al terminar.');
+}
 $requirements = phpChecks();
 $directoryRequirements = [
     'Permisos de storage/' => $root . '/storage',

@@ -31,7 +31,23 @@ final class Auth
 
     public static function isAdmin(): bool
     {
-        return self::check() && !empty($_SESSION['es_admin']);
+        if (!self::check() || empty($_SESSION['es_admin'])) {
+            return false;
+        }
+
+        // Verifica el rango GM en la base auth en cada petición; si la BD falla, deniega.
+        static $verified = [];
+        $accountId = (int) $_SESSION['web_user_id'];
+        if (!array_key_exists($accountId, $verified)) {
+            try {
+                $verified[$accountId] = (new \\Yaniel\\Models\\AccountRepository())->gmLevel($accountId) >= 3;
+            } catch (\\Throwable $error) {
+                error_log('[auth:gm-check] ' . $error->getMessage());
+                $verified[$accountId] = false;
+            }
+        }
+
+        return $verified[$accountId];
     }
 
     public static function id(): ?int
