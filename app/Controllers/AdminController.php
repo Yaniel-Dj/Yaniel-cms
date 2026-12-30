@@ -40,7 +40,7 @@ final class AdminController
             $shop = in_array($tab, ['items','codigos','rifas'], true) ? Database::connection('shop') : null;
             if($tab==='items'){$data['items']=$shop->query('SELECT * FROM web_shop_items ORDER BY id DESC LIMIT 200')->fetchAll();$data['categories']=$shop->query('SELECT * FROM web_shop_categories ORDER BY id')->fetchAll();}
             if($tab==='noticias'||$tab==='reglas'){$data['rowsEs']=(new \Yaniel\Models\ContentRepository())->all($tab,'es');}
-            if($tab==='usuarios'){$data['users']=(new AccountRepository())->listUsers((string)($_GET['buscar']??''),50,0);foreach($data['users'] as &$socialUser){$socialUser['social_rank_key']=\\Yaniel\\Services\\SocialRank::storedKey((int)$socialUser['id']);}unset($socialUser);$data['accountBanTableAvailable']=(bool)Database::connection('auth')->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();}
+            if($tab==='usuarios'){$data['users']=(new AccountRepository())->listUsers((string)($_GET['buscar']??''),50,0);foreach($data['users'] as &$socialUser){$socialUser['social_rank_key']=\Yaniel\Services\\SocialRank::storedKey((int)$socialUser['id']);}unset($socialUser);$data['accountBanTableAvailable']=(bool)Database::connection('auth')->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();}
             if($tab==='personajes'){$data['characters']=(new \Yaniel\Models\CharacterRepository())->searchForModeration((string)($_GET['buscar']??''),100);$data['characterBanTableAvailable']=(bool)Database::connection('characters')->query("SHOW TABLES LIKE 'character_banned'")->fetchColumn();}
             if($tab==='codigos')$data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
             if($tab==='rifas')$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();
@@ -546,9 +546,9 @@ final class AdminController
     {
         // Guard::admin() at the action entry requires the administrator GM level 4.
         if ($id <= 0) {
-            throw new \\RuntimeException('Cuenta no válida.');
+            throw new \RuntimeException('Cuenta no válida.');
         }
-        \\Yaniel\\Services\\SocialRank::assign($id, $rank);
+        \Yaniel\Services\\SocialRank::assign($id, $rank);
     }
 
     private function userGm(int $id,int $level): void
