@@ -6,7 +6,7 @@ namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth, Flash, Guard, Http, Translator, View};
 use Yaniel\Models\{AccountProfileRepository, AccountRepository, AccountSecurityLogRepository, CharacterRepository, RaffleRepository, ShopRepository};
-use Yaniel\Services\{AccountService, GiftCodeService, ProfileImageService, RaffleService};
+use Yaniel\Services\{AccountService, GiftCodeService, ProfileAvatarCatalog, ProfileImageService, RaffleService};
 
 /**
  * Account page controller.
@@ -89,34 +89,64 @@ final class AccountController
     {
         Guard::login();
         Guard::post();
+
         $accountId = (int) Auth::id();
+        $isGm = Auth::isAdmin();
         $profiles = new AccountProfileRepository();
         $images = new ProfileImageService();
+
         try {
-            $action = (string) ($_POST['avatar_action'] ?? 'upload');
-            if ($action === 'delete') {
+            $action = (string) ($_POST['avatar_action'] ?? 'select');
+
+            if ($action === 'select') {
+                $filename = trim((string) ($_POST['avatar_preset'] ?? ''));
+                $new = ProfileAvatarCatalog::storageValue($filename);
+                $old = $profiles->avatarFor($accountId);
+                $profiles->saveAvatar($accountId, $new);
+                if ($old !== $new) {
+                    $images->delete($old);
+                }
+
+                Flash::set('success', 'Avatar de perfil actualizado.');
+                $this->logSecurity($accountId, 'profile_update', 'success', 'Avatar predeterminado seleccionado: ' . $filename);
+            } elseif ($action === 'delete') {
                 $old = $profiles->removeAvatar($accountId);
                 $images->delete($old);
-                Flash::set('success', 'Foto de perfil eliminada.');
-                $this->logSecurity($accountId, 'profile_update', 'success', 'Foto de perfil eliminada.');
+                Flash::set('success', 'Se restauró el avatar predeterminado.');
+                $this->logSecurity($accountId, 'profile_update', 'success', 'Avatar de perfil restaurado.');
             } elseif ($action === 'upload') {
+                if (!$isGm) {
+                    throw new \RuntimeException('Solo los GM pueden subir una imagen personalizada. Elige una de la galería.');
+                }
+
                 $new = $images->save($_FILES['avatar'] ?? []);
                 $old = $profiles->avatarFor($accountId);
                 $profiles->saveAvatar($accountId, $new);
-                if ($old !== $new) $images->delete($old);
-                Flash::set('success', 'Foto de perfil actualizada.');
-                $this->logSecurity($accountId, 'profile_update', 'success', 'Foto de perfil actualizada.');
-            } else { throw new \RuntimeException('Acción de foto no válida.'); }
+                if ($old !== $new) {
+                    $images->delete($old);
+                }
+
+                Flash::set('success', 'Foto personalizada actualizada.');
+                $this->logSecurity($accountId, 'profile_update', 'success', 'Foto de perfil personalizada actualizada por GM.');
+            } else {
+                throw new \RuntimeException('Acción de foto no válida.');
+            }
         } catch (Throwable $error) {
             error_log('[account:avatar] ' . $error->getMessage());
             Flash::set('error', $error instanceof \RuntimeException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
         }
+
         Http::redirect('/cuenta?tab=perfil');
     }
 
     public function avatarImageAction(): void
     {
         Guard::login();
+        if (!Auth::isAdmin()) {
+            http_response_code(404);
+            exit;
+        }
+
         $accountId = (int) Auth::id();
         $filename = (new AccountProfileRepository())->avatarFor($accountId);
 
@@ -181,6 +211,8 @@ final class AccountController
         $participants = [];
         $avatar = null;
         $avatarUrl = null;
+        $isGm = Auth::isAdmin();
+        $selectedAvatarPreset = null;
         $displayName = (string) Auth::username();
         $accountDetails = [];
         $securityLogs = [];
@@ -192,12 +224,29 @@ final class AccountController
             error_log('[account:profile] ' . $error->getMessage());
         }
 
-        // No mostrar URLs rotas: validar nombre y existencia física del archivo antes de exponerlo.
-        if (is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.(?:jpg|gif|webp)$/', $avatar)) {
-            $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $avatar;
+        $selectedAvatarPreset = ProfileAvatarCatalog::filenameFromStored($avatar);
+        $customAvatarFilename = $isGm && ProfileAvatarCatalog::isUploadedFilename($avatar) ? $avatar : null;
+
+        // Los avatares de catálogo son públicos y locales. Las fotos subidas solo se sirven a GM.
+        if ($selectedAvatarPreset !== null) {
+            $presetPath = YANIEL_ROOT . '/assets/images/profiles/' . $selectedAvatarPreset;
+            if (is_file($presetPath) && is_readable($presetPath)) {
+                $avatarUrl = '/assets/images/profiles/' . rawurlencode($selectedAvatarPreset);
+            }
+        } elseif ($customAvatarFilename !== null) {
+            $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $customAvatarFilename;
             if (is_file($avatarPath) && is_readable($avatarPath)) {
                 $avatarUrl = '/cuenta/avatar?v=' . (string) filemtime($avatarPath);
             }
+        }
+
+        if ($avatarUrl === null) {
+            $avatarUrl = '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME;
+        }
+
+        // Si una cuenta sin privilegios conserva una carga antigua, solo verá el avatar predeterminado hasta elegir uno de la galería.
+        if ($selectedAvatarPreset === null && $customAvatarFilename === null) {
+            $selectedAvatarPreset = ProfileAvatarCatalog::DEFAULT_FILENAME;
         }
 
         try {
@@ -254,6 +303,9 @@ final class AccountController
             'pageScripts' => ['/assets/js/account.js?v=' . $accountJsVersion],
             'characters' => $characters,
             'avatarUrl' => $avatarUrl,
+            'isGm' => $isGm,
+            'avatarPresets' => ProfileAvatarCatalog::all(),
+            'selectedAvatarPreset' => $selectedAvatarPreset,
             'displayName' => $displayName,
             'accountDetails' => $accountDetails,
             'securityLogs' => $securityLogs,
