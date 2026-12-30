@@ -677,6 +677,29 @@
     })[region] || {x:1,y:1};
   }
 
+  function getZoneBoundsOnContinent(area,region,anchor) {
+    if (!area || !anchor) return null;
+    const anchorPoint = mapPointForRegion(region,anchor,true);
+    const bounds = getRegionCoordinateBounds(region);
+    if (!anchorPoint || !bounds) return null;
+    const left = Number(area.loc_left), right = Number(area.loc_right);
+    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+    const spanY = bounds.maxWorldY-bounds.minWorldY;
+    const spanX = bounds.maxWorldX-bounds.minWorldX;
+    if (![left,right,top,bottom,spanY,spanX].every(Number.isFinite)
+        || left === right || top === bottom || spanY <= 0 || spanX <= 0) return null;
+    const scale = areaImageScale(area,region);
+    const width = Math.abs(right-left)/spanY*MAP_WIDTH*scale.x;
+    const height = Math.abs(bottom-top)/spanX*MAP_HEIGHT*scale.y;
+    if (![width,height].every(Number.isFinite) || width <= 0 || height <= 0) return null;
+    return {
+      x:anchorPoint.x-width/2,
+      y:anchorPoint.y-height/2,
+      width,
+      height
+    };
+  }
+
   function getCursorZoneCoordinates(point,area,region) {
     if (!point || !area || !region) return null;
     const anchor = areaAnchor(area,region);
@@ -1878,33 +1901,16 @@
     if (mapBounds) {
       selectedZone.mapBounds = mapBounds;
     } else {
-      // Fallback for the dropdown: use the selected zone's DBC rectangle
-      // projected into the continent map's coordinate space.
+      // Los límites del selector deben corresponder al arte del continente,
+      // no a un rectángulo global sin corregir del DBC.
       const area = getAreaForZoneSlug(zone.slug, continent);
-      const mapId = zmpRegionMapIds[continent];
-      const continentArea = mapAreas.find(entry =>
-        Number(entry.map_id) === mapId && Number(entry.area_id) === 0
-      );
-      if (area && continentArea) {
-        const left = Number(continentArea.loc_left), right = Number(continentArea.loc_right);
-        const top = Number(continentArea.loc_top), bottom = Number(continentArea.loc_bottom);
-        const width = left - right, height = top - bottom;
-        const x1 = (left - Number(area.loc_left)) / width * MAP_WIDTH;
-        const x2 = (left - Number(area.loc_right)) / width * MAP_WIDTH;
-        const y1 = (top - Number(area.loc_top)) / height * MAP_HEIGHT;
-        const y2 = (top - Number(area.loc_bottom)) / height * MAP_HEIGHT;
-        const x = Math.min(x1,x2), y = Math.min(y1,y2);
-        const w = Math.abs(x2-x1), h = Math.abs(y2-y1);
-        if ([x,y,w,h].every(Number.isFinite) && w > 0 && h > 0) {
-          selectedZone.mapBounds = {x,y,width:w,height:h};
-        }
-      }
+      const bounds = getZoneBoundsOnContinent(area,continent,zone);
+      if (bounds) selectedZone.mapBounds = bounds;
     }
     viewHistory.push({...currentView});
     currentView = {level:'zone',continent,zone:selectedZone};
     renderCurrentView();
   }
-
   function goBack() {
     if (!viewHistory.length) return;
     currentView = viewHistory.pop();
