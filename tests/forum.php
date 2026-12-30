@@ -17,6 +17,7 @@ $imageService = (string) file_get_contents($root . '/app/Services/ForumImageServ
 $profileView = (string) file_get_contents($root . '/app/Views/forum/profile.php');
 $notificationsView = (string) file_get_contents($root . '/app/Views/forum/notifications.php');
 $toolbarView = (string) file_get_contents($root . '/app/Views/forum/toolbar.php');
+$newTopicView = (string) file_get_contents($root . '/app/Views/forum/new-topic.php');
 require_once $root . '/app/Services/ForumVisuals.php';
 
 $checks = [
@@ -66,8 +67,8 @@ $checks = [
     'forum_public_profiles_and_images_have_routes' => str_contains($router, "'/foro/usuario'") && str_contains($router, "'/foro/imagen'"),
     'forum_image_uploads_are_limited_and_mime_checked' => str_contains($imageService, 'MAX_FILES = 3')
         && str_contains($imageService, 'MAX_BYTES = 5242880') && str_contains($imageService, "'image/webp'"),
-    'forum_images_are_uploaded_as_multipart' => str_contains($indexView, 'ForumVisuals::categoryIcon') === false
-        || str_contains($newTopicView = (string) file_get_contents($root . '/app/Views/forum/new-topic.php'), 'enctype="multipart/form-data"'),
+    'forum_images_are_uploaded_as_multipart' => str_contains($newTopicView, 'enctype="multipart/form-data"')
+        && str_contains($topicView, 'enctype="multipart/form-data"'),
     'forum_topic_and_reply_views_render_attachments_and_reactions' => str_contains($topicView, 'forum-attachments')
         && str_contains($topicView, 'forum-reaction-button'),
     'forum_author_links_open_public_profiles' => str_contains($sectionView, '/foro/usuario?id=')

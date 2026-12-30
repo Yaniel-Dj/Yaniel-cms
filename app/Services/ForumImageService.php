@@ -37,7 +37,7 @@ final class ForumImageService
         $stored = [];
         try {
             $directory = YANIEL_ROOT . '/uploads/foro';
-            if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
+            if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
                 throw new RuntimeException('No se pudo preparar la carpeta local de imágenes del foro.');
             }
             if (!is_writable($directory)) {
@@ -83,7 +83,7 @@ final class ForumImageService
                 if (!move_uploaded_file($temporary, $destination)) {
                     throw new RuntimeException('No se pudo guardar una imagen adjunta.');
                 }
-                @chmod($destination, 0640);
+                @chmod($destination, 0644);
                 $stored[] = [
                     'filename' => $filename,
                     'mime_type' => $mime,
