@@ -458,6 +458,8 @@ $checks = [
         && str_contains($js, '(bounds.x + bounds.width / 2) * zoom - viewport.clientWidth / 2')
         && str_contains($js, '(bounds.y + bounds.height / 2) * zoom - viewport.clientHeight / 2')
         && !str_contains($js, 'const focusX = rect.left + (bounds.x + bounds.width / 2) * fitZoom'),
+    'missing_local_zone_image_is_reported_as_fallback' => str_contains($js, "textContent = label + ' · Vista alternativa'")
+        && str_contains($js, "textContent = label + ' · No se pudo cargar el mapa'"),
     'dedicated_zone_minimaps_do_not_receive_continent_crop_coordinates' => str_contains($js, 'function setMapImage(src, label, zoneBounds=null, fallbackSrc=null, applyBoundsToImage=false)')
         && str_contains($js, 'if (applyBoundsToImage && zoneBounds)')
         && str_contains($js, 'setMapImage(fallbackSrc, label, zoneBounds, null, true)')
