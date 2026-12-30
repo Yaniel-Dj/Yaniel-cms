@@ -1463,6 +1463,28 @@
     viewport?.scrollTo({left:0,top:0,behavior:'auto'});
   }
 
+  // Start every map selection from a clean native plane. The selected image
+  // will be fitted again as soon as its own load event provides its dimensions.
+  function resetMapViewport() {
+    zoom = 1;
+    fitZoom = 1;
+    baseWidth = MAP_WIDTH;
+    baseHeight = MAP_HEIGHT;
+    viewport?.classList.remove('is-map-zoomed');
+    if (stage) {
+      stage.style.width = MAP_WIDTH + 'px';
+      stage.style.height = MAP_HEIGHT + 'px';
+      stage.style.transform = '';
+    }
+    if (mapContent) {
+      mapContent.style.width = MAP_WIDTH + 'px';
+      mapContent.style.height = MAP_HEIGHT + 'px';
+      mapContent.style.transform = 'translate3d(0,0,0) scale(1)';
+    }
+    viewport?.scrollTo({left:0,top:0,behavior:'auto'});
+    if (zoomLabel) zoomLabel.textContent = '100%';
+  }
+
   function zoomToZoneBounds(bounds) {
     if (!bounds || !viewport || !Number.isFinite(bounds.x) || !Number.isFinite(bounds.y)
         || !Number.isFinite(bounds.width) || !Number.isFinite(bounds.height)
@@ -1882,6 +1904,7 @@
     });
     renderBreadcrumbs();
     renderZonePicker();
+    resetMapViewport();
     setMapImage(
       src,
       label,
@@ -2036,7 +2059,7 @@
     }
   }, {passive:false});
   viewport?.addEventListener('dblclick', event => {
-    if (event.target.closest('.world-map-marker,.world-map-hotspot')) return;
+    if (event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape')) return;
     event.preventDefault();
     setZoom(zoom + 0.28,event.clientX,event.clientY);
   });
@@ -2047,7 +2070,7 @@
   });
 
   viewport?.addEventListener('pointerdown', event => {
-    if (event.target.closest('.world-map-marker,.world-map-hotspot')) return;
+    if (event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape')) return;
     activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if (activePointers.size === 2) {
       const points=[...activePointers.values()];
