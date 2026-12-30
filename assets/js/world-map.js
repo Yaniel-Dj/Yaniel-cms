@@ -1458,7 +1458,7 @@
     setZoom(target, focusX, focusY);
   }
 
-  function setMapImage(src, label, zoneBounds=null) {
+  function setMapImage(src, label, zoneBounds=null, fallbackSrc=null) {
     const syncSize = () => {
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
         baseWidth = image.naturalWidth;
@@ -1471,6 +1471,13 @@
       if (zoneBounds) window.requestAnimationFrame(() => zoomToZoneBounds(zoneBounds));
     };
     image.addEventListener('load', syncSize, {once:true});
+    image.addEventListener('error', () => {
+      if (fallbackSrc) {
+        setMapImage(fallbackSrc, label, zoneBounds, null);
+      } else {
+        root.querySelector('[data-map-label]').textContent = label + ' · No se pudo cargar el mapa';
+      }
+    }, {once:true});
     image.src = localAssetUrl(imageBase, src);
     image.alt = 'Mapa de ' + label;
     if (image.complete && image.naturalWidth > 0) syncSize();
@@ -1784,9 +1791,10 @@
       label = continentData[currentView.continent].label + ' · Zonas';
     } else if (currentView.level === 'zone') {
       const zone = currentView.zone;
-      // No zone-specific minimap files are bundled yet. Reuse the local
-      // continent map and zoom to the exact selectable ZMP silhouette.
-      src = 'continents/' + currentView.continent + '.webp';
+      // Prefer the dedicated local zone minimap. If an installation is
+      // missing that image, fall back to the continent map and zoom to the
+      // selected zone's exact ZMP/DBC bounds.
+      src = zone.imagePath || ('areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp');
       label = zone.label;
     }
     root.querySelector('[data-map-label]').textContent = label;
@@ -1799,7 +1807,12 @@
     });
     renderBreadcrumbs();
     renderZonePicker();
-    setMapImage(src, label, currentView.level === 'zone' ? currentView.zone.mapBounds || null : null);
+    setMapImage(
+      src,
+      label,
+      currentView.level === 'zone' ? currentView.zone.mapBounds || null : null,
+      currentView.level === 'zone' ? 'continents/' + currentView.continent + '.webp' : null
+    );
     renderMarkers();
     renderHotspots();
 
