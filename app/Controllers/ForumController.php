@@ -1,0 +1,407 @@
+<?php
+declare(strict_types=1);
+
+namespace Yaniel\Controllers;
+
+use Throwable;
+use Yaniel\Core\{Auth, Csrf, Flash, Guard, Http, View};
+use Yaniel\Models\{AccountProfileRepository, AccountRepository, ForumRepository};
+use Yaniel\Services\ProfileAvatarCatalog;
+
+final class ForumController
+{
+    private const TOPICS_PER_PAGE = 20;
+    private const REPLIES_PER_PAGE = 30;
+
+    public function index(): void
+    {
+        $forum = new ForumRepository();
+        $gmLevel = $this->currentGmLevel();
+        $categories = $forum->categories();
+        $sections = [];
+        $authorIds = [];
+
+        foreach ($categories as $category) {
+            $categorySections = $forum->sectionsForCategory((int) $category['id']);
+            $categorySections = array_values(array_filter(
+                $categorySections,
+                static fn(array $section): bool => (int) $section['min_gm_level'] <= $gmLevel
+            ));
+            foreach ($categorySections as $section) {
+                if (!empty($section['last_activity']['author_account_id'])) {
+                    $authorIds[] = (int) $section['last_activity']['author_account_id'];
+                }
+            }
+            $sections[(int) $category['id']] = $categorySections;
+        }
+
+        $authors = $forum->authors($authorIds);
+        View::render('forum/index', [
+            'pageTitle' => 'Foro',
+            'pageStylesheets' => ['/assets/css/forum.css'],
+            'categories' => $categories,
+            'sections' => $sections,
+            'authors' => $authors,
+            'stats' => $forum->stats(),
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function section(): void
+    {
+        $forum = new ForumRepository();
+        $sectionId = max(0, (int) ($_GET['id'] ?? 0));
+        $section = $forum->section($sectionId);
+        if ($section === null) {
+            $this->notFound();
+            return;
+        }
+
+        $gmLevel = $this->currentGmLevel();
+        if ($gmLevel < (int) $section['min_gm_level']) {
+            $this->forbidden();
+            return;
+        }
+
+        $page = max(1, (int) ($_GET['pagina'] ?? 1));
+        $totalTopics = $forum->countTopics($sectionId);
+        $pages = max(1, (int) ceil($totalTopics / self::TOPICS_PER_PAGE));
+        $page = min($page, $pages);
+        $topics = $forum->topics($sectionId, self::TOPICS_PER_PAGE, ($page - 1) * self::TOPICS_PER_PAGE);
+        $authorIds = [];
+        foreach ($topics as $topic) {
+            $authorIds[] = (int) $topic['author_account_id'];
+            $authorIds[] = (int) $topic['last_author_account_id'];
+        }
+
+        View::render('forum/section', [
+            'pageTitle' => (string) $section['name'],
+            'pageStylesheets' => ['/assets/css/forum.css'],
+            'section' => $section,
+            'topics' => $topics,
+            'authors' => $forum->authors($authorIds),
+            'currentPage' => $page,
+            'totalPages' => $pages,
+            'canCreateTopic' => $gmLevel >= (int) $section['topic_gm_level'],
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function topic(): void
+    {
+        $forum = new ForumRepository();
+        $topicId = max(0, (int) ($_GET['id'] ?? 0));
+        $topic = $forum->topic($topicId);
+        if ($topic === null) {
+            $this->notFound();
+            return;
+        }
+
+        $gmLevel = $this->currentGmLevel();
+        if ($gmLevel < (int) $topic['min_gm_level']) {
+            $this->forbidden();
+            return;
+        }
+
+        $page = max(1, (int) ($_GET['pagina'] ?? 1));
+        $totalReplies = $forum->countReplies($topicId);
+        $pages = max(1, (int) ceil($totalReplies / self::REPLIES_PER_PAGE));
+        $page = min($page, $pages);
+        $replies = $forum->replies($topicId, self::REPLIES_PER_PAGE, ($page - 1) * self::REPLIES_PER_PAGE);
+        $authorIds = [(int) $topic['author_account_id']];
+        foreach ($replies as $reply) {
+            $authorIds[] = (int) $reply['author_account_id'];
+        }
+        $authors = $forum->authors($authorIds);
+        $currentAccountId = (int) (Auth::id() ?? 0);
+        $replyPermissions = [];
+        foreach ($replies as $reply) {
+            $replyDate = strtotime((string) $reply['created_at']) ?: 0;
+            $replyPermissions[(int) $reply['id']] = $gmLevel > 0
+                || ((int) $reply['author_account_id'] === $currentAccountId && time() <= $replyDate + 1800);
+        }
+
+        View::render('forum/topic', [
+            'pageTitle' => (string) $topic['title'],
+            'pageStylesheets' => ['/assets/css/forum.css'],
+            'topic' => $topic,
+            'replies' => $replies,
+            'authors' => $authors,
+            'currentPage' => $page,
+            'totalPages' => $pages,
+            'canReply' => Auth::check() && $gmLevel >= (int) $topic['reply_gm_level'] && (int) $topic['is_locked'] === 0,
+            'canEditTopic' => Auth::check()
+                && ((int) $topic['author_account_id'] === $currentAccountId || $gmLevel > 0)
+                && ((int) $topic['is_locked'] === 0 || $gmLevel > 0),
+            'replyPermissions' => $replyPermissions,
+            'isModerator' => $gmLevel >= 2,
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function create(): void
+    {
+        Guard::login();
+        $forum = new ForumRepository();
+        $sectionId = max(0, (int) ($_GET['id'] ?? $_POST['forum_id'] ?? 0));
+        $section = $forum->section($sectionId);
+        if ($section === null) {
+            $this->notFound();
+            return;
+        }
+
+        $gmLevel = $this->currentGmLevel();
+        if ($gmLevel < (int) $section['min_gm_level'] || $gmLevel < (int) $section['topic_gm_level']) {
+            $this->forbidden();
+            return;
+        }
+
+        if (Http::isPost()) {
+            Guard::post();
+            $title = trim((string) ($_POST['title'] ?? ''));
+            $content = $this->cleanText((string) ($_POST['content'] ?? ''));
+            if (mb_strlen($title, 'UTF-8') < 5 || mb_strlen($title, 'UTF-8') > 120) {
+                Flash::set('error', 'El título debe tener entre 5 y 120 caracteres.');
+                Http::redirect('/foro/crear?id=' . $sectionId);
+            }
+            if (!$this->validContent($content, 20, 12000)) {
+                Flash::set('error', 'La publicación debe tener entre 20 y 12 000 caracteres.');
+                Http::redirect('/foro/crear?id=' . $sectionId);
+            }
+
+            $topicId = $forum->createTopic($sectionId, (int) Auth::id(), $title, $content);
+            Flash::set('success', 'Tu tema se ha publicado correctamente.');
+            Http::redirect('/foro/tema?id=' . $topicId);
+        }
+
+        View::render('forum/new-topic', [
+            'pageTitle' => 'Crear tema · ' . $section['name'],
+            'pageStylesheets' => ['/assets/css/forum.css'],
+            'section' => $section,
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function reply(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        $forum = new ForumRepository();
+        $topicId = max(0, (int) ($_POST['topic_id'] ?? 0));
+        $topic = $forum->topic($topicId);
+        if ($topic === null) {
+            $this->notFound();
+            return;
+        }
+
+        $gmLevel = $this->currentGmLevel();
+        if ($gmLevel < (int) $topic['min_gm_level'] || $gmLevel < (int) $topic['reply_gm_level']) {
+            $this->forbidden();
+            return;
+        }
+
+        $content = $this->cleanText((string) ($_POST['content'] ?? ''));
+        if (!$this->validContent($content, 2, 6000)) {
+            Flash::set('error', 'La respuesta debe tener entre 2 y 6 000 caracteres.');
+            Http::redirect('/foro/tema?id=' . $topicId);
+        }
+
+        try {
+            $forum->addReply($topicId, (int) Auth::id(), $content);
+            Flash::set('success', 'Tu respuesta se ha publicado.');
+        } catch (Throwable $error) {
+            Flash::set('error', $error->getMessage());
+        }
+        Http::redirect('/foro/tema?id=' . $topicId);
+    }
+
+    public function editTopic(): void
+    {
+        Guard::login();
+        $forum = new ForumRepository();
+        $topicId = max(0, (int) ($_GET['id'] ?? $_POST['topic_id'] ?? 0));
+        $topic = $forum->topic($topicId);
+        if ($topic === null) {
+            $this->notFound();
+            return;
+        }
+
+        $gmLevel = $this->currentGmLevel();
+        $accountId = (int) Auth::id();
+        if ($accountId !== (int) $topic['author_account_id'] && $gmLevel < 1) {
+            $this->forbidden();
+            return;
+        }
+        if ((int) $topic['is_locked'] === 1 && $gmLevel < 1) {
+            $this->forbidden();
+            return;
+        }
+
+        if (Http::isPost()) {
+            Guard::post();
+            $title = trim((string) ($_POST['title'] ?? ''));
+            $content = $this->cleanText((string) ($_POST['content'] ?? ''));
+            if (mb_strlen($title, 'UTF-8') < 5 || mb_strlen($title, 'UTF-8') > 120
+                || !$this->validContent($content, 20, 12000)) {
+                Flash::set('error', 'Revisa el título y el contenido. El título admite 5–120 caracteres y el texto 20–12 000.');
+                Http::redirect('/foro/editar?id=' . $topicId);
+            }
+            $forum->updateTopic($topicId, $title, $content);
+            Flash::set('success', 'El tema se ha actualizado.');
+            Http::redirect('/foro/tema?id=' . $topicId);
+        }
+
+        View::render('forum/edit-topic', [
+            'pageTitle' => 'Editar tema',
+            'pageStylesheets' => ['/assets/css/forum.css'],
+            'topic' => $topic,
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function deleteReply(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        $forum = new ForumRepository();
+        $replyId = max(0, (int) ($_POST['reply_id'] ?? 0));
+        $reply = $forum->reply($replyId);
+        if ($reply === null) {
+            $this->notFound();
+            return;
+        }
+        $gmLevel = $this->currentGmLevel();
+        $createdAt = strtotime((string) $reply['created_at']) ?: 0;
+        $isOwnerInWindow = (int) $reply['author_account_id'] === (int) Auth::id()
+            && time() <= $createdAt + 1800;
+        if ($gmLevel < 1 && !$isOwnerInWindow) {
+            $this->forbidden();
+            return;
+        }
+
+        $forum->deleteReply($replyId);
+        Flash::set('success', 'La respuesta se ha eliminado.');
+        Http::redirect('/foro/tema?id=' . (int) $reply['topic_id']);
+    }
+
+    public function moderate(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        $forum = new ForumRepository();
+        $topicId = max(0, (int) ($_POST['topic_id'] ?? 0));
+        $topic = $forum->topic($topicId);
+        if ($topic === null) {
+            $this->notFound();
+            return;
+        }
+        if ($this->currentGmLevel() < 2) {
+            $this->forbidden();
+            return;
+        }
+
+        $action = (string) ($_POST['action'] ?? '');
+        if ($action === 'delete') {
+            $forum->deleteTopic($topicId);
+            Flash::set('success', 'El tema y sus respuestas se han eliminado.');
+            Http::redirect('/foro/seccion?id=' . (int) $topic['forum_id']);
+        }
+        if (!in_array($action, ['pin', 'lock'], true)) {
+            Flash::set('error', 'La acción de moderación no es válida.');
+            Http::redirect('/foro/tema?id=' . $topicId);
+        }
+
+        $current = $action === 'pin' ? (int) $topic['is_pinned'] : (int) $topic['is_locked'];
+        $forum->moderateTopic($topicId, $action, $current !== 1);
+        Flash::set('success', $action === 'pin'
+            ? ($current === 1 ? 'El tema ya no está fijado.' : 'El tema se ha fijado.')
+            : ($current === 1 ? 'El tema se ha reabierto.' : 'El tema se ha cerrado.'));
+        Http::redirect('/foro/tema?id=' . $topicId);
+    }
+
+    public function avatar(): void
+    {
+        $accountId = max(0, (int) ($_GET['id'] ?? 0));
+        if ($accountId <= 0) {
+            http_response_code(404);
+            exit;
+        }
+
+        try {
+            $gmLevel = (new AccountRepository())->gmLevel($accountId);
+            $storedAvatar = (new AccountProfileRepository())->avatarFor($accountId);
+            if ($gmLevel < 3 || !ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
+                http_response_code(404);
+                exit;
+            }
+
+            $path = YANIEL_ROOT . '/uploads/perfiles/' . $storedAvatar;
+            if (!is_file($path) || !is_readable($path)) {
+                http_response_code(404);
+                exit;
+            }
+
+            $extension = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
+            $mime = match ($extension) {
+                'gif' => 'image/gif',
+                'webp' => 'image/webp',
+                'jpg', 'jpeg' => 'image/jpeg',
+                default => null,
+            };
+            if ($mime === null) {
+                http_response_code(404);
+                exit;
+            }
+
+            header('Content-Type: ' . $mime);
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: public, max-age=300');
+            header('Content-Length: ' . (string) filesize($path));
+            readfile($path);
+            exit;
+        } catch (Throwable $error) {
+            error_log('[forum:avatar] ' . $error->getMessage());
+            http_response_code(404);
+            exit;
+        }
+    }
+
+    private function currentGmLevel(): int
+    {
+        if (!Auth::check()) {
+            return 0;
+        }
+        try {
+            return (new AccountRepository())->gmLevel((int) Auth::id());
+        } catch (Throwable $error) {
+            return Auth::isAdmin() ? 3 : 0;
+        }
+    }
+
+    private function cleanText(string $value): string
+    {
+        $value = str_replace(["\r\n", "\r"], "\n", trim($value));
+        return preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', $value) === 1 ? '' : $value;
+    }
+
+    private function validContent(string $content, int $minimum, int $maximum): bool
+    {
+        $length = mb_strlen($content, 'UTF-8');
+        return $content !== '' && $length >= $minimum && $length <= $maximum;
+    }
+
+    private function notFound(): void
+    {
+        http_response_code(404);
+        View::render('errors/404', ['pageTitle' => 'Tema o sección no encontrada']);
+    }
+
+    private function forbidden(): void
+    {
+        http_response_code(403);
+        View::render('errors/403', ['pageTitle' => 'Acceso denegado']);
+    }
+}
