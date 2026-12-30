@@ -1,6 +1,7 @@
 <?php
 use Yaniel\Core\{Auth,Csrf,Http,Translator};
 use Yaniel\Models\AccountProfileRepository;
+use Yaniel\Services\ProfileAvatarCatalog;
 $flash=$flash??null;
 $versionedPageAsset = static function (string $asset): string {
   $path = parse_url($asset, PHP_URL_PATH);
@@ -21,7 +22,13 @@ if(Auth::check()){
   try{
     $profileRepository=new AccountProfileRepository();
     $avatar=$profileRepository->avatarFor((int)Auth::id());
-    if(is_string($avatar) && preg_match('/^avatar_[a-f0-9]{32}\\.(?:jpg|gif|webp)$/', $avatar)){
+    $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
+    if($preset !== null){
+      $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
+      if(is_file($presetPath) && is_readable($presetPath)){
+        $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
+      }
+    }elseif(Auth::isAdmin() && ProfileAvatarCatalog::isUploadedFilename($avatar)){
       $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
       if(is_file($avatarPath) && is_readable($avatarPath)){
         $avatarUrl='/cuenta/avatar?v='.(string)filemtime($avatarPath);
@@ -29,6 +36,9 @@ if(Auth::check()){
     }
     $displayName=$profileRepository->displayNameFor((int)Auth::id()) ?? $displayName;
   }catch(\Throwable $error){error_log('[layout:avatar] '.$error->getMessage());}
+  if($avatarUrl === null){
+    $avatarUrl='/assets/images/profiles/'.ProfileAvatarCatalog::DEFAULT_FILENAME;
+  }
 }
 $navIconsFile=dirname(__DIR__,3).'/assets/icons/nav.svg';
 $navIconsVersion=is_file($navIconsFile)?(string)filemtime($navIconsFile):'1';
