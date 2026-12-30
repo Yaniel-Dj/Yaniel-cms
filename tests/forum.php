@@ -35,7 +35,7 @@ $checks = [
         && str_contains($migration, 'CREATE TABLE IF NOT EXISTS web_forum_replies'),
     'migration_seeds_initial_sections' => str_contains($migration, "'presentaciones'") && str_contains($migration, "'anuncios-oficiales'"),
     'official_announcements_are_gm_post_only' => str_contains($migration, "'anuncios-oficiales'") && str_contains($migration, 'SELECT id,')
-        && str_contains($migration, "30, 3, 0"),
+        && str_contains($migration, "10, 3, 0"),
     'forum_index_has_categories_and_section_activity' => str_contains($indexView, '$sections[') && str_contains($indexView, '$section[\'last_activity\']'),
     'forum_section_has_topic_list_and_empty_state' => str_contains($sectionView, '$topics') && str_contains($sectionView, 'Esta sección todavía está vacía'),
     'installer_registers_forum_migration' => str_contains($installer, "'010', '010_forum.sql'"),
