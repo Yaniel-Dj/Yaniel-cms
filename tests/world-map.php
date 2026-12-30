@@ -446,6 +446,11 @@ $checks = [
         && str_contains($js, 'const scale = areaImageScale(area, region)')
         && str_contains($js, 'const mapPoint = (x, y) => ({')
         && str_contains($js, "shape.addEventListener('click', openSelectedZone)"),
+    'fallback_zone_zoom_centers_selected_area_and_accounts_for_fit_scale' => str_contains($js, 'function zoomToZoneBounds(bounds)')
+        && str_contains($js, 'setZoom(target)')
+        && str_contains($js, '(bounds.x + bounds.width / 2) * zoom - viewport.clientWidth / 2')
+        && str_contains($js, '(bounds.y + bounds.height / 2) * zoom - viewport.clientHeight / 2')
+        && !str_contains($js, 'const focusX = rect.left + (bounds.x + bounds.width / 2) * fitZoom'),
     'dedicated_zone_minimaps_do_not_receive_continent_crop_coordinates' => str_contains($js, 'function setMapImage(src, label, zoneBounds=null, fallbackSrc=null, applyBoundsToImage=false)')
         && str_contains($js, 'if (applyBoundsToImage && zoneBounds)')
         && str_contains($js, 'setMapImage(fallbackSrc, label, zoneBounds, null, true)')
