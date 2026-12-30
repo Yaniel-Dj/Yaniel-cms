@@ -484,11 +484,11 @@
     return continent.zones.concat(continent.cities).find(item => item.slug === slug) || null;
   }
 
-  function mapPointForRegion(region, anchor) {
+  function mapPointForRegion(region, anchor, localContinent = false) {
     if (!anchor) return null;
     let x = Number(anchor.x) / 100 * MAP_WIDTH;
     let y = Number(anchor.y) / 100 * MAP_HEIGHT;
-    if (currentView.level === 'world' && activeMap === 'azeroth') {
+    if (!localContinent && currentView.level === 'world' && activeMap === 'azeroth') {
       const bounds = regionTargetBounds(region);
       if (bounds) {
         x = (bounds.left + Number(anchor.x) / 100 * bounds.width) * MAP_WIDTH;
@@ -1390,10 +1390,11 @@
   function calculateFitZoom() {
     const availableWidth = Math.max(240, viewport?.clientWidth || MAP_WIDTH);
     const availableHeight = Math.max(240, viewport?.clientHeight || Math.min(560, MAP_HEIGHT));
-    // Fit the complete native image into the viewport. Small zone maps may
-    // scale above 100%; large continent maps scale down without being stretched.
+    // Los minimapas conservan su escala nativa: nunca se agrandan artificialmente.
+    // Los mapas de continente sí se ajustan al espacio disponible.
     const calculated = Math.min(availableWidth / baseWidth, availableHeight / baseHeight);
-    return Math.max(0.1, Math.min(2.8, calculated));
+    const maximumScale = currentView.level === 'zone' ? 1 : 2.8;
+    return Math.max(0.1, Math.min(maximumScale, calculated));
   }
 
   function setZoom(next, focalX=null, focalY=null) {
@@ -1458,8 +1459,14 @@
     setZoom(target, focusX, focusY);
   }
 
-  function setMapImage(src, label, zoneBounds=null, fallbackSrc=null) {
+  let mapImageRequest = 0;
+
+  function setMapImage(src, label, zoneBounds=null, fallbackSrc=null, applyBoundsToImage=false) {
+    const request = ++mapImageRequest;
+    let sizeSynced = false;
     const syncSize = () => {
+      if (request !== mapImageRequest || sizeSynced) return;
+      sizeSynced = true;
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
         baseWidth = image.naturalWidth;
         baseHeight = image.naturalHeight;
@@ -1468,12 +1475,19 @@
         baseHeight = MAP_HEIGHT;
       }
       fitMapToViewport();
-      if (zoneBounds) window.requestAnimationFrame(() => zoomToZoneBounds(zoneBounds));
+      // Los límites del ZMP pertenecen al mapa del continente, nunca a la
+      // imagen propia de la zona. Solo se usan cuando falla el minimapa local.
+      if (applyBoundsToImage && zoneBounds) {
+        window.requestAnimationFrame(() => {
+          if (request === mapImageRequest) zoomToZoneBounds(zoneBounds);
+        });
+      }
     };
     image.addEventListener('load', syncSize, {once:true});
     image.addEventListener('error', () => {
+      if (request !== mapImageRequest) return;
       if (fallbackSrc) {
-        setMapImage(fallbackSrc, label, zoneBounds, null);
+        setMapImage(fallbackSrc, label, zoneBounds, null, true);
       } else {
         root.querySelector('[data-map-label]').textContent = label + ' · No se pudo cargar el mapa';
       }
