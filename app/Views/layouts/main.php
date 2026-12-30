@@ -179,8 +179,7 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
     <div class="cookie-consent-copy">
       <span class="cookie-consent-eyebrow">TU PRIVACIDAD</span>
       <h2>Tu privacidad importa</h2>
-      <p>Usamos cookies necesarias para que YanielCMS funcione. Con tu permiso, también podremos guardar preferencias y habilitar mediciones de uso para mejorar la web. Puedes cambiar tu elección cuando quieras.</p>
-      <a href="/privacidad-cookies" class="cookie-consent-policy">Más información sobre privacidad y cookies</a>
+      <p>Usamos almacenamiento necesario para que YanielCMS funcione. Las categorías opcionales quedan guardadas según tu elección. Actualmente no hay herramientas de analítica conectadas; si se añaden, deberán respetar este consentimiento. Puedes cambiar tu elección cuando quieras.</p>
     </div>
     <div class="cookie-consent-actions">
       <button type="button" class="cookie-button cookie-button-primary" data-cookie-accept-all>Aceptar todas</button>
