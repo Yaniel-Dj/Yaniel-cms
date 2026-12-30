@@ -1652,25 +1652,13 @@
         let group = groups.get(areaId);
         if (!group) {
           const target = itemsByAreaId.get(areaId);
-          group = {
-            item: target.item,
-            area: target.area,
-            cells: [],
-            minX: Infinity,
-            minY: Infinity,
-            maxX: -Infinity,
-            maxY: -Infinity
-          };
+          group = {item:target.item,cells:[]};
           groups.set(areaId, group);
         }
 
         const x1 = cellX(column);
         const x2 = cellX(column + 1);
         group.cells.push({row, column});
-        group.minX = Math.min(group.minX, x1, x2);
-        group.maxX = Math.max(group.maxX, x1, x2);
-        group.minY = Math.min(group.minY, y1, y2);
-        group.maxY = Math.max(group.maxY, y1, y2);
       }
     }
 
@@ -1682,29 +1670,18 @@
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-label', 'Zonas seleccionables de ' + continent.label);
 
-    groups.forEach(({item, area, cells, minX, minY, maxX, maxY}, areaId) => {
-      const anchor = mapPointForRegion(region, item, true);
-      const scale = areaImageScale(area, region);
-      const centerX = (minX + maxX) / 2;
-      const centerY = (minY + maxY) / 2;
-      const targetX = anchor && Number.isFinite(anchor.x) ? anchor.x : centerX;
-      const targetY = anchor && Number.isFinite(anchor.y) ? anchor.y : centerY;
-      const scaleX = anchor ? scale.x : 1;
-      const scaleY = anchor ? scale.y : 1;
-      const mapPoint = (x, y) => ({
-        x: targetX + (x - centerX) * scaleX,
-        y: targetY + (y - centerY) * scaleY
-      });
+    // No se escala cada zona por separado: las celdas ZMP ya están en el
+    // mismo espacio geográfico del continente. Mantenerlas en ese plano evita
+    // que las áreas aproximadas se desplacen unas sobre otras y se roben el hover.
+    groups.forEach(({item, cells}, areaId) => {
       const fillParts = [];
       const edgeParts = [];
 
       cells.forEach(({row, column}) => {
-        const p1 = mapPoint(cellX(column), cellY(row));
-        const p2 = mapPoint(cellX(column + 1), cellY(row + 1));
-        const x1 = fmt(Math.min(p1.x, p2.x));
-        const x2 = fmt(Math.max(p1.x, p2.x));
-        const y1 = fmt(Math.min(p1.y, p2.y));
-        const y2 = fmt(Math.max(p1.y, p2.y));
+        const x1 = fmt(Math.min(cellX(column), cellX(column + 1)));
+        const x2 = fmt(Math.max(cellX(column), cellX(column + 1)));
+        const y1 = fmt(Math.min(cellY(row), cellY(row + 1)));
+        const y2 = fmt(Math.max(cellY(row), cellY(row + 1)));
         const width = fmt(x2 - x1);
         const height = fmt(y2 - y1);
         fillParts.push('M' + x1 + ' ' + y1 + 'h' + width + 'v' + height + 'h-' + width + 'Z');

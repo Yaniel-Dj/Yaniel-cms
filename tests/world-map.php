@@ -124,6 +124,26 @@ $phpAzerothIds = $extractPhpIds('azerothInstances');
 $phpOutlandIds = $extractPhpIds('outlandInstances');
 $phpNorthrendIds = $extractPhpIds('northrendInstances');
 
+$requiredZoneMaskIds = [
+    'eastern-kingdoms' => [1,3,4,8,10,11,12,28,33,36,38,40,41,44,45,46,47,51,85,130,139,267,1497,1519,1537,3430,3433,3487,4080],
+    'kalimdor' => [14,15,16,17,141,148,215,331,357,361,400,405,406,440,490,493,618,1377,1637,1638,1657,3524,3525,3557],
+    'outland' => [3483,3518,3519,3520,3521,3522,3523,3703],
+    'northrend' => [65,66,67,210,394,495,2817,3537,3711,4197,4742],
+];
+$allZoneMasksPresent = $zmpGridsValid;
+foreach ($requiredZoneMaskIds as $region => $requiredIds) {
+    $encodedGrid = $zmpZones['regions'][$region] ?? '';
+    $decodedGrid = is_string($encodedGrid) ? base64_decode($encodedGrid, true) : false;
+    $values = is_string($decodedGrid) ? unpack('v*', $decodedGrid) : false;
+    $presentIds = is_array($values) ? array_fill_keys(array_map('intval', $values), true) : [];
+    foreach ($requiredIds as $requiredId) {
+        if (!isset($presentIds[$requiredId])) {
+            $allZoneMasksPresent = false;
+            break 2;
+        }
+    }
+}
+
 $checks = [
     'map_route_registered' => str_contains($index, "'/mapa'"),
     'online_players_query_uses_bound_online_filter' => str_contains($controller, 'WHERE c.online = 1'),
@@ -165,6 +185,7 @@ $checks = [
         && str_contains($js, "if (currentView.level === 'world')")
         && str_contains($js, "if (currentView.level === 'zone')")
         && str_contains($js, 'return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea())'),
+    'zmp_contains_masks_for_every_wotlk_zone_and_capital' => $allZoneMasksPresent,
     'wotlk_zmp_grids_render_real_zone_silhouettes_instead_of_dbc_rectangles' => str_contains($js, 'function decodeZmpUint16Grid(base64)')
         && str_contains($js, "fetch(localAssetUrl(mapDataBase, 'zmp-zones.json')")
         && str_contains($js, 'function renderZoneAreaHotspots(region)')
@@ -447,12 +468,12 @@ $checks = [
         && str_contains($js, 'selectedZone.mapBounds = mapBounds')
         && str_contains($js, 'function getZoneBoundsOnContinent(area,region,anchor)')
         && str_contains($js, 'getZoneBoundsOnContinent(area,continent,zone)'),
-    'zone_overlays_share_the_same_continent_anchor_and_scale_as_markers' => str_contains($js, 'function mapPointForRegion(region, anchor, localContinent = false)')
-        && str_contains($js, 'function areaImageScale(area,region)')
-        && str_contains($js, 'const anchor = mapPointForRegion(region, item, true)')
-        && str_contains($js, 'const scale = areaImageScale(area, region)')
-        && str_contains($js, 'const mapPoint = (x, y) => ({')
-        && str_contains($js, "shape.addEventListener('click', openSelectedZone)"),
+    'zone_overlays_keep_the_full_zmp_geographic_silhouette_without_per_zone_overlap' => str_contains($js, 'const x1 = fmt(Math.min(cellX(column), cellX(column + 1)));')
+        && str_contains($js, 'const y1 = fmt(Math.min(cellY(row), cellY(row + 1)));')
+        && str_contains($js, 'function renderZoneAreaHotspots(region)')
+        && str_contains($js, "shape.addEventListener('click', openSelectedZone)")
+        && !str_contains($js, 'const anchor = mapPointForRegion(region, item, true)')
+        && !str_contains($js, 'const scale = areaImageScale(area, region)'),
     'fallback_zone_zoom_centers_selected_area_and_accounts_for_fit_scale' => str_contains($js, 'function zoomToZoneBounds(bounds)')
         && str_contains($js, 'setZoom(target)')
         && str_contains($js, '(bounds.x + bounds.width / 2) * zoom - viewport.clientWidth / 2')
