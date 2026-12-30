@@ -11,6 +11,7 @@ $checks = [
     'checks_existing_database_schema' => str_contains($installer, 'information_schema.TABLES'),
     'does_not_reimport_completed_shop_dump' => str_contains($installer, "'state' => 'imported'") || str_contains($installer, "state = 'imported'"),
     'records_migration_versions' => str_contains($installer, 'web_schema_migrations'),
+    'social_rank_migration_is_registered_and_verified' => str_contains($installer, "['012', '012_social_friends_ranks.sql'") && str_contains($installer, "'web_account_social_profiles'") && str_contains($installer, "'web_account_friendships'"),
     'never_imports_dump_with_drop_or_truncate' => !preg_match('/^\\s*(DROP\\s+TABLE|DROP\\s+DATABASE|TRUNCATE\\s+TABLE)\\b/im', (string)$dump),
     'sanitized_dump_has_original_table_definitions' => preg_match_all('/CREATE\\s+TABLE\\s+`?web_/i', (string)$dump) === 8,
     'sanitized_dump_has_catalog_and_original_rows' => preg_match('/INSERT\\s+INTO\\s+`web_shop_items`/i', (string)$dump) && preg_match('/INSERT\\s+INTO\\s+`web_shop_purchases`/i', (string)$dump),
