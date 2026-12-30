@@ -1,0 +1,2251 @@
+(() => {
+  'use strict';
+  const root = document.querySelector('[data-world-map]');
+  if (!root) return;
+
+  const imageBase = root.dataset.imageBase || '/assets/images/world-map/';
+  const markerImageBase = root.dataset.markerBase || '/assets/img/world-map/markers/';
+  const mapDataBase = root.dataset.mapDataBase || '/assets/data/world-map/';
+  const assetVersion = root.dataset.assetVersion || '';
+  const localAssetUrl = (base, file) => {
+    const baseUrl = new URL(base, document.baseURI);
+    if (!baseUrl.pathname.endsWith('/')) baseUrl.pathname += '/';
+    const url = new URL(String(file).replace(/^[/]+/, ''), baseUrl);
+    if (assetVersion) url.searchParams.set('v', assetVersion);
+    return url.href;
+  };
+  const MAP_WIDTH = 1002;
+  const MAP_HEIGHT = 668;
+  let players = [];
+  let mapAreas = [];
+  let zmpZoneGrids = null;
+  let zmpZoneGridPromise = null;
+  try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
+  try { mapAreas = JSON.parse(root.dataset.mapAreas || '[]'); } catch (_) { mapAreas = []; }
+
+  const viewport = root.querySelector('[data-map-viewport]');
+  const stage = root.querySelector('[data-map-stage]');
+  const mapContent = root.querySelector('[data-map-content]');
+  const routesLayer = root.querySelector('[data-map-routes]');
+  const cursorValue = root.querySelector('[data-map-cursor-value]');
+  const image = root.querySelector('[data-map-image]');
+  const markersLayer = root.querySelector('[data-map-markers]');
+  const hotspotsLayer = root.querySelector('[data-map-hotspots]');
+  const breadcrumbs = root.querySelector('[data-map-breadcrumbs]');
+  const zonePicker = root.querySelector('[data-map-zone-picker]');
+  const zoneSelect = root.querySelector('[data-map-zone-select]');
+  const selection = root.querySelector('[data-map-selection]');
+  const search = root.querySelector('[data-map-search]');
+  const factionFilter = root.querySelector('[data-map-faction]');
+  const classFilter = root.querySelector('[data-map-class]');
+  const placeSearch = root.querySelector('[data-map-place-search]');
+  const layerInputs = [...root.querySelectorAll('[data-map-layer]')];
+  const activeLayers = new Set(layerInputs.filter(input => input.checked).map(input => input.dataset.mapLayer));
+  const visibleCount = root.querySelector('[data-map-visible-count]');
+  const zoomLabel = root.querySelector('[data-map-zoom-reset]');
+  const mapConfig = {
+    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor y Rasganorte', ids: [0, 1, 530, 609] },
+    outland: { src: 'continents/outland.webp', label: 'Terrallende', ids: [530] },
+    northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
+  };
+  const layerPresets = {
+    leveling: ['players'],
+    travel: ['boat','zepp','tram'],
+    everything: ['players','boat','zepp','tram','zones','cities']
+  };
+  const instanceX = {
+    0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
+    1: {540:593,542:586,543:593,544:588,545:393,546:399,547:388,548:399,550:683,552:680,553:672,554:669,555:495,556:506,557:495,558:483,559:408,562:443,564:740,565:485},
+    2: {533:568,574:749,575:751,576:161,578:159,599:553,600:605,601:395,602:575,603:559,604:740,608:470,615:491,616:155,617:457,619:400,624:363,631:400,632:415,649:475,650:465,658:393,668:410,724:491}
+  };
+  const instanceY = {
+    0: {2:0,13:0,17:0,30:278,33:295,34:511,35:503,36:567,37:0,43:419,44:0,47:508,48:291,70:443,90:419,109:551,129:516,150:0,169:0,189:216,209:568,229:481,230:484,249:514,269:601,289:258,309:589,329:203,349:432,369:497,389:352,409:484,429:496,449:508,450:352,451:0,469:480,489:364,509:607,529:321,531:603,532:569,534:596,560:606,568:172,572:245,580:26,585:16,595:601,618:348},
+    1: {540:399,542:398,543:405,544:402,545:355,546:350,547:353,548:357,550:226,552:215,553:210,554:239,555:569,556:557,557:545,558:557,559:489,562:239,564:567,565:204},
+    2: {533:456,574:577,575:583,576:443,578:451,599:195,600:406,601:462,602:180,603:169,604:292,608:360,615:465,616:447,617:352,619:462,624:369,631:350,632:350,649:207,650:207,658:362,668:365,724:455}
+  };
+  const mapIds = new Set([0, 1, 530, 571, 609]);
+  const outlandInstances = new Set([540,542,543,544,545,546,547,548,550,552,553,554,555,556,557,558,559,562,564,565]);
+  const northrendInstances = new Set([533,574,575,576,578,599,600,601,602,603,604,608,615,616,617,619,624,631,632,649,650,658,668,724]);
+  const instanceLayer = id => id === 530 || outlandInstances.has(id) ? 1 : id === 571 || northrendInstances.has(id) ? 2 : 0;
+  const initialMapCounts = {azeroth:0, outland:0, northrend:0};
+  players.forEach(player => {
+    if (Object.prototype.hasOwnProperty.call(initialMapCounts, player.layer)) {
+      initialMapCounts[player.layer]++;
+    }
+  });
+  let activeMap = initialMapCounts.azeroth > 0
+    ? 'azeroth'
+    : (initialMapCounts.outland > 0 || initialMapCounts.northrend > 0)
+      ? ['outland', 'northrend'].reduce(
+        (selected, map) => initialMapCounts[map] > initialMapCounts[selected] ? map : selected,
+        'outland'
+      )
+      : 'azeroth';
+  let zoom = 1;
+  let fitZoom = 1;
+  let baseWidth = MAP_WIDTH;
+  let baseHeight = MAP_HEIGHT;
+  let currentView = {level:'world', continent:'', zone:null};
+  const viewHistory = [];
+  let dragging = false;
+  let dragStart = null;
+  const activePointers = new Map();
+  let pinchDistance = 0;
+  let pinchZoom = 1;
+  let filteredPlayers = players.slice();
+  // Route geometry is static during live player refreshes. Cache projected paths per map view
+  // so the expensive WotLK coordinate conversion runs only when the user changes the map.
+  let lastStaticVisibleMarkerCount = 0;
+
+  // Las rutas apuntan solo a imágenes que ya están guardadas en el CMS.
+  const continentData = {
+    'eastern-kingdoms': {
+      label:'Reinos del Este',
+      zones:[
+        ['alterac-mountains','Montañas de Alterac',40,47],['arathi-highlands','Tierras Altas de Arathi',57,49],
+        ['badlands','Tierras Inhóspitas',55,66],['blasted-lands','Tierras Devastadas',50,89],
+        ['burning-steppes','Estepas Ardientes',52,71],['deadwind-pass-detail','Paso de la Muerte',55,78],
+        ['dun-morogh','Dun Morogh',42,63],['duskwood','Bosque del Ocaso',45,81],
+        ['eastern-plaguelands','Tierras de la Peste del Este',59,37],['elwynn-forest','Bosque de Elwynn',48,76],
+        ['eversong-woods','Bosque Canción Eterna',54,20],['ghostlands','Tierras Fantasma',50,29],
+        ['hillsbrad-foothills','Laderas de Trabalomas',43,52],['isle-of-quel-danas','Isla de Quel’Danas',56,8],
+        ['loch-modan','Loch Modan',58,60],['redridge-mountains','Montañas Crestagrana',59,73],
+        ['searing-gorge','Garganta de Fuego',48,66],['silverpine-forest','Bosque de Argénteos',37,40],
+        ['stranglethorn-vale','Vega de Tuercespina',41,88],['swamp-of-sorrows','Pantano de las Penas',58,83],
+        ['the-hinterlands','Tierras del Interior',61,45],['tirisfal-glades','Claros de Tirisfal',42,36],
+        ['western-plaguelands','Tierras de la Peste del Oeste',47,39],['westfall','Páramos de Poniente',39,76],
+        ['wetlands','Los Humedales',51,55]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'ironforge',label:'Forjaz',x:43,y:63,city:true},
+        {slug:'silvermoon-city',label:'Ciudad de Lunargenta',x:54,y:20,city:true},
+        {slug:'stormwind-city',label:'Ventormenta',x:48,y:76,city:true},
+        {slug:'undercity',label:'Entrañas',x:42,y:36,city:true}
+      ]
+    },
+    kalimdor: {
+      label:'Kalimdor',
+      zones:[
+        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',34,27],
+        ['bloodmyst-isle','Isla Bruma de Sangre',31,17],['darkshore','Costa Oscura',43,36],
+        ['desolace','Desolace',39,64],['durotar','Durotar',62,52],['dustwallow-marsh','Marjal Revolcafango',61,64],
+        ['felwood','Frondavil',47,31],['feralas','Feralas',40,75],['moonglade','Claro de la Luna',62,27],
+        ['mulgore','Mulgore',46,65],['silithus','Silithus',42,82],['stonetalon-mountains','Sierra Espolón',41,50],
+        ['tanaris','Tanaris',58,82],['teldrassil','Teldrassil',43,11],['the-barrens','Los Baldíos',53,53],
+        ['thousand-needles','Las Mil Agujas',57,74],['ungoro-crater','Cráter de Un’Goro',50,86],
+        ['winterspring','Cuna del Invierno',58,22]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'darnassus',label:'Darnassus',x:43,y:14,city:true},
+        {slug:'exodar',label:'El Exodar',x:34,y:27,city:true},
+        {slug:'orgrimmar',label:'Orgrimmar',x:62,y:51,city:true},
+        {slug:'thunder-bluff',label:'Cima del Trueno',x:46,y:65,city:true}
+      ]
+    },
+    outland: {
+      label:'Terrallende',
+      zones:[
+        ['blades-edge-mountains','Montañas Filospada',43,22],
+        ['hellfire-peninsula','Península del Fuego Infernal',65,46],
+        ['nagrand','Nagrand',37,71],
+        ['netherstorm','Tormenta Abisal',62,18],
+        ['shadowmoon-valley','Valle Sombraluna',63,80],
+        ['terokkar-forest','Bosque de Terokkar',52,64],
+        ['zangarmarsh','Marisma de Zangar',35,45]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'shattrath-city',label:'Ciudad de Shattrath',x:51,y:63,city:true}
+      ]
+    },
+    northrend: {
+      label:'Rasganorte',
+      zones:[
+        ['borean-tundra','Tundra Boreal',26,63],
+        ['crystalsong-forest','Bosque Canto de Cristal',49,46],
+        ['dragonblight','Cementerio de Dragones',47,62],
+        ['grizzly-hills','Colinas Pardas',62,60],
+        ['howling-fjord','Fiordo Aquilonal',74,78],
+        ['hrothgars-landing','Desembarco de Hrothgar',11,52],
+        ['icecrown','Corona de Hielo',40,26],
+        ['sholazar-basin','Cuenca de Sholazar',22,35],
+        ['the-storm-peaks','Las Cumbres Tormentosas',61,25],
+        ['wintergrasp','Conquista del Invierno',40,49],
+        ['zuldrak','Zul’Drak',63,42]
+      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+      cities:[
+        {slug:'dalaran',imagePath:'areas/northrend/crystalsong-forest.webp',label:'Dalaran',x:49,y:46,city:true}
+      ]
+    }
+  };
+
+  // WotLK 3.3.5a world-coordinate projection for the local Wowcalc map artwork.
+  function project(x, y, mapId, areaId=0) {
+    let px = Number(x) || 0;
+    let py = Number(y) || 0;
+    let outlandRegion = 0;
+    px = Math.round(px);
+    py = Math.round(py);
+    if (mapId === 530) {
+      const id = Number(areaId);
+      if ([3430,3433,3487,4080].includes(id)) {
+        px -= 10349; py += 6357; outlandRegion = 1; // Blood Elf areas on Eastern Kingdoms
+      } else if ([3524,3525,3557].includes(id)) {
+        px += 3961; py += 13931; outlandRegion = 2; // Draenei areas on Kalimdor
+      } else {
+        px -= 3070; py -= 1265; outlandRegion = 3; // Outland
+      }
+    } else if (mapId === 609) {
+      px -= 2355; py += 5662;
+    }
+    let mapX, mapY;
+    if (outlandRegion === 3) {
+      mapX = Math.round(px * 0.051446);
+      mapY = Math.round(py * 0.051446);
+    } else if (mapId === 571) {
+      mapX = Math.round(px * 0.050085);
+      mapY = Math.round(py * 0.050085);
+    } else {
+      mapX = Math.round(px * 0.025140);
+      mapY = Math.round(py * 0.025140);
+    }
+    if (mapId === 530) {
+      if (outlandRegion === 1) return { x: 858 - mapY, y: 84 - mapX };
+      if (outlandRegion === 2) return { x: 103 - mapY, y: 261 - mapX };
+      return { x: 684 - mapY, y: 229 - mapX };
+    }
+    if (mapId === 571) return { x: 505 - mapY, y: 642 - mapX };
+    if (mapId === 609) return { x: 896 - mapY, y: 232 - mapX };
+    if (mapId === 1) return { x: 194 - mapY, y: 398 - mapX };
+    if (mapId === 0) return { x: 752 - mapY, y: 291 - mapX };
+    return { x: 194 - mapY, y: 398 - mapX };
+  }
+
+  const classNames = {1:'Guerrero',2:'Paladín',3:'Cazador',4:'Pícaro',5:'Sacerdote',6:'Caballero de la Muerte',7:'Chamán',8:'Mago',9:'Brujo',11:'Druida'};
+  const raceNames = {1:'Humano',2:'Orco',3:'Enano',4:'Elfo de la Noche',5:'No-muerto',6:'Tauren',7:'Gnomo',8:'Trol',10:'Elfo de Sangre',11:'Draenei'};
+
+  function playerTooltip(player) {
+    return [
+      player.name,
+      'Nivel ' + player.level,
+      raceNames[Number(player.race)] || 'Raza desconocida',
+      classNames[Number(player.class)] || 'Clase desconocida',
+      player.faction === 'horde' ? 'Horda' : 'Alianza',
+      player.zone || player.map_name || ''
+    ].filter(Boolean).join(' · ');
+  }
+
+
+  const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
+
+  // Coordenadas manuales sobre las imágenes locales del mapa (966x732).
+  // Posiciones manuales en porcentaje del lienzo real 1002x668, no del mapa antiguo.
+  // Transport markers are attached to their real WotLK zone IDs.
+  // Their position is resolved through the local WorldMapArea reference like players.
+  const worldMapMarkers = [
+    {id:'zeppelin-orgrimmar-north',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Grom’gol / Entrañas',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
+    {id:'zeppelin-orgrimmar-south',map:'azeroth',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Bastión / Cima del Trueno',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
+    {id:'zeppelin-gromgol',map:'azeroth',areaId:33,region:'eastern-kingdoms',zoneCoords:[31.5,29.1],icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Destinos: Orgrimmar y Entrañas · Horda'},
+    {id:'zeppelin-undercity-main',map:'azeroth',areaId:85,region:'eastern-kingdoms',zoneCoords:[61.9,58.9],icon:'zepp.png',type:'zepp',title:'Torre principal de zepelines de Entrañas',detail:'Destinos: Orgrimmar y Campamento Grom’gol · Horda'},
+    {id:'zeppelin-undercity-northrend',map:'azeroth',areaId:85,region:'eastern-kingdoms',zoneCoords:[58.7,59.1],icon:'zepp.png',type:'zepp',title:'Torre norte de zepelines de Entrañas',detail:'Destino: Campo Venganza · Horda'},
+    {id:'zeppelin-thunder-bluff',map:'azeroth',areaId:215,region:'kalimdor',zoneCoords:[13.5,25.4],icon:'zepp.png',type:'zepp',title:'Cima del Trueno',detail:'Destino: Orgrimmar · Horda'},
+    {id:'tram-ironforge',map:'azeroth',areaId:1537,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Forjaz',detail:'Conexión directa con Ventormenta · Alianza'},
+    {id:'tram-stormwind',map:'azeroth',areaId:1519,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Ventormenta',detail:'Conexión directa con Forjaz · Alianza'},
+    {id:'zeppelin-orgrimmar-north',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Grom’gol / Entrañas',detail:'Destinos: Campamento Grom’gol y Entrañas · Horda'},
+    {id:'zeppelin-orgrimmar-south',map:'kalimdor',areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7],icon:'zepp.png',type:'zepp',title:'Torre de zepelines de Orgrimmar · Ruta Bastión / Cima del Trueno',detail:'Destinos: Bastión Grito de Guerra y Cima del Trueno · Horda'},
+    {id:'zeppelin-thunder-bluff',map:'kalimdor',areaId:215,region:'kalimdor',zoneCoords:[13.5,25.4],icon:'zepp.png',type:'zepp',title:'Cima del Trueno',detail:'Destino: Orgrimmar · Horda'},
+    {id:'zeppelin-gromgol',map:'eastern-kingdoms',areaId:33,region:'eastern-kingdoms',zoneCoords:[31.5,29.1],icon:'zepp.png',type:'zepp',title:'Campamento Grom’gol',detail:'Destinos: Orgrimmar y Entrañas · Horda'},
+    {id:'zeppelin-undercity-main',map:'eastern-kingdoms',areaId:85,region:'eastern-kingdoms',zoneCoords:[61.9,58.9],icon:'zepp.png',type:'zepp',title:'Torre principal de zepelines de Entrañas',detail:'Destinos: Orgrimmar y Campamento Grom’gol · Horda'},
+    {id:'zeppelin-undercity-northrend',map:'eastern-kingdoms',areaId:85,region:'eastern-kingdoms',zoneCoords:[58.7,59.1],icon:'zepp.png',type:'zepp',title:'Torre norte de zepelines de Entrañas',detail:'Destino: Campo Venganza · Horda'},
+    {id:'tram-ironforge',map:'eastern-kingdoms',areaId:1537,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Forjaz',detail:'Conexión directa con Ventormenta · Alianza'},
+    {id:'tram-stormwind',map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',icon:'tram.png',type:'tram',title:'Tranvía Subterráneo · Ventormenta',detail:'Conexión directa con Forjaz · Alianza'},
+    {id:'zeppelin-vengeance',map:'northrend',areaId:495,region:'northrend',zoneCoords:[77.5,28],icon:'zepp.png',type:'zepp',title:'Campo Venganza',detail:'Destino: Entrañas · Horda'},
+    {id:'zeppelin-warsong',map:'northrend',areaId:3537,region:'northrend',zoneCoords:[41.3,53.6],icon:'zepp.png',type:'zepp',title:'Bastión Grito de Guerra',detail:'Destino: Orgrimmar · Horda'},
+    {id:'boat-ruttheran',map:'kalimdor',areaId:141,region:'kalimdor',zoneCoords:[54.9,97.1],icon:'boat.png',type:'boat',title:'Aldea Rut’theran',detail:'Barco · Aldea Rut’theran → Auberdine · Alianza',showInWorldOverview:true},
+    {id:'boat-auberdine-ruttheran',map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[33.2,39.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Aldea Rut’theran · Alianza',showInWorldOverview:true},
+    {id:'boat-auberdine-valaar',map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[30.6,40.8],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Amarre de Valaar · Alianza',showInWorldOverview:true},
+    {id:'boat-valaar',map:'kalimdor',areaId:3524,region:'kalimdor',zoneCoords:[20.1,54.2],icon:'boat.png',type:'boat',title:'Amarre de Valaar',detail:'Barco · Amarre de Valaar → Auberdine · Alianza',showInWorldOverview:true},
+    {id:'boat-auberdine-stormwind',map:'kalimdor',areaId:148,region:'kalimdor',zoneCoords:[32.3,44.1],icon:'boat.png',type:'boat',title:'Auberdine',detail:'Barco · Auberdine → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
+    {id:'boat-feathermoon',map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[31.1,39.6],icon:'boat.png',type:'boat',title:'Fortaleza Plumaluna',detail:'Barco · Fortaleza Plumaluna → Costa Olvidada · Alianza',showInWorldOverview:true},
+    {id:'boat-forgotten-coast',map:'kalimdor',areaId:357,region:'kalimdor',zoneCoords:[43.2,42.9],icon:'boat.png',type:'boat',title:'Costa Olvidada',detail:'Barco · Costa Olvidada → Fortaleza Plumaluna · Alianza',showInWorldOverview:true},
+    {id:'boat-theramore',map:'kalimdor',areaId:15,region:'kalimdor',zoneCoords:[71,56],icon:'boat.png',type:'boat',title:'Isla Theramore',detail:'Barco · Isla Theramore → Puerto de Menethil · Alianza',showInWorldOverview:true},
+    {id:'boat-ratchet',map:'kalimdor',areaId:17,region:'kalimdor',zoneCoords:[63.8,38.8],icon:'boat.png',type:'boat',title:'Trinquete',detail:'Barco · Trinquete → Bahía del Botín · Neutral',showInWorldOverview:true},
+    {id:'boat-stormwind-auberdine',map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[21.7,56.5],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Auberdine · Alianza',showInWorldOverview:true},
+    {id:'boat-stormwind-valiance',map:'eastern-kingdoms',areaId:1519,region:'eastern-kingdoms',zoneCoords:[17.2,25.3],icon:'boat.png',type:'boat',title:'Puerto de Ventormenta',detail:'Barco · Puerto de Ventormenta → Fortaleza Denuedo · Alianza',showInWorldOverview:true},
+    {id:'boat-menethil-theramore',map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.7,63.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Isla Theramore · Alianza',showInWorldOverview:true},
+    {id:'boat-menethil-valgarde',map:'eastern-kingdoms',areaId:11,region:'eastern-kingdoms',zoneCoords:[4.4,56.8],icon:'boat.png',type:'boat',title:'Puerto de Menethil',detail:'Barco · Puerto de Menethil → Valgarde · Alianza',showInWorldOverview:true},
+    {id:'boat-booty-bay',map:'eastern-kingdoms',areaId:33,region:'eastern-kingdoms',zoneCoords:[25.7,73.1],icon:'boat.png',type:'boat',title:'Bahía del Botín',detail:'Barco · Bahía del Botín → Trinquete · Neutral',showInWorldOverview:true},
+    {id:'boat-valiance',map:'northrend',areaId:3537,region:'northrend',zoneCoords:[59.9,69.7],icon:'boat.png',type:'boat',title:'Fortaleza Denuedo',detail:'Barco · Fortaleza Denuedo → Puerto de Ventormenta · Alianza',showInWorldOverview:true},
+    {id:'boat-valgarde',map:'northrend',areaId:495,region:'northrend',zoneCoords:[61.5,62.8],icon:'boat.png',type:'boat',title:'Valgarde',detail:'Barco · Valgarde → Puerto de Menethil · Alianza',showInWorldOverview:true},
+    {id:'boat-kamagua',map:'northrend',areaId:495,region:'northrend',zoneCoords:[23.1,57.7],icon:'boat.png',type:'boat',title:'Komawa',detail:'Barco · Komawa → Puerto Moa’ki · Neutral',showInWorldOverview:true},
+    {id:'boat-moaki-kamagua',map:'northrend',areaId:65,region:'northrend',zoneCoords:[50,78.6],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Komawa · Neutral',showInWorldOverview:true},
+    {id:'boat-moaki-unupe',map:'northrend',areaId:65,region:'northrend',zoneCoords:[47.6,79.1],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Unu’pe · Neutral',showInWorldOverview:true},
+    {id:'boat-unupe',map:'northrend',areaId:3537,region:'northrend',zoneCoords:[79,54.1],icon:'boat.png',type:'boat',title:'Unu’pe',detail:'Barco · Unu’pe → Puerto Moa’ki · Neutral',showInWorldOverview:true},
+  ];
+  const worldMapRoutes = [
+    {id:'boat-ruttheran-auberdine',layer:'boat',label:'Barco: Aldea Rut’theran ↔ Auberdine',from:'boat-ruttheran',to:'boat-auberdine-ruttheran'},
+    {id:'boat-valaar-auberdine',layer:'boat',label:'Barco: Amarre de Valaar ↔ Auberdine',from:'boat-valaar',to:'boat-auberdine-valaar'},
+    {id:'boat-feathermoon-forgotten',layer:'boat',label:'Barco: Fortaleza Plumaluna ↔ Costa Olvidada',from:'boat-feathermoon',to:'boat-forgotten-coast'},
+    {id:'boat-theramore-menethil',layer:'boat',label:'Barco: Isla Theramore ↔ Puerto de Menethil',from:'boat-theramore',to:'boat-menethil-theramore'},
+    {id:'boat-menethil-valgarde',layer:'boat',label:'Barco: Puerto de Menethil ↔ Valgarde',from:'boat-menethil-valgarde',to:'boat-valgarde'},
+    {id:'boat-stormwind-auberdine',layer:'boat',label:'Barco: Puerto de Ventormenta ↔ Auberdine',from:'boat-stormwind-auberdine',to:'boat-auberdine-stormwind'},
+    {id:'boat-stormwind-valiance',layer:'boat',label:'Barco: Puerto de Ventormenta ↔ Fortaleza Denuedo',from:'boat-stormwind-valiance',to:'boat-valiance'},
+    {id:'boat-moaki-kamagua',layer:'boat',label:'Barco: Puerto Moa’ki ↔ Komawa',from:'boat-moaki-kamagua',to:'boat-kamagua'},
+    {id:'boat-moaki-unupe',layer:'boat',label:'Barco: Puerto Moa’ki ↔ Unu’pe',from:'boat-moaki-unupe',to:'boat-unupe'},
+    {id:'boat-ratchet-booty-bay',layer:'boat',label:'Barco: Trinquete ↔ Bahía del Botín',from:'boat-ratchet',to:'boat-booty-bay'},
+    {id:'zepp-gromgol-orgrimmar',layer:'zepp',label:'Zepelín: Campamento Grom’gol ↔ Orgrimmar',from:'zeppelin-gromgol',to:'zeppelin-orgrimmar-north'},
+    {id:'zepp-gromgol-undercity',layer:'zepp',label:'Zepelín: Campamento Grom’gol ↔ Entrañas',from:'zeppelin-gromgol',to:'zeppelin-undercity-main'},
+    {id:'zepp-orgrimmar-undercity',layer:'zepp',label:'Zepelín: Orgrimmar ↔ Entrañas',from:'zeppelin-orgrimmar-north',to:'zeppelin-undercity-main'},
+    {id:'zepp-undercity-vengeance',layer:'zepp',label:'Zepelín: Entrañas ↔ Campo Venganza',from:'zeppelin-undercity-northrend',to:'zeppelin-vengeance'},
+    {id:'zepp-orgrimmar-warsong',layer:'zepp',label:'Zepelín: Orgrimmar ↔ Bastión Grito de Guerra',from:'zeppelin-orgrimmar-south',to:'zeppelin-warsong'},
+    {id:'zepp-orgrimmar-thunderbluff',layer:'zepp',label:'Zepelín: Orgrimmar ↔ Cima del Trueno',from:'zeppelin-orgrimmar-south',to:'zeppelin-thunder-bluff'},
+    {id:'tram-ironforge-stormwind',layer:'tram',label:'Tranvía Subterráneo: Forjaz ↔ Ventormenta',from:'tram-ironforge',to:'tram-stormwind'}
+  ];
+
+
+  function renderTransportRoutes(projectedPoints) {
+    if (!routesLayer) return;
+    routesLayer.replaceChildren();
+    const visibleRoutes = worldMapRoutes.filter(route =>
+      activeLayers.has(route.layer)
+      && projectedPoints.has(route.from)
+      && projectedPoints.has(route.to)
+    );
+    if (!visibleRoutes.length) return;
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    visibleRoutes.forEach((route,index) => {
+      const from = projectedPoints.get(route.from);
+      const to = projectedPoints.get(route.to);
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const length = Math.hypot(dx,dy) || 1;
+      const bend = (index % 2 === 0 ? 1 : -1) * Math.min(34,length * 0.14);
+      const controlX = (from.x + to.x) / 2 - (dy / length) * bend;
+      const controlY = (from.y + to.y) / 2 + (dx / length) * bend;
+      const path = document.createElementNS(svgNs,'path');
+      path.setAttribute('class','world-map-route is-' + route.layer);
+      path.setAttribute('d','M ' + from.x.toFixed(2) + ' ' + from.y.toFixed(2)
+        + ' Q ' + controlX.toFixed(2) + ' ' + controlY.toFixed(2)
+        + ' ' + to.x.toFixed(2) + ' ' + to.y.toFixed(2));
+      const title = document.createElementNS(svgNs,'title');
+      title.textContent = route.label;
+      path.appendChild(title);
+      routesLayer.appendChild(path);
+    });
+  }
+
+  // WorldMapArea.dbc is the authoritative bridge between zone IDs, world positions
+  // and the map image on which a zone is displayed. It is shipped locally with the CMS.
+  const areaSlugById = {
+    1:'dun-morogh',3:'badlands',4:'blasted-lands',8:'swamp-of-sorrows',10:'duskwood',
+    11:'wetlands',12:'elwynn-forest',28:'western-plaguelands',33:'stranglethorn-vale',
+    36:'alterac-mountains',38:'loch-modan',40:'westfall',41:'deadwind-pass-detail',
+    44:'redridge-mountains',45:'arathi-highlands',46:'burning-steppes',47:'the-hinterlands',
+    51:'searing-gorge',85:'tirisfal-glades',130:'silverpine-forest',139:'eastern-plaguelands',
+    267:'hillsbrad-foothills',1497:'undercity',1519:'stormwind-city',1537:'ironforge',
+    14:'durotar',15:'dustwallow-marsh',16:'azshara',17:'the-barrens',141:'teldrassil',
+    148:'darkshore',215:'mulgore',331:'ashenvale',357:'feralas',361:'felwood',
+    400:'thousand-needles',405:'desolace',406:'stonetalon-mountains',440:'tanaris',
+    490:'ungoro-crater',493:'moonglade',618:'winterspring',1377:'silithus',
+    1637:'orgrimmar',1638:'thunder-bluff',1657:'darnassus',
+    3430:'eversong-woods',3433:'ghostlands',3483:'hellfire-peninsula',3487:'silvermoon-city',
+    3518:'nagrand',3519:'terokkar-forest',3520:'shadowmoon-valley',3521:'zangarmarsh',
+    3522:'blades-edge-mountains',3523:'netherstorm',3524:'azuremyst-isle',
+    3525:'bloodmyst-isle',3557:'exodar',3703:'shattrath-city',4080:'isle-of-quel-danas',
+    65:'dragonblight',66:'zuldrak',67:'the-storm-peaks',210:'icecrown',
+    394:'grizzly-hills',495:'howling-fjord',2817:'crystalsong-forest',
+    3537:'borean-tundra',3711:'sholazar-basin',4197:'wintergrasp',4742:'hrothgars-landing',
+    4298:'eastern-plaguelands',4395:'crystalsong-forest'
+  };
+
+  const zmpRegionMapIds = {
+    'eastern-kingdoms':0,
+    'kalimdor':1,
+    'outland':530,
+    'northrend':571
+  };
+
+  function decodeZmpUint16Grid(base64) {
+    const binary = window.atob(String(base64 || ''));
+    const expectedBytes = 128 * 128 * 2;
+    if (binary.length !== expectedBytes) {
+      throw new Error('La cuadrícula ZMP no contiene 128x128 valores UInt16.');
+    }
+    const values = new Uint16Array(128 * 128);
+    for (let i = 0; i < values.length; i++) {
+      values[i] = binary.charCodeAt(i * 2) | (binary.charCodeAt(i * 2 + 1) << 8);
+    }
+    return values;
+  }
+
+  function loadZmpZoneGrids() {
+    if (zmpZoneGrids) return Promise.resolve(zmpZoneGrids);
+    if (zmpZoneGridPromise) return zmpZoneGridPromise;
+
+    zmpZoneGridPromise = fetch(localAssetUrl(mapDataBase, 'zmp-zones.json'), {credentials:'same-origin'})
+      .then(response => {
+        if (!response.ok) throw new Error('No se pudo leer zmp-zones.json.');
+        return response.json();
+      })
+      .then(payload => {
+        if (!payload || payload.schema !== 1 || payload.width !== 128 || payload.height !== 128 || !payload.regions) {
+          throw new Error('El formato de las cuadrículas ZMP no es válido.');
+        }
+        const regions = {};
+        Object.keys(zmpRegionMapIds).forEach(region => {
+          regions[region] = decodeZmpUint16Grid(payload.regions[region]);
+        });
+        zmpZoneGrids = {width:128, height:128, regions};
+        return zmpZoneGrids;
+      })
+      .catch(() => {
+        zmpZoneGridPromise = null;
+        return null;
+      });
+
+    return zmpZoneGridPromise;
+  }
+
+  function areaRegion(area) {
+    if (!area) return '';
+    const displayMap = Number(area.display_map_id);
+    if (displayMap === 0) return 'eastern-kingdoms';
+    if (displayMap === 1) return 'kalimdor';
+    const mapId = Number(area.map_id);
+    if (mapId === 0 || mapId === 609) return 'eastern-kingdoms';
+    if (mapId === 1) return 'kalimdor';
+    if (mapId === 530) return 'outland';
+    if (mapId === 571) return 'northrend';
+    return '';
+  }
+
+  function areaById(mapId, areaId) {
+    if (!areaId) return null;
+    return mapAreas.find(area => Number(area.area_id) === Number(areaId)
+      && (Number(area.map_id) === Number(mapId)
+        || (Number(mapId) === 609 && Number(area.map_id) === 609))) || null;
+  }
+
+  function areaContainsWorldPoint(area, worldX, worldY) {
+    const left = Number(area.loc_left), right = Number(area.loc_right);
+    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+    if (![left,right,top,bottom,worldX,worldY].every(Number.isFinite)
+        || left === right || top === bottom) return false;
+    // WotLK map coordinates are swapped relative to character world X/Y:
+    // world Y is bounded by LocLeft/LocRight; world X by LocTop/LocBottom.
+    return worldY >= Math.min(left,right) && worldY <= Math.max(left,right)
+      && worldX >= Math.min(top,bottom) && worldX <= Math.max(top,bottom);
+  }
+
+  function findMapArea(record, mapIdOverride) {
+    const mapId = Number(mapIdOverride ?? record.map_id);
+    const zoneId = Number(record.zone_id || record.area_id || 0);
+    const exact = areaById(mapId, zoneId);
+    const worldX = Number(record.position_x ?? record.x);
+    const worldY = Number(record.position_y ?? record.y);
+    if (Number.isFinite(worldX) && Number.isFinite(worldY)) {
+      const candidates = mapAreas.filter(area => Number(area.map_id) === mapId
+        && Number(area.area_id) > 0
+        && [area.loc_left,area.loc_right,area.loc_top,area.loc_bottom].every(value => Number.isFinite(Number(value)))
+        && Number(area.loc_left) !== Number(area.loc_right)
+        && Number(area.loc_top) !== Number(area.loc_bottom));
+      const containing = candidates.filter(area => areaContainsWorldPoint(area,worldX,worldY));
+      if (containing.length) {
+        // Prefer the smallest DBC rectangle that actually contains the live position.
+        // A parent zone_id can otherwise override a nested city such as Stormwind.
+        containing.sort((a,b) => {
+          const sizeA = Math.abs((Number(a.loc_right)-Number(a.loc_left))
+            * (Number(a.loc_bottom)-Number(a.loc_top)));
+          const sizeB = Math.abs((Number(b.loc_right)-Number(b.loc_left))
+            * (Number(b.loc_bottom)-Number(b.loc_top)));
+          return sizeA-sizeB;
+        });
+        return containing[0];
+      }
+      if (exact) return exact;
+      let nearest = null, nearestDistance = Infinity;
+      candidates.forEach(area => {
+        const centerX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+        const centerY = (Number(area.loc_left)+Number(area.loc_right))/2;
+        const distance = Math.hypot(worldX-centerX,worldY-centerY);
+        if (distance < nearestDistance) {nearest=area;nearestDistance=distance;}
+      });
+      if (nearest && nearestDistance < 6500) return nearest;
+    }
+    return exact || null;
+  }
+
+  function areaAnchor(area, regionOverride='') {
+    if (!area) return null;
+    const region = regionOverride || areaRegion(area);
+    const slug = areaSlugById[Number(area.area_id)];
+    const continent = continentData[region];
+    if (!slug || !continent) return null;
+    return continent.zones.concat(continent.cities).find(item => item.slug === slug) || null;
+  }
+
+  function mapPointForRegion(region, anchor, localContinent = false) {
+    if (!anchor) return null;
+    let x = Number(anchor.x) / 100 * MAP_WIDTH;
+    let y = Number(anchor.y) / 100 * MAP_HEIGHT;
+    if (!localContinent && currentView.level === 'world' && activeMap === 'azeroth') {
+      const bounds = regionTargetBounds(region);
+      if (bounds) {
+        x = (bounds.left + Number(anchor.x) / 100 * bounds.width) * MAP_WIDTH;
+        y = (bounds.top + Number(anchor.y) / 100 * bounds.height) * MAP_HEIGHT;
+      }
+    }
+    return {x,y};
+  }
+
+  function getAreaForRecord(record) {
+    return findMapArea(record);
+  }
+
+  function mapRegionFor(mapId, x, y, zoneId=0) {
+    const record = {map_id:Number(mapId),position_x:Number(x),position_y:Number(y),zone_id:Number(zoneId)};
+    const area = getAreaForRecord(record);
+    if (area) return areaRegion(area);
+    const id = Number(mapId);
+    if (id === 0 || id === 609) return 'eastern-kingdoms';
+    if (id === 1) return 'kalimdor';
+    if (id === 530) {
+      if ([3430,3433,3487,4080].includes(Number(zoneId))) return 'eastern-kingdoms';
+      if ([3524,3525,3557].includes(Number(zoneId))) return 'kalimdor';
+      return 'outland';
+    }
+    if (id === 571) return 'northrend';
+    if (outlandInstances.has(id)) return 'outland';
+    if (northrendInstances.has(id)) return 'northrend';
+    if (Object.prototype.hasOwnProperty.call(instanceX[0] || {}, id)) {
+      const legacyX = Number(instanceX[0][id]);
+      if (legacyX > 0) return legacyX < 500 ? 'kalimdor' : 'eastern-kingdoms';
+    }
+    return '';
+  }
+
+  function getActiveRegionKeys() {
+    if (currentView.level === 'continent' || currentView.level === 'zone') return [currentView.continent];
+    if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms','northrend'];
+    if (activeMap === 'outland' || activeMap === 'northrend') return [activeMap];
+    return [];
+  }
+
+  function getSelectedZoneArea() {
+    return currentView.level === 'zone'
+      ? getZoneMinimapArea()
+      : null;
+  }
+
+  function recordMatchesCurrentMap(record) {
+    const area = getAreaForRecord(record);
+    const region = area ? areaRegion(area)
+      : mapRegionFor(record.map_id,record.position_x ?? record.x,record.position_y ?? record.y,record.zone_id || record.area_id);
+    if (!getActiveRegionKeys().includes(region)) return false;
+    if (currentView.level !== 'zone') return true;
+
+    const selectedArea = getSelectedZoneArea();
+    if (!selectedArea || Number(record.map_id) !== Number(selectedArea.map_id)) return false;
+    const recordZone = Number(record.zone_id || record.area_id || 0);
+    if (recordZone && recordZone === Number(selectedArea.area_id)) return true;
+    const worldX = Number(record.position_x ?? record.x);
+    const worldY = Number(record.position_y ?? record.y);
+    return areaContainsWorldPoint(selectedArea,worldX,worldY);
+  }
+
+  function playerMatchesCurrentView(player) {
+    if (currentView.level === 'world') {
+      const playerLayer = getMapKey(player);
+      const belongsToOverview = playerLayer === activeMap
+        || (activeMap === 'azeroth' && playerLayer === 'northrend');
+      return belongsToOverview && recordMatchesCurrentMap(player);
+    }
+    return recordMatchesCurrentMap(player);
+  }
+
+  function regionTargetBounds(region) {
+    const bounds = {
+      kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},
+      'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},
+      northrend:{left:0.355,top:0.025,width:0.32,height:0.36}
+    };
+    return bounds[region] || null;
+  }
+
+  function getPrimaryMapIdForRegion(region) {
+    return ({
+      'kalimdor':1,
+      'eastern-kingdoms':0,
+      'outland':530,
+      'northrend':571
+    })[region] ?? -1;
+  }
+
+  function getRegionCoordinateBounds(region) {
+    const mapId = getPrimaryMapIdForRegion(region);
+    if (mapId < 0) return null;
+    const entries = mapAreas.filter(area =>
+      Number(area.map_id) === mapId
+      && Number(area.area_id) > 0
+      && [area.loc_left,area.loc_right,area.loc_top,area.loc_bottom].every(value => Number.isFinite(Number(value)))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom)
+    );
+    if (!entries.length) return null;
+    const worldYs = entries.flatMap(area => [Number(area.loc_left),Number(area.loc_right)]);
+    const worldXs = entries.flatMap(area => [Number(area.loc_top),Number(area.loc_bottom)]);
+    return {
+      minWorldY:Math.min(...worldYs),maxWorldY:Math.max(...worldYs),
+      minWorldX:Math.min(...worldXs),maxWorldX:Math.max(...worldXs)
+    };
+  }
+
+  function areaPositionInContinent(area, record, region) {
+    const anchor = areaAnchor(area,region);
+    const point = mapPointForRegion(region,anchor);
+    if (!point || !record) return point;
+
+    const worldX = Number(record.position_x ?? record.x);
+    const worldY = Number(record.position_y ?? record.y);
+    const left = Number(area.loc_left), right = Number(area.loc_right);
+    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+    if (![worldX,worldY,left,right,top,bottom].every(Number.isFinite)
+        || left === right || top === bottom
+        || !areaContainsWorldPoint(area,worldX,worldY)) return point;
+
+    const bounds = getRegionCoordinateBounds(region);
+    if (!bounds) return point;
+    const spanY = bounds.maxWorldY-bounds.minWorldY;
+    const spanX = bounds.maxWorldX-bounds.minWorldX;
+    if (spanY <= 0 || spanX <= 0) return point;
+
+    // Convert the real WotLK world position into the correct position inside
+    // its WorldMapArea rectangle. The axes are swapped by Map2ZoneCoordinates.
+    const localX = (worldY-left)/(right-left);
+    const localY = (worldX-top)/(bottom-top);
+
+    const isDraeneiStart = Number(area.map_id) === 530
+      && [3524,3525,3557].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 1;
+    const isBloodElfStart = Number(area.map_id) === 530
+      && [3430,3433,3487,4080].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 0;
+    let widthFactor = 1;
+    let heightFactor = 1;
+    if (isDraeneiStart) {
+      widthFactor = 0.56;
+      heightFactor = 1.05;
+    } else if (isBloodElfStart) {
+      widthFactor = 0.60;
+      heightFactor = 1.0;
+    } else {
+      const imageContentScale = {
+        'kalimdor':{x:0.52,y:0.88},
+        // The Eastern Kingdoms artwork uses a narrow central landmass (~29% of
+        // the 1002px canvas). A 0.49 width factor spreads in-zone positions too far
+        // horizontally, even though world overview and zone minimap projections are correct.
+        'eastern-kingdoms':{x:0.29,y:0.90},
+        'outland':{x:0.82,y:0.86},
+        'northrend':{x:0.88,y:0.90}
+      }[region] || {x:1,y:1};
+      widthFactor = imageContentScale.x;
+      heightFactor = imageContentScale.y;
+    }
+
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*widthFactor;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*heightFactor;
+    point.x += (localX-.5)*areaWidth;
+    point.y += (localY-.5)*areaHeight;
+    return point;
+  }
+
+
+  function areaImageScale(area,region) {
+    const isDraeneiStart = Number(area.map_id) === 530
+      && [3524,3525,3557].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 1;
+    const isBloodElfStart = Number(area.map_id) === 530
+      && [3430,3433,3487,4080].includes(Number(area.area_id))
+      && Number(area.display_map_id) === 0;
+    if (isDraeneiStart) return {x:0.56,y:1.05};
+    if (isBloodElfStart) return {x:0.60,y:1.0};
+    return ({
+      'kalimdor':{x:0.52,y:0.88},
+      'eastern-kingdoms':{x:0.29,y:0.90},
+      'outland':{x:0.82,y:0.86},
+      'northrend':{x:0.88,y:0.90}
+    })[region] || {x:1,y:1};
+  }
+
+  function getZoneBoundsOnContinent(area,region,anchor) {
+    if (!area || !anchor) return null;
+    const anchorPoint = mapPointForRegion(region,anchor,true);
+    const bounds = getRegionCoordinateBounds(region);
+    if (!anchorPoint || !bounds) return null;
+    const left = Number(area.loc_left), right = Number(area.loc_right);
+    const top = Number(area.loc_top), bottom = Number(area.loc_bottom);
+    const spanY = bounds.maxWorldY-bounds.minWorldY;
+    const spanX = bounds.maxWorldX-bounds.minWorldX;
+    if (![left,right,top,bottom,spanY,spanX].every(Number.isFinite)
+        || left === right || top === bottom || spanY <= 0 || spanX <= 0) return null;
+    const scale = areaImageScale(area,region);
+    const width = Math.abs(right-left)/spanY*MAP_WIDTH*scale.x;
+    const height = Math.abs(bottom-top)/spanX*MAP_HEIGHT*scale.y;
+    if (![width,height].every(Number.isFinite) || width <= 0 || height <= 0) return null;
+    return {
+      x:anchorPoint.x-width/2,
+      y:anchorPoint.y-height/2,
+      width,
+      height
+    };
+  }
+
+  function getCursorZoneCoordinates(point,area,region) {
+    if (!point || !area || !region) return null;
+    const anchor = areaAnchor(area,region);
+    const anchorPoint = mapPointForRegion(region,anchor);
+    const bounds = getRegionCoordinateBounds(region);
+    if (!anchorPoint || !bounds) return null;
+    const left = Number(area.loc_left),right = Number(area.loc_right);
+    const top = Number(area.loc_top),bottom = Number(area.loc_bottom);
+    const spanY = bounds.maxWorldY-bounds.minWorldY;
+    const spanX = bounds.maxWorldX-bounds.minWorldX;
+    if (![left,right,top,bottom,spanY,spanX].every(Number.isFinite)
+        || left === right || top === bottom || spanY <= 0 || spanX <= 0) return null;
+    const scale = areaImageScale(area,region);
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*scale.x;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*scale.y;
+    if (areaWidth <= 0 || areaHeight <= 0) return null;
+    const x = 0.5 + (point.x-anchorPoint.x)/areaWidth;
+    const y = 0.5 + (point.y-anchorPoint.y)/areaHeight;
+    if (x < -0.02 || x > 1.02 || y < -0.02 || y > 1.02) return null;
+    return {x:Math.max(0,Math.min(100,x*100)),y:Math.max(0,Math.min(100,y*100))};
+  }
+
+  let cursorCoordinateFrame = 0;
+  let pendingCursorCoordinate = null;
+
+  function queueCursorCoordinates(event) {
+    if (!cursorValue || !mapContent) return;
+    pendingCursorCoordinate = {
+      clientX:event.clientX,
+      clientY:event.clientY,
+      target:event.target
+    };
+    if (cursorCoordinateFrame) return;
+    cursorCoordinateFrame = window.requestAnimationFrame(() => {
+      cursorCoordinateFrame = 0;
+      const pending = pendingCursorCoordinate;
+      pendingCursorCoordinate = null;
+      if (!pending) return;
+      const rect = mapContent.getBoundingClientRect();
+      if (!rect.width || !rect.height
+          || pending.clientX < rect.left || pending.clientX > rect.right
+          || pending.clientY < rect.top || pending.clientY > rect.bottom) {
+        cursorValue.textContent = 'X: — · Y: —';
+        return;
+      }
+      const point = {
+        x:(pending.clientX-rect.left)/rect.width*MAP_WIDTH,
+        y:(pending.clientY-rect.top)/rect.height*MAP_HEIGHT
+      };
+      let result = null;
+      let context = 'Mapa';
+      if (currentView.level === 'zone') {
+        result = {x:point.x/MAP_WIDTH*100,y:point.y/MAP_HEIGHT*100};
+        context = currentView.zone?.label || 'Zona';
+      } else {
+        const region = currentView.level === 'continent'
+          ? currentView.continent
+          : (['outland','northrend'].includes(activeMap) ? activeMap : '');
+        const shape = pending.target?.closest?.('.world-map-zone-shape');
+        if (region && shape?.dataset.zoneSlug) {
+          const area = getAreaForZoneSlug(shape.dataset.zoneSlug,region);
+          result = getCursorZoneCoordinates(point,area,region);
+          context = resolveZoneHoverLabel(region, shape.dataset.zoneSlug, area, shape.dataset.label);
+        }
+      }
+      if (!result) result = {x:point.x/MAP_WIDTH*100,y:point.y/MAP_HEIGHT*100};
+      const value = context + ' · X: ' + result.x.toFixed(2) + ' · Y: ' + result.y.toFixed(2);
+      if (cursorValue.textContent !== value) cursorValue.textContent = value;
+    });
+  }
+
+  function nearestAreaForLegacyPoint(layerIndex, oldX, oldY) {
+    const region = layerIndex === 1 ? 'outland' : layerIndex === 2 ? 'northrend' : '';
+    const candidates = mapAreas.filter(area => {
+      const candidateRegion = areaRegion(area);
+      return Number(area.area_id) > 0
+        && Boolean(areaSlugById[Number(area.area_id)])
+        && (region ? candidateRegion === region
+          : ['kalimdor','eastern-kingdoms'].includes(candidateRegion));
+    });
+    let best = null, bestDistance = Infinity;
+    candidates.forEach(area => {
+      const mapId = Number(area.map_id);
+      const worldX = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+      const worldY = (Number(area.loc_left)+Number(area.loc_right))/2;
+      const projected = project(worldX,worldY,mapId,Number(area.area_id));
+      const distance = Math.hypot(projected.x-oldX,projected.y-oldY);
+      if (distance < bestDistance) {best=area;bestDistance=distance;}
+    });
+    return best;
+  }
+
+  function projectForCurrentView(x, y, mapId, record={}) {
+    const normalized = {
+      ...record,
+      map_id:Number(mapId),
+      x:Number(x),
+      y:Number(y),
+      position_x:Number(record.position_x ?? x),
+      position_y:Number(record.position_y ?? y)
+    };
+    const area = findMapArea(normalized,Number(mapId));
+    const areaId = Number(normalized.zone_id || normalized.area_id || area?.area_id || 0);
+
+    if (currentView.level === 'world') {
+      // The Azeroth overview also contains Northrend. Its coordinates belong to
+      // the standalone Northrend map, so project them through the Northrend zone
+      // anchors into the Northrend area of the combined artwork.
+      if (activeMap === 'azeroth' && area && areaRegion(area) === 'northrend') {
+        return areaPositionInContinent(area,normalized,'northrend');
+      }
+      const legacy = project(Number(x),Number(y),Number(mapId),areaId);
+      if (!Number.isFinite(legacy.x) || !Number.isFinite(legacy.y)) return null;
+      // The original coordinate formula is 966x732; the local Wowcalc art is 1002x668.
+      return {
+        x:legacy.x*(MAP_WIDTH/966),
+        y:legacy.y*(MAP_HEIGHT/732)
+      };
+    }
+
+    if (currentView.level === 'zone') {
+      return projectPlayerToZoneMinimap(normalized,getSelectedZoneArea());
+    }
+
+    const region = area ? areaRegion(area)
+      : mapRegionFor(mapId,x,y,areaId);
+    if (!region || region !== currentView.continent) return null;
+    if (area) return areaPositionInContinent(area,normalized,region);
+
+    const legacy = project(Number(x),Number(y),Number(mapId),areaId);
+    return {
+      x:legacy.x*(MAP_WIDTH/966),
+      y:legacy.y*(MAP_HEIGHT/732)
+    };
+  }
+
+  const continentFeatureTransformCache = new Map();
+
+  function solveThreeByThree(matrix, vector) {
+    const rows = matrix.map((row,index) => [...row,vector[index]]);
+    for (let column=0;column<3;column++) {
+      let pivot = column;
+      for (let row=column+1;row<3;row++) {
+        if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) pivot=row;
+      }
+      if (Math.abs(rows[pivot][column]) < 1e-10) return null;
+      [rows[column],rows[pivot]]=[rows[pivot],rows[column]];
+      const divisor=rows[column][column];
+      for (let k=column;k<4;k++) rows[column][k]/=divisor;
+      for (let row=0;row<3;row++) {
+        if (row===column) continue;
+        const factor=rows[row][column];
+        for (let k=column;k<4;k++) rows[row][k]-=factor*rows[column][k];
+      }
+    }
+    return rows.map(row=>row[3]);
+  }
+
+  function getContinentFeatureTransform(region) {
+    if (continentFeatureTransformCache.has(region)) return continentFeatureTransformCache.get(region);
+    const continent=continentData[region];
+    if (!continent) return null;
+    const samples=[];
+    continent.zones.concat(continent.cities).forEach(anchor=>{
+      const area=getAreaForZoneSlug(anchor.slug,region);
+      if (!area) return;
+      const worldX=(Number(area.loc_top)+Number(area.loc_bottom))/2;
+      const worldY=(Number(area.loc_left)+Number(area.loc_right))/2;
+      const projected=project(worldX,worldY,Number(area.map_id),Number(area.area_id));
+      if (![projected.x,projected.y,anchor.x,anchor.y].every(Number.isFinite)) return;
+      samples.push({
+        source:[projected.x,projected.y,1],
+        targetX:anchor.x/100*MAP_WIDTH,
+        targetY:anchor.y/100*MAP_HEIGHT
+      });
+    });
+    if (samples.length<3) return null;
+    const normal=[
+      [0,0,0],
+      [0,0,0],
+      [0,0,0]
+    ];
+    const targetX=[0,0,0],targetY=[0,0,0];
+    samples.forEach(sample=>{
+      for(let row=0;row<3;row++){
+        targetX[row]+=sample.source[row]*sample.targetX;
+        targetY[row]+=sample.source[row]*sample.targetY;
+        for(let column=0;column<3;column++){
+          normal[row][column]+=sample.source[row]*sample.source[column];
+        }
+      }
+    });
+    const x=solveThreeByThree(normal,targetX);
+    const y=solveThreeByThree(normal,targetY);
+    const transform=x&&y?{x,y}:null;
+    continentFeatureTransformCache.set(region,transform);
+    return transform;
+  }
+
+  // Static travel markers use world coordinates mapped through the smallest
+  // containing WorldMapArea rectangle for their zone.
+  function projectMapFeature(x,y,mapId,record={}) {
+    if (currentView.level==='zone') {
+      return projectForCurrentView(x,y,mapId,record);
+    }
+    const worldX=Number(record.position_x??x);
+    const worldY=Number(record.position_y??y);
+    const numericMapId=Number(mapId);
+    if (![worldX,worldY,numericMapId].every(Number.isFinite)) return null;
+
+    // Use the smallest known WorldMapArea rectangle that actually contains
+    // the feature position. This same local-zone projection is used on the combined
+    // Azeroth overview and each continent, preventing old-map formula drift.
+    const containing=mapAreas.filter(area =>
+      Number(area.map_id)===numericMapId
+      && Number(area.area_id)>0
+      && Boolean(areaSlugById[Number(area.area_id)])
+      && areaContainsWorldPoint(area,worldX,worldY)
+    ).sort((a,b) =>
+      Math.abs((Number(a.loc_right)-Number(a.loc_left))*(Number(a.loc_bottom)-Number(a.loc_top)))
+      - Math.abs((Number(b.loc_right)-Number(b.loc_left))*(Number(b.loc_bottom)-Number(b.loc_top)))
+    );
+    const area=containing[0];
+    if (!area) return null;
+    const region=areaRegion(area);
+    if (!region) return null;
+    if (currentView.level==='continent' && region!==currentView.continent) return null;
+    if (currentView.level==='world') {
+      const allowed=activeMap==='azeroth'
+        ? ['kalimdor','eastern-kingdoms','northrend'].includes(region)
+        : region===activeMap;
+      if (!allowed) return null;
+    }
+    return areaPositionInContinent(area,{
+      ...record,map_id:numericMapId,x:worldX,y:worldY,
+      position_x:worldX,position_y:worldY
+    },region);
+  }
+
+  function worldPointFromZonePercent(area, zoneX, zoneY) {
+    if (!area) return null;
+    const left=Number(area.loc_left),right=Number(area.loc_right);
+    const top=Number(area.loc_top),bottom=Number(area.loc_bottom);
+    if (![left,right,top,bottom,zoneX,zoneY].every(Number.isFinite)) return null;
+    return {
+      x:top+(bottom-top)*(Number(zoneY)/100),
+      y:left+(right-left)*(Number(zoneX)/100)
+    };
+  }
+
+  function playerMatches(player) {
+    const term = (search?.value || '').trim().toLocaleLowerCase();
+    const searchable = [player.name, player.zone, player.guild, player.continent].join(' ').toLocaleLowerCase();
+    return (!term || searchable.includes(term))
+      && (!factionFilter?.value || player.faction === factionFilter.value)
+      && (!classFilter?.value || String(player.class) === classFilter.value);
+  }
+
+  function getMapKey(player) {
+    // The controller assigns the matching continent layer to outdoor maps and supported instances.
+    return player.layer || '';
+  }
+
+  function makeMarker(group, x, y, icon, label, onClick, extraClass='') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'world-map-marker ' + extraClass;
+    button.style.left = (x / MAP_WIDTH * 100) + '%';
+    button.style.top = (y / MAP_HEIGHT * 100) + '%';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    const img = document.createElement('img');
+    img.src = /\.(?:png|svg)$/i.test(icon) ? localAssetUrl(markerImageBase, icon) : localAssetUrl(imageBase, icon);
+    img.alt = '';
+    img.draggable = false;
+    button.appendChild(img);
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      onClick();
+    });
+    markersLayer.appendChild(button);
+  }
+
+
+  function getAreaForZoneSlug(slug, region) {
+    const alias = slug === 'dalaran' ? 'crystalsong-forest' : slug;
+    const idEntry = Object.entries(areaSlugById).find(([,value]) => value === alias);
+    if (!idEntry) return null;
+    const areaId = Number(idEntry[0]);
+    const candidates = mapAreas.filter(area =>
+      Number(area.area_id) === areaId
+      && areaRegion(area) === region
+      && Number.isFinite(Number(area.loc_left))
+      && Number.isFinite(Number(area.loc_right))
+      && Number.isFinite(Number(area.loc_top))
+      && Number.isFinite(Number(area.loc_bottom))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom)
+    );
+    return candidates[0] || null;
+  }
+
+  function resolveZoneHoverLabel(region, slug, area, fallbackLabel='') {
+    const continent = continentData[region];
+    const knownZone = continent
+      ? continent.zones.concat(continent.cities).find(item => item.slug === slug)
+      : null;
+    if (knownZone && knownZone.label) return knownZone.label;
+
+    const areaId = Number(area?.area_id || 0);
+    const dbcArea = areaId
+      ? mapAreas.find(item => Number(item.area_id) === areaId
+        && areaRegion(item) === region && item.name)
+      : null;
+    if (dbcArea?.name) return dbcArea.name;
+
+    if (fallbackLabel && !/^\d+$/.test(String(fallbackLabel).trim())) return fallbackLabel;
+    const slugLabel = String(slug || '').replace(/-/g, ' ').trim();
+    return slugLabel ? slugLabel.replace(/\b\w/g, letter => letter.toLocaleUpperCase()) : (continent?.label || 'Zona');
+  }
+
+  function projectAreaCenter(area) {
+    if (!area) return null;
+    const x = (Number(area.loc_top)+Number(area.loc_bottom))/2;
+    const y = (Number(area.loc_left)+Number(area.loc_right))/2;
+    return projectForCurrentView(x,y,Number(area.map_id),{
+      map_id:Number(area.map_id),zone_id:Number(area.area_id),
+      position_x:x,position_y:y,x,y
+    });
+  }
+
+  function renderZoneAndCityButtons() {
+    const region = currentView.level === 'continent'
+      ? currentView.continent
+      : (currentView.level === 'world' && ['outland','northrend'].includes(activeMap) ? activeMap : '');
+    const continent = continentData[region];
+    if (!continent || !activeLayers.has('cities')) return 0;
+
+    let visibleCapitals = 0;
+    continent.cities.forEach(city => {
+      const area = getAreaForZoneSlug(city.slug,region);
+      const point = area
+        ? projectAreaCenter(area)
+        : {x:Number(city.x)/100*MAP_WIDTH,y:Number(city.y)/100*MAP_HEIGHT};
+      if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+      makeMarker([],point.x,point.y,'capital.svg',city.label,
+        () => openZone(region,city),'is-capital');
+      visibleCapitals++;
+    });
+    return visibleCapitals;
+  }
+
+  function showSelection(title, subtitle, entries) {
+    selection.replaceChildren();
+    const icon = document.createElement('span');
+    icon.className = 'world-map-selection-icon';
+    icon.textContent = '⌖';
+    const content = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const description = document.createElement('p');
+    description.textContent = subtitle;
+    content.append(heading, description);
+    if (entries.length) {
+      const list = document.createElement('div');
+      list.className = 'world-map-selection-players';
+      entries.forEach(player => {
+        const link = document.createElement('a');
+        link.href = '/armeria?guid=' + encodeURIComponent(player.guid);
+        link.className = 'world-map-selection-player';
+        const name = document.createElement('strong');
+        name.textContent = player.name;
+        const details = document.createElement('small');
+        details.textContent = playerTooltip(player).replace(player.name + ' · ', '');
+        link.append(name, details);
+        list.appendChild(link);
+      });
+      content.appendChild(list);
+    }
+    selection.append(icon, content);
+  }
+
+  function markerMatchesMapFilters(marker) {
+    const term = (placeSearch?.value || '').trim().toLocaleLowerCase();
+    const haystack = [marker.title, marker.detail, marker.type].join(' ').toLocaleLowerCase();
+    if (term && !haystack.includes(term)) return false;
+    const faction = factionFilter?.value || '';
+    if (faction && /alianza/i.test(marker.detail || '') && faction !== 'alliance') return false;
+    if (faction && /horda/i.test(marker.detail || '') && faction !== 'horde') return false;
+    return true;
+  }
+
+  function refreshLayerCounts() {
+    const continentKey = getHotspotContinentKey();
+    const currentPlayers = filteredPlayers.filter(playerMatchesCurrentView);
+    const counts = {
+      players: currentPlayers.length,
+      zepp: worldMapMarkers.filter(marker => marker.type === 'zepp' && marker.map === (continentKey || activeMap)).length,
+      tram: worldMapMarkers.filter(marker => marker.type === 'tram' && marker.map === (continentKey || activeMap)).length,
+      boat: worldMapMarkers.filter(marker => marker.type === 'boat'
+        && (marker.map === (continentKey || activeMap)
+          || (!continentKey && activeMap === 'azeroth' && marker.showInWorldOverview === true))).length,
+      zones: continentData[continentKey]?.zones.length || 0,
+      cities: continentData[continentKey]?.cities.length || 0
+    };
+    root.querySelectorAll('[data-map-layer-count]').forEach(node => {
+      node.textContent = String(counts[node.dataset.mapLayerCount] ?? 0);
+    });
+  }
+
+  function setActiveLayers(layers) {
+    activeLayers.clear();
+    layers.forEach(layer => activeLayers.add(layer));
+    layerInputs.forEach(input => { input.checked = activeLayers.has(input.dataset.mapLayer); });
+    root.querySelectorAll('[data-map-preset]').forEach(button => {
+      button.classList.toggle('is-active', (layerPresets[button.dataset.mapPreset] || []).every(layer => activeLayers.has(layer))
+        && (layerPresets[button.dataset.mapPreset] || []).length === activeLayers.size);
+    });
+    renderMarkers();
+    renderHotspots();
+
+    refreshLayerCounts();
+  }
+
+  // Resolve the selected zone image to its exact WotLK WorldMapArea.dbc bounds.
+  // The zone map uses its own local 0..100 coordinate system, not continent coordinates.
+  function getZoneMinimapArea() {
+    if (currentView.level !== 'zone' || !currentView.zone) return null;
+    let slug = currentView.zone.slug || '';
+    if (currentView.zone.imagePath) {
+      const file = currentView.zone.imagePath.split('/').pop() || '';
+      slug = file.toLowerCase().endsWith('.webp') ? file.slice(0, -5) : file;
+    }
+    // Dalaran is a city/floor without its own WorldMapArea bounds; use Crystalsong.
+    if (slug === 'dalaran') slug = 'crystalsong-forest';
+    const candidates = mapAreas.filter(area =>
+      areaSlugById[Number(area.area_id)] === slug
+      && areaRegion(area) === currentView.continent
+      && Number.isFinite(Number(area.loc_left))
+      && Number.isFinite(Number(area.loc_right))
+      && Number.isFinite(Number(area.loc_top))
+      && Number.isFinite(Number(area.loc_bottom))
+      && Number(area.loc_left) !== Number(area.loc_right)
+      && Number(area.loc_top) !== Number(area.loc_bottom)
+    );
+    return candidates[0] || null;
+  }
+
+  function projectPlayerToZoneMinimap(player, area) {
+    if (!area || Number(player.map_id) !== Number(area.map_id)) return null;
+    const worldX = Number(player.position_x ?? player.x);
+    const worldY = Number(player.position_y ?? player.y);
+    if (!Number.isFinite(worldX) || !Number.isFinite(worldY)
+        || !areaContainsWorldPoint(area,worldX,worldY)) return null;
+
+    const left = Number(area.loc_left);
+    const right = Number(area.loc_right);
+    const top = Number(area.loc_top);
+    const bottom = Number(area.loc_bottom);
+    // AzerothCore Map2ZoneCoordinates swaps the axes: horizontal map position
+    // comes from world Y and vertical map position comes from world X.
+    const mapX = (worldY-left)/(right-left)*100;
+    const mapY = (worldX-top)/(bottom-top)*100;
+    if (!Number.isFinite(mapX) || !Number.isFinite(mapY)
+        || mapX < 0 || mapX > 100 || mapY < 0 || mapY > 100) return null;
+    return {x:mapX/100*MAP_WIDTH,y:mapY/100*MAP_HEIGHT};
+  }
+
+  function renderZoneMinimapPlayers() {
+    const area = getZoneMinimapArea();
+    if (!area) {
+      if (visibleCount) visibleCount.textContent = 'No hay límites de coordenadas para este minimapa';
+      showSelection('Minimapa sin coordenadas', 'No se encontró el área correspondiente en WorldMapArea.dbc.', []);
+      return;
+    }
+    if (!activeLayers.has('players')) {
+      if (visibleCount) visibleCount.textContent = 'Capa de personajes desactivada';
+      return;
+    }
+
+    const groups = new Map();
+    filteredPlayers.forEach(player => {
+      const point = projectPlayerToZoneMinimap(player,area);
+      if (!point) return;
+      let group = null;
+      for (const candidate of groups.values()) {
+        if (Math.hypot(candidate.x-point.x,candidate.y-point.y) < 7) {
+          group = candidate;
+          break;
+        }
+      }
+      if (!group) {
+        group = {mapId:Number(player.map_id),x:point.x,y:point.y,players:[]};
+        groups.set(String(groups.size),group);
+      }
+      group.players.push(player);
+    });
+
+    let playerCount = 0;
+    groups.forEach(group => {
+      playerCount += group.players.length;
+      const names = group.players.map(player => player.name).join(', ');
+      if (group.players.length > 1) {
+        makeMarker(group,group.x,group.y,'group-icon.gif',
+          group.players.length + ' personajes\n' + group.players.map(playerTooltip).join('\n'),
+          () => showSelection(group.players.length + ' jugadores en ' + currentView.zone.label,
+            'Personajes agrupados en esta zona.',group.players),'is-group is-minimap-player');
+      } else {
+        const player = group.players[0];
+        makeMarker(group,group.x,group.y,factionIcon(player.faction),
+          playerTooltip(player),
+          () => showSelection(player.name,
+            currentView.zone.label + ' · ' + playerTooltip(player).replace(player.name + ' · ', ''),
+            [player]),player.faction === 'horde' ? 'is-horde is-minimap-player' : 'is-alliance is-minimap-player');
+      }
+    });
+
+    if (visibleCount) {
+      visibleCount.textContent = playerCount + (playerCount === 1 ? ' personaje en ' : ' personajes en ') + currentView.zone.label;
+    }
+    if (playerCount === 0) {
+      showSelection('No hay personajes en esta zona',
+        'Cuando un personaje entre en ' + currentView.zone.label + ', aparecerá aquí automáticamente.',[]);
+    }
+  }
+
+  function renderMarkers(liveOnly = false) {
+    if (!markersLayer) return;
+    if (liveOnly) {
+      markersLayer.querySelectorAll(
+        '.world-map-marker.is-group, .world-map-marker.is-alliance, .world-map-marker.is-horde'
+      ).forEach(marker => marker.remove());
+    } else {
+      markersLayer.replaceChildren();
+    }
+
+    const mapLevel = currentView.level === 'world'
+      || currentView.level === 'continent'
+      || currentView.level === 'zone';
+    const zoneLevel = currentView.level === 'zone';
+    markersLayer.hidden = !mapLevel;
+    if (selection) selection.hidden = !mapLevel;
+    if (!mapLevel) {
+      if (visibleCount) visibleCount.textContent = 'Explorando ' + (currentView.zone?.label || 'el mapa');
+      return;
+    }
+
+    const current = filteredPlayers.filter(playerMatchesCurrentView)
+      .filter(recordMatchesCurrentMap);
+    const groups = new Map();
+    const noPosition = [];
+    current.forEach(player => {
+      const mapId = Number(player.map_id);
+      if (!mapIds.has(mapId)) { noPosition.push(player); return; }
+      const point = projectForCurrentView(player.position_x,player.position_y,mapId,player);
+      if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
+          || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
+        noPosition.push(player);
+        return;
+      }
+      let group = null;
+      for (const candidate of groups.values()) {
+        if (candidate.mapId === mapId && Math.hypot(candidate.x-point.x,candidate.y-point.y) < 3) {
+          group = candidate;
+          break;
+        }
+      }
+      if (!group) {
+        group = {mapId,x:point.x,y:point.y,players:[]};
+        groups.set(mapId + ':' + groups.size,group);
+      }
+      group.players.push(player);
+    });
+
+    let visiblePlayerMarkers = 0;
+    if (activeLayers.has('players')) {
+      groups.forEach(group => {
+        if (group.players.length > 1) {
+          makeMarker(group,group.x,group.y,'group-icon.gif',
+            group.players.length + ' personajes\\n' + group.players.map(playerTooltip).join('\\n'),
+            () => showSelection(group.players.length + ' jugadores en este punto',
+              'Personajes agrupados en la misma posición.',group.players),'is-group');
+        } else {
+          const player = group.players[0];
+          makeMarker(group,group.x,group.y,factionIcon(player.faction),playerTooltip(player),
+            () => showSelection(player.name,playerTooltip(player).replace(player.name + ' · ',''),[player]),
+            player.faction === 'horde' ? 'is-horde' : 'is-alliance');
+        }
+        visiblePlayerMarkers++;
+      });
+    }
+
+    // Characters inside instances remain visible as character markers only.
+    // Only connected-character markers are rendered at these instance positions.
+    let visibleInstancePlayerMarkers = 0;
+    const currentMapKey = (currentView.level === 'continent' || currentView.level === 'zone')
+      ? currentView.continent
+      : activeMap;
+    const defaultLayerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
+    const instanceLayerIndices = currentView.level === 'world' && activeMap === 'azeroth'
+      ? [0,2]
+      : [defaultLayerIndex];
+    const instanceGroupsByLayer = new Map(instanceLayerIndices.map(index => [index,new Map()]));
+    noPosition.forEach(player => {
+      const id = Number(player.map_id);
+      const groupsForLayer = instanceGroupsByLayer.get(instanceLayer(id));
+      if (!groupsForLayer) return;
+      if (!groupsForLayer.has(id)) groupsForLayer.set(id,[]);
+      groupsForLayer.get(id).push(player);
+    });
+    if (activeLayers.has('players') && !zoneLevel) {
+      instanceLayerIndices.forEach(layerIndex => {
+        const instanceGroups = instanceGroupsByLayer.get(layerIndex);
+        instanceGroups.forEach((entries,id) => {
+          const oldX = instanceX[layerIndex]?.[id];
+          const oldY = instanceY[layerIndex]?.[id];
+          if (typeof oldX !== 'number' || typeof oldY !== 'number' || (oldX === 0 && oldY === 0)) return;
+          const area = nearestAreaForLegacyPoint(layerIndex,oldX,oldY);
+          const region = areaRegion(area);
+          if (!area || !region || !getActiveRegionKeys().includes(region)) return;
+          const point = currentView.level === 'world' && activeMap === 'azeroth'
+            ? mapPointForRegion(region,areaAnchor(area,region))
+            : currentView.level === 'world'
+              ? {x:oldX*(MAP_WIDTH/966),y:oldY*(MAP_HEIGHT/732)}
+              : mapPointForRegion(region,areaAnchor(area,region));
+          if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+          if (entries.length > 1) {
+            makeMarker(entries,point.x,point.y,'group-icon.gif',
+              entries.length + ' personajes\\n' + entries.map(playerTooltip).join('\\n'),
+              () => showSelection(entries.length + ' jugadores en instancia',
+                'Personajes conectados en esta instancia.',entries),'is-group is-instance-player');
+          } else {
+            const player = entries[0];
+            makeMarker(entries,point.x,point.y,factionIcon(player.faction),playerTooltip(player),
+              () => showSelection(player.name,playerTooltip(player).replace(player.name + ' · ',''),[player]),
+              (player.faction === 'horde' ? 'is-horde' : 'is-alliance') + ' is-instance-player');
+          }
+          visibleInstancePlayerMarkers++;
+        });
+      });
+    }
+
+    if (!liveOnly) {
+      const mapMarkerKey = (currentView.level === 'continent' || currentView.level === 'zone')
+        ? currentView.continent
+        : activeMap;
+      const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
+        || (currentView.level === 'world' && activeMap === 'azeroth'
+          && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
+        && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+      const projectedTransportPoints = new Map();
+      let visibleTransportMarkers = 0;
+      visibleWorldMarkers.forEach(marker => {
+        const area = mapAreas.find(item => Number(item.area_id) === Number(marker.areaId)
+          && (!marker.region || areaRegion(item) === marker.region));
+        if (!area) return;
+        const zonePoint = Array.isArray(marker.zoneCoords)
+          ? worldPointFromZonePercent(area,Number(marker.zoneCoords[0]),Number(marker.zoneCoords[1]))
+          : null;
+        const centerX = zonePoint?.x ?? (Number(area.loc_top)+Number(area.loc_bottom))/2;
+        const centerY = zonePoint?.y ?? (Number(area.loc_left)+Number(area.loc_right))/2;
+        if (zoneLevel) {
+          const selectedArea = getSelectedZoneArea();
+          if (!selectedArea || Number(area.map_id) !== Number(selectedArea.map_id)
+              || !areaContainsWorldPoint(selectedArea,centerX,centerY)) return;
+        }
+        const featureRecord = {
+          map_id:Number(area.map_id),zone_id:Number(area.area_id),
+          position_x:centerX,position_y:centerY,x:centerX,y:centerY
+        };
+        const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord);
+        if (!point) return;
+        if (marker.id) projectedTransportPoints.set(marker.id,point);
+        makeMarker([],point.x,point.y,marker.icon,marker.title + '\\n' + marker.detail,
+          () => showSelection(marker.title,marker.detail,[]),
+          'is-world-marker is-' + marker.type);
+        visibleTransportMarkers++;
+      });
+      renderTransportRoutes(projectedTransportPoints);
+      const visibleCapitals = renderZoneAndCityButtons();
+      lastStaticVisibleMarkerCount = visibleTransportMarkers + visibleCapitals;
+    }
+
+    const visibleTotal = visiblePlayerMarkers + visibleInstancePlayerMarkers + lastStaticVisibleMarkerCount;
+    if (visibleCount) visibleCount.textContent = visibleTotal + ' elementos visibles';
+    if (!visibleTotal) {
+      showSelection('No hay elementos visibles',
+        'Activa alguna de las capas disponibles o cambia los filtros del mapa.',[]);
+    }
+    refreshLayerCounts();
+  }
+
+  function applyFilters(liveOnly = false) {
+    filteredPlayers = players.filter(playerMatches);
+    root.querySelectorAll('[data-player]').forEach(link => {
+      const name = link.dataset.name || '';
+      const guild = link.dataset.guild || '';
+      const match = (!search?.value || (name + ' ' + guild + ' ' + (link.closest('[data-zone-card]')?.dataset.zone || '')).includes(search.value.trim().toLocaleLowerCase()))
+        && (!factionFilter?.value || link.dataset.faction === factionFilter.value)
+        && (!classFilter?.value || link.dataset.class === classFilter.value);
+      link.hidden = !match;
+    });
+    root.querySelectorAll('[data-zone-card]').forEach(card => {
+      const hasPlayers = [...card.querySelectorAll('[data-player]')].some(link => !link.hidden);
+      card.classList.toggle('is-hidden', !hasPlayers);
+    });
+    renderMarkers(liveOnly);
+    if (!liveOnly) renderHotspots();
+  }
+
+  function calculateFitZoom() {
+    const availableWidth = Math.max(240, viewport?.clientWidth || MAP_WIDTH);
+    const availableHeight = Math.max(240, viewport?.clientHeight || Math.min(560, MAP_HEIGHT));
+    // Continentes y minimapas se amplían hasta llenar el espacio disponible.
+    const calculated = Math.min(availableWidth / baseWidth, availableHeight / baseHeight);
+    const maximumScale = 2.8;
+    return Math.max(0.1, Math.min(maximumScale, calculated));
+  }
+
+  function setZoom(next, focalX=null, focalY=null) {
+    const previousZoom = zoom;
+    const viewportRect = viewport.getBoundingClientRect();
+    const focusLocalX = (Number.isFinite(focalX) ? focalX : viewportRect.left + viewport.clientWidth / 2) - viewportRect.left;
+    const focusLocalY = (Number.isFinite(focalY) ? focalY : viewportRect.top + viewport.clientHeight / 2) - viewportRect.top;
+    const wasZoomed = previousZoom > fitZoom + 0.001;
+    const oldOriginX = wasZoomed ? 0 : Math.max(0,(viewport.clientWidth-baseWidth*previousZoom)/2);
+    const oldOriginY = wasZoomed ? 0 : Math.max(0,(viewport.clientHeight-baseHeight*previousZoom)/2);
+    const imagePointX = previousZoom > 0 ? (focusLocalX + viewport.scrollLeft - oldOriginX) / previousZoom : baseWidth/2;
+    const imagePointY = previousZoom > 0 ? (focusLocalY + viewport.scrollTop - oldOriginY) / previousZoom : baseHeight/2;
+
+    zoom = Math.min(8, Math.max(fitZoom, next));
+    const isZoomed = zoom > fitZoom + 0.001;
+    viewport.classList.toggle('is-map-zoomed',isZoomed);
+
+    // Scale one composited plane. The outer stage is only a scroll-size spacer;
+    // child images, SVGs and player markers are not re-laid out on every wheel tick.
+    stage.style.width = (baseWidth * zoom) + 'px';
+    stage.style.height = (baseHeight * zoom) + 'px';
+    if (mapContent) {
+      mapContent.style.width = baseWidth + 'px';
+      mapContent.style.height = baseHeight + 'px';
+      mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')';
+    } else {
+      stage.style.transform = 'scale(' + zoom + ')';
+    }
+
+    if (isZoomed) {
+      viewport.scrollLeft = Math.max(0,imagePointX*zoom-focusLocalX);
+      viewport.scrollTop = Math.max(0,imagePointY*zoom-focusLocalY);
+    } else {
+      viewport.scrollLeft = 0;
+      viewport.scrollTop = 0;
+    }
+    if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+  }
+
+  function fitMapToViewport() {
+    fitZoom = calculateFitZoom();
+    setZoom(fitZoom);
+    viewport?.scrollTo({left:0,top:0,behavior:'auto'});
+  }
+
+  // Start every map selection from a clean native plane. The selected image
+  // will be fitted again as soon as its own load event provides its dimensions.
+  function resetMapViewport() {
+    zoom = 1;
+    fitZoom = 1;
+    baseWidth = MAP_WIDTH;
+    baseHeight = MAP_HEIGHT;
+    viewport?.classList.remove('is-map-zoomed');
+    if (stage) {
+      stage.style.width = MAP_WIDTH + 'px';
+      stage.style.height = MAP_HEIGHT + 'px';
+      stage.style.transform = '';
+    }
+    if (mapContent) {
+      mapContent.style.width = MAP_WIDTH + 'px';
+      mapContent.style.height = MAP_HEIGHT + 'px';
+      mapContent.style.transform = 'translate3d(0,0,0) scale(1)';
+    }
+    viewport?.scrollTo({left:0,top:0,behavior:'auto'});
+    if (zoomLabel) zoomLabel.textContent = '100%';
+  }
+
+  function zoomToZoneBounds(bounds) {
+    if (!bounds || !viewport || !Number.isFinite(bounds.x) || !Number.isFinite(bounds.y)
+        || !Number.isFinite(bounds.width) || !Number.isFinite(bounds.height)
+        || bounds.width <= 0 || bounds.height <= 0) return;
+
+    const padding = 1.18;
+    const target = Math.min(
+      8,
+      Math.max(fitZoom, Math.min(
+        viewport.clientWidth / (bounds.width * padding),
+        viewport.clientHeight / (bounds.height * padding)
+      ))
+    );
+    // Primero se aplica la escala y después se desplaza el lienzo para que
+    // el centro de los límites de la zona quede en el centro visible del viewport.
+    // No se ancla al punto que estaba bajo el cursor ni se omiten los márgenes
+    // que aparecen cuando la imagen ajustada queda centrada en el viewport.
+    setZoom(target);
+    viewport.scrollLeft = Math.max(0,
+      (bounds.x + bounds.width / 2) * zoom - viewport.clientWidth / 2
+    );
+    viewport.scrollTop = Math.max(0,
+      (bounds.y + bounds.height / 2) * zoom - viewport.clientHeight / 2
+    );
+  }
+
+  let mapImageRequest = 0;
+
+  function setMapImage(src, label, zoneBounds=null, fallbackSrc=null, applyBoundsToImage=false) {
+    const request = ++mapImageRequest;
+    let sizeSynced = false;
+    const syncSize = () => {
+      if (request !== mapImageRequest || sizeSynced) return;
+      sizeSynced = true;
+      if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+        baseWidth = image.naturalWidth;
+        baseHeight = image.naturalHeight;
+      } else {
+        baseWidth = MAP_WIDTH;
+        baseHeight = MAP_HEIGHT;
+      }
+      fitMapToViewport();
+      // Los límites del ZMP pertenecen al mapa del continente, nunca a la
+      // imagen propia de la zona. Solo se usan cuando falla el minimapa local.
+      if (applyBoundsToImage && zoneBounds) {
+        window.requestAnimationFrame(() => {
+          if (request === mapImageRequest) zoomToZoneBounds(zoneBounds);
+        });
+      }
+    };
+    image.addEventListener('load', syncSize, {once:true});
+    image.addEventListener('error', () => {
+      if (request !== mapImageRequest) return;
+      if (fallbackSrc) {
+        // Keep the selected area explicit when its dedicated local minimap is
+        // unavailable; the continent image is only a visible fallback.
+        root.querySelector('[data-map-label]').textContent = label + ' · Vista alternativa';
+        setMapImage(fallbackSrc, label, zoneBounds, null, true);
+      } else {
+        root.querySelector('[data-map-label]').textContent = label + ' · No se pudo cargar el mapa';
+      }
+    }, {once:true});
+    image.src = localAssetUrl(imageBase, src);
+    image.alt = 'Mapa de ' + label;
+    if (image.complete && image.naturalWidth > 0) syncSize();
+  }
+
+  function addHotspot(config, onClick, kind) {
+    if (!hotspotsLayer) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'world-map-hotspot is-' + kind;
+    button.style.left = config.x + '%';
+    button.style.top = config.y + '%';
+    button.style.width = (config.width || (kind === 'city' ? 3.2 : 2.8)) + '%';
+    button.style.height = (config.height || (kind === 'city' ? 4.3 : 4)) + '%';
+    if (config.clipPath) button.style.clipPath = config.clipPath;
+    button.dataset.label = config.label;
+    button.setAttribute('aria-label', config.label);
+    button.title = config.label;
+    if (kind === 'continent') {
+      const label = document.createElement('span');
+      label.className = 'world-map-hotspot-label';
+      label.textContent = config.shortLabel || config.label;
+      label.setAttribute('aria-hidden', 'true');
+      button.appendChild(label);
+    }
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      onClick();
+    });
+    hotspotsLayer.appendChild(button);
+  }
+
+  function getHotspotContinentKey() {
+    if (currentView.level === 'continent' || currentView.level === 'zone') return currentView.continent;
+    if (currentView.level === 'world' && (activeMap === 'outland' || activeMap === 'northrend')) return activeMap;
+    return '';
+  }
+
+  function renderZoneAreaHotspots(region) {
+    const continent = continentData[region];
+    if (!continent || !hotspotsLayer
+        || (!activeLayers.has('zones') && !activeLayers.has('cities'))) return 0;
+
+    if (!zmpZoneGrids) {
+      loadZmpZoneGrids().then(data => {
+        if (!data || !hotspotsLayer) return;
+        const stillOnRequestedMap = (currentView.level === 'continent' && currentView.continent === region)
+          || (currentView.level === 'world' && activeMap === region);
+        if (stillOnRequestedMap) renderHotspots();
+      });
+      return 0;
+    }
+
+    const grid = zmpZoneGrids.regions[region];
+    const mapId = zmpRegionMapIds[region];
+    const continentArea = mapAreas.find(area => Number(area.map_id) === mapId && Number(area.area_id) === 0);
+    if (!grid || !continentArea) return 0;
+
+    const itemsByAreaId = new Map();
+    continent.zones.forEach(item => {
+      if (!activeLayers.has('zones')) return;
+      const area = getAreaForZoneSlug(item.slug, region);
+      if (area) itemsByAreaId.set(Number(area.area_id), {item, area});
+    });
+    continent.cities.forEach(item => {
+      if (!activeLayers.has('cities') || item.slug === 'dalaran') return;
+      const area = getAreaForZoneSlug(item.slug, region);
+      if (!area) return;
+      const areaId = Number(area.area_id);
+      if (!itemsByAreaId.has(areaId)) itemsByAreaId.set(areaId, {item, area});
+    });
+    if (!itemsByAreaId.size) return 0;
+
+    const gridSize = zmpZoneGrids.width;
+    const left = Number(continentArea.loc_left);
+    const right = Number(continentArea.loc_right);
+    const top = Number(continentArea.loc_top);
+    const bottom = Number(continentArea.loc_bottom);
+    const horizontalSpan = left - right;
+    const verticalSpan = top - bottom;
+    if (![left, right, top, bottom, horizontalSpan, verticalSpan].every(Number.isFinite)
+        || horizontalSpan <= 0 || verticalSpan <= 0) return 0;
+
+    // El ZMP está en coordenadas globales del continente. Las ilustraciones
+    // locales tienen una composición distinta; cada silueta se registra sobre
+    // el mismo ancla y la misma escala que ya usan los jugadores y capitales.
+    const gridCenter = 32;
+    const cellX = column => ((left - (gridCenter - column / 2) * (1600 / 3)) / horizontalSpan) * MAP_WIDTH;
+    const cellY = row => ((top - (gridCenter - row / 2) * (1600 / 3)) / verticalSpan) * MAP_HEIGHT;
+    const areaAt = (row, column) => row < 0 || row >= gridSize || column < 0 || column >= gridSize
+      ? 0 : Number(grid[row * gridSize + column] || 0);
+    const fmt = value => Number(value.toFixed(2));
+    const groups = new Map();
+
+    for (let row = 0; row < gridSize; row++) {
+      const y1 = cellY(row);
+      const y2 = cellY(row + 1);
+      for (let column = 0; column < gridSize; column++) {
+        const areaId = Number(grid[row * gridSize + column] || 0);
+        if (!areaId || !itemsByAreaId.has(areaId)) continue;
+
+        let group = groups.get(areaId);
+        if (!group) {
+          const target = itemsByAreaId.get(areaId);
+          group = {item:target.item,cells:[]};
+          groups.set(areaId, group);
+        }
+
+        const x1 = cellX(column);
+        const x2 = cellX(column + 1);
+        group.cells.push({row, column});
+      }
+    }
+
+    if (!groups.size) return 0;
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('class', 'world-map-zone-overlay');
+    svg.setAttribute('viewBox', '0 0 ' + MAP_WIDTH + ' ' + MAP_HEIGHT);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-label', 'Zonas seleccionables de ' + continent.label);
+
+    // No se escala cada zona por separado: las celdas ZMP ya están en el
+    // mismo espacio geográfico del continente. Mantenerlas en ese plano evita
+    // que las áreas aproximadas se desplacen unas sobre otras y se roben el hover.
+    groups.forEach(({item, cells}, areaId) => {
+      const fillParts = [];
+      const edgeParts = [];
+
+      cells.forEach(({row, column}) => {
+        const x1 = fmt(Math.min(cellX(column), cellX(column + 1)));
+        const x2 = fmt(Math.max(cellX(column), cellX(column + 1)));
+        const y1 = fmt(Math.min(cellY(row), cellY(row + 1)));
+        const y2 = fmt(Math.max(cellY(row), cellY(row + 1)));
+        const width = fmt(x2 - x1);
+        const height = fmt(y2 - y1);
+        fillParts.push('M' + x1 + ' ' + y1 + 'h' + width + 'v' + height + 'h-' + width + 'Z');
+
+        if (areaAt(row - 1, column) !== areaId) edgeParts.push('M' + x1 + ' ' + y1 + 'H' + x2);
+        if (areaAt(row, column + 1) !== areaId) edgeParts.push('M' + x2 + ' ' + y1 + 'V' + y2);
+        if (areaAt(row + 1, column) !== areaId) edgeParts.push('M' + x1 + ' ' + y2 + 'H' + x2);
+        if (areaAt(row, column - 1) !== areaId) edgeParts.push('M' + x1 + ' ' + y1 + 'V' + y2);
+      });
+
+      if (!fillParts.length) return;
+      const shape = document.createElementNS(svgNs, 'g');
+      shape.setAttribute('class', 'world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
+      shape.setAttribute('tabindex', '0');
+      shape.setAttribute('role', 'button');
+      shape.setAttribute('aria-label', 'Abrir minimapa de ' + item.label);
+      shape.setAttribute('data-zone-slug', item.slug);
+      shape.setAttribute('data-label', item.label);
+
+      const fill = document.createElementNS(svgNs, 'path');
+      fill.setAttribute('class', 'world-map-zone-fill');
+      fill.setAttribute('d', fillParts.join(' '));
+      fill.setAttribute('fill', 'rgba(255,255,255,.001)');
+      fill.setAttribute('pointer-events', 'all');
+      const outline = document.createElementNS(svgNs, 'path');
+      outline.setAttribute('class', 'world-map-zone-outline');
+      outline.setAttribute('d', edgeParts.join(' '));
+      shape.append(fill, outline);
+
+      const title = document.createElementNS(svgNs, 'title');
+      title.textContent = 'Abrir minimapa de ' + item.label;
+      shape.appendChild(title);
+      const openSelectedZone = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        let mapBounds = null;
+        try {
+          const bounds = shape.getBBox();
+          if (bounds && bounds.width > 0 && bounds.height > 0) {
+            mapBounds = {x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height};
+          }
+        } catch (_) {
+          // openZone calcula los límites equivalentes desde WorldMapArea.dbc.
+        }
+        openZone(region, item, mapBounds);
+      };
+      shape.addEventListener('click', openSelectedZone);
+      shape.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        openSelectedZone(event);
+      });
+      svg.appendChild(shape);
+    });
+
+    hotspotsLayer.appendChild(svg);
+    return groups.size;
+  }
+
+  function renderHotspots() {
+    if (!hotspotsLayer) return;
+    hotspotsLayer.replaceChildren();
+    hotspotsLayer.hidden = true;
+
+    const region = currentView.level === 'continent'
+      ? currentView.continent
+      : (currentView.level === 'world' && ['outland','northrend'].includes(activeMap) ? activeMap : '');
+    if (region) {
+      hotspotsLayer.hidden = false;
+      renderZoneAreaHotspots(region);
+      return;
+    }
+
+    // On the Azeroth overview, the continent silhouettes themselves are
+    // clickable. Labels appear on hover/focus (and remain visible on touch).
+    if (currentView.level !== 'world' || activeMap !== 'azeroth') return;
+
+    hotspotsLayer.hidden = false;
+    const continents = [
+      {
+        key:'kalimdor', label:'Kalimdor', shortLabel:'KALIMDOR',
+        x:23.5, y:58.5, width:30, height:67,
+        clipPath:'polygon(35% 0%, 68% 2%, 84% 10%, 91% 22%, 84% 35%, 91% 48%, 83% 63%, 88% 77%, 72% 90%, 56% 100%, 35% 95%, 17% 98%, 5% 86%, 0% 65%, 8% 43%, 6% 23%, 20% 7%)'
+      },
+      {
+        key:'eastern-kingdoms', label:'Reinos del Este', shortLabel:'REINOS DEL ESTE',
+        x:82.5, y:57, width:27, height:72,
+        clipPath:'polygon(36% 0%, 65% 4%, 83% 17%, 96% 32%, 88% 49%, 96% 64%, 84% 80%, 76% 95%, 48% 100%, 24% 93%, 5% 76%, 0% 55%, 12% 34%, 18% 16%)'
+      },
+      {
+        key:'northrend', label:'Rasganorte', shortLabel:'RASGANORTE',
+        x:51.5, y:20.8, width:33, height:36,
+        clipPath:'polygon(12% 22%, 28% 4%, 49% 0%, 69% 7%, 87% 20%, 100% 41%, 90% 67%, 76% 88%, 55% 100%, 36% 92%, 14% 78%, 0% 56%)'
+      }
+    ];
+    continents.forEach(continent => {
+      addHotspot(continent,() => openContinent(continent.key),'continent');
+    });
+  }
+
+    function renderBreadcrumbs() {
+    if (!breadcrumbs) return;
+    breadcrumbs.replaceChildren();
+    if (currentView.level === 'world') {
+      breadcrumbs.hidden = true;
+      return;
+    }
+    breadcrumbs.hidden = false;
+    const addCrumb = (label, action, current) => {
+      if (breadcrumbs.childElementCount) {
+        const separator = document.createElement('span');
+        separator.textContent = '›';
+        separator.setAttribute('aria-hidden','true');
+        breadcrumbs.appendChild(separator);
+      }
+      if (current) {
+        const strong = document.createElement('strong');
+        strong.textContent = label;
+        strong.setAttribute('aria-current','page');
+        breadcrumbs.appendChild(strong);
+      } else {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', action);
+        breadcrumbs.appendChild(button);
+      }
+    };
+    addCrumb(mapConfig[activeMap].label, () => {
+      viewHistory.length = 0;
+      currentView = {level:'world',continent:'',zone:null};
+      renderCurrentView();
+    }, false);
+    if (currentView.level === 'continent') {
+      addCrumb(continentData[currentView.continent].label, null, true);
+    } else {
+      addCrumb(continentData[currentView.continent].label, () => {
+        currentView = {level:'continent',continent:currentView.continent,zone:null};
+        renderCurrentView();
+      }, false);
+      addCrumb(currentView.zone.label, null, true);
+    }
+  }
+
+  function renderZonePicker() {
+    if (!zonePicker || !zoneSelect) return;
+    let regionKeys = [];
+    if (currentView.level === 'world') {
+      regionKeys = activeMap === 'azeroth'
+        ? ['eastern-kingdoms','kalimdor','northrend','outland']
+        : [activeMap];
+    } else {
+      regionKeys = [currentView.continent];
+    }
+
+    zoneSelect.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Selecciona una zona o ciudad…';
+    zoneSelect.appendChild(placeholder);
+
+    regionKeys.forEach(regionKey => {
+      const continent = continentData[regionKey];
+      if (!continent) return;
+      const group = document.createElement('optgroup');
+      group.label = continent.label;
+      continent.zones.concat(continent.cities).forEach(zone => {
+        const option = document.createElement('option');
+        option.value = regionKey + '|' + (zone.city ? 'city' : 'zone') + '|' + zone.slug;
+        option.textContent = zone.label;
+        group.appendChild(option);
+      });
+      zoneSelect.appendChild(group);
+    });
+
+    zonePicker.hidden = regionKeys.length === 0;
+    zoneSelect.value = '';
+  }
+
+    function renderCurrentView() {
+    let src = mapConfig[activeMap].src;
+    let label = mapConfig[activeMap].label;
+    if (currentView.level === 'continent') {
+      src = 'continents/' + currentView.continent + '.webp';
+      label = continentData[currentView.continent].label + ' · Zonas';
+    } else if (currentView.level === 'zone') {
+      const zone = currentView.zone;
+      // Prefer the dedicated local zone minimap. If an installation is
+      // missing that image, fall back to the continent map and zoom to the
+      // selected zone's exact ZMP/DBC bounds.
+      src = zone.imagePath || ('areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp');
+      label = zone.label;
+    }
+    root.querySelector('[data-map-label]').textContent = label;
+    root.querySelectorAll('[data-map-tab],[data-map-open-continent]').forEach(button => {
+      const active = button.dataset.mapTab
+        ? currentView.level === 'world' && button.dataset.mapTab === activeMap
+        : currentView.level !== 'world' && button.dataset.mapOpenContinent === currentView.continent;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    renderBreadcrumbs();
+    renderZonePicker();
+    resetMapViewport();
+    setMapImage(
+      src,
+      label,
+      currentView.level === 'zone' ? currentView.zone.mapBounds || null : null,
+      currentView.level === 'zone' ? 'continents/' + currentView.continent + '.webp' : null
+    );
+    renderMarkers();
+    renderHotspots();
+
+    refreshLayerCounts();
+    viewport.scrollTo({left:0,top:0,behavior:'auto'});
+  }
+
+  function openContinent(continent) {
+    if (!continentData[continent]) return;
+    viewHistory.push({...currentView});
+    currentView = {level:'continent',continent,zone:null};
+    renderCurrentView();
+  }
+
+  function openZone(continent, zone, mapBounds=null) {
+    if (!continentData[continent] || !zone) return;
+    const selectedZone = {...zone};
+    if (mapBounds) {
+      selectedZone.mapBounds = mapBounds;
+    } else {
+      // Los límites del selector deben corresponder al arte del continente,
+      // no a un rectángulo global sin corregir del DBC.
+      const area = getAreaForZoneSlug(zone.slug, continent);
+      const bounds = getZoneBoundsOnContinent(area,continent,zone);
+      if (bounds) selectedZone.mapBounds = bounds;
+    }
+    viewHistory.push({...currentView});
+    currentView = {level:'zone',continent,zone:selectedZone};
+    renderCurrentView();
+  }
+  function goBack() {
+    if (!viewHistory.length) return;
+    currentView = viewHistory.pop();
+    renderCurrentView();
+  }
+
+  function switchMap(map) {
+    if (!mapConfig[map]) return;
+    activeMap = map;
+    viewHistory.length = 0;
+    currentView = {level:'world',continent:'',zone:null};
+    renderCurrentView();
+  }
+
+  zoneSelect?.addEventListener('change', () => {
+    const value = zoneSelect.value;
+    if (!value) return;
+    const [continentKey,kind,slug] = value.split('|');
+    const continent = continentData[continentKey];
+    const isCity = kind === 'city';
+    const zone = continent?.zones.concat(continent.cities).find(item =>
+      item.slug === slug && Boolean(item.city) === isCity
+    );
+    if (zone) openZone(continentKey,zone);
+  });
+
+  root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
+  root.querySelectorAll('[data-map-open-continent]').forEach(button => button.addEventListener('click', () => openContinent(button.dataset.mapOpenContinent)));
+  [search, classFilter].forEach(control => control?.addEventListener('input', () => applyFilters()));
+  factionFilter?.addEventListener('input', () => {
+    applyFilters();
+
+  });
+  placeSearch?.addEventListener('input', () => {
+    renderMarkers();
+
+  });
+  layerInputs.forEach(input => input.addEventListener('change', () => {
+    if (input.checked) activeLayers.add(input.dataset.mapLayer);
+    else activeLayers.delete(input.dataset.mapLayer);
+    renderMarkers();
+    renderHotspots();
+
+    refreshLayerCounts();
+  }));
+  root.querySelectorAll('[data-map-preset]').forEach(button => button.addEventListener('click', () => {
+    const preset = layerPresets[button.dataset.mapPreset];
+    if (preset) setActiveLayers(preset);
+  }));
+  root.querySelector('[data-map-layers-all]')?.addEventListener('click', () => setActiveLayers(layerPresets.everything));
+  root.querySelector('[data-map-layers-none]')?.addEventListener('click', () => setActiveLayers([]));
+  root.querySelectorAll('[data-map-faction-preset]').forEach(button => button.addEventListener('click', () => {
+    if (factionFilter) factionFilter.value = button.dataset.mapFactionPreset === 'all' ? '' : button.dataset.mapFactionPreset;
+    root.querySelectorAll('[data-map-faction-preset]').forEach(item => item.classList.toggle('is-active', item === button));
+    applyFilters();
+  }));
+  const fullscreenButton = root.querySelector('[data-map-fullscreen]');
+  const fullscreenTarget = root.querySelector('[data-map-fullscreen-target]');
+
+  fullscreenButton?.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await fullscreenTarget?.requestFullscreen?.();
+      }
+    } catch (_) {
+      // El navegador puede bloquear pantalla completa; el mapa normal sigue operativo.
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isMapFullscreen = document.fullscreenElement === fullscreenTarget;
+    if (fullscreenButton) {
+      fullscreenButton.textContent = isMapFullscreen ? 'Salir de pantalla completa' : '⛶ Pantalla completa';
+      fullscreenButton.setAttribute(
+        'aria-label',
+        isMapFullscreen ? 'Salir de pantalla completa' : 'Abrir el mapa a pantalla completa'
+      );
+    }
+    // Recalculate after the browser has applied the fullscreen dimensions.
+    window.requestAnimationFrame(() => fitMapToViewport());
+  });
+  // Delegation keeps zone cards interactive after each live directory refresh.
+  root.addEventListener('click', event => {
+    const button = event.target.closest('.world-zone-toggle');
+    if (!button || !root.contains(button)) return;
+    const card = button.closest('[data-zone-card]');
+    if (!card) return;
+    const collapsed = card.classList.toggle('is-collapsed');
+    button.setAttribute('aria-expanded', String(!collapsed));
+  });
+  const refreshButton = root.querySelector('[data-map-refresh]');
+  root.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => setZoom(zoom + 0.2));
+  root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
+  root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => fitMapToViewport());
+
+  let pendingWheelZoom = 0;
+  let pendingWheelFocus = null;
+  let wheelZoomFrame = 0;
+  window.addEventListener('resize', () => fitMapToViewport(), {passive:true});
+  viewport?.addEventListener('wheel', event => {
+    event.preventDefault();
+    pendingWheelZoom += event.deltaY < 0 ? 0.12 : -0.12;
+    pendingWheelFocus = {x:event.clientX,y:event.clientY};
+    // Collapse a burst of wheel events into one layout/paint per animation frame.
+    if (!wheelZoomFrame) {
+      wheelZoomFrame = window.requestAnimationFrame(() => {
+        const delta = pendingWheelZoom;
+        const focus = pendingWheelFocus;
+        pendingWheelZoom = 0;
+        pendingWheelFocus = null;
+        wheelZoomFrame = 0;
+        if (focus && delta) setZoom(zoom + delta,focus.x,focus.y);
+      });
+    }
+  }, {passive:false});
+  viewport?.addEventListener('dblclick', event => {
+    if (event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape')) return;
+    event.preventDefault();
+    setZoom(zoom + 0.28,event.clientX,event.clientY);
+  });
+  viewport?.addEventListener('contextmenu', event => {
+    if (currentView.level === 'world') return;
+    event.preventDefault();
+    goBack();
+  });
+
+  viewport?.addEventListener('pointerdown', event => {
+    if (event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape')) return;
+    activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if (activePointers.size === 2) {
+      const points=[...activePointers.values()];
+      pinchDistance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+      pinchZoom=zoom;
+      dragging=false;
+      dragStart=null;
+    } else if (activePointers.size === 1) {
+      dragging=true;
+      dragStart={x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+    }
+    viewport.setPointerCapture?.(event.pointerId);
+  });
+  let pinchZoomFrame = 0;
+  let pendingPinchZoom = null;
+  let dragFrame = 0;
+  let pendingDragPosition = null;
+  viewport?.addEventListener('pointermove', event => {
+    queueCursorCoordinates(event);
+    if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if (activePointers.size === 2 && pinchDistance > 0) {
+      const points=[...activePointers.values()];
+      const distance=Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+      pendingPinchZoom={
+        value:pinchZoom*distance/pinchDistance,
+        x:(points[0].x+points[1].x)/2,
+        y:(points[0].y+points[1].y)/2
+      };
+      // Pinch gestures are also limited to one layout/paint update per frame.
+      if (!pinchZoomFrame) {
+        pinchZoomFrame=window.requestAnimationFrame(()=>{
+          const pending=pendingPinchZoom;
+          pendingPinchZoom=null;
+          pinchZoomFrame=0;
+          if (pending) setZoom(pending.value,pending.x,pending.y);
+        });
+      }
+      return;
+    }
+    if (!dragging || !dragStart) return;
+    pendingDragPosition = {
+      left:dragStart.left-(event.clientX-dragStart.x),
+      top:dragStart.top-(event.clientY-dragStart.y)
+    };
+    if (!dragFrame) {
+      dragFrame = window.requestAnimationFrame(() => {
+        dragFrame = 0;
+        const position = pendingDragPosition;
+        pendingDragPosition = null;
+        if (!position) return;
+        viewport.scrollLeft = position.left;
+        viewport.scrollTop = position.top;
+      });
+    }
+  });
+  viewport?.addEventListener('pointerleave', () => {
+    if (cursorValue) cursorValue.textContent = 'X: — · Y: —';
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type => viewport?.addEventListener(type, event => {
+    activePointers.delete(event.pointerId);
+    if (activePointers.size < 2) pinchDistance=0;
+    if (activePointers.size === 0) { dragging=false; dragStart=null; }
+  }));
+
+  const focusGuid = Number(root.dataset.focusPlayerGuid || 0);
+  const focusedPlayer = focusGuid > 0
+    ? players.find(player => Number(player.guid) === focusGuid)
+    : null;
+
+  if (focusedPlayer) {
+    const focusArea = getAreaForRecord(focusedPlayer);
+    const focusRegion = focusArea
+      ? areaRegion(focusArea)
+      : mapRegionFor(focusedPlayer.map_id, focusedPlayer.position_x, focusedPlayer.position_y, focusedPlayer.zone_id);
+    activeMap = focusRegion === 'outland'
+      ? 'outland'
+      : focusRegion === 'northrend'
+        ? 'northrend'
+        : 'azeroth';
+    if (search) search.value = focusedPlayer.name || '';
+  }
+
+  switchMap(activeMap);
+  if (focusedPlayer) {
+    const focusArea = getAreaForRecord(focusedPlayer);
+    const focusRegion = focusArea
+      ? areaRegion(focusArea)
+      : mapRegionFor(focusedPlayer.map_id, focusedPlayer.position_x, focusedPlayer.position_y, focusedPlayer.zone_id);
+    if (focusRegion && continentData[focusRegion]) {
+      const focusAnchor = areaAnchor(focusArea, focusRegion);
+      currentView = focusAnchor
+        ? {level:'zone',continent:focusRegion,zone:focusAnchor}
+        : {level:'continent',continent:focusRegion,zone:null};
+      renderCurrentView();
+    }
+    setActiveLayers(['players']);
+  }
+  fitMapToViewport();
+  setActiveLayers([...activeLayers]);
+  refreshLayerCounts();
+  applyFilters();
+  // The original Playermap refreshes its live data every five seconds without
+  // resetting the selected continent, zoom, search, or filters.
+  const refreshUrl = root.dataset.refreshUrl || '/mapa/datos';
+  const requestedRefreshSeconds = Number(root.dataset.refreshSeconds);
+  const refreshSeconds = Number.isFinite(requestedRefreshSeconds)
+    ? Math.max(0, requestedRefreshSeconds)
+    : 10;
+  let refreshInProgress = false;
+
+  const updateMapCounters = data => {
+    const total = root.querySelector('[data-map-stat-total]');
+    if (total) total.textContent = String(Number(data.total) || 0);
+
+    root.querySelectorAll('[data-map-stat-continent]').forEach(node => {
+      const name = node.dataset.mapStatContinent || '';
+      node.textContent = String(Number(data.counts?.[name]) || 0);
+    });
+
+    root.querySelectorAll('[data-map-faction-count]').forEach(node => {
+      const faction = node.dataset.mapFactionCount || '';
+      node.textContent = String(Number(data.factions?.[faction]) || 0);
+    });
+  };
+
+  const updateOnlineDirectory = html => {
+    if (typeof html !== 'string' || html === '') return;
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const freshDirectory = parsed.querySelector('.world-map-directory');
+    const currentDirectory = root.querySelector('.world-map-directory');
+    if (freshDirectory && currentDirectory) {
+      currentDirectory.replaceWith(document.importNode(freshDirectory, true));
+    }
+  };
+
+  const refreshMapData = async (manual = false) => {
+    if (refreshInProgress || document.hidden) return;
+    refreshInProgress = true;
+    if (manual && refreshButton) refreshButton.disabled = true;
+
+    try {
+      const response = await fetch(refreshUrl, {
+        credentials: 'same-origin',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        },
+        cache: 'no-store'
+      });
+      const data = await response.json();
+
+      // Fail closed if either auth or characters DB cannot be checked.
+      if (!response.ok || !data || data.ok !== true) {
+        players = [];
+        filteredPlayers = [];
+        root.dataset.players = '[]';
+        if (root.querySelector('.world-map-explorer')) {
+          applyFilters();
+          showSelection(
+            'No se pudo actualizar la ubicación',
+            data?.error || 'No se pudo consultar la base de datos del reino. Se han ocultado las posiciones anteriores.',
+            []
+          );
+        }
+        return;
+      }
+
+      // If the page initially loaded while its character DB was unavailable,
+      // rebuild the full explorer when the lightweight endpoint recovers.
+      if (!root.querySelector('.world-map-explorer')) {
+        window.location.reload();
+        return;
+      }
+
+      players = Array.isArray(data.players) ? data.players : [];
+      root.dataset.players = JSON.stringify(players);
+      updateMapCounters(data);
+      updateOnlineDirectory(data.directoryHtml);
+
+      const updated = root.querySelector('.world-map-updated');
+      if (updated && data.updatedAt) {
+        updated.textContent = 'Última consulta: ' + data.updatedAt + ' · posiciones consultadas cada ' + refreshSeconds + ' segundos';
+      }
+
+      // Only repaint live character/instance markers; retain the static world layers.
+      applyFilters(true);
+    } catch (_) {
+      // A temporary network hiccup must not interrupt map interaction.
+    } finally {
+      refreshInProgress = false;
+      if (manual && refreshButton) refreshButton.disabled = false;
+    }
+  };
+
+  refreshButton?.addEventListener('click', () => refreshMapData(true));
+  if (refreshSeconds > 0 && !(Number(root.dataset.focusPlayerGuid) > 0)) {
+    window.setInterval(() => refreshMapData(false), refreshSeconds * 1000);
+  }
+})();

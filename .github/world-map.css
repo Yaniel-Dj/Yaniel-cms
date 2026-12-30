@@ -1,0 +1,298 @@
+.world-map-page{display:grid;gap:18px;margin-bottom:36px}
+.world-map-title-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.world-map-title-row h1{margin:4px 0;font-size:clamp(28px,4vw,40px)}
+.world-map-title-row p{margin:5px 0;color:var(--muted)}
+.world-map-refresh{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid rgba(225,190,105,.35);border-radius:9px;background:linear-gradient(135deg,#2b2416,#171d28);color:#f2d28b;font-weight:800;cursor:pointer}
+.world-map-refresh span{font-size:18px}
+.world-map-updated{margin:0;color:var(--muted);font-size:11px}
+.world-map-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.world-map-stat{display:grid;gap:8px;padding:15px;background:linear-gradient(135deg,rgba(20,35,54,.95),rgba(8,15,25,.97))}
+.world-map-stat span{color:#aebfd3;font-size:11px}
+.world-map-stat strong{color:#f1d17b;font-size:25px}
+.world-map-explorer,.world-map-directory{padding:18px}
+.world-map-toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:13px}
+.world-map-toolbar label{display:grid;gap:6px;color:#aebfd3;font-size:11px;font-weight:800}
+.world-map-toolbar input,.world-map-toolbar select{width:100%;min-height:40px;padding:9px 11px;border:1px solid rgba(155,180,211,.2);border-radius:9px;background:#0c1725;color:#edf3fa}
+.world-map-faction-summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 0 14px;border-bottom:1px solid rgba(160,184,213,.12);color:#bdc9d7;font-size:11px}
+.world-map-faction-summary>span{display:inline-flex;align-items:center;gap:7px}
+.world-map-faction-summary img{width:18px;height:18px;object-fit:contain}
+.world-map-faction-summary b{color:#f3d58e}
+.world-map-faction-summary .world-map-visible-count{margin-left:auto;color:var(--muted)}
+.world-map-tabs{display:flex;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+.world-map-tabs button{padding:9px 16px;border:1px solid rgba(160,184,213,.18);border-radius:8px;background:#101b2a;color:#aebfd3;font-weight:800;cursor:pointer}
+.world-map-tabs button.is-active{border-color:rgba(229,193,111,.65);background:linear-gradient(135deg,rgba(126,91,33,.35),rgba(35,31,23,.8));color:#f3d58e;box-shadow:inset 0 0 0 1px rgba(229,193,111,.12)}
+.world-map-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;color:#d9c28d;font-size:12px;font-weight:800}
+.world-map-zoom-controls{display:flex;gap:5px}
+.world-map-zoom-controls button{min-width:34px;height:31px;border:1px solid rgba(160,184,213,.2);border-radius:7px;background:#0d1826;color:#e8edf5;cursor:pointer}
+.world-map-zoom-controls button:nth-child(2){min-width:60px;color:#d8c28f;font-size:10px}
+.world-map-zoom-controls button[data-map-fullscreen]{min-width:auto;padding:0 11px;color:#e8d7aa;font-size:10px;font-weight:800}
+.world-map-viewport{display:flex;align-items:center;justify-content:center;width:100%;height:min(72vh,760px);min-height:320px;max-height:min(72vh,760px);overflow:auto;border:1px solid rgba(177,155,106,.3);border-radius:10px;background:#050a11;cursor:grab;overscroll-behavior:contain;scrollbar-color:#6b5835 #101722}
+.world-map-viewport:active{cursor:grabbing}
+.world-map-viewport.is-map-zoomed{align-items:flex-start;justify-content:flex-start}
+.world-map-viewport.is-map-zoomed .world-map-stage{margin:0}
+.world-map-stage{position:relative;width:1002px;height:668px;flex:none;margin:auto;overflow:visible}
+.world-map-content{position:absolute;left:0;top:0;width:1002px;height:668px;transform:translate3d(0,0,0) scale(1);transform-origin:0 0;will-change:transform;contain:layout paint;backface-visibility:hidden}
+.world-map-background{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;user-select:none;pointer-events:none}
+.world-map-markers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.world-map-marker{position:absolute;z-index:2;display:grid;place-items:center;width:19px;height:19px;padding:0;border:0;background:transparent;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;filter:drop-shadow(0 1px 2px #000)}
+.world-map-marker img{display:block;width:18px;height:18px;max-width:none;object-fit:contain}
+.world-map-marker.is-group img{width:22px;height:22px}
+.world-map-marker:hover,.world-map-marker:focus-visible{z-index:5;transform:translate(-50%,-50%) scale(1.55);outline:1px solid #f4d78d;border-radius:50%}
+.world-map-legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:12px 2px;color:#aebfd3;font-size:10px}
+.world-map-legend span{display:inline-flex;align-items:center;gap:6px}
+.world-map-legend img{width:17px;height:17px;object-fit:contain}
+.world-map-map-note{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.world-map-selection{display:flex;gap:12px;align-items:flex-start;min-height:62px;margin-top:12px;padding:13px;border:1px solid rgba(225,190,105,.2);border-radius:10px;background:linear-gradient(110deg,rgba(31,39,49,.85),rgba(10,18,29,.9));color:#eaf0f7}
+.world-map-selection-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(225,190,105,.3);border-radius:9px;color:#e5c675;font-size:21px}
+.world-map-selection>div{min-width:0;flex:1}
+.world-map-selection strong{display:block;color:#f1d17b;font-size:12px}
+.world-map-selection p{margin:4px 0 0;color:#aebfd3;font-size:10px}
+.world-map-selection-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.world-map-selection-player{display:grid;gap:3px;padding:8px;border:1px solid rgba(160,184,213,.12);border-radius:7px;background:rgba(0,0,0,.18);color:#eaf0f7}
+.world-map-selection-player strong{overflow:hidden;color:#f0d18a;text-overflow:ellipsis;white-space:nowrap}
+.world-map-selection-player small{color:#aebfd3;font-size:9px}
+.world-map-empty{display:grid;justify-items:center;padding:30px 12px;text-align:center}
+.world-map-empty>span{color:#e4c16f;font-size:36px}
+.world-map-empty h2{margin:8px 0 4px}
+.world-map-empty p,.world-map-empty-text{color:var(--muted);font-size:11px}
+.world-map-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.world-map-directory-heading h2{margin:4px 0 0;font-size:20px}
+.world-map-directory-heading>span{color:#f1d17b;font-size:11px}
+.world-map-zone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.world-zone-card{overflow:hidden;border:1px solid rgba(160,184,213,.15);border-radius:12px;background:rgba(7,14,24,.55)}
+.world-zone-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:13px;border:0;background:linear-gradient(110deg,rgba(27,43,62,.9),rgba(12,22,36,.9));color:#eef3fa;text-align:left;cursor:pointer}
+.world-zone-pin{display:grid;width:32px;height:32px;place-items:center;border:1px solid rgba(225,190,105,.25);border-radius:9px;color:#e5c675;font-size:20px}
+.world-zone-title{display:grid;gap:3px;flex:1;min-width:0}
+.world-zone-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.world-zone-title small{color:var(--muted);font-size:10px}
+.world-zone-count{display:grid;min-width:28px;height:27px;place-items:center;padding:0 7px;border-radius:8px;background:rgba(222,184,91,.12);color:#f1d17b;font-weight:900}
+.world-zone-chevron{color:#9db0c5}
+.world-zone-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px}
+.world-map-player{display:flex;align-items:center;gap:8px;min-width:0;padding:7px;border-radius:8px;color:#e5edf6}
+.world-map-player:hover{background:rgba(255,255,255,.05);color:#f1d17b}
+.world-map-player[hidden]{display:none!important}
+.world-map-avatar{width:34px;height:34px;flex:0 0 34px;border:1px solid rgba(170,190,215,.2);border-radius:8px;object-fit:cover}
+.world-map-player-info{display:grid;gap:3px;flex:1;min-width:0}
+.world-map-player-info strong{overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.world-map-player-info small{color:var(--muted);font-size:9px}
+.world-zone-card.is-collapsed .world-zone-players{display:none}
+.world-zone-card.is-hidden{display:none}
+@media(max-width:900px){.world-map-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.world-map-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-search{grid-column:span 2}}
+@media(max-width:600px){.world-map-title-row{align-items:flex-start;flex-direction:column}.world-map-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-stat-total{grid-column:span 2}.world-map-explorer,.world-map-directory{padding:12px}.world-map-zone-grid{grid-template-columns:1fr}.world-zone-players{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-map-toolbar{align-items:flex-start;flex-direction:column}.world-map-selection-players{grid-template-columns:1fr}.world-map-faction-summary .world-map-visible-count{margin-left:0}}
+@media(max-width:380px){.world-map-toolbar{grid-template-columns:1fr}.world-map-search{grid-column:auto}.world-zone-players{grid-template-columns:1fr}}
+
+
+/* Resumen estático de zonas disponibles por continente. */
+.world-map-continent-zones{margin-top:20px;padding:clamp(16px,2.5vw,24px)}
+.world-map-continent-zone-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.world-map-continent-zone-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;min-width:0;padding:15px;border:1px solid rgba(231,189,84,.18);border-radius:10px;background:linear-gradient(145deg,rgba(231,189,84,.07),rgba(3,9,16,.28))}
+.world-map-continent-zone-card>span{grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:700}
+.world-map-continent-zone-card strong{color:#f2d27b;font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums}
+.world-map-continent-zone-card small{align-self:end;padding-bottom:4px;color:var(--muted);font-size:11px}
+@media(max-width:700px){.world-map-continent-zone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Iconos PNG de mazmorras y bandas del mapa WotLK. */
+
+
+/* Marcadores de transporte ubicados manualmente sobre los mapas. */
+.world-map-marker.is-world-marker{width:23px;height:23px}
+.world-map-marker.is-world-marker img{width:22px;height:22px}
+.world-map-marker.is-world-marker.is-tram img{width:22px;height:22px}
+.world-map-marker.is-world-marker.is-boat img{width:24px;height:24px}
+
+
+/* Atlas por niveles: continentes, zonas y mapas de detalle. */
+.world-map-breadcrumbs{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin:5px 0 10px;padding:8px 11px;
+  border:1px solid rgba(225,190,105,.18);border-radius:8px;
+  background:rgba(10,18,29,.72);color:#aebfd3;font-size:11px
+}
+.world-map-breadcrumbs[hidden],.world-map-map-zone-picker[hidden]{display:none!important}
+.world-map-breadcrumbs button{padding:0;border:0;background:transparent;color:#e8c979;font:inherit;font-weight:800;cursor:pointer}
+.world-map-breadcrumbs button:hover{color:#fff1c7;text-decoration:underline}
+.world-map-breadcrumbs strong{color:#eef3fa}
+.world-map-map-zone-picker{
+  display:flex;align-items:center;gap:10px;max-width:440px;
+  margin:0 0 10px;color:#d9c28d;font-size:11px;font-weight:800
+}
+.world-map-map-zone-picker select{
+  flex:1;min-width:0;min-height:36px;padding:7px 10px;
+  border:1px solid rgba(225,190,105,.25);border-radius:8px;
+  background:#0c1725;color:#edf3fa
+}
+.world-map-hotspots{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.world-map-hotspots:empty{display:none}
+.world-map-zone-overlay{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.world-map-zone-shape{pointer-events:all;cursor:zoom-in;outline:none}
+.world-map-zone-fill{
+  fill:rgba(255,255,255,.001);stroke:none;pointer-events:all;
+  transition:fill .12s ease
+}
+.world-map-zone-outline{
+  fill:none;stroke:rgba(255,214,113,.55);stroke-width:1;
+  vector-effect:non-scaling-stroke;pointer-events:none;
+  transition:stroke .12s ease,stroke-width .12s ease
+}
+.world-map-zone-shape:hover .world-map-zone-fill,
+.world-map-zone-shape:focus-visible .world-map-zone-fill{fill:rgba(255,205,69,.38)}
+.world-map-zone-shape:hover .world-map-zone-outline,
+.world-map-zone-shape:focus-visible .world-map-zone-outline{
+  stroke:rgba(255,224,127,.98);stroke-width:1.6
+}
+.world-map-zone-shape:focus-visible .world-map-zone-outline{stroke-dasharray:5 2}
+.world-map-hotspot{
+  position:absolute;display:block;padding:0;border:1px solid transparent;
+  border-radius:50%;background:transparent;transform:translate(-50%,-50%);
+  cursor:zoom-in;pointer-events:auto;touch-action:manipulation
+}
+.world-map-hotspot.is-continent{border-radius:0;cursor:pointer}
+.world-map-hotspot:hover,.world-map-hotspot:focus-visible{
+  border-color:rgba(246,211,130,.72);background:rgba(246,211,130,.18);
+  box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 16px rgba(246,211,130,.25);
+  outline:none
+}
+.world-map-selection[hidden]{display:none!important}
+.world-map-viewport{touch-action:none}
+@media(max-width:600px){
+  .world-map-map-zone-picker{align-items:stretch;flex-direction:column;gap:6px;max-width:none}
+  .world-map-map-zone-picker select{width:100%}
+}
+
+
+/* Panel de filtros por capas, inspirado en el atlas de referencia. */
+.world-map-layer-panel{
+  display:grid;gap:12px;margin:12px 0 14px;padding:13px;
+  border:1px solid rgba(160,184,213,.16);border-radius:10px;
+  background:linear-gradient(145deg,rgba(13,25,40,.94),rgba(7,13,22,.96))
+}
+.world-map-layer-topline{display:grid;grid-template-columns:auto minmax(220px,1fr);gap:12px;align-items:end}
+.world-map-faction-buttons{display:flex;gap:5px;flex-wrap:wrap}
+.world-map-faction-buttons button,.world-map-presets button{
+  min-height:34px;padding:7px 11px;border:1px solid rgba(160,184,213,.18);
+  border-radius:7px;background:#101b2a;color:#bdc9d7;font-size:10px;font-weight:800;cursor:pointer
+}
+.world-map-faction-buttons button.is-active,.world-map-presets button.is-active{
+  border-color:rgba(229,193,111,.65);background:rgba(126,91,33,.28);color:#f3d58e
+}
+.world-map-place-search{display:grid;gap:5px;color:#aebfd3;font-size:10px;font-weight:800}
+.world-map-place-search input{
+  width:100%;min-height:36px;padding:8px 10px;border:1px solid rgba(155,180,211,.2);
+  border-radius:8px;background:#0c1725;color:#edf3fa
+}
+.world-map-presets{display:flex;gap:6px;flex-wrap:wrap}
+.world-map-layer-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.world-map-layer-actions>strong{color:#e2c77f;font-size:11px}
+.world-map-layer-actions>div{display:flex;gap:6px;flex-wrap:wrap}
+.world-map-layer-actions button{
+  min-height:30px;padding:6px 9px;border:1px solid rgba(160,184,213,.18);
+  border-radius:7px;background:#0e1927;color:#bdc9d7;font-size:9px;font-weight:800;cursor:pointer
+}
+.world-map-layer-actions button:hover{border-color:rgba(229,193,111,.5);color:#f3d58e}
+.world-map-layer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.world-map-layer-grid label{
+  display:flex;align-items:center;gap:7px;min-width:0;padding:8px;
+  border:1px solid rgba(160,184,213,.12);border-radius:7px;
+  background:rgba(0,0,0,.17);color:#c6d1df;font-size:10px;cursor:pointer
+}
+.world-map-layer-grid label:has(input:checked){border-color:rgba(229,193,111,.3);background:rgba(126,91,33,.12)}
+.world-map-layer-grid input{flex:0 0 auto;margin:0;accent-color:#d9b75e}
+.world-map-layer-grid img{display:block;width:20px;height:20px;flex:0 0 20px;object-fit:contain}
+.world-map-layer-swatch{display:block;flex:0 0 20px;width:20px;height:20px;border:1px solid rgba(246,211,130,.65);border-radius:5px;background:rgba(246,211,130,.2)}
+.world-map-legend img{display:block;flex:0 0 19px;width:19px;height:19px;object-fit:contain}
+.world-map-layer-grid small{margin-left:auto;color:#d5bd83;font-size:9px;font-variant-numeric:tabular-nums}
+.world-map-layer-note{margin:0;color:var(--muted);font-size:9px;line-height:1.5}
+@media(max-width:900px){.world-map-layer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .world-map-layer-panel{padding:10px}
+  .world-map-layer-topline{grid-template-columns:1fr}
+  .world-map-layer-actions{align-items:flex-start;flex-direction:column}
+  .world-map-layer-actions>div{width:100%}
+  .world-map-layer-actions button{flex:1}
+  .world-map-layer-grid{grid-template-columns:1fr}
+}
+
+
+.world-map-hotspots{z-index:2}
+.world-map-markers{z-index:3}
+.world-map-hotspot{
+  z-index:2;display:grid;place-items:center;color:#fff3cc;
+  text-shadow:0 1px 3px #000,0 0 8px #000
+}
+.world-map-hotspot-label{pointer-events:none;opacity:0;transition:opacity .16s ease}
+.world-map-hotspot.is-continent:hover .world-map-hotspot-label,
+.world-map-hotspot.is-continent:focus-visible .world-map-hotspot-label{opacity:1}
+@media(hover:none){.world-map-hotspot.is-continent .world-map-hotspot-label{opacity:1}}
+.world-map-hotspot.is-continent{
+  color:#f7df9b;font-size:13px;font-weight:1000;letter-spacing:1.1px;
+  text-align:center;text-transform:uppercase
+}
+.world-map-hotspot.is-continent .world-map-hotspot-label{
+  padding:7px 10px;border:1px solid rgba(244,211,139,.62);border-radius:9px;
+  background:rgba(8,16,27,.86);box-shadow:0 5px 16px rgba(0,0,0,.52);
+  white-space:nowrap
+}
+.world-map-layer-note[data-map-data-status]{padding:7px 9px;border-left:2px solid rgba(225,190,105,.4);background:rgba(0,0,0,.16)}
+@media(max-width:600px){
+  .world-map-hotspot.is-continent{font-size:10px;letter-spacing:.3px}
+  .world-map-hotspot.is-continent .world-map-hotspot-label{padding:5px 6px}
+}
+
+
+.world-map-layer-grid img{object-fit:contain}
+
+/* Character pins on individual zone/minimap images. */
+.world-map-marker.is-minimap-player{width:24px;height:24px;z-index:4}
+.world-map-marker.is-minimap-player img{width:23px;height:23px}
+.world-map-marker.is-minimap-player.is-group img{width:25px;height:25px}
+
+
+/* El modo de pantalla completa contiene solo el atlas, no todo el panel de filtros. */
+.world-map-map-fullscreen{min-width:0}
+.world-map-map-fullscreen:fullscreen{
+  box-sizing:border-box;display:flex;flex-direction:column;gap:9px;
+  width:100vw;height:100vh;max-width:none;margin:0;padding:clamp(10px,1.8vw,24px);
+  overflow:hidden;background:#050a11;color:#edf3fa
+}
+.world-map-map-fullscreen:fullscreen .world-map-tabs,
+.world-map-map-fullscreen:fullscreen .world-map-map-toolbar,
+.world-map-map-fullscreen:fullscreen .world-map-breadcrumbs,
+.world-map-map-fullscreen:fullscreen .world-map-map-zone-picker{flex:0 0 auto;margin-top:0;margin-bottom:0}
+.world-map-map-fullscreen:fullscreen .world-map-viewport{
+  flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none
+}
+.world-map-map-fullscreen:fullscreen .world-map-legend{
+  flex:0 0 auto;max-height:12vh;overflow:auto;padding:5px 2px
+}
+.world-map-map-fullscreen:fullscreen .world-map-map-toolbar{color:#e7d19e}
+@media(max-width:600px){
+  .world-map-map-fullscreen:fullscreen{gap:7px;padding:8px}
+  .world-map-map-fullscreen:fullscreen .world-map-legend{max-height:15vh;gap:8px}
+}
+
+
+/* Map overlays are kept in one GPU-composited plane for inexpensive zooming. */
+.world-map-routes{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.world-map-route{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:7 5;opacity:.78;vector-effect:non-scaling-stroke}
+.world-map-route.is-boat{stroke:#61c8e8}
+.world-map-route.is-zepp{stroke:#e9ae62}
+.world-map-route.is-tram{stroke:#d9c68c}
+.world-map-route-swatch{display:inline-block;width:21px;height:0;border-top:2px dashed currentColor;vertical-align:middle}
+.world-map-route-swatch.is-boat{color:#61c8e8}
+.world-map-route-swatch.is-zepp{color:#e9ae62}
+.world-map-route-swatch.is-tram{color:#d9c68c}
+.world-map-coordinates{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 11px;border:1px solid rgba(177,155,106,.24);border-radius:8px;background:#0a121e;color:#aebfd3;font-size:11px}
+.world-map-coordinates strong{color:#f2d99f;font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:600px){.world-map-coordinates{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* Ficha superior de ubicación abierta desde Consultas GM. */
+.world-map-focus-summary{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(180px,1.2fr) minmax(200px,1fr) auto;gap:14px;align-items:center;margin:0 0 18px;padding:15px;border:1px solid rgba(213,174,67,.25);background:linear-gradient(145deg,rgba(19,35,53,.96),rgba(7,16,27,.98))}
+.world-map-focus-summary>div{display:grid;gap:5px;min-width:0}
+.world-map-focus-summary span{color:#91a4bc;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.04em}
+.world-map-focus-summary strong{color:#f0d58d;font-size:13px;overflow-wrap:anywhere}
+.world-map-focus-summary small{color:#98a9bf;font-size:10px}
+.world-map-focus-summary .is-online{color:#8fe0b4}
+.world-map-focus-summary .is-offline{color:#e4b77c}
+@media(max-width:760px){.world-map-focus-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-focus-summary .button{grid-column:1/-1;text-align:center}}
+@media(max-width:460px){.world-map-focus-summary{grid-template-columns:minmax(0,1fr)}.world-map-focus-summary .button{grid-column:auto}}
