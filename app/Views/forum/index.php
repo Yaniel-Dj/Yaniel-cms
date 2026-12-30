@@ -14,7 +14,7 @@ use Yaniel\Core\Http;
         <?php endif; ?>
       </div>
     </div>
-    <div class="forum-hero-mark" aria-hidden="true"><span>✦</span><strong>AZEROTH</strong><small>UN LUGAR PARA COMPARTIR</small></div>
+    <div class="forum-hero-mark" aria-hidden="true"><img class="forum-hero-mark-icon" src="/assets/images/forums/forums/forum_017.png" alt=""><strong>AZEROTH</strong><small>UN LUGAR PARA COMPARTIR</small></div>
   </header>
 
   <div class="forum-overview-stats" aria-label="Estadísticas del foro">
@@ -33,7 +33,7 @@ use Yaniel\Core\Http;
     <?php if ($categorySections === []) continue; ?>
     <section class="forum-category">
       <header class="forum-category-heading">
-        <span class="forum-category-emblem" aria-hidden="true">✦</span>
+        <span class="forum-category-emblem" aria-hidden="true"><img src="<?= Http::escape(\Yaniel\Services\ForumVisuals::categoryIcon((string) $category['slug'])) ?>" alt=""></span>
         <div><h3><?= Http::escape($category['name']) ?></h3><p><?= Http::escape($category['description']) ?></p></div>
       </header>
       <div class="forum-section-list">
@@ -44,7 +44,7 @@ use Yaniel\Core\Http;
           ?>
           <article class="forum-section-row">
             <a class="forum-section-main" href="/foro/seccion?id=<?= (int) $section['id'] ?>">
-              <span class="forum-section-icon" aria-hidden="true">▤</span>
+              <span class="forum-section-icon" aria-hidden="true"><img src="<?= Http::escape(\Yaniel\Services\ForumVisuals::sectionIcon((string) $section['slug'])) ?>" alt=""></span>
               <span class="forum-section-copy">
                 <strong><?= Http::escape($section['name']) ?></strong>
                 <small><?= Http::escape($section['description']) ?></small>
