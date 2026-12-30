@@ -1,0 +1,25 @@
+<?php
+use Yaniel\Core\Http;
+$author = $profile['author'];
+$registeredAt = is_string($profile['registered_at'] ?? null) ? strtotime($profile['registered_at']) : false;
+?>
+<section class="forum-page">
+  <?php require __DIR__ . '/toolbar.php'; ?>
+  <nav class="forum-breadcrumb" aria-label="Ruta de navegación"><a href="/foro">Foro</a><span>›</span><strong>Perfil de jugador</strong></nav>
+  <header class="forum-profile-card">
+    <img src="<?= Http::escape($author['avatar_url']) ?>" alt="" loading="lazy">
+    <div class="forum-profile-main">
+      <span class="eyebrow">PERFIL DE LA COMUNIDAD</span>
+      <h1><?= Http::escape($author['name']) ?></h1>
+      <p><?= !empty($author['is_staff']) ? 'Equipo del reino' : 'Miembro de la comunidad' ?></p>
+      <small><?= $registeredAt ? 'Cuenta registrada el ' . date('d/m/Y', $registeredAt) : 'Miembro de Yaniel CMS' ?></small>
+    </div>
+    <?php if (!empty($author['is_staff'])): ?><span class="forum-flag is-staff">Equipo</span><?php endif; ?>
+  </header>
+  <div class="forum-profile-stats">
+    <div><strong><?= (int) $profile['topics'] ?></strong><span>Temas creados</span></div>
+    <div><strong><?= (int) $profile['replies'] ?></strong><span>Respuestas</span></div>
+    <div><strong><?= (int) $profile['reactions_received'] ?></strong><span>Me gusta recibidos</span></div>
+  </div>
+  <a class="forum-back-link" href="/foro">← Volver al foro</a>
+</section>

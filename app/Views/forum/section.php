@@ -2,6 +2,7 @@
 use Yaniel\Core\Http;
 ?>
 <section class="forum-page">
+  <?php require __DIR__ . '/toolbar.php'; ?>
   <nav class="forum-breadcrumb" aria-label="Ruta de navegación">
     <a href="/foro">Foro</a><span>›</span><span><?= Http::escape($section['category_name']) ?></span><span>›</span><strong><?= Http::escape($section['name']) ?></strong>
   </nav>
@@ -34,9 +35,9 @@ use Yaniel\Core\Http;
           if (mb_strlen($excerpt, 'UTF-8') > 150) $excerpt = mb_substr($excerpt, 0, 147, 'UTF-8') . '…';
         ?>
         <article class="forum-topic-row">
-          <span class="forum-topic-author-avatar" aria-label="Avatar de <?= Http::escape($author['name']) ?>">
+          <a class="forum-topic-author-avatar" href="/foro/usuario?id=<?= (int) $author['id'] ?>" aria-label="Ver perfil de <?= Http::escape($author['name']) ?>">
             <img src="<?= Http::escape($author['avatar_url']) ?>" alt="" loading="lazy">
-          </span>
+          </a>
           <div class="forum-topic-main">
             <div class="forum-topic-flags">
               <?php if ((int) $topic['is_pinned'] === 1): ?><span class="forum-flag is-pinned">Fijado</span><?php endif; ?>
@@ -45,12 +46,12 @@ use Yaniel\Core\Http;
             </div>
             <a class="forum-topic-title" href="/foro/tema?id=<?= (int) $topic['id'] ?>"><?= Http::escape($topic['title']) ?></a>
             <p><?= Http::escape($excerpt) ?></p>
-            <span class="forum-topic-byline">Por <?= Http::escape($author['name']) ?> · <?= date('d/m/Y H:i', strtotime((string) $topic['created_at']) ?: time()) ?></span>
+            <span class="forum-topic-byline">Por <a href="/foro/usuario?id=<?= (int) $author['id'] ?>"><?= Http::escape($author['name']) ?></a> · <?= date('d/m/Y H:i', strtotime((string) $topic['created_at']) ?: time()) ?></span>
           </div>
           <div class="forum-topic-replies"><strong><?= (int) $topic['replies_count'] ?></strong><small>Respuestas</small></div>
           <div class="forum-topic-last">
-            <img src="<?= Http::escape($lastAuthor['avatar_url']) ?>" alt="" loading="lazy">
-            <span><strong><?= Http::escape($lastAuthor['name']) ?></strong><small><?= date('d/m/Y H:i', strtotime((string) $topic['last_activity_at']) ?: time()) ?></small></span>
+            <a href="/foro/usuario?id=<?= (int) $lastAuthor['id'] ?>"><img src="<?= Http::escape($lastAuthor['avatar_url']) ?>" alt="" loading="lazy"></a>
+            <span><strong><a href="/foro/usuario?id=<?= (int) $lastAuthor['id'] ?>"><?= Http::escape($lastAuthor['name']) ?></a></strong><small><?= date('d/m/Y H:i', strtotime((string) $topic['last_activity_at']) ?: time()) ?></small></span>
           </div>
         </article>
       <?php endforeach; ?>

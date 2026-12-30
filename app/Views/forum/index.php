@@ -2,6 +2,7 @@
 use Yaniel\Core\Http;
 ?>
 <section class="forum-page">
+  <?php require __DIR__ . '/toolbar.php'; ?>
   <header class="forum-hero">
     <div class="forum-hero-copy">
       <span class="eyebrow">YANIEL CMS · COMUNIDAD</span>
@@ -58,8 +59,8 @@ use Yaniel\Core\Http;
               <?php if (is_array($last) && $lastAuthor !== null): ?>
                 <a class="forum-last-topic" href="/foro/tema?id=<?= (int) $last['topic_id'] ?>"><?= Http::escape($last['title']) ?></a>
                 <span class="forum-last-author">
-                  <img src="<?= Http::escape($lastAuthor['avatar_url']) ?>" alt="" loading="lazy">
-                  <span><?= Http::escape($lastAuthor['name']) ?></span>
+                  <a href="/foro/usuario?id=<?= (int) $lastAuthor['id'] ?>" aria-label="Ver perfil de <?= Http::escape($lastAuthor['name']) ?>"><img src="<?= Http::escape($lastAuthor['avatar_url']) ?>" alt="" loading="lazy"></a>
+                  <a href="/foro/usuario?id=<?= (int) $lastAuthor['id'] ?>"><?= Http::escape($lastAuthor['name']) ?></a>
                   <time datetime="<?= Http::escape($last['activity_at']) ?>"><?= date('d/m/Y H:i', strtotime((string) $last['activity_at']) ?: time()) ?></time>
                 </span>
               <?php else: ?>
