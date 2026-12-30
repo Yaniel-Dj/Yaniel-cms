@@ -40,8 +40,8 @@ final class Auth
         $accountId = (int) $_SESSION['web_user_id'];
         if (!array_key_exists($accountId, $verified)) {
             try {
-                $verified[$accountId] = (new \\Yaniel\\Models\\AccountRepository())->gmLevel($accountId) >= 3;
-            } catch (\\Throwable $error) {
+                $verified[$accountId] = (new \Yaniel\Models\AccountRepository())->gmLevel($accountId) >= 3;
+            } catch (\Throwable $error) {
                 error_log('[auth:gm-check] ' . $error->getMessage());
                 $verified[$accountId] = false;
             }

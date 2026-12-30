@@ -1,5 +1,5 @@
 <?php
-use Yaniel\Core\{Auth,Csrf,Http,Translator};
+use Yaniel\Core\{Auth,Captcha,Csrf,Http,Translator};
 use Yaniel\Models\AccountProfileRepository;
 use Yaniel\Services\ProfileAvatarCatalog;
 $flash=$flash??null;

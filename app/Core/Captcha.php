@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Core;
+namespace Yaniel\Core;
 
 /** CAPTCHA matemático local, ligado a la sesión y validado exclusivamente en servidor. */
 final class Captcha
