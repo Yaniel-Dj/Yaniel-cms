@@ -38,21 +38,59 @@ $passwordMaxLength = 16;
             <?php if ($activeTab === 'perfil'): ?>
             <section class="account-profile-hero panel" aria-label="Perfil de jugador">
                 <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo" id="yaniel-profile-avatar-wrap">
-                    <?php if (!empty($avatarUrl)): ?><img id="yaniel-profile-avatar-img" width="128" height="128" src="<?= Http::escape($avatarUrl) ?>" alt="Tu foto de perfil"><?php else: ?><span aria-hidden="true"><?= Http::escape(mb_substr((string) $displayName, 0, 1)) ?></span><?php endif; ?>
+                    <img id="yaniel-profile-avatar-img" width="128" height="128" src="<?= Http::escape($avatarUrl) ?>" alt="Tu avatar de perfil">
                 </div></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
-                <div class="account-profile-copy"><span class="account-eyebrow">PERFIL DEL JUGADOR</span><h2><?= Http::escape($displayName) ?></h2>
-                    <p>Esta es tu foto de perfil. Puedes subir una imagen nueva cuando quieras.</p>
-                    <div class="account-profile-actions">
-                        <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form">
-                            <?= Csrf::field() ?><input type="hidden" name="avatar_action" value="upload">
-                            <label class="account-file-button"><?= !empty($avatarUrl) ? "Cambiar foto" : "Añadir foto" ?><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
-                            <button class="button button-gold" type="submit">Guardar foto</button>
-                        </form>
-                        <?php if (!empty($avatarUrl)): ?><form method="post" action="/cuenta/perfil" class="account-avatar-delete" onsubmit="return confirm('¿Eliminar tu foto de perfil?');"><?= Csrf::field() ?><input type="hidden" name="avatar_action" value="delete"><button class="button button-danger" type="submit">Eliminar</button></form><?php endif; ?>
-                    </div><small class="account-upload-hint">JPG, PNG, WEBP o GIF · Máximo 5 MB · Se guarda en tu servidor.</small>
+                <div class="account-profile-copy">
+                    <span class="account-eyebrow"><?= $isGm ? 'PERFIL DE GM' : 'PERFIL DEL JUGADOR' ?></span>
+                    <h2><?= Http::escape($displayName) ?></h2>
+                    <?php if ($isGm): ?>
+                        <p>Elige una imagen de la galería o sube una foto personalizada para tu cuenta GM.</p>
+                        <div class="account-profile-actions">
+                            <form method="post" action="/cuenta/perfil" enctype="multipart/form-data" class="account-avatar-form account-avatar-upload-form">
+                                <?= Csrf::field() ?>
+                                <input type="hidden" name="avatar_action" value="upload">
+                                <label class="account-file-button">Subir foto personalizada<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+                                <button class="button button-gold" type="submit">Guardar foto</button>
+                            </form>
+                        </div>
+                        <small class="account-upload-hint">Solo GM · JPG, PNG, WEBP o GIF · Máximo 5 MB.</small>
+                    <?php else: ?>
+                        <p>Escoge tu avatar entre las imágenes oficiales disponibles. Las cuentas de jugador no pueden subir imágenes personalizadas.</p>
+                        <small class="account-upload-hint">Puedes cambiar tu avatar cuando quieras seleccionando otra imagen de la galería.</small>
+                    <?php endif; ?>
                 </div>
             </section>
-            <?php endif; ?>
+
+            <section class="panel account-avatar-picker" aria-labelledby="account-avatar-picker-title">
+                <div class="account-avatar-picker-heading">
+                    <div>
+                        <span class="account-eyebrow">COLECCIÓN DE YANIEL</span>
+                        <h2 id="account-avatar-picker-title">Elige tu avatar</h2>
+                        <p><?= $isGm ? 'También puedes usar una foto personalizada desde el formulario anterior.' : 'Selecciona una de estas imágenes para representar tu cuenta.' ?></p>
+                    </div>
+                    <span class="account-avatar-count"><?= count($avatarPresets) ?> avatares</span>
+                </div>
+                <form method="post" action="/cuenta/perfil" class="account-avatar-presets">
+                    <?= Csrf::field() ?>
+                    <input type="hidden" name="avatar_action" value="select">
+                    <div class="account-avatar-grid" role="radiogroup" aria-label="Avatares disponibles">
+                        <?php foreach ($avatarPresets as $filename => $label): ?>
+                            <?php $presetId = 'avatar-preset-' . pathinfo((string) $filename, PATHINFO_FILENAME); ?>
+                            <label class="account-avatar-option" for="<?= Http::escape($presetId) ?>">
+                                <input class="account-avatar-radio" type="radio" id="<?= Http::escape($presetId) ?>" name="avatar_preset" value="<?= Http::escape($filename) ?>" <?= $selectedAvatarPreset === $filename ? 'checked' : '' ?> required>
+                                <span class="account-avatar-option-card">
+                                    <img src="/assets/images/profiles/<?= rawurlencode((string) $filename) ?>" alt="" width="84" height="84" loading="lazy">
+                                    <strong><?= Http::escape($label) ?></strong>
+                                </span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="account-avatar-picker-actions">
+                        <button class="button button-gold" type="submit">Guardar avatar seleccionado</button>
+                    </div>
+                </form>
+            </section>
+
             <section class="seccion-cuenta<?= $activeTab === 'inicio' ? ' activa' : '' ?>" id="inicio">
                 <div class="account-welcome-panel"><div><span class="account-eyebrow">PANEL DE JUGADOR</span><h2>Bienvenido, <?= Http::escape($displayName) ?></h2><p>Este es el resumen de tu cuenta de Yaniel. Desde el menú puedes administrar el perfil, la seguridad y tus personajes.</p></div><div class="account-welcome-mark">✦</div></div>
                 <div class="account-overview-grid">
