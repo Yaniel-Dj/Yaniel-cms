@@ -12,6 +12,7 @@ $indexView = (string) file_get_contents($root . '/app/Views/forum/index.php');
 $sectionView = (string) file_get_contents($root . '/app/Views/forum/section.php');
 $topicView = (string) file_get_contents($root . '/app/Views/forum/topic.php');
 $visuals = (string) file_get_contents($root . '/app/Services/ForumVisuals.php');
+$socialRank = (string) file_get_contents($root . '/app/Services/SocialRank.php');
 $socialMigration = (string) file_get_contents($root . '/database/migrations/011_forum_social.sql');
 $imageService = (string) file_get_contents($root . '/app/Services/ForumImageService.php');
 $profileView = (string) file_get_contents($root . '/app/Views/forum/profile.php');
@@ -21,6 +22,15 @@ $newTopicView = (string) file_get_contents($root . '/app/Views/forum/new-topic.p
 require_once $root . '/app/Services/ForumVisuals.php';
 
 $checks = [
+    'social_rank_uses_all_seven_local_animated_badges' => str_contains($socialRank, "'administrator' => '/assets/images/social-ranks/administrador-brillos.gif'")
+        && str_contains($socialRank, "'gm-1' => '/assets/images/social-ranks/gm-nivel-1-brillos.gif'")
+        && str_contains($socialRank, "'gm-2' => '/assets/images/social-ranks/gm-nivel-2-brillos.gif'")
+        && str_contains($socialRank, "'gm-3' => '/assets/images/social-ranks/gm-nivel-3-brillos.gif'")
+        && str_contains($socialRank, "'player' => '/assets/images/social-ranks/jugador-brillos.gif'")
+        && str_contains($socialRank, "'vip' => '/assets/images/social-ranks/vip-brillos.gif'")
+        && str_contains($socialRank, "'ultravip' => '/assets/images/social-ranks/ultravip-brillos.gif'"),
+    'administrator_badge_keeps_gm_level_four_threshold' => str_contains($socialRank, 'if ($gmLevel >= 4)')
+        && str_contains($socialRank, "self::make('administrator', 'ADMINISTRADOR')"),
     'forum_controller_is_registered' => str_contains($router, 'ForumController')
         && str_contains($router, "new ForumController()"),
     'public_forum_index_route_exists' => str_contains($router, "'/foro'"),
