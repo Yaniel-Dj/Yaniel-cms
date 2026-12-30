@@ -7,7 +7,7 @@ use Yaniel\Core\Http;
   </nav>
 
   <header class="forum-page-heading">
-    <div><span class="eyebrow">SECCIÓN DEL FORO</span><h1><?= Http::escape($section['name']) ?></h1><p><?= Http::escape($section['description']) ?></p></div>
+    <div class="forum-section-heading-main"><img class="forum-section-heading-icon" src="<?= Http::escape(\Yaniel\Services\ForumVisuals::sectionIcon((string) $section['slug'])) ?>" alt="" aria-hidden="true"><div><span class="eyebrow">SECCIÓN DEL FORO</span><h1><?= Http::escape($section['name']) ?></h1><p><?= Http::escape($section['description']) ?></p></div></div>
     <?php if ($canCreateTopic): ?>
       <a class="button button-gold" href="/foro/crear?id=<?= (int) $section['id'] ?>">＋ Crear tema</a>
     <?php elseif (!\Yaniel\Core\Auth::check()): ?>
