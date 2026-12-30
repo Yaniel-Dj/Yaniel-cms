@@ -266,3 +266,51 @@ document.addEventListener('change', function (event) {
     openDialog(window.location.hash.slice(1));
   }
 })();
+
+
+// Cookie consent: necessary storage only by default; optional categories require consent.
+(() => {
+  const banner = document.getElementById('cookie-consent');
+  if (!banner) return;
+  const reopen = document.querySelector('[data-cookie-reopen]');
+  const settings = banner.querySelector('[data-cookie-settings-panel]');
+  const preferences = banner.querySelector('[data-cookie-preferences]');
+  const analytics = banner.querySelector('[data-cookie-analytics]');
+  const storageKey = 'yaniel_cookie_consent_v1';
+  const readChoice = () => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) return null;
+      const choice = JSON.parse(raw);
+      return choice && choice.version === 1 && typeof choice.preferences === 'boolean' && typeof choice.analytics === 'boolean' ? choice : null;
+    } catch (_) { return null; }
+  };
+  const show = (openSettings = false) => {
+    banner.hidden = false;
+    settings.hidden = !openSettings;
+    if (openSettings) {
+      const saved = readChoice();
+      preferences.checked = saved ? saved.preferences : false;
+      analytics.checked = saved ? saved.analytics : false;
+    }
+  };
+  const save = (allowPreferences, allowAnalytics) => {
+    const choice = {version:1, necessary:true, preferences:Boolean(allowPreferences), analytics:Boolean(allowAnalytics), savedAt:new Date().toISOString()};
+    try { window.localStorage.setItem(storageKey, JSON.stringify(choice)); } catch (_) {}
+    banner.hidden = true;
+    if (reopen) reopen.hidden = false;
+    document.dispatchEvent(new CustomEvent('yaniel:cookie-consent-updated', {detail:choice}));
+  };
+  if (!readChoice()) show();
+  else if (reopen) reopen.hidden = false;
+
+  banner.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-cookie-accept-all]')) { save(true, true); return; }
+    if (target.closest('[data-cookie-reject]')) { save(false, false); return; }
+    if (target.closest('[data-cookie-settings]')) { show(true); return; }
+    if (target.closest('[data-cookie-save]')) { save(preferences.checked, analytics.checked); }
+  });
+  reopen?.addEventListener('click', () => show(true));
+})();

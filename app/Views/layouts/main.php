@@ -173,7 +173,30 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <?php if($flash): ?><div class="alert <?= Http::escape($flash['type']??'info') ?>"><?= Http::escape($flash['message']??'') ?></div><?php endif; ?>
   <?= $content ?>
 </main>
+
+<section class="cookie-consent" id="cookie-consent" aria-label="Preferencias de cookies" hidden>
+  <div class="cookie-consent-card">
+    <div class="cookie-consent-copy">
+      <span class="cookie-consent-eyebrow">TU PRIVACIDAD</span>
+      <h2>Tu privacidad importa</h2>
+      <p>Usamos cookies necesarias para que YanielCMS funcione. Con tu permiso, también podremos guardar preferencias y habilitar mediciones de uso para mejorar la web. Puedes cambiar tu elección cuando quieras.</p>
+      <a href="/privacidad-cookies" class="cookie-consent-policy">Más información sobre privacidad y cookies</a>
+    </div>
+    <div class="cookie-consent-actions">
+      <button type="button" class="cookie-button cookie-button-primary" data-cookie-accept-all>Aceptar todas</button>
+      <button type="button" class="cookie-button" data-cookie-reject>Rechazar opcionales</button>
+      <button type="button" class="cookie-button cookie-button-text" data-cookie-settings>Configurar</button>
+    </div>
+    <div class="cookie-consent-settings" data-cookie-settings-panel hidden>
+      <div class="cookie-setting-row"><span><strong>Necesarias</strong><small>Imprescindibles para seguridad, sesión y funcionamiento.</small></span><label class="cookie-switch"><input type="checkbox" checked disabled aria-label="Cookies necesarias siempre activas"><span></span></label></div>
+      <div class="cookie-setting-row"><span><strong>Preferencias</strong><small>Recordar opciones y personalización de la web.</small></span><label class="cookie-switch"><input type="checkbox" data-cookie-preferences><span></span></label></div>
+      <div class="cookie-setting-row"><span><strong>Estadísticas</strong><small>Medir el uso de la web para mejorarla. No se activa ningún servicio de análisis hasta que se configure.</small></span><label class="cookie-switch"><input type="checkbox" data-cookie-analytics><span></span></label></div>
+      <button type="button" class="cookie-button cookie-button-primary" data-cookie-save>Guardar mi elección</button>
+    </div>
+  </div>
+</section>
 <footer class="site-footer">© <?= date('Y') ?> <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?> · AzerothCore 3.3.5a</footer>
+<button type="button" class="cookie-preferences-link" data-cookie-reopen hidden>Preferencias de cookies</button>
 <?php foreach (($pageScripts ?? []) as $script): ?>
 <?php $scriptUrl = $versionedPageAsset((string) $script); ?>
 <script src="<?= Http::escape($scriptUrl) ?>" defer></script>
