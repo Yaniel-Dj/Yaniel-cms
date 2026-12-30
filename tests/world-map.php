@@ -406,7 +406,8 @@ $checks = [
         && str_contains($js, 'const MAP_WIDTH = 1002;')
         && str_contains($js, 'const MAP_HEIGHT = 668;')
         && str_contains($js, 'function fitMapToViewport()')
-        && str_contains($js, 'Math.max(0.1, Math.min(2.8, calculated))')
+        && str_contains($js, "const maximumScale = currentView.level === 'zone' ? 1 : 2.8;")
+        && str_contains($js, 'Math.max(0.1, Math.min(maximumScale, calculated))')
         && str_contains($js, 'stage.style.width = (baseWidth * zoom)')
         && str_contains($js, "mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')")
         && str_contains($js, 'let pinchZoomFrame = 0;')
@@ -436,7 +437,36 @@ $checks = [
         && str_contains($js, "currentView.level === 'zone' ? 'continents/' + currentView.continent + '.webp' : null")
         && str_contains($js, 'setMapImage(')
         && str_contains($js, 'zoom = Math.min(8, Math.max(fitZoom, next))')
-        && str_contains($js, 'selectedZone.mapBounds = {x,y,width:w,height:h}'),
+        && str_contains($js, 'selectedZone.mapBounds = mapBounds')
+        && str_contains($js, 'function getZoneBoundsOnContinent(area,region,anchor)')
+        && str_contains($js, 'getZoneBoundsOnContinent(area,continent,zone)'),
+    'zone_overlays_share_the_same_continent_anchor_and_scale_as_markers' => str_contains($js, 'function mapPointForRegion(region, anchor, localContinent = false)')
+        && str_contains($js, 'function areaImageScale(area,region)')
+        && str_contains($js, 'const anchor = mapPointForRegion(region, item, true)')
+        && str_contains($js, 'const scale = areaImageScale(area, region)')
+        && str_contains($js, 'const mapPoint = (x, y) => ({')
+        && str_contains($js, "shape.addEventListener('click', openSelectedZone)"),
+    'dedicated_zone_minimaps_do_not_receive_continent_crop_coordinates' => str_contains($js, 'function setMapImage(src, label, zoneBounds=null, fallbackSrc=null, applyBoundsToImage=false)')
+        && str_contains($js, 'if (applyBoundsToImage && zoneBounds)')
+        && str_contains($js, 'setMapImage(fallbackSrc, label, zoneBounds, null, true)')
+        && str_contains($js, "currentView.level === 'zone' ? currentView.zone.mapBounds || null : null"),
+    'stale_map_image_loads_cannot_override_the_current_view' => str_contains($js, 'let mapImageRequest = 0;')
+        && str_contains($js, 'const request = ++mapImageRequest')
+        && str_contains($js, 'if (request !== mapImageRequest || sizeSynced) return')
+        && str_contains($js, 'if (request !== mapImageRequest) return'),
+    'stormwind_minimap_asset_and_city_area_are_available' => is_file($root . '/assets/images/world-map/areas/eastern-kingdoms/cities/stormwind-city.webp')
+        && str_contains($js, "1519:'stormwind-city'")
+        && str_contains($js, "cities:[")
+        && str_contains($js, "slug:'stormwind-city'"),
+    'stormwind_area_id_is_present_in_eastern_kingdoms_zmp' => (function () use ($zmpZones): bool {
+        $encoded = $zmpZones['regions']['eastern-kingdoms'] ?? '';
+        $bytes = is_string($encoded) ? base64_decode($encoded, true) : false;
+        if (!is_string($bytes) || strlen($bytes) !== 128 * 128 * 2) return false;
+        for ($offset = 0; $offset < strlen($bytes); $offset += 2) {
+            if (unpack('v', substr($bytes, $offset, 2))[1] === 1519) return true;
+        }
+        return false;
+    })(),
     'local_wotlk_dbc_metadata_is_valid_and_used_before_json_fallback' => (function () use ($root, $mapDataService): bool {
         $schemas = [
             'AreaTable.dbc' => [36, 144],
