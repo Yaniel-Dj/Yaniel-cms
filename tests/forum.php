@@ -42,7 +42,7 @@ $checks = [
         && str_contains($socialRank, "['player', 'vip', 'ultravip']"),
     'vip_assignment_action_is_admin_guarded' => str_contains($adminController, "case 'user_social_rank'")
         && str_contains($adminController, 'Guard::admin(); Guard::post();')
-        && str_contains($adminController, String.raw`\Yaniel\Services\SocialRank::assign`),
+        && str_contains($adminController, '\\Yaniel\\Services\\SocialRank::assign'),
     'gm_panel_exposes_vip_and_ultravip_for_normal_accounts' => str_contains($adminView, 'user_social_rank')
         && str_contains($adminView, "'vip'=>'VIP'")
         && str_contains($adminView, "'ultravip'=>'UltraVIP'")
