@@ -190,6 +190,13 @@ $checks = [
         && str_contains($js, 'const containing = candidates.filter(area => areaContainsWorldPoint(area,worldX,worldY))')
         && str_contains($js, 'return containing[0];')
         && str_contains($js, "1519:'stormwind-city'"),
+    'zone_shape_taps_are_not_stolen_by_viewport_pointer_capture' => substr_count($js, "event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape')") === 2
+        && str_contains($js, "shape.addEventListener('click', openSelectedZone)")
+        && str_contains($js, "viewport?.addEventListener('pointerdown'"),
+    'changing_map_view_resets_previous_zoom_before_loading_new_art' => str_contains($js, 'function resetMapViewport()')
+        && str_contains($js, 'zoom = 1;')
+        && str_contains($js, "mapContent.style.transform = 'translate3d(0,0,0) scale(1)'")
+        && str_contains($js, "renderZonePicker();\n    resetMapViewport();\n    setMapImage("),
     'map_zoom_keeps_cursor_focus_and_uses_a_composited_plane' => str_contains($js, 'function setZoom(next, focalX=null, focalY=null)')
         && str_contains($js, 'const imagePointX = previousZoom > 0')
         && str_contains($js, 'viewport.scrollLeft = Math.max(0,imagePointX*zoom-focusLocalX)')
