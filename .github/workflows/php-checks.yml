@@ -44,6 +44,8 @@ jobs:
           node --check assets/js/world-map.js
       - name: Verify armory and reputation rendering
         run: php tests/armory.php
+      - name: Verify WotLK achievements leaderboard
+        run: php tests/achievements.php
       - name: Verify mount and companion pet collections
         run: |
           php tests/armory-mounts.php

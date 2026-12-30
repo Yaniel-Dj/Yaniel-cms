@@ -32,6 +32,8 @@ jobs:
           for file in "${PHP_FILES[@]}"; do php -l "$file"; done
       - name: Ejecutar pruebas de integración estática del foro
         run: php tests/forum.php
+      - name: Ejecutar pruebas del ranking de logros
+        run: php tests/achievements.php
       - name: Avisar resultado en Discord (solo push)
         if: always() && github.event_name == 'push'
         env:

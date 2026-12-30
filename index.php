@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController};
+use Yaniel\Controllers\{AccountController, AchievementsController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController};
 
 $router = new Router();
 $home = new HomeController();
@@ -27,6 +27,7 @@ $transportRoutes = new TransportRoutesController();
 $admin = new AdminController();
 $globalChat = new GlobalChatController();
 $forum = new ForumController();
+$achievements = new AchievementsController();
 
 $router->get('/', [$home, 'index']);
 $router->post('/login', [$auth, 'login']);
@@ -59,6 +60,7 @@ $router->get('/hermandad', [$pages, 'guild']);
 $router->get('/sanciones', [$pages, 'sanctions']);
 $router->get('/perfil', [$pages, 'profile']);
 $router->get('/armeria', [$armory, 'index']);
+$router->get('/logros', [$achievements, 'index']);
 $router->get('/calculador-talentos', [$talentCalculator, 'index']);
 $router->get('/talentos-populares', [$talentBuilds, 'index']);
 $router->get('/talentos-populares/build', [$talentBuilds, 'detail']);

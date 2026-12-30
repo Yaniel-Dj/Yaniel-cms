@@ -14,7 +14,7 @@ Portal web para reinos **World of Warcraft: Wrath of the Lich King 3.3.5a**, des
 - Cambio de contraseña SRP6 con coste de 500 de oro, cobrado a un personaje desconectado. Al actualizarla, limpia las columnas de clave de sesión que existan en el esquema del emulador.
 
 ### Personajes, juego y comunidad
-- Listado de personajes, facciones, rankings, sanciones públicas, perfiles y armería 2D.
+- Listado de personajes, facciones, rankings, logros del reino, sanciones públicas, perfiles y armería 2D.
 - Armería con equipo, nivel de objeto, estadísticas y reputaciones.
 - Guías de profesiones WotLK 1–450 en español.
 - Temporizador de Conquista del Invierno basado en los estados de batalla guardados por AzerothCore.
