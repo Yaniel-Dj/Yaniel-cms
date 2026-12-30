@@ -38,6 +38,10 @@ final class LoginThrottle
             rewind($handle);
             $raw = stream_get_contents($handle);
             $decoded = is_string($raw) ? json_decode($raw, true) : null;
+            if (is_string($raw) && trim($raw) !== '' && !is_array($decoded)) {
+                error_log('[throttle] El contador de intentos está corrupto; se bloquea por seguridad.');
+                return false;
+            }
             $now = time();
             $times = is_array($decoded) ? array_values(array_filter(
                 $decoded,

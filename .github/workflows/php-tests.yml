@@ -34,6 +34,8 @@ jobs:
         run: php tests/forum.php
       - name: Ejecutar pruebas del ranking de logros
         run: php tests/achievements.php
+      - name: Ejecutar pruebas de seguridad de autenticación
+        run: php tests/auth-security.php
       - name: Avisar resultado en Discord (solo push)
         if: always() && github.event_name == 'push'
         env:
