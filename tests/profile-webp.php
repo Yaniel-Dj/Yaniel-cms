@@ -28,10 +28,27 @@ $checks = [
     'account_page_detects_webp_avatar_files' => str_contains($controller, 'gif|webp'),
     'header_layout_detects_webp_avatar_files' => str_contains($layout, 'gif|webp'),
     'profile_upload_folder_allows_webp_files' => str_contains($profileHtaccess, 'jpg|gif|webp'),
+    'player_profile_uses_selectable_avatar_gallery' => str_contains($view, '$avatarPresets as $filename => $label')
+        && str_contains($view, 'name="avatar_preset"')
+        && str_contains($view, 'avatar_action" value="select"'),
+    'custom_upload_form_is_rendered_only_for_gm' => str_contains($view, '<?php if ($isGm): ?>')
+        && str_contains($view, 'account-avatar-upload-form'),
+    'server_rejects_custom_uploads_from_non_gm' => str_contains($controller, 'if (!$isGm)')
+        && str_contains($controller, 'Solo los GM pueden subir una imagen personalizada'),
+    'custom_avatar_endpoint_is_gm_only' => str_contains($controller, 'if (!Auth::isAdmin())')
+        && str_contains($controller, 'http_response_code(404)'),
+    'header_uses_the_selected_preset_avatar' => str_contains($layout, 'ProfileAvatarCatalog::filenameFromStored($avatar)'),
 ];
 
 require_once $root . '/app/bootstrap.php';
 $profileImages = new \Yaniel\Services\ProfileImageService();
+$avatarCatalog = \Yaniel\Services\ProfileAvatarCatalog::all();
+$checks['all_profile_presets_exist_in_repository'] = count($avatarCatalog) === 32
+    && count(array_filter(array_keys($avatarCatalog), static fn(string $filename): bool => is_file($root . '/assets/images/profiles/' . $filename))) === 32;
+$checks['preset_catalog_rejects_unlisted_paths'] = !\Yaniel\Services\ProfileAvatarCatalog::isPresetFilename('../uploads/perfiles/avatar.jpg')
+    && \Yaniel\Services\ProfileAvatarCatalog::filenameFromStored('preset:../avatar.png') === null;
+$checks['preset_catalog_round_trips_known_avatar'] = \Yaniel\Services\ProfileAvatarCatalog::storageValue('arthas.png') === 'preset:arthas.png'
+    && \Yaniel\Services\ProfileAvatarCatalog::filenameFromStored('preset:arthas.png') === 'arthas.png';
 $webpDetector = new ReflectionMethod(\Yaniel\Services\ProfileImageService::class, 'isAnimatedWebp');
 $webpDetector->setAccessible(true);
 
