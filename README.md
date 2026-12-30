@@ -20,6 +20,7 @@ Portal web para reinos **World of Warcraft: Wrath of the Lich King 3.3.5a**, des
 - Temporizador de Conquista del Invierno basado en los estados de batalla guardados por AzerothCore.
 - Tienda con pago en oro del personaje desconectado, entrega por correo mediante SOAP y gestión de reembolso cuando se confirma un fallo de entrega.
 - Canje de códigos por oro u objetos y sistema de rifas.
+- Foro comunitario con categorías, temas, respuestas, perfiles con avatar, edición, moderación, temas fijados y cerrados.
 
 ### Panel GM
 - Gestión de artículos e imágenes de la tienda.
@@ -70,6 +71,7 @@ Las migraciones se aplican en la base propia del CMS, no en las bases del reino.
 
 - `005_account_profiles.sql`: crea `web_account_profiles` para guardar el avatar de cada cuenta.
 - `006_account_avatar_frames.sql`: migración histórica que conserva los datos de marcos de instalaciones anteriores; el selector ya no se muestra en Mi cuenta.
+- `010_forum.sql`: crea las categorías, secciones, temas y respuestas del foro en la base propia del CMS.
 
 El instalador mantiene el registro de migraciones aplicadas para no repetirlas.
 
