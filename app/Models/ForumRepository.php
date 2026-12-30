@@ -164,28 +164,36 @@ final class ForumRepository
         return is_array($reply) ? $reply : null;
     }
 
-    public function createTopic(int $sectionId, int $authorId, string $title, string $content): int
-    {
-        $statement = $this->pdo->prepare(
-            'INSERT INTO web_forum_topics (forum_id, author_account_id, title, content)
-             VALUES (?, ?, ?, ?)'
-        );
-        $statement->execute([$sectionId, $authorId, $title, $content]);
-
-        return (int) $this->pdo->lastInsertId();
-    }
-
-    public function addReply(int $topicId, int $authorId, string $content): void
+    public function createTopic(int $sectionId, int $authorId, string $title, string $content, array $attachments = []): int
     {
         $this->pdo->beginTransaction();
         try {
-            $lock = $this->pdo->prepare('SELECT is_locked FROM web_forum_topics WHERE id = ? FOR UPDATE');
+            $statement = $this->pdo->prepare(
+                'INSERT INTO web_forum_topics (forum_id, author_account_id, title, content)
+                 VALUES (?, ?, ?, ?)'
+            );
+            $statement->execute([$sectionId, $authorId, $title, $content]);
+            $topicId = (int) $this->pdo->lastInsertId();
+            $this->insertAttachments('topic', $topicId, $authorId, $attachments);
+            $this->pdo->commit();
+            return $topicId;
+        } catch (\Throwable $error) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    public function addReply(int $topicId, int $authorId, string $content, array $attachments = []): void
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $lock = $this->pdo->prepare('SELECT author_account_id, is_locked FROM web_forum_topics WHERE id = ? FOR UPDATE');
             $lock->execute([$topicId]);
-            $isLocked = $lock->fetchColumn();
-            if ($isLocked === false) {
+            $topic = $lock->fetch();
+            if (!is_array($topic)) {
                 throw new \RuntimeException('El tema ya no existe.');
             }
-            if ((int) $isLocked === 1) {
+            if ((int) $topic['is_locked'] === 1) {
                 throw new \RuntimeException('Este tema está cerrado y no admite nuevas respuestas.');
             }
 
@@ -193,9 +201,20 @@ final class ForumRepository
                 'INSERT INTO web_forum_replies (topic_id, author_account_id, content) VALUES (?, ?, ?)'
             );
             $insert->execute([$topicId, $authorId, $content]);
+            $replyId = (int) $this->pdo->lastInsertId();
+            $this->insertAttachments('reply', $replyId, $authorId, $attachments);
 
             $update = $this->pdo->prepare('UPDATE web_forum_topics SET updated_at = NOW() WHERE id = ?');
             $update->execute([$topicId]);
+
+            $recipientId = (int) $topic['author_account_id'];
+            if ($recipientId > 0 && $recipientId !== $authorId) {
+                $notice = $this->pdo->prepare(
+                    "INSERT INTO web_forum_notifications (recipient_account_id, actor_account_id, type, topic_id, reply_id)
+                     VALUES (?, ?, 'reply', ?, ?)"
+                );
+                $notice->execute([$recipientId, $authorId, $topicId, $replyId]);
+            }
             $this->pdo->commit();
         } catch (\Throwable $error) {
             if ($this->pdo->inTransaction()) {
@@ -215,8 +234,19 @@ final class ForumRepository
 
     public function deleteReply(int $replyId): void
     {
-        $statement = $this->pdo->prepare('DELETE FROM web_forum_replies WHERE id = ?');
-        $statement->execute([$replyId]);
+        $this->pdo->beginTransaction();
+        try {
+            $cleanup = $this->pdo->prepare("DELETE FROM web_forum_reactions WHERE entity_type = 'reply' AND entity_id = ?");
+            $cleanup->execute([$replyId]);
+            $cleanup = $this->pdo->prepare("DELETE FROM web_forum_attachments WHERE target_type = 'reply' AND target_id = ?");
+            $cleanup->execute([$replyId]);
+            $statement = $this->pdo->prepare('DELETE FROM web_forum_replies WHERE id = ?');
+            $statement->execute([$replyId]);
+            $this->pdo->commit();
+        } catch (\Throwable $error) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $error;
+        }
     }
 
     public function moderateTopic(int $topicId, string $action, bool $enabled): void
@@ -232,8 +262,29 @@ final class ForumRepository
 
     public function deleteTopic(int $topicId): void
     {
-        $statement = $this->pdo->prepare('DELETE FROM web_forum_topics WHERE id = ?');
-        $statement->execute([$topicId]);
+        $this->pdo->beginTransaction();
+        try {
+            $cleanup = $this->pdo->prepare(
+                "DELETE FROM web_forum_reactions
+                 WHERE (entity_type = 'topic' AND entity_id = ?)
+                    OR (entity_type = 'reply' AND entity_id IN
+                        (SELECT id FROM web_forum_replies WHERE topic_id = ?))"
+            );
+            $cleanup->execute([$topicId, $topicId]);
+            $cleanup = $this->pdo->prepare(
+                "DELETE FROM web_forum_attachments
+                 WHERE (target_type = 'topic' AND target_id = ?)
+                    OR (target_type = 'reply' AND target_id IN
+                        (SELECT id FROM web_forum_replies WHERE topic_id = ?))"
+            );
+            $cleanup->execute([$topicId, $topicId]);
+            $statement = $this->pdo->prepare('DELETE FROM web_forum_topics WHERE id = ?');
+            $statement->execute([$topicId]);
+            $this->pdo->commit();
+        } catch (\Throwable $error) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $error;
+        }
     }
 
     public function stats(): array
@@ -255,6 +306,226 @@ final class ForumRepository
         }
 
         return array_intersect_key($this->authorCache, array_fill_keys($ids, true));
+    }
+
+    public function unreadNotificationCount(int $accountId): int
+    {
+        if ($accountId <= 0) return 0;
+        $statement = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM web_forum_notifications WHERE recipient_account_id = ? AND is_read = 0'
+        );
+        $statement->execute([$accountId]);
+        return (int) $statement->fetchColumn();
+    }
+
+    public function notificationsForAccount(int $accountId, int $limit = 50): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT n.id, n.type, n.actor_account_id, n.topic_id, n.reply_id, n.is_read, n.created_at,
+                    t.title AS topic_title
+             FROM web_forum_notifications n
+             INNER JOIN web_forum_topics t ON t.id = n.topic_id
+             WHERE n.recipient_account_id = ?
+             ORDER BY n.created_at DESC, n.id DESC
+             LIMIT ?'
+        );
+        $statement->bindValue(1, $accountId, PDO::PARAM_INT);
+        $statement->bindValue(2, max(1, min(100, $limit)), PDO::PARAM_INT);
+        $statement->execute();
+        return $statement->fetchAll();
+    }
+
+    public function markNotificationsRead(int $accountId): void
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE web_forum_notifications SET is_read = 1 WHERE recipient_account_id = ? AND is_read = 0'
+        );
+        $statement->execute([$accountId]);
+    }
+
+    public function reactionSummaries(string $entityType, array $entityIds, int $accountId): array
+    {
+        if (!in_array($entityType, ['topic', 'reply'], true)) {
+            throw new \InvalidArgumentException('Tipo de publicación no válido.');
+        }
+        $ids = array_values(array_unique(array_filter(array_map('intval', $entityIds), static fn(int $id): bool => $id > 0)));
+        if ($ids === []) return [];
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $statement = $this->pdo->prepare(
+            'SELECT entity_id, COUNT(*) AS total, MAX(account_id = ?) AS reacted
+             FROM web_forum_reactions
+             WHERE entity_type = ? AND entity_id IN (' . $marks . ')
+             GROUP BY entity_id'
+        );
+        $statement->execute(array_merge([$accountId, $entityType], $ids));
+        $result = [];
+        foreach ($statement->fetchAll() as $row) {
+            $result[(int) $row['entity_id']] = [
+                'count' => (int) $row['total'],
+                'reacted' => (bool) $row['reacted'],
+            ];
+        }
+        foreach ($ids as $id) {
+            $result[$id] ??= ['count' => 0, 'reacted' => false];
+        }
+        return $result;
+    }
+
+    public function toggleReaction(string $entityType, int $entityId, int $accountId): array
+    {
+        if (!in_array($entityType, ['topic', 'reply'], true) || $entityId <= 0 || $accountId <= 0) {
+            throw new \InvalidArgumentException('La reacción solicitada no es válida.');
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            if ($entityType === 'topic') {
+                $targetQuery = $this->pdo->prepare(
+                    'SELECT author_account_id, id AS topic_id FROM web_forum_topics WHERE id = ? FOR UPDATE'
+                );
+            } else {
+                $targetQuery = $this->pdo->prepare(
+                    'SELECT r.author_account_id, r.topic_id FROM web_forum_replies r
+                     INNER JOIN web_forum_topics t ON t.id = r.topic_id WHERE r.id = ? FOR UPDATE'
+                );
+            }
+            $targetQuery->execute([$entityId]);
+            $target = $targetQuery->fetch();
+            if (!is_array($target)) {
+                throw new \RuntimeException('La publicación ya no existe.');
+            }
+
+            $existing = $this->pdo->prepare(
+                'SELECT id FROM web_forum_reactions WHERE entity_type = ? AND entity_id = ? AND account_id = ? FOR UPDATE'
+            );
+            $existing->execute([$entityType, $entityId, $accountId]);
+            $existingId = $existing->fetchColumn();
+            if ($existingId !== false) {
+                $delete = $this->pdo->prepare('DELETE FROM web_forum_reactions WHERE id = ?');
+                $delete->execute([(int) $existingId]);
+                $reacted = false;
+            } else {
+                $insert = $this->pdo->prepare(
+                    'INSERT IGNORE INTO web_forum_reactions (entity_type, entity_id, account_id) VALUES (?, ?, ?)'
+                );
+                $insert->execute([$entityType, $entityId, $accountId]);
+                $reacted = $insert->rowCount() > 0;
+                $recipientId = (int) $target['author_account_id'];
+                if ($reacted && $recipientId > 0 && $recipientId !== $accountId) {
+                    $notice = $this->pdo->prepare(
+                        "INSERT INTO web_forum_notifications (recipient_account_id, actor_account_id, type, topic_id, reply_id)
+                         VALUES (?, ?, 'reaction', ?, ?)"
+                    );
+                    $notice->execute([
+                        $recipientId,
+                        $accountId,
+                        (int) $target['topic_id'],
+                        $entityType === 'reply' ? $entityId : null,
+                    ]);
+                }
+            }
+            $this->pdo->commit();
+        } catch (\Throwable $error) {
+            if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+            throw $error;
+        }
+
+        $count = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM web_forum_reactions WHERE entity_type = ? AND entity_id = ?'
+        );
+        $count->execute([$entityType, $entityId]);
+        return ['reacted' => $reacted, 'count' => (int) $count->fetchColumn(), 'topic_id' => (int) $target['topic_id']];
+    }
+
+    public function attachmentsForTarget(string $targetType, int $targetId): array
+    {
+        if (!in_array($targetType, ['topic', 'reply'], true) || $targetId <= 0) return [];
+        $statement = $this->pdo->prepare(
+            'SELECT id, target_type, target_id, uploader_account_id, filename, mime_type, file_size, created_at
+             FROM web_forum_attachments WHERE target_type = ? AND target_id = ? ORDER BY id ASC'
+        );
+        $statement->execute([$targetType, $targetId]);
+        return $statement->fetchAll();
+    }
+
+    public function attachmentsForTopic(int $topicId): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT a.id, a.target_type, a.target_id, a.uploader_account_id, a.filename, a.mime_type, a.file_size, a.created_at
+             FROM web_forum_attachments a
+             WHERE a.target_type = 'topic' AND a.target_id = ?
+             UNION ALL
+             SELECT a.id, a.target_type, a.target_id, a.uploader_account_id, a.filename, a.mime_type, a.file_size, a.created_at
+             FROM web_forum_attachments a
+             INNER JOIN web_forum_replies r ON r.id = a.target_id
+             WHERE a.target_type = 'reply' AND r.topic_id = ?
+             ORDER BY created_at ASC, id ASC"
+        );
+        $statement->execute([$topicId, $topicId]);
+        return $statement->fetchAll();
+    }
+
+    public function attachmentById(int $attachmentId): ?array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT id, target_type, target_id, filename, mime_type, file_size
+             FROM web_forum_attachments WHERE id = ? LIMIT 1'
+        );
+        $statement->execute([$attachmentId]);
+        $attachment = $statement->fetch();
+        return is_array($attachment) ? $attachment : null;
+    }
+
+    public function profileSummary(int $accountId): ?array
+    {
+        $account = $this->accounts->findById($accountId);
+        if (!is_array($account)) return null;
+
+        $author = $this->author($accountId);
+        $topics = $this->pdo->prepare('SELECT COUNT(*) FROM web_forum_topics WHERE author_account_id = ?');
+        $topics->execute([$accountId]);
+        $replies = $this->pdo->prepare('SELECT COUNT(*) FROM web_forum_replies WHERE author_account_id = ?');
+        $replies->execute([$accountId]);
+        $reactions = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM web_forum_reactions r
+             WHERE (r.entity_type = 'topic' AND EXISTS
+                    (SELECT 1 FROM web_forum_topics t WHERE t.id = r.entity_id AND t.author_account_id = ?))
+                OR (r.entity_type = 'reply' AND EXISTS
+                    (SELECT 1 FROM web_forum_replies p WHERE p.id = r.entity_id AND p.author_account_id = ?))"
+        );
+        $reactions->execute([$accountId, $accountId]);
+
+        return [
+            'author' => $author,
+            'registered_at' => $account['joindate'] ?? null,
+            'topics' => (int) $topics->fetchColumn(),
+            'replies' => (int) $replies->fetchColumn(),
+            'reactions_received' => (int) $reactions->fetchColumn(),
+        ];
+    }
+
+    private function insertAttachments(string $targetType, int $targetId, int $accountId, array $attachments): void
+    {
+        if ($attachments === []) return;
+        $statement = $this->pdo->prepare(
+            'INSERT INTO web_forum_attachments
+                (target_type, target_id, uploader_account_id, filename, mime_type, file_size)
+             VALUES (?, ?, ?, ?, ?, ?)'
+        );
+        foreach ($attachments as $attachment) {
+            $filename = (string) ($attachment['filename'] ?? '');
+            if (!preg_match('/^[a-f0-9]{48}\.(?:jpg|png|gif|webp)$/', $filename)) {
+                throw new \InvalidArgumentException('El nombre de una imagen adjunta no es válido.');
+            }
+            $statement->execute([
+                $targetType,
+                $targetId,
+                $accountId,
+                $filename,
+                (string) ($attachment['mime_type'] ?? ''),
+                (int) ($attachment['file_size'] ?? 0),
+            ]);
+        }
     }
 
     private function author(int $accountId): array
