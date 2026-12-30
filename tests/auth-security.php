@@ -7,8 +7,8 @@ require YANIEL_ROOT . '/app/Core/Session.php';
 require YANIEL_ROOT . '/app/Core/Captcha.php';
 require YANIEL_ROOT . '/app/Core/LoginThrottle.php';
 
-use Yaniel\\Core\\Captcha;
-use Yaniel\\Core\\LoginThrottle;
+use Yaniel\Core\Captcha;
+use Yaniel\Core\LoginThrottle;
 
 session_save_path(sys_get_temp_dir());
 session_id('yaniel-auth-security-' . bin2hex(random_bytes(8)));
@@ -23,7 +23,7 @@ function expect(bool $condition, string $message): void
 }
 
 $question = Captcha::question('test-login');
-expect((bool) preg_match('/^(\\d+) \\+ (\\d+) = \\?$/', $question, $parts), 'El CAPTCHA debe generar una suma sencilla.');
+expect((bool) preg_match('/^(\d+) \+ (\d+) = \?$/', $question, $parts), 'El CAPTCHA debe generar una suma sencilla.');
 $tokenField = Captcha::tokenField('test-login');
 expect((bool) preg_match('/value="([a-f0-9]{48})"/', $tokenField, $token), 'El CAPTCHA debe generar un token de sesión.');
 $answer = (string) ((int) $parts[1] + (int) $parts[2]);
@@ -31,7 +31,7 @@ expect(Captcha::verify('test-login', $token[1], $answer), 'El resultado correcto
 expect(!Captcha::verify('test-login', $token[1], $answer), 'El token del CAPTCHA no debe poder reutilizarse.');
 
 $question = Captcha::question('test-register');
-preg_match('/^(\\d+) \\+ (\\d+) = \\?$/', $question, $parts);
+preg_match('/^(\d+) \+ (\d+) = \?$/', $question, $parts);
 $tokenField = Captcha::tokenField('test-register');
 preg_match('/value="([a-f0-9]{48})"/', $tokenField, $token);
 $answer = (string) ((int) $parts[1] + (int) $parts[2]);
@@ -43,4 +43,4 @@ expect(!LoginThrottle::hit($key, 1, 60), 'El segundo intento debe bloquearse.');
 LoginThrottle::clear($key);
 
 session_destroy();
-echo "Pruebas de CAPTCHA y limitador superadas.\\n";
+echo "Pruebas de CAPTCHA y limitador superadas.\n";
