@@ -34,9 +34,9 @@ use Yaniel\Core\Http;
           if (mb_strlen($excerpt, 'UTF-8') > 150) $excerpt = mb_substr($excerpt, 0, 147, 'UTF-8') . '…';
         ?>
         <article class="forum-topic-row">
-          <a class="forum-topic-author-avatar" href="/perfil?account=<?= (int) $topic['author_account_id'] ?>" aria-label="Perfil de <?= Http::escape($author['name']) ?>">
+          <span class="forum-topic-author-avatar" aria-label="Avatar de <?= Http::escape($author['name']) ?>">
             <img src="<?= Http::escape($author['avatar_url']) ?>" alt="" loading="lazy">
-          </a>
+          </span>
           <div class="forum-topic-main">
             <div class="forum-topic-flags">
               <?php if ((int) $topic['is_pinned'] === 1): ?><span class="forum-flag is-pinned">Fijado</span><?php endif; ?>
