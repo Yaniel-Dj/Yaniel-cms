@@ -9,6 +9,7 @@ $giftMigration = file_get_contents($root . '/database/migrations/014_gift_redemp
 $rafflePrizeMigration = file_get_contents($root . '/database/migrations/015_raffle_prize_delivery_state.sql');
 $giftService = file_get_contents($root . '/app/Services/GiftCodeService.php');
 $raffleService = file_get_contents($root . '/app/Services/RaffleService.php');
+$operationLedger = file_get_contents($root . '/app/Services/OperationLedger.php');
 $shopPurchaseService = file_get_contents($root . '/app/Services/ShopPurchaseService.php');
 $adminController = file_get_contents($root . '/app/Controllers/AdminController.php');
 $adminView = file_get_contents($root . '/app/Views/admin/index.php');
@@ -20,6 +21,8 @@ $checks = [
     'records_migration_versions' => str_contains($installer, 'web_schema_migrations'),
     'gift_delivery_state_migration_is_registered' => str_contains($installer, "['014', '014_gift_redemption_delivery_state.sql', ['web_gift_redemptions']]") && str_contains((string)$giftMigration, "ENUM('processing','pending','completed')"),
     'gift_redemptions_start_processing_and_finish_completed' => str_contains((string)$giftService, "delivery_state) VALUES (?,?,?,'processing')") && str_contains((string)$giftService, "SET delivery_state='completed'"),
+    'operation_ledger_reserve_persists_initial_review_context' => str_contains((string)$operationLedger, 'state, detail, created_at') && str_contains((string)$shopPurchaseService, 'Compra 0; personaje ') && str_contains((string)$raffleService, 'cantidad '),
+    'shop_stale_processing_debits_are_visible_to_gm' => str_contains((string)$adminController, "state='pending' OR (state='processing' AND created_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))") && str_contains((string)$adminView, 'Proceso detenido (>5 min)') && str_contains((string)$adminView, 'Cobros pendientes sin registro de compra'),
     'shop_debit_without_purchase_row_is_visible_to_gm' => str_contains((string)$adminController, "operation='shop_purchase' AND state='pending' AND detail LIKE '%Compra 0;%'") && str_contains((string)$adminView, 'Cobros pendientes sin registro de compra') && str_contains((string)$adminView, 'Comprueba el saldo del personaje'),
     'shop_unconfirmed_refunds_remain_pending_for_gm_review' => str_contains((string)$shopPurchaseService, "'refunded' : 'pending'") && str_contains((string)$shopPurchaseService, '($refundConfirmed ? \'refunded\' : \'pending\') : \'failed\'') && str_contains((string)$shopPurchaseService, '&& !$refundConfirmed ? \'pendiente\' : \'fallido\'') && str_contains((string)$shopPurchaseService, 'REVISIÓN GM:') && str_contains((string)$adminController, "WHERE p.estado='pendiente'") && str_contains((string)$adminView, 'Compras pendientes de revisión'),
     'shop_pending_purchases_are_visible_for_manual_review' => str_contains((string)$adminController, "WHERE p.estado='pendiente'") && str_contains((string)$adminController, "shopPending") && str_contains((string)$adminView, 'Compras pendientes de revisión') && str_contains((string)$adminView, 'No reenvíes estos objetos automáticamente'),
