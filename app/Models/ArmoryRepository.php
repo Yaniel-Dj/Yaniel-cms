@@ -126,6 +126,9 @@ final class ArmoryRepository
         try {
             $mounts = ArmoryCollectionMetadata::enrichMounts(Database::connection('world'), $mounts);
         } catch (Throwable $exception) {
+            if (Database::isConnectionFailure($exception)) {
+                throw $exception;
+            }
             error_log('[armory:mount-metadata] ' . $exception->getMessage());
         }
         $spellIdMap = [];
@@ -194,6 +197,9 @@ final class ArmoryRepository
         try {
             $pets = ArmoryCollectionMetadata::discoverPets(Database::connection('world'), $pets);
         } catch (Throwable $exception) {
+            if (Database::isConnectionFailure($exception)) {
+                throw $exception;
+            }
             error_log('[armory:pet-metadata] ' . $exception->getMessage());
         }
         $spellIdMap = [];
@@ -358,6 +364,9 @@ final class ArmoryRepository
             $stmt->execute([$guid]);
             return $stmt->fetch() ?: null;
         } catch (Throwable $exception) {
+            if (Database::isConnectionFailure($exception)) {
+                throw $exception;
+            }
             error_log('[armory:guild] ' . $exception->getMessage());
             return null;
         }
@@ -414,6 +423,9 @@ final class ArmoryRepository
                 $lastException = null;
                 break;
             } catch (Throwable $exception) {
+                if (Database::isConnectionFailure($exception)) {
+                    throw $exception;
+                }
                 $lastException = $exception;
             }
         }
@@ -464,6 +476,9 @@ final class ArmoryRepository
             unset($row);
             return $rows;
         } catch (Throwable $exception) {
+            if (Database::isConnectionFailure($exception)) {
+                throw $exception;
+            }
             error_log('[armory:reputations] ' . $exception->getMessage());
             return [];
         }
