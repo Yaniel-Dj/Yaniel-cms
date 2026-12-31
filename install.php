@@ -235,6 +235,7 @@ function runShopMigrations(array $cfg, string $root): array
         ['010', '010_forum.sql', ['web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies']],
         ['011', '011_forum_social.sql', ['web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications']],
         ['012', '012_social_friends_ranks.sql', ['web_account_social_profiles', 'web_account_friendships']],
+        ['013', '013_operation_pending_state.sql', ['web_operation_requests']],
     ];
     $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
     $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
