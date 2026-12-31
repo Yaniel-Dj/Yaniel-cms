@@ -22,6 +22,8 @@ final class RaffleService
         if (!$this->ledger->reserve($accountId,'raffle_tickets',$key)) return [false,'Esta solicitud ya fue procesada.'];
         $debited=false;
         $shop=null;
+        $ticketId=0;
+        $commitAttempted=false;
         try {
             $debited=$this->characters->debit($characterGuid,$accountId,$cost);
             if (!$debited) { $this->ledger->finish($accountId,$key,'rejected','Saldo insuficiente o personaje conectado.'); return [false,'No tienes suficiente oro o el personaje está conectado.']; }
@@ -32,9 +34,34 @@ final class RaffleService
             if (!$lock->fetchColumn()) throw new \RuntimeException('La rifa se cerró durante la compra.');
             $stmt=$shop->prepare('INSERT INTO web_rifas_boletos (rifa_id,account_id,character_guid,character_name,cantidad) VALUES (?,?,?,?,?)');
             $stmt->execute([(int)$raffle['id'],$accountId,$characterGuid,$character['name'],$quantity]);
+            $ticketId=(int)$shop->lastInsertId();
+            $commitAttempted=true;
             $shop->commit();
         } catch (Throwable $error) {
-            if ($shop && $shop->inTransaction()) $shop->rollBack();
+            if ($shop && $shop->inTransaction()) {
+                try { $shop->rollBack(); }
+                catch (Throwable $rollbackError) { error_log('[raffle:rollback] '.$rollbackError->getMessage()); }
+            }
+
+            // A failed COMMIT response is ambiguous: the database may already have saved the ticket.
+            // Verify the exact inserted row before considering any refund.
+            if ($debited && $commitAttempted) {
+                try {
+                    if ($ticketId<=0) throw new \RuntimeException('No se pudo identificar el boleto insertado.');
+                    $verify=$shop->prepare('SELECT id FROM web_rifas_boletos WHERE id=? AND rifa_id=? AND account_id=? AND character_guid=?');
+                    $verify->execute([$ticketId,(int)$raffle['id'],$accountId,$characterGuid]);
+                    if ($verify->fetchColumn()) {
+                        $this->ledger->finish($accountId,$key,'completed','Compra de rifa confirmada tras verificar el COMMIT; boleto '.$ticketId.'.');
+                        return [true,'Has comprado '.$quantity.' boleto(s).'];
+                    }
+                } catch (Throwable $verifyError) {
+                    try { $this->ledger->finish($accountId,$key,'pending','Resultado del COMMIT incierto; verificar boleto antes de reembolsar.'); }
+                    catch (Throwable $ledgerError) { error_log('[raffle:pending-ledger] '.$ledgerError->getMessage()); }
+                    error_log('[raffle:commit-uncertain] '.$verifyError->getMessage());
+                    return [false,'La compra quedó pendiente de verificación. No repitas la operación ni gastes más oro; contacta con un GM.'];
+                }
+            }
+
             $refundConfirmed = !$debited;
             if ($debited) {
                 try { $refundConfirmed = $this->characters->refund($characterGuid,$cost,$accountId); }
