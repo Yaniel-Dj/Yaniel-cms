@@ -37,11 +37,7 @@ $raceNames = $labels['race_names'] ?? [];
   </nav>
 
   <!-- Tabla completa: posición, personaje, nivel, raza, clase y valor del ranking -->
-  <?php if (!empty($databaseError)): ?>
-    <div class="ranking-empty" role="alert">
-      <span aria-hidden="true">⚠</span><?= Http::escape($labels['db_error'] ?? 'No se pudo cargar el ranking.') ?>
-    </div>
-  <?php elseif (empty($rows)): ?>
+  <?php if (empty($rows)): ?>
     <div class="ranking-empty">
       <span aria-hidden="true">🏆</span><?= Http::escape($labels['empty'] ?? 'No hay datos para este ranking.') ?>
     </div>
