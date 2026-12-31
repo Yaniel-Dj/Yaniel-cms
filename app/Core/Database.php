@@ -52,10 +52,38 @@ final class Database
         } catch (PDOException $exception) {
             // No se propagan credenciales, host ni detalles del servidor al navegador.
             error_log(sprintf('[database:%s] %s', $name, $exception->getMessage()));
-            throw new RuntimeException('No se pudo conectar con la base de datos.');
+            // Preserve the PDO exception internally so callers can distinguish a
+            // transient connection failure from a missing table / invalid query.
+            throw new RuntimeException('No se pudo conectar con la base de datos.', 0, $exception);
         }
 
         return self::$connections[$name];
+    }
+
+    /**
+     * Detect only connection-level failures that may succeed after reconnecting.
+     * SQL/schema errors (missing tables, unknown columns, permission errors) are excluded.
+     */
+    public static function isConnectionFailure(\\Throwable $error): bool
+    {
+        $connectionDriverCodes = [1040, 2002, 2003, 2006, 2013, 2026, 2055];
+
+        do {
+            if ($error instanceof PDOException) {
+                $state = (string) $error->getCode();
+                $driverCode = (int) ($error->errorInfo[1] ?? 0);
+
+                if (str_starts_with($state, '08')
+                    || in_array((int) $state, $connectionDriverCodes, true)
+                    || in_array($driverCode, $connectionDriverCodes, true)) {
+                    return true;
+                }
+            }
+
+            $error = $error->getPrevious();
+        } while ($error !== null);
+
+        return false;
     }
 
     public static function closeAll(): void
