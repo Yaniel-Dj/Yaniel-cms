@@ -9,10 +9,10 @@ final class RaffleController
 {
     public function index(): void
     {
-        Guard::login(); $raffles=new RaffleRepository(); $active=null; $participants=[]; $characters=[];
-        try { $active=$raffles->active(); if($active)$participants=$raffles->participants((int)$active['id']); $characters=(new CharacterRepository())->forAccount((int)Auth::id()); }
+        Guard::login(); $raffles=new RaffleRepository(); $active=null; $result=null; $participants=[]; $characters=[];
+        try { (new RaffleService())->finalizeExpired(); $active=$raffles->active(); if($active)$participants=$raffles->participants((int)$active['id']); else $result=$raffles->latestFinalized(); $characters=(new CharacterRepository())->forAccount((int)Auth::id()); }
         catch(Throwable $error){error_log('[raffle:index] '.$error->getMessage());}
-        View::render('raffle/index',['pageTitle'=>'Rifa','raffle'=>$active,'participants'=>$participants,'characters'=>$characters,'flash'=>Flash::take(),'operationKey'=>bin2hex(random_bytes(24))]);
+        View::render('raffle/index',['pageTitle'=>'Rifa','raffle'=>$active,'raffleResult'=>$result,'participants'=>$participants,'characters'=>$characters,'flash'=>Flash::take(),'operationKey'=>bin2hex(random_bytes(24))]);
     }
     public function buy(): void
     {
