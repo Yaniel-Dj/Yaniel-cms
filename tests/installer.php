@@ -7,6 +7,7 @@ $dump = file_get_contents($root . '/database/install/acore_shop.sql');
 $pointsMigration = file_get_contents($root . '/database/migrations/003_shop_account_points.sql');
 $giftMigration = file_get_contents($root . '/database/migrations/014_gift_redemption_delivery_state.sql');
 $giftService = file_get_contents($root . '/app/Services/GiftCodeService.php');
+$raffleService = file_get_contents($root . '/app/Services/RaffleService.php');
 $adminController = file_get_contents($root . '/app/Controllers/AdminController.php');
 $adminView = file_get_contents($root . '/app/Views/admin/index.php');
 
@@ -19,6 +20,7 @@ $checks = [
     'gift_redemptions_start_processing_and_finish_completed' => str_contains((string)$giftService, "delivery_state) VALUES (?,?,?,'processing')") && str_contains((string)$giftService, "SET delivery_state='completed'"),
     'ambiguous_gift_delivery_is_persisted_for_review' => str_contains((string)$giftService, "SET delivery_state='pending'") && str_contains((string)$adminController, "r.delivery_state IN ('processing','pending')") && str_contains((string)$adminView, 'Entregas de códigos pendientes de revisión'),
     'gift_codes_with_unresolved_delivery_cannot_be_deleted' => str_contains((string)$adminController, "WHERE codigo_id=? AND delivery_state IN ('processing','pending')"),
+    'raffle_purchase_verifies_ambiguous_commit_before_refund' => str_contains((string)$raffleService, '$commitAttempted=true;') && str_contains((string)$raffleService, 'SELECT id FROM web_rifas_boletos WHERE id=? AND rifa_id=? AND account_id=? AND character_guid=?') && str_contains((string)$raffleService, "finish($accountId,$key,'pending'") && str_contains((string)$raffleService, 'Resultado del COMMIT incierto'),
     'social_rank_migration_is_registered_and_verified' => str_contains($installer, "['012', '012_social_friends_ranks.sql'") && str_contains($installer, "'web_account_social_profiles'") && str_contains($installer, "'web_account_friendships'"),
     'never_imports_dump_with_drop_or_truncate' => !preg_match('/^\\s*(DROP\\s+TABLE|DROP\\s+DATABASE|TRUNCATE\\s+TABLE)\\b/im', (string)$dump),
     'sanitized_dump_has_original_table_definitions' => preg_match_all('/CREATE\\s+TABLE\\s+`?web_/i', (string)$dump) === 8,
