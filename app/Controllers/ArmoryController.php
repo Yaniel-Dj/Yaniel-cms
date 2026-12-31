@@ -32,6 +32,8 @@ final class ArmoryController
         $error = '';
         $mountCollection = ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
         $mountError = '';
+        $characterStats = null;
+        $statsError = '';
         $petCollection = ['items' => [], 'counts' => ['total' => 0, 'owned' => 0, 'missing' => 0, 'percent' => 0]];
         $petError = '';
         $talentBuilds = ArmoryTalentPresenter::empty();
@@ -50,6 +52,13 @@ final class ArmoryController
                     } catch (Throwable $talentException) {
                         error_log('[armory:talents] ' . $talentException->getMessage());
                         $talentError = 'No se pudieron consultar los talentos. Comprueba character_talent y character_glyphs en la base de personajes.';
+                    }
+                } elseif ($tab === 'stats') {
+                    try {
+                        $characterStats = $repository->findCharacterStats($guid);
+                    } catch (Throwable $statsException) {
+                        error_log('[armory:stats] ' . $statsException->getMessage());
+                        $statsError = 'No se pudieron consultar las estadísticas guardadas del personaje.';
                     }
                 } elseif ($tab === 'monturas') {
                     try {
@@ -100,6 +109,8 @@ final class ArmoryController
             'tab' => $tab,
             'error' => $error,
             'mountCollection' => $mountCollection,
+            'characterStats' => $characterStats,
+            'statsError' => $statsError,
             'mountError' => $mountError,
             'petCollection' => $petCollection,
             'petError' => $petError,
