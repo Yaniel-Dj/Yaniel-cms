@@ -41,35 +41,35 @@ final class ArmoryController
 
         try {
             // Keep the search/list query independent from the selected character query.
-            $results = $repository->searchPublic($search, 100);
+            $results = $this->withConnectionRetry(fn(): array => $repository->searchPublic($search, 100));
             if ($guid > 0) {
-                $character = $repository->findPublicByGuid($guid);
+                $character = $this->withConnectionRetry(fn(): ?array => $repository->findPublicByGuid($guid));
                 if ($character === null) {
                     $error = 'No se encontró el personaje solicitado.';
                 } elseif ($tab === 'talentos') {
                     try {
-                        $talentBuilds = $repository->findTalentBuilds($guid, (int) $character['class']);
+                        $talentBuilds = $this->withConnectionRetry(fn(): array => $repository->findTalentBuilds($guid, (int) $character['class']));
                     } catch (Throwable $talentException) {
                         error_log('[armory:talents] ' . $talentException->getMessage());
                         $talentError = 'No se pudieron consultar los talentos. Comprueba character_talent y character_glyphs en la base de personajes.';
                     }
                 } elseif ($tab === 'stats') {
                     try {
-                        $characterStats = $repository->findCharacterStats($guid);
+                        $characterStats = $this->withConnectionRetry(fn(): ?array => $repository->findCharacterStats($guid));
                     } catch (Throwable $statsException) {
                         error_log('[armory:stats] ' . $statsException->getMessage());
                         $statsError = 'No se pudieron consultar las estadísticas guardadas del personaje.';
                     }
                 } elseif ($tab === 'monturas') {
                     try {
-                        $mountCollection = $repository->findMountCollection($guid);
+                        $mountCollection = $this->withConnectionRetry(fn(): array => $repository->findMountCollection($guid));
                     } catch (Throwable $mountException) {
                         error_log('[armory:mounts] ' . $mountException->getMessage());
                         $mountError = 'No se pudo consultar la colección de monturas. Comprueba character_spell en la base de personajes.';
                     }
                 } elseif ($tab === 'mascotas') {
                     try {
-                        $petCollection = $repository->findPetCollection($guid);
+                        $petCollection = $this->withConnectionRetry(fn(): array => $repository->findPetCollection($guid));
                     } catch (Throwable $petException) {
                         error_log('[armory:pets] ' . $petException->getMessage());
                         $petError = 'No se pudo consultar la colección de mascotas. Comprueba character_spell en la base de personajes.';
@@ -118,4 +118,26 @@ final class ArmoryController
             'talentError' => $talentError,
         ]);
     }
+
+    /**
+     * Retry one time only when MySQL reports a connection-level failure.
+     * Reopen all database handles because a character lookup may already have
+     * opened both the characters and world connections in this request.
+     */
+    private function withConnectionRetry(callable $operation): mixed
+    {
+        try {
+            return $operation();
+        } catch (Throwable $exception) {
+            if (!Database::isConnectionFailure($exception)) {
+                throw $exception;
+            }
+
+            error_log('[armory:db-retry] Conexión temporal perdida; se reinician las conexiones y se reintenta una vez. ' . $exception->getMessage());
+            Database::closeAll();
+
+            return $operation();
+        }
+    }
+
 }
