@@ -128,17 +128,17 @@ $detailSummary = $detailSummary ?? [];
       <span><?= number_format($totalCharacters) ?> resultados</span>
     </header>
     <div class="achievements-table-scroll">
-      <table><thead><tr><th>Posición</th><th>Personaje</th><th>Nivel</th><th>Logros</th><th>Puntos</th><th>Acciones</th></tr></thead><tbody>
+      <table><thead><tr><th>Posición</th><th>Personaje</th><th>Nivel</th><th>Logros</th><th>Puntos</th><th>Historial</th></tr></thead><tbody>
       <?php if ($characters === []): ?>
         <tr><td colspan="6" class="achievements-empty">No hay personajes que coincidan con estos filtros.</td></tr>
       <?php else: foreach ($characters as $index => $character): $position = (($currentPage - 1) * 25) + $index + 1; $classId = (int) $character['class']; $raceId = (int) $character['race']; ?>
         <tr>
           <td><span class="achievements-position"><?= $position ?></span></td>
-          <td><a class="achievements-character" href="/logros?guid=<?= (int) $character['guid'] ?>" title="Ver los logros obtenidos"><?= CharacterIcons::raceOnly($raceId, (int) $character['gender'], 'sm') ?><?= CharacterIcons::classOnly($classId, 'sm') ?><span style="color:<?= Http::escape(ArmoryPresenter::classColor($classId)) ?>"><?= Http::escape($character['name']) ?></span></a></td>
+          <td><a class="achievements-character" href="/armeria?guid=<?= (int) $character['guid'] ?>" title="Ver personaje en la armería"><?= CharacterIcons::raceOnly($raceId, (int) $character['gender'], 'sm') ?><?= CharacterIcons::classOnly($classId, 'sm') ?><span style="color:<?= Http::escape(ArmoryPresenter::classColor($classId)) ?>"><?= Http::escape($character['name']) ?></span></a></td>
           <td><?= (int) $character['level'] ?></td>
           <td><?= number_format((int) $character['achievement_count']) ?></td>
           <td><strong class="achievements-points"><?= number_format((int) $character['total_points']) ?></strong></td>
-          <td class="achievements-row-actions"><a class="achievements-view-link" href="/logros?guid=<?= (int) $character['guid'] ?>">Ver logros</a><a class="achievements-view-link" href="/armeria?guid=<?= (int) $character['guid'] ?>">Armería</a></td>
+          <td class="achievements-row-actions"><a class="achievements-view-link" href="/logros?guid=<?= (int) $character['guid'] ?>">Ver logros</a></td>
         </tr>
       <?php endforeach; endif; ?>
       </tbody></table>
