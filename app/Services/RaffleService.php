@@ -29,7 +29,7 @@ final class RaffleService
             $shop->beginTransaction();
             $lock=$shop->prepare("SELECT id FROM web_rifas WHERE id=? AND estado='activa' AND fecha_fin > NOW() FOR UPDATE");
             $lock->execute([(int)$raffle['id']]);
-            if (!$lock->fetchColumn()) throw new \\RuntimeException('La rifa se cerró durante la compra.');
+            if (!$lock->fetchColumn()) throw new \RuntimeException('La rifa se cerró durante la compra.');
             $stmt=$shop->prepare('INSERT INTO web_rifas_boletos (rifa_id,account_id,character_guid,character_name,cantidad) VALUES (?,?,?,?,?)');
             $stmt->execute([(int)$raffle['id'],$accountId,$characterGuid,$character['name'],$quantity]);
             $shop->commit();
