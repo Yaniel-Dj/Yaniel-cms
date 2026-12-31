@@ -152,7 +152,7 @@ document.addEventListener('change', function (event) {
 
 // Online players page: add a navigation shortcut and refresh the roster every 30 seconds.
 (() => {
-  const nav = document.querySelector('.main-nav');
+  const nav = document.querySelector('.main-nav, .nav-menu-list');
   if (nav && !nav.querySelector('[data-online-players-nav]')) {
     const link = document.createElement('a');
     link.href = '/jugadores.php';
