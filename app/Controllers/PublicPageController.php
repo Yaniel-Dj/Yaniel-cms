@@ -259,14 +259,16 @@ final class PublicPageController
         try {
             $auth=Database::connection('auth');
             if ($auth->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn()) {
-                $s=$auth->query("SELECT a.username,ab.bandate,ab.unbandate,ab.bannedby,ab.banreason,'Cuenta' AS tipo FROM account_banned ab LEFT JOIN account a ON a.id=ab.id WHERE ab.active=1 AND (ab.unbandate=0 OR ab.unbandate=ab.bandate OR ab.unbandate>UNIX_TIMESTAMP()) ORDER BY ab.bandate DESC LIMIT 500");
-                foreach($s->fetchAll() as $row) { $row['personaje']=''; $rows[]=$row; }
+                // Never expose the private account login on the public sanctions page.
+                $s=$auth->query("SELECT 'Cuenta' AS tipo,'Cuenta (nombre privado)' AS display_name,ab.bandate,ab.unbandate,ab.bannedby,ab.banreason FROM account_banned ab WHERE ab.active=1 AND (ab.unbandate=0 OR ab.unbandate=ab.bandate OR ab.unbandate>UNIX_TIMESTAMP()) ORDER BY ab.bandate DESC LIMIT 500");
+                foreach($s->fetchAll() as $row) $rows[]=$row;
             }
         } catch(Throwable $e) { error_log('[sanctions:accounts] '.$e->getMessage()); }
         try {
             $chars=Database::connection('characters');
             if ($chars->query("SHOW TABLES LIKE 'character_banned'")->fetchColumn()) {
-                $s=$chars->query("SELECT c.name AS username,cb.bandate,cb.unbandate,cb.bannedby,cb.banreason,'Personaje' AS tipo,c.name AS personaje FROM character_banned cb LEFT JOIN characters c ON c.guid=cb.guid WHERE cb.active=1 AND (cb.unbandate=0 OR cb.unbandate=cb.bandate OR cb.unbandate>UNIX_TIMESTAMP()) ORDER BY cb.bandate DESC LIMIT 500");
+                // Keep the character name visible; use its GUID only if the character row is missing.
+                $s=$chars->query("SELECT 'Personaje' AS tipo,COALESCE(NULLIF(c.name,''),CONCAT('Personaje #',cb.guid)) AS display_name,cb.bandate,cb.unbandate,cb.bannedby,cb.banreason FROM character_banned cb LEFT JOIN characters c ON c.guid=cb.guid WHERE cb.active=1 AND (cb.unbandate=0 OR cb.unbandate=cb.bandate OR cb.unbandate>UNIX_TIMESTAMP()) ORDER BY cb.bandate DESC LIMIT 500");
                 foreach($s->fetchAll() as $row) $rows[]=$row;
             }
         } catch(Throwable $e) { error_log('[sanctions:characters] '.$e->getMessage()); }
