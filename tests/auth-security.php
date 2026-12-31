@@ -2,6 +2,11 @@
 declare(strict_types=1);
 
 define('YANIEL_ROOT', dirname(__DIR__));
+require YANIEL_ROOT . '/app/Core/Env.php';
+require YANIEL_ROOT . '/app/Core/Session.php';
+require YANIEL_ROOT . '/app/Core/Captcha.php';
+
+use Yaniel\Core\Captcha;
 
 $authSource = (string) file_get_contents(YANIEL_ROOT . '/app/Core/Auth.php');
 $databaseSource = (string) file_get_contents(YANIEL_ROOT . '/app/Core/Database.php');
@@ -21,6 +26,25 @@ function expect(bool $condition, string $message): void
     }
 }
 
+session_save_path(sys_get_temp_dir());
+session_id('yaniel-auth-captcha-' . bin2hex(random_bytes(8)));
+session_start();
+
+$question = Captcha::question('test-login');
+expect((bool) preg_match('/^(\d+) \+ (\d+) = \?$/', $question, $parts), 'El CAPTCHA debe generar una suma sencilla.');
+$tokenField = Captcha::tokenField('test-login');
+expect((bool) preg_match('/value="([a-f0-9]{48})"/', $tokenField, $token), 'El CAPTCHA debe generar un token de sesión.');
+$answer = (string) ((int) $parts[1] + (int) $parts[2]);
+expect(Captcha::verify('test-login', $token[1], $answer), 'El resultado correcto debe aceptarse.');
+expect(!Captcha::verify('test-login', $token[1], $answer), 'El token del CAPTCHA no debe poder reutilizarse.');
+
+$question = Captcha::question('test-register');
+preg_match('/^(\d+) \+ (\d+) = \?$/', $question, $parts);
+$tokenField = Captcha::tokenField('test-register');
+preg_match('/value="([a-f0-9]{48})"/', $tokenField, $token);
+$answer = (string) ((int) $parts[1] + (int) $parts[2]);
+expect(!Captcha::verify('test-register', $token[1], (string) ($answer + 1)), 'Una respuesta incorrecta debe rechazarse.');
+
 expect(
     str_contains($authSource, "return !empty(\$_SESSION['web_logueado'])"),
     'La navegación debe reutilizar la sesión sin consultar auth en cada página.'
@@ -39,11 +63,17 @@ expect(
     'Una cuenta baneada en el juego debe poder iniciar sesión y usar el CMS.'
 );
 expect(
-    !str_contains($authControllerSource, 'Captcha::verify')
-        && !str_contains($authControllerSource, 'LoginThrottle::hit')
-        && !str_contains($layoutSource, 'Captcha::question')
-        && !str_contains($layoutSource, 'Captcha::tokenField'),
-    'El acceso y el registro no deben exigir CAPTCHA ni limitador añadidos.'
+    str_contains($authControllerSource, "Captcha::verify('login'")
+        && str_contains($authControllerSource, "Captcha::verify('register'")
+        && str_contains($layoutSource, "Captcha::question('login')")
+        && str_contains($layoutSource, "Captcha::question('register')")
+        && str_contains($layoutSource, "Captcha::tokenField('login')")
+        && str_contains($layoutSource, "Captcha::tokenField('register')"),
+    'El CAPTCHA debe aparecer y validarse tanto al entrar como al registrarse.'
+);
+expect(
+    !str_contains($authControllerSource, 'LoginThrottle::'),
+    'No debe aplicarse el limitador de intentos que se quitó a petición del usuario.'
 );
 expect(
     str_contains($authControllerSource, '$this->srp->verify(')
@@ -83,4 +113,5 @@ expect(
     'Una consulta de la tienda o personajes no debe lanzar el aviso genérico ni impedir las demás consultas.'
 );
 
-echo "Pruebas de acceso al CMS y tienda superadas.\n";
+session_destroy();
+echo "Pruebas de CAPTCHA, acceso al CMS y tienda superadas.\n";
