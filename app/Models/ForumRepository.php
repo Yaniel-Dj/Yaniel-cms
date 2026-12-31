@@ -540,7 +540,7 @@ final class ForumRepository
 
         try {
             $account = $this->accounts->findById($accountId) ?? [];
-            $displayName = (string) ($this->profiles->displayNameFor($accountId) ?? $account['username'] ?? $displayName);
+            $displayName = (string) ($this->profiles->displayNameFor($accountId) ?? $displayName);
             $gmLevel = $this->accounts->gmLevel($accountId);
             $storedAvatar = $this->profiles->avatarFor($accountId);
 
