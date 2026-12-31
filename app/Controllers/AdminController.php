@@ -222,6 +222,7 @@ final class AdminController
                 case 'raffle_create': $this->raffleCreate(); break;
                 case 'raffle_toggle': $this->raffleToggle((int)($_POST['id']??0)); break;
                 case 'raffle_finish': $this->raffleFinish((int)($_POST['id']??0)); break;
+                case 'raffle_prize_confirm': $this->rafflePrizeConfirm((int)($_POST['id']??0)); $successMessage='Entrega del premio marcada como confirmada.'; break;
                 case 'raffle_delete': $this->raffleDelete((int)($_POST['id']??0)); break;
                 case 'ticket_view': (new GmTicketService())->markViewed((int)($_POST['id']??0)); $successMessage='Consulta marcada como revisada.'; break;
                 case 'ticket_reply': (new GmTicketService())->reply((int)($_POST['id']??0),(string)($_POST['message']??'')); $successMessage='Respuesta enviada al jugador y ticket marcado como completado.'; break;
@@ -635,10 +636,26 @@ final class AdminController
             $s=$pdo->prepare('SELECT character_guid,character_name,SUM(cantidad) cantidad FROM web_rifas_boletos WHERE rifa_id=? GROUP BY character_guid,character_name');$s->execute([$id]);$entries=$s->fetchAll();$total=array_sum(array_map(static fn($r)=>(int)$r['cantidad'],$entries));if($total<=0)throw new \RuntimeException('La rifa no tiene participantes.');
             $pick=random_int(1,$total);$winner=null;foreach($entries as $row){$pick-=(int)$row['cantidad'];if($pick<=0){$winner=$row;break;}}
             if(!$winner)throw new \RuntimeException('No se pudo seleccionar ganador.');
-            $s=$pdo->prepare("UPDATE web_rifas SET estado='finalizada',ganador_guid=?,ganador_nombre=? WHERE id=?");$s->execute([(int)$winner['character_guid'],(string)$winner['character_name'],$id]);$pdo->commit();
+            $s=$pdo->prepare("UPDATE web_rifas SET estado='finalizada',ganador_guid=?,ganador_nombre=?,premio_estado='pendiente',premio_actualizado_en=NOW() WHERE id=?");$s->execute([(int)$winner['character_guid'],(string)$winner['character_name'],$id]);$pdo->commit();
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
-        try{(new SoapService())->sendItem((string)$winner['character_name'],(int)$raffle['item_entry'],1,'Rifa');}
-        catch(Throwable $e){error_log('[raffle:prize] '.$e->getMessage());throw new \RuntimeException('La rifa fue finalizada y el ganador seleccionado, pero SOAP no confirmó la entrega. Envía el premio manualmente.');}
+        try{
+            (new SoapService())->sendItem((string)$winner['character_name'],(int)$raffle['item_entry'],1,'Rifa');
+            $done=$pdo->prepare("UPDATE web_rifas SET premio_estado='completado',premio_actualizado_en=NOW() WHERE id=? AND premio_estado='pendiente'");
+            $done->execute([$id]);
+        }catch(Throwable $e){
+            // SOAP may have delivered the item even when its response was lost. Keep it pending; never resend automatically.
+            error_log('[raffle:prize] '.$e->getMessage());
+            throw new \RuntimeException('La rifa fue finalizada y el ganador seleccionado, pero SOAP no confirmó la entrega. Revisa el personaje antes de marcar el premio como entregado; no vuelvas a enviarlo automáticamente.');
+        }
+    }
+
+    private function rafflePrizeConfirm(int $id): void
+    {
+        if ($id <= 0) throw new \RuntimeException('ID no válido.');
+        $pdo = Database::connection('shop');
+        $stmt = $pdo->prepare("UPDATE web_rifas SET premio_estado='completado',premio_actualizado_en=NOW() WHERE id=? AND estado='finalizada' AND premio_estado='pendiente' AND ganador_guid IS NOT NULL");
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() !== 1) throw new \RuntimeException('No se encontró un premio pendiente de confirmación.');
     }
 
     private function canManageServerAnnouncements(): bool
