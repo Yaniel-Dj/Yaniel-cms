@@ -52,14 +52,16 @@ final class GiftCodeService
             if ($reserved['type']==='oro') {
                 $amount=$reserved['value']*10000;
                 if ($amount<=0 || !$this->characters->credit($characterGuid,$accountId,$amount)) throw new \RuntimeException('No se pudo abonar la recompensa de oro.');
+                $rewardApplied = true;
             } elseif ($reserved['type']==='item') {
                 $this->soap->sendItem((string)$character['name'],$reserved['value'],1,'CodigoRegalo');
+                $rewardApplied = true;
             } else {
                 throw new \RuntimeException('Tipo de recompensa desconocido.');
             }
             $done=$pdo->prepare("UPDATE web_gift_redemptions SET delivery_state='completed' WHERE codigo_id=? AND account_id=? AND delivery_state='processing'");
             $done->execute([$reserved['id'],$accountId]);
-            if ($done->rowCount() !== 1) throw new \\RuntimeException('No se pudo confirmar el estado del canje.');
+            if ($done->rowCount() !== 1) throw new \RuntimeException('No se pudo confirmar el estado del canje.');
             return [true,'Código canjeado correctamente.'];
         } catch(Throwable $error) {
             error_log('[gift:delivery] '.$error->getMessage());
