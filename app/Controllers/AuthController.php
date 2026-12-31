@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\Controllers;
+namespace Yaniel\\Controllers;
 
 use RuntimeException;
 use Throwable;
-use Yaniel\Core\{Auth, Captcha, Flash, Guard, Http, LoginThrottle, Translator};
-use Yaniel\Models\AccountRepository;
-use Yaniel\Models\AccountSecurityLogRepository;
-use Yaniel\Services\Srp6Service;
+use Yaniel\\Core\\{Auth, Flash, Guard, Http, Translator};
+use Yaniel\\Models\\AccountRepository;
+use Yaniel\\Models\\AccountSecurityLogRepository;
+use Yaniel\\Services\\Srp6Service;
 
 final class AuthController
 {
@@ -21,11 +21,6 @@ final class AuthController
     {
         Guard::post();
 
-        if (!Captcha::verify('login', $_POST['captcha_token'] ?? null, $_POST['captcha_answer'] ?? null)) {
-            Flash::set('error', 'La verificación matemática no es correcta. Resuelve el nuevo cálculo e inténtalo otra vez.');
-            Http::redirect('/#login');
-        }
-
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         if ($username === '' || $password === '' || strlen($username) > 16 || strlen($password) > 128) {
@@ -33,35 +28,41 @@ final class AuthController
             Http::redirect('/#login');
         }
 
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-        $accountKey = 'login-account|' . $ip . '|' . strtoupper($username);
-        if (!LoginThrottle::hit('login-ip|' . $ip, 50, 900) || !LoginThrottle::hit($accountKey, 5, 900)) {
-            Flash::set('error', 'Demasiados intentos. Espera 15 minutos antes de volver a intentarlo.');
-            Http::redirect('/#login');
-        }
-
         try {
             $account = $this->accounts->findByUsername($username);
-            if (!$account || !$this->srp->verify($username, $password, (string) $account['salt'], (string) $account['verifier'])
-                || (int) ($account['locked'] ?? 0) === 1
-                || $this->accounts->isBanned((int) $account['id'])) {
+            if (!$account || !$this->srp->verify(
+                $username,
+                $password,
+                (string) $account['salt'],
+                (string) $account['verifier']
+            ) || (int) ($account['locked'] ?? 0) === 1) {
                 if ($account) {
                     try {
-                        (new AccountSecurityLogRepository())->record((int) $account['id'], 'login', 'failure', 'Intento de inicio de sesión rechazado.');
+                        (new AccountSecurityLogRepository())->record(
+                            (int) $account['id'],
+                            'login',
+                            'failure',
+                            'Intento de inicio de sesión rechazado.'
+                        );
                     } catch (Throwable $logError) {
                         error_log('[auth:security-log] ' . $logError->getMessage());
                     }
                 }
+
                 Flash::set('error', Translator::t('login_invalid'));
                 Http::redirect('/#login');
             }
 
             $gmLevel = $this->accounts->gmLevel((int) $account['id']);
-            LoginThrottle::clear($accountKey);
-            Auth::login((int) $account['id'], (string) $account['username'], $gmLevel >= 4);
+            Auth::login((int) $account['id'], (string) $account['username'], $gmLevel >= 3);
 
             try {
-                (new AccountSecurityLogRepository())->record((int) $account['id'], 'login', 'success', 'Inicio de sesión correcto.');
+                (new AccountSecurityLogRepository())->record(
+                    (int) $account['id'],
+                    'login',
+                    'success',
+                    'Inicio de sesión correcto.'
+                );
             } catch (Throwable $logError) {
                 error_log('[auth:security-log] ' . $logError->getMessage());
             }
@@ -79,23 +80,12 @@ final class AuthController
     {
         Guard::post();
 
-        if (!Captcha::verify('register', $_POST['captcha_token'] ?? null, $_POST['captcha_answer'] ?? null)) {
-            Flash::set('error', 'La verificación matemática no es correcta. Resuelve el nuevo cálculo e inténtalo otra vez.');
-            Http::redirect('/#register');
-        }
-
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         $confirm = (string) ($_POST['password_confirm'] ?? '');
         if (!preg_match('/^[A-Za-z0-9]{3,16}$/', $username) || strlen($password) < 6
             || strlen($password) > 16 || $password !== $confirm) {
             Flash::set('error', Translator::t('register_invalid'));
-            Http::redirect('/#register');
-        }
-
-        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-        if (!LoginThrottle::hit('register|' . $ip, 5, 3600)) {
-            Flash::set('error', 'Se alcanzó el límite de registros desde esta conexión. Inténtalo más tarde.');
             Http::redirect('/#register');
         }
 
@@ -109,7 +99,8 @@ final class AuthController
             }
 
             $pair = $this->srp->createVerifier($username, $password);
-            $expansion = max(0, min(3, (int) \Yaniel\Core\Env::get('GAME_EXPANSION', '2')));
+            $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+            $expansion = max(0, min(3, (int) \\Yaniel\\Core\\Env::get('GAME_EXPANSION', '2')));
             $this->accounts->create($username, $pair['salt'], $pair['verifier'], $ip, $expansion);
             Flash::set('success', Translator::t('register_ok'));
             Http::redirect('/#login');
@@ -129,11 +120,17 @@ final class AuthController
         Guard::post();
         if (Auth::check()) {
             try {
-                (new AccountSecurityLogRepository())->record((int) Auth::id(), 'logout', 'success', 'Cierre de sesión correcto.');
+                (new AccountSecurityLogRepository())->record(
+                    (int) Auth::id(),
+                    'logout',
+                    'success',
+                    'Cierre de sesión correcto.'
+                );
             } catch (Throwable $logError) {
                 error_log('[auth:security-log] ' . $logError->getMessage());
             }
         }
+
         Auth::logout();
         Http::redirect('/');
     }
