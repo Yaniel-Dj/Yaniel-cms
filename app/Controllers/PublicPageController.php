@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Yaniel\Controllers;
 use Throwable;
-use Yaniel\\Core\\GameCoreSchema;
+use Yaniel\Core\GameCoreSchema;
 use Yaniel\Core\{Auth,Flash,Guard,Translator,View,Database};
 use Yaniel\Models\{CharacterRepository,ContentRepository,GuideRepository,MacroRepository,BattlegroundRepository};
 use Yaniel\Core\Env;
