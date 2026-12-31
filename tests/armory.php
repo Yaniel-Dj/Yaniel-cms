@@ -195,6 +195,7 @@ $checks['armory_talents_use_only_local_icon_assets'] =
     && str_contains($talentHtml, '/assets/img/calculador-talentos/shared/global/glyphs/glifo-mayor-c.webp');
 
 
+$repositorySource = (string) file_get_contents(dirname(__DIR__) . '/app/Models/ArmoryRepository.php');
 $combatStatsFixture = [
     'maxhealth'=>1589201912,'maxpower1'=>1716668793,'strength'=>1213803,'agility'=>1325330,
     'stamina'=>156275419,'intellect'=>114442782,'spirit'=>47044601,'armor'=>3145314,
