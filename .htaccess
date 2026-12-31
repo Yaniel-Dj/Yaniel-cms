@@ -2,6 +2,15 @@ Options -Indexes
 DirectoryIndex index.php
 ServerSignature Off
 
+# Deny dotfiles and sensitive file types independently of mod_rewrite.
+# This also protects .env if URL rewriting is unavailable.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "(?i)\.(?:sql|log|bak|old|orig|ini|env|dist|example)$">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
@@ -11,13 +20,8 @@ ServerSignature Off
     # Block dotfiles and local environment configuration.
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
-    # Block SQL dumps, backups and logs.
-    <FilesMatch "\.(sql|log|bak|old|orig|ini|env|dist|example)$">
-        Require all denied
-    </FilesMatch>
-
-    # Do not execute scripts uploaded as images.
-    RewriteRule ^uploads/.*\.(?:php[0-9]?|phtml|phar|cgi|pl|py|sh)$ - [F,L,NC]
+    # Do not execute scripts or active documents uploaded as images.
+    RewriteRule ^uploads/.*\.(?:php[0-9]*|phtml|pht|phps|phar|cgi|fcgi|pl|py|sh|shtml|html?|asp|aspx|jsp|jspx)$ - [F,L,NC]
 
     # Let existing assets and files pass; route application URLs through index.php.
     RewriteCond %{REQUEST_FILENAME} -f [OR]
