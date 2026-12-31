@@ -48,6 +48,8 @@ jobs:
         run: |
           php tests/world-map.php
           node --check assets/js/world-map.js
+      - name: Verify roulette integration and safeguards
+        run: php tests/roulette.php
       - name: Verify armory and reputation rendering
         run: php tests/armory.php
       - name: Verify WotLK achievements leaderboard
