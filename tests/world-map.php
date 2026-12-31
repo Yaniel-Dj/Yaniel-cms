@@ -26,7 +26,7 @@ if (strlen($areaTableDbc) >= 20 && substr($areaTableDbc, 0, 4) === 'WDBC') {
                 $nameOffset = (int) (unpack('Vvalue', substr($areaTableDbc, $recordOffset + ($nameField * 4), 4))['value'] ?? 0);
                 if ($nameOffset < 0 || $nameOffset >= $dbcStringSize) continue;
                 $nameStart = $dbcStringStart + $nameOffset;
-                $nameEnd = strpos($areaTableDbc, "\\0", $nameStart);
+                $nameEnd = strpos($areaTableDbc, "\0", $nameStart);
                 if ($nameEnd === false) $nameEnd = $dbcStringStart + $dbcStringSize;
                 if (trim(substr($areaTableDbc, $nameStart, $nameEnd - $nameStart)) === 'Dalaran') {
                     $areaTableHasDalaran4395 = true;
