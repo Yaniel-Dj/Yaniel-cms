@@ -55,6 +55,38 @@ $serverUptimeRemainder=$serverUptimeSeconds%60;
       </div>
       <div class="home-server-uptime-foot"><span class="home-server-uptime-live-dot" aria-hidden="true"></span> Contador actualizado en tiempo real</div>
     </div>
+    <?php $realmStatus = is_array($realmStatus ?? null) ? $realmStatus : []; ?>
+    <section class="realm-status-card" aria-labelledby="realm-status-title">
+      <div class="realm-status-heading">
+        <div>
+          <div class="eyebrow">REALM STATUS</div>
+          <h2 id="realm-status-title"><?= Http::escape($realmStatus['realmName'] ?? 'EverDawn') ?></h2>
+        </div>
+        <span class="realm-status-badge <?= !empty($realmStatus['online']) ? 'is-online' : 'is-offline' ?>">
+          <span aria-hidden="true"></span><?= !empty($realmStatus['online']) ? 'Online' : 'Offline' ?>
+        </span>
+      </div>
+      <div class="realm-status-population">
+        <strong><?= (int)($realmStatus['total'] ?? 0) ?></strong>
+        <span>online now</span>
+      </div>
+      <div class="realm-status-bar" role="img" aria-label="Alianza <?= (int)($realmStatus['alliance'] ?? 0) ?> jugadores, Horda <?= (int)($realmStatus['horde'] ?? 0) ?> jugadores">
+        <span class="realm-status-bar-alliance" style="width:<?= number_format((float)($realmStatus['alliancePercent'] ?? 50), 2, '.', '') ?>%"></span>
+        <span class="realm-status-bar-horde" style="width:<?= number_format((float)($realmStatus['hordePercent'] ?? 50), 2, '.', '') ?>%"></span>
+      </div>
+      <div class="realm-status-factions">
+        <span class="realm-status-faction alliance"><i aria-hidden="true"></i><strong>Alliance <?= (int)($realmStatus['alliance'] ?? 0) ?></strong></span>
+        <span class="realm-status-faction horde"><i aria-hidden="true"></i><strong><?= (int)($realmStatus['horde'] ?? 0) ?> Horde</strong></span>
+      </div>
+      <div class="realm-status-records">
+        <div><span>24-hour peak</span><strong><?= (int)($realmStatus['peak24h'] ?? 0) ?></strong></div>
+        <div><span>All-time peak</span><strong><?= (int)($realmStatus['allTimePeak'] ?? 0) ?></strong></div>
+      </div>
+      <div class="realm-status-foot">
+        <span>Player counts show real players only, not bots.</span>
+        <span>Tracking since <?= Http::escape($realmStatus['trackingSince'] ?? date('M j, Y')) ?></span>
+      </div>
+    </section>
     <?php
       $wintergraspAvailable = is_array($wintergrasp ?? null) && !empty($wintergrasp['available']);
       $wintergraspInBattle = $wintergraspAvailable && !empty($wintergrasp['inBattle']);
