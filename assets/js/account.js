@@ -17,8 +17,30 @@
             const distance = deadline - Date.now();
 
             if (distance <= 0) {
-                countdown.textContent = '¡La rifa ha terminado!';
+                countdown.textContent = 'Cerrando la rifa y sorteando al ganador…';
                 if (timer !== null) window.clearInterval(timer);
+
+                // Reload invokes the server-side finalizer; retry after a short delay
+                // if a temporary database problem prevents the raffle from closing.
+                const attemptKey = `yaniel-raffle-finalize-${deadline}`;
+                let lastAttempt = 0;
+                try {
+                    lastAttempt = Number(window.sessionStorage.getItem(attemptKey) || 0);
+                } catch (_) {
+                    lastAttempt = 0;
+                }
+                const now = Date.now();
+                const retryDelay = lastAttempt > 0 && now - lastAttempt < 10000
+                    ? Math.max(1000, 10000 - (now - lastAttempt))
+                    : 800;
+                if (lastAttempt === 0 || now - lastAttempt >= 10000) {
+                    try {
+                        window.sessionStorage.setItem(attemptKey, String(now));
+                    } catch (_) {
+                        // Reload still works if sessionStorage is unavailable.
+                    }
+                }
+                window.setTimeout(() => window.location.reload(), retryDelay);
                 return;
             }
 
