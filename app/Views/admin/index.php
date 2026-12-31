@@ -16,6 +16,16 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
 
 <?php if($tab==='items'): ?>
 <section class="panel admin-panel">
+  <h2>Compras pendientes de revisión</h2>
+  <p class="muted">No reenvíes estos objetos automáticamente. Comprueba primero el correo del personaje y el estado del oro. Si la entrega no ocurrió, gestiona el reembolso manualmente antes de cerrar el caso.</p>
+  <div class="table-wrap"><table><thead><tr><th>Compra</th><th>Personaje</th><th>Objeto</th><th>Cantidad</th><th>Oro cobrado</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>
+  <?php foreach(($shopPending??[]) as $pending): ?>
+  <tr><td>#<?= (int)$pending['id'] ?></td><td><?= Http::escape($pending['char_name']??('GUID '.(int)$pending['character_guid'])) ?> · Cuenta <?= (int)$pending['account_id'] ?></td><td><?= Http::escape($pending['item_nombre']??('Objeto #'.(int)$pending['item_entry'])) ?></td><td><?= (int)$pending['cantidad'] ?></td><td><?= number_format((int)$pending['precio_pagado']) ?> cobre</td><td>Pendiente</td><td><?= Http::escape($pending['fecha_compra']) ?></td></tr>
+  <?php endforeach; ?>
+  <?php if(empty($shopPending)): ?><tr><td colspan="7">No hay compras pendientes de revisión.</td></tr><?php endif; ?>
+  </tbody></table></div>
+</section>
+<section class="panel admin-panel">
   <h2>Añadir objeto a la tienda</h2><p class="muted">La fotografía se guarda en <code>uploads/tienda</code>, se valida y se convierte a JPG de 500 × 500. Formatos: JPG, PNG, GIF y WEBP. Límite: 5 MB.</p>
   <form class="form admin-form" method="post" enctype="multipart/form-data" action="/admin/accion">
     <?= Csrf::field() ?><input type="hidden" name="tab" value="items"><input type="hidden" name="action" value="item_create">
