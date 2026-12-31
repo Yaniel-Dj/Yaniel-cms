@@ -21,14 +21,20 @@ final class RaffleService
         if ($cost>2147483647) return [false,'La cantidad solicitada supera el límite permitido.'];
         if (!$this->ledger->reserve($accountId,'raffle_tickets',$key)) return [false,'Esta solicitud ya fue procesada.'];
         $debited=false;
+        $shop=null;
         try {
             $debited=$this->characters->debit($characterGuid,$accountId,$cost);
             if (!$debited) { $this->ledger->finish($accountId,$key,'rejected','Saldo insuficiente o personaje conectado.'); return [false,'No tienes suficiente oro o el personaje está conectado.']; }
-            $stmt=Database::connection('shop')->prepare('INSERT INTO web_rifas_boletos (rifa_id,account_id,character_guid,character_name,cantidad) VALUES (?,?,?,?,?)');
+            $shop=Database::connection('shop');
+            $shop->beginTransaction();
+            $lock=$shop->prepare("SELECT id FROM web_rifas WHERE id=? AND estado='activa' AND fecha_fin > NOW() FOR UPDATE");
+            $lock->execute([(int)$raffle['id']]);
+            if (!$lock->fetchColumn()) throw new \\RuntimeException('La rifa se cerró durante la compra.');
+            $stmt=$shop->prepare('INSERT INTO web_rifas_boletos (rifa_id,account_id,character_guid,character_name,cantidad) VALUES (?,?,?,?,?)');
             $stmt->execute([(int)$raffle['id'],$accountId,$characterGuid,$character['name'],$quantity]);
-            $this->ledger->finish($accountId,$key,'completed','Boletos de rifa '.$raffle['id'].': '.$quantity);
-            return [true,'Has comprado '.$quantity.' boleto(s).'];
+            $shop->commit();
         } catch (Throwable $error) {
+            if ($shop && $shop->inTransaction()) $shop->rollBack();
             $refundConfirmed = !$debited;
             if ($debited) {
                 try { $refundConfirmed = $this->characters->refund($characterGuid,$cost,$accountId); }
@@ -40,5 +46,8 @@ final class RaffleService
                 ? [false,'No se pudo registrar la compra. El oro fue devuelto a tu personaje.']
                 : [false,'No se pudo registrar la compra y no se confirmó el reembolso. No repitas la operación; contacta con un GM.'];
         }
+        try { $this->ledger->finish($accountId,$key,'completed','Boletos de rifa '.$raffle['id'].': '.$quantity); }
+        catch (Throwable $auditError) { error_log('[raffle:audit] '.$auditError->getMessage()); }
+        return [true,'Has comprado '.$quantity.' boleto(s).'];
     }
 }
