@@ -89,7 +89,10 @@ final class GlobalChatController
             $this->chat->enqueueServerAnnouncement($message, (int) Auth::id());
             Flash::set('success', 'Anuncio añadido a la cola. El servidor lo difundirá en unos instantes.');
         } catch (Throwable $error) {
-            Flash::set('error', $error->getMessage());
+            error_log('[global-chat:announce] ' . $error->getMessage());
+            Flash::set('error', $error instanceof \RuntimeException && !$error instanceof \PDOException
+                ? $error->getMessage()
+                : 'No se pudo publicar el anuncio. Inténtalo de nuevo.');
         }
 
         Http::redirect('/chat-global');
