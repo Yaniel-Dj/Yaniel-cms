@@ -79,3 +79,18 @@ La carpeta `Img/` se conserva fuera del paquete para no duplicar los recursos qu
 - Si ya existen tablas, no reimporta los datos originales. Ejecuta migraciones idempotentes pendientes y verifica las tablas funcionales y las tablas internas de control.
 - Las migraciones registradas se vuelven a comprobar contra las tablas reales para reparar tablas faltantes.
 - No importes manualmente el volcado SQLyog original sobre una base con datos.
+
+
+## Finalización automática de rifas
+
+El vencimiento se procesa en el servidor. Si un jugador mantiene abierta **Mi cuenta → Rifa**, el contador recarga la página al llegar a cero y el servidor selecciona al ganador. Las visitas a Mi cuenta o a la página de rifas también procesan vencimientos pendientes.
+
+Para ejecutar el sorteo aunque nadie tenga la web abierta, configura una tarea del sistema cada minuto:
+
+```cron
+* * * * * /usr/bin/php /RUTA/DE/YANIEL-CMS/bin/process-expired-raffles.php
+```
+
+En cPanel, crea una tarea cron con esa frecuencia y sustituye las rutas por la ubicación real de PHP CLI y del CMS. En Windows, crea una tarea en el Programador de tareas que ejecute PHP CLI con ese archivo.
+
+La selección queda guardada en la base de datos antes de enviar el objeto por SOAP. Si SOAP no confirma la entrega, el ganador no cambia y el premio queda pendiente para revisión GM; el proceso no reenvía automáticamente el objeto para evitar duplicados.
