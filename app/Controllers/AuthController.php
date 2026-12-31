@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Controllers;
+namespace Yaniel\Controllers;
 
 use RuntimeException;
 use Throwable;
-use Yaniel\\Core\\{Auth, Flash, Guard, Http, Translator};
-use Yaniel\\Models\\AccountRepository;
-use Yaniel\\Models\\AccountSecurityLogRepository;
-use Yaniel\\Services\\Srp6Service;
+use Yaniel\Core\{Auth, Flash, Guard, Http, Translator};
+use Yaniel\Models\AccountRepository;
+use Yaniel\Models\AccountSecurityLogRepository;
+use Yaniel\Services\Srp6Service;
 
 final class AuthController
 {
@@ -100,7 +100,7 @@ final class AuthController
 
             $pair = $this->srp->createVerifier($username, $password);
             $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
-            $expansion = max(0, min(3, (int) \\Yaniel\\Core\\Env::get('GAME_EXPANSION', '2')));
+            $expansion = max(0, min(3, (int) \Yaniel\Core\Env::get('GAME_EXPANSION', '2')));
             $this->accounts->create($username, $pair['salt'], $pair['verifier'], $ip, $expansion);
             Flash::set('success', Translator::t('register_ok'));
             Http::redirect('/#login');
