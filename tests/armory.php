@@ -46,8 +46,25 @@ $checks['armory_retries_connection_errors_once_after_resetting_database_handles'
     str_contains($armoryControllerSource, 'Database::isConnectionFailure($exception)')
     && str_contains($armoryControllerSource, 'Database::closeAll();')
     && str_contains($armoryControllerSource, 'return $operation();');
-$checks['armory_propagates_connection_failures_from_optional_database_lookups'] =
-    substr_count($armoryRepositorySource, 'if (Database::isConnectionFailure($exception))') >= 5;
+$checks['armory_retries_optional_enrichment_with_fresh_database_handles'] =
+    str_contains($armoryRepositorySource, 'withOptionalConnectionRetry')
+    && str_contains($armoryRepositorySource, 'Database::closeAll();')
+    && str_contains($armoryRepositorySource, 'findGuild(Database::connection(\'characters\'), $guid)')
+    && str_contains($armoryRepositorySource, 'findEquipment(Database::connection(\'characters\'), $guid)')
+    && str_contains($armoryRepositorySource, 'findReputations(Database::connection(\'characters\'), $guid)');
+$checks['armory_preserves_character_sheet_when_optional_enrichment_stays_unavailable'] =
+    str_contains($armoryRepositorySource, 'Optional lookup failed after reconnect')
+    && str_contains($armoryRepositorySource, 'return $fallback;');
+$mountMetadataBlock = substr(
+    $armoryRepositorySource,
+    strpos($armoryRepositorySource, '$mounts = MountCatalog::all();'),
+    strpos($armoryRepositorySource, '$spellIdMap = [];') - strpos($armoryRepositorySource, '$mounts = MountCatalog::all();')
+);
+$petMetadataStart = strpos($armoryRepositorySource, '$pets = PetCatalog::all();');
+$petMetadataBlock = substr($armoryRepositorySource, $petMetadataStart, strpos($armoryRepositorySource, '$spellIdMap = [];', $petMetadataStart) - $petMetadataStart);
+$checks['armory_mount_and_pet_catalogs_fall_back_to_local_data_without_world_metadata'] =
+    !str_contains($mountMetadataBlock, 'throw $exception;')
+    && !str_contains($petMetadataBlock, 'throw $exception;');
 $checks['armory_retries_character_world_and_collection_queries'] =
     str_contains($armoryControllerSource, 'withConnectionRetry(fn(): ?array => $repository->findPublicByGuid')
     && str_contains($armoryControllerSource, 'withConnectionRetry(fn(): array => $repository->findMountCollection')
