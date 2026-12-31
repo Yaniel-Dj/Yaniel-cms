@@ -1,5 +1,5 @@
 <?php
-use Yaniel\Core\{Auth,Csrf,Http,Translator};
+use Yaniel\Core\{Auth,Captcha,Csrf,Http,Translator};
 use Yaniel\Models\AccountProfileRepository;
 use Yaniel\Services\ProfileAvatarCatalog;
 $flash=$flash??null;
@@ -138,6 +138,10 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
             <input name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
           </label>
           
+          <label class="auth-captcha-label">Verificación matemática · <?= Http::escape(Captcha::question('login')) ?>
+            <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">
+          </label>
+          <?= Captcha::tokenField('login') ?>
           <button class="button auth-submit" type="submit">Entrar al reino</button>
           <p class="auth-form-footer">¿Todavía no tienes cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="register">Registrarse</button></p>
         </form>
@@ -156,6 +160,10 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
             <input name="password_confirm" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Repite tu contraseña">
           </label>
           
+          <label class="auth-captcha-label">Verificación matemática · <?= Http::escape(Captcha::question('register')) ?>
+            <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">
+          </label>
+          <?= Captcha::tokenField('register') ?>
           <button class="button auth-submit" type="submit">Crear mi cuenta</button>
           <p class="auth-form-footer">¿Ya tienes una cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="login">Iniciar sesión</button></p>
         </form>
