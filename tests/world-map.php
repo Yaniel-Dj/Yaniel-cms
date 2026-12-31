@@ -382,9 +382,12 @@ $checks = [
         && str_contains($js, 'refreshMapData(true)')
         && !str_contains($js, "addEventListener('click', () => window.location.reload())"),
     'refresh_interval_matches_visible_copy' => str_contains($view, 'actualización automática cada 10 segundos'),
-    'live_refresh_fails_closed_on_database_error' => str_contains($js, 'data.ok !== true')
+    'live_refresh_fails_closed_silently_on_database_error' => str_contains($js, 'data.ok !== true')
         && str_contains($js, 'players = [];')
-        && str_contains($js, 'Se han ocultado las posiciones anteriores.'),
+        && str_contains($js, "root.dataset.players = '[]';")
+        && str_contains($js, 'updateMapCounters({ total: 0, counts: {}, factions: {} });')
+        && !str_contains($js, 'Se han ocultado las posiciones anteriores.')
+        && !str_contains($js, 'No se pudo actualizar la ubicación'),
     'map_loads_only_offline_area_geometry' => str_contains($controller, 'WorldMapDataService')
         && str_contains($controller, "'worldMapAreas' => \$mapData['mapAreas']")
         && str_contains($view, 'data-map-areas')
