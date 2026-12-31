@@ -11,6 +11,7 @@ use Yaniel\Core\Captcha;
 use Yaniel\Core\LoginThrottle;
 
 $authSource = file_get_contents(YANIEL_ROOT . '/app/Core/Auth.php');
+$databaseSource = file_get_contents(YANIEL_ROOT . '/app/Core/Database.php');
 $guardSource = file_get_contents(YANIEL_ROOT . '/app/Core/Guard.php');
 $authControllerSource = file_get_contents(YANIEL_ROOT . '/app/Controllers/AuthController.php');
 $adminControllerSource = file_get_contents(YANIEL_ROOT . '/app/Controllers/AdminController.php');
@@ -62,10 +63,14 @@ $banCatchSource = ($banCatchStart !== false && $banCatchEnd !== false)
     : '';
 
 expect(str_contains($banCheckSource, 'static $banCheckFailed = [];'), 'La comprobación de baneos debe evitar consultas repetidas tras un fallo en una petición.');
+expect(str_contains($banCheckSource, 'Database::isConnectionFailure($error)'), 'La comprobación de baneos debe distinguir una pérdida de conexión de un error de esquema.');
+expect(str_contains($banCheckSource, "Database::close('auth')") && substr_count($banCheckSource, '$repository->isBanned($accountId)') >= 2, 'Una pérdida real de conexión debe provocar una reconexión y un único reintento.');
+expect(str_contains($databaseSource, 'public static function close(string $name): void') && str_contains($databaseSource, 'unset(self::$connections[$name])'), 'La capa de base de datos debe poder descartar solo la conexión auth.');
 expect(str_contains($banCatchSource, "_yaniel_auth_ban_check_error") && str_contains($banCatchSource, 'return false;'), 'Un fallo de consulta debe bloquear la petición y marcar un aviso.');
 expect($banCatchSource !== '' && !str_contains($banCatchSource, 'self::logout()'), 'Un fallo de base de datos no debe destruir la sesión.');
 expect(str_contains($banCheckSource, 'if (!$banVerified[$accountId])') && str_contains($banCheckSource, 'self::logout();'), 'Una cuenta confirmada como baneada debe seguir perdiendo la sesión.');
-expect(str_contains($guardSource, 'Tu sesión se conserva') && str_contains($guardSource, "_yaniel_auth_ban_check_error"), 'El guard debe informar del fallo temporal sin pedir otra autenticación.');
+expect(str_contains($guardSource, 'Tu sesión se conserva') && str_contains($guardSource, "_yaniel_auth_ban_check_error"), 'El guard debe informar del fallo de verificación sin pedir otra autenticación.');
+expect(!str_contains($guardSource, 'problema temporal de la base de datos'), 'El guard no debe atribuir a MySQL todos los posibles errores de esquema o permisos.');
 expect(str_contains($authSource, 'gmLevel($accountId) >= 4'), 'Solo GM 4 o superior debe conservar acceso de administrador.');
 expect(str_contains($authControllerSource, '$gmLevel >= 4'), 'El inicio de sesión debe asignar administrador desde GM 4.');
 expect(str_contains($adminControllerSource, '$level>3'), 'El panel GM no debe asignar nivel administrador a través del selector normal.');
