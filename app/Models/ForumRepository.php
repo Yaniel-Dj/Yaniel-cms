@@ -553,7 +553,14 @@ final class ForumRepository
             if ($preset !== null && is_file(YANIEL_ROOT . '/assets/images/profiles/' . $preset)) {
                 $avatarUrl = '/assets/images/profiles/' . rawurlencode($preset);
             } elseif (ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
-                $avatarUrl = '/foro/avatar?id=' . $accountId;
+                // Use a versioned URL so the browser does not keep a previous
+                // image (or a cached missing-image response) after an upload.
+                $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $storedAvatar;
+                clearstatcache(true, $avatarPath);
+                if (is_file($avatarPath) && is_readable($avatarPath)) {
+                    $avatarVersion = substr(hash('sha256', $storedAvatar), 0, 12);
+                    $avatarUrl = '/foro/avatar?id=' . $accountId . '&v=' . $avatarVersion;
+                }
             }
         } catch (\Throwable $error) {
             error_log('[forum:author:' . $accountId . '] ' . $error->getMessage());
