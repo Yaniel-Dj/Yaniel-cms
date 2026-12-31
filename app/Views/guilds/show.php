@@ -12,7 +12,7 @@ $startPage = max(1, $page - 2);
 $endPage = min($totalPages, $page + 2);
 ?>
 <?php if ($guild === null): ?>
-  <section class="guild-detail-panel"><div class="empty" role="alert">No se pudo cargar la información de esta hermandad.</div></section>
+  <!-- Sin datos disponibles: mantener la página libre de avisos técnicos. -->
 <?php else: ?>
   <div class="guild-back-row"><a href="/hermandades">← Volver a todas las hermandades</a></div>
   <section class="page-heading guilds-heading guild-detail-heading">
@@ -49,11 +49,9 @@ $endPage = min($totalPages, $page + 2);
       </section>
     <?php endif; ?>
 
-    <?php if (!empty($databaseError)): ?>
-      <div class="empty guild-empty" role="alert">No se pudo cargar la lista de participantes.</div>
-    <?php elseif ($members === []): ?>
+    <?php if (empty($databaseError) && $members === []): ?>
       <div class="empty guild-empty">Esta hermandad todavía no tiene participantes registrados.</div>
-    <?php else: ?>
+    <?php elseif (empty($databaseError)): ?>
       <div class="guild-members-heading">
         <div><span class="eyebrow">ROSTER</span><h2>Participantes</h2></div>
         <span><?= number_format((int) ($memberTotal ?? 0)) ?> personajes</span>
