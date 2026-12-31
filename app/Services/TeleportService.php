@@ -62,12 +62,13 @@ final class TeleportService
             ]);
             if($update->rowCount()!==1) throw new \\RuntimeException('No se pudo asegurar el personaje desconectado. Recarga e inténtalo de nuevo.');
             $commitAttempted=true;
-            $db->commit();
+            if(!$db->commit()) throw new \\RuntimeException('No se pudo confirmar el COMMIT del viaje.');
             $committed=true;
         } catch(Throwable $error) {
-            if($db->inTransaction()) {
-                try { $db->rollBack(); }
-                catch(Throwable $rollbackError) { error_log('[teleport:rollback] '.$rollbackError->getMessage()); }
+            try {
+                if($db->inTransaction()) $db->rollBack();
+            } catch(Throwable $rollbackError) {
+                error_log('[teleport:rollback] '.$rollbackError->getMessage());
             }
             if($commitAttempted) {
                 try {
