@@ -9,6 +9,7 @@ $giftMigration = file_get_contents($root . '/database/migrations/014_gift_redemp
 $rafflePrizeMigration = file_get_contents($root . '/database/migrations/015_raffle_prize_delivery_state.sql');
 $giftService = file_get_contents($root . '/app/Services/GiftCodeService.php');
 $raffleService = file_get_contents($root . '/app/Services/RaffleService.php');
+$shopPurchaseService = file_get_contents($root . '/app/Services/ShopPurchaseService.php');
 $adminController = file_get_contents($root . '/app/Controllers/AdminController.php');
 $adminView = file_get_contents($root . '/app/Views/admin/index.php');
 
@@ -19,6 +20,7 @@ $checks = [
     'records_migration_versions' => str_contains($installer, 'web_schema_migrations'),
     'gift_delivery_state_migration_is_registered' => str_contains($installer, "['014', '014_gift_redemption_delivery_state.sql', ['web_gift_redemptions']]") && str_contains((string)$giftMigration, "ENUM('processing','pending','completed')"),
     'gift_redemptions_start_processing_and_finish_completed' => str_contains((string)$giftService, "delivery_state) VALUES (?,?,?,'processing')") && str_contains((string)$giftService, "SET delivery_state='completed'"),
+    'shop_unconfirmed_refunds_remain_pending_for_gm_review' => str_contains((string)$shopPurchaseService, "$refunded ? 'refunded' : 'pending'") && str_contains((string)$shopPurchaseService, "$debited ? ($refundConfirmed ? 'refunded' : 'pending') : 'failed'") && str_contains((string)$shopPurchaseService, "$purchaseState = $debited && !$refundConfirmed ? 'pendiente' : 'fallido'") && str_contains((string)$shopPurchaseService, 'REVISIÓN GM:') && str_contains((string)$adminController, "WHERE p.estado='pendiente'") && str_contains((string)$adminView, 'Compras pendientes de revisión'),
     'shop_pending_purchases_are_visible_for_manual_review' => str_contains((string)$adminController, "WHERE p.estado='pendiente'") && str_contains((string)$adminController, "shopPending") && str_contains((string)$adminView, 'Compras pendientes de revisión') && str_contains((string)$adminView, 'No reenvíes estos objetos automáticamente'),
     'gift_reward_success_is_never_rolled_back_if_completion_audit_fails' => str_contains((string)$giftService, '$rewardApplied = true;') && str_contains((string)$giftService, 'if ($rewardApplied || !SoapService::wasNotDelivered($error))') && str_contains((string)$giftService, '$done->rowCount() !== 1'),
     'ambiguous_gift_delivery_is_persisted_for_review' => str_contains((string)$giftService, "SET delivery_state='pending'") && str_contains((string)$adminController, "r.delivery_state IN ('processing','pending')") && str_contains((string)$adminView, 'Entregas de códigos pendientes de revisión'),
