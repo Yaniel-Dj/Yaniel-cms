@@ -171,6 +171,16 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
 
 <?php elseif($tab==='teletransporte'): ?>
 <section class="panel admin-panel">
+  <h2>Viajes pendientes de verificación</h2>
+  <p class="muted">Si el servidor perdió la conexión durante la confirmación, comprueba primero la ubicación y el oro del personaje. No vuelvas a cobrar ni a teletransportar automáticamente.</p>
+  <div class="table-wrap"><table><thead><tr><th>Operación</th><th>Cuenta</th><th>Estado</th><th>Detalle</th><th>Fecha</th></tr></thead><tbody>
+  <?php foreach(($teleportPending??[]) as $pending): ?>
+  <tr><td>#<?= (int)$pending['id'] ?></td><td><?= (int)$pending['account_id'] ?></td><td><?= Http::escape($pending['state']) ?></td><td><?= Http::escape($pending['detail']??'Revisión requerida') ?></td><td><?= Http::escape($pending['created_at']) ?></td></tr>
+  <?php endforeach; ?>
+  <?php if(empty($teleportPending)): ?><tr><td colspan="5">No hay viajes pendientes de revisión.</td></tr><?php endif; ?>
+  </tbody></table></div>
+</section>
+<section class="panel admin-panel">
   <h2>Crear destino de teletransporte</h2>
   <p class="muted">Las coordenadas se aplican al personaje cuando está desconectado. Precio expresado en oro; el servidor almacena el equivalente en cobre.</p>
   <form method="post" action="/admin/accion" class="form admin-form">
