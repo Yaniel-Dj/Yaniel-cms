@@ -239,7 +239,7 @@ final class CharacterLocation
                     }
 
                     $start = $stringStart + $offset;
-                    $end = strpos($bytes, "\\0", $start);
+                    $end = strpos($bytes, "\0", $start);
                     if ($end === false) {
                         $end = $stringStart + $stringSize;
                     }
