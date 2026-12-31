@@ -11,3 +11,23 @@
 .achievements-position{display:inline-grid;width:26px;height:26px;place-items:center;border:1px solid rgba(143,168,198,.16);border-radius:7px;color:#c7d4e3;font-size:10px;font-weight:850}.achievements-character{display:inline-flex;align-items:center;gap:7px;color:#e5edf7;font-size:12px;font-weight:800;text-decoration:none}.achievements-character .character-icon{width:22px;height:22px}.achievements-character .character-icon-img{width:100%;height:100%;object-fit:contain}.achievements-points{color:#f0d18a;font-size:13px}.achievements-view-link{color:#aabbd0;font-size:10px;text-decoration:none}.achievements-empty{padding:34px!important;color:#879ab0!important;text-align:center}.achievements-pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:18px 0}.achievements-pagination a{display:grid;min-width:34px;height:34px;place-items:center;padding:0 8px;border:1px solid rgba(143,168,198,.18);border-radius:8px;color:#aebfd2;font-size:11px;text-decoration:none}.achievements-pagination a.is-current{border-color:rgba(219,180,108,.55);background:rgba(219,180,108,.12);color:#f1d49a}.achievements-footnote{margin:18px 0 0;color:#71849b;font-size:10px;text-align:center}
 @media(max-width:700px){.achievements-page{width:calc(100% - 22px);margin:18px auto 38px}.achievements-hero{min-height:0;padding:23px 20px}.achievements-hero-emblem{flex-basis:88px;width:88px;height:88px}.achievements-hero h1{font-size:30px}.achievements-summary{gap:7px}.achievements-summary article{align-items:flex-start;flex-direction:column;gap:3px;padding:12px 10px}.achievements-summary strong{font-size:20px}.achievements-summary span{font-size:8px}.achievements-podium{gap:7px}.achievements-podium-card{padding:13px 7px}.achievements-podium-avatar{width:40px;height:40px}.achievements-podium-name{font-size:11px}.achievements-filters{align-items:stretch}.achievements-filters label{min-width:calc(50% - 6px);flex:1}.achievements-filters .achievements-search{flex-basis:100%}.achievements-filters button{flex:1}.achievements-ranking-heading{padding:15px}}
 @media(max-width:390px){.achievements-hero-emblem{display:none}}
+
+/* Per-character earned achievement history */
+.achievements-character-summary{margin:16px 0 20px;padding:16px;border:1px solid rgba(143,168,198,.16);border-radius:12px;background:rgba(14,25,39,.82)}
+.achievements-character-ident{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.achievements-detail-avatar{width:54px;height:54px;border:2px solid rgba(211,174,104,.42);border-radius:50%;object-fit:cover}
+.achievements-character-ident>div{display:flex;min-width:0;flex-direction:column;gap:4px}
+.achievements-character-ident>div strong{font-size:16px}
+.achievements-character-ident>div span{color:#91a4ba;font-size:11px}
+.achievements-character-ident>a{margin-left:auto;color:#d7bc82;font-size:11px;text-decoration:none}
+.achievements-detail-summary{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.achievements-detail-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;color:#8fa3ba;font-size:10px}
+.achievements-back-link{color:#d7bc82;font-size:11px;text-decoration:none}
+.achievements-earned-table{min-width:650px!important}
+.achievements-earned-name{display:block;color:#e8edf5;font-size:12px}
+.achievements-name-fallback{display:block;margin-top:4px;color:#d3a66e;font-size:9px}
+.achievements-id{color:#8499b1;font-size:10px}
+.achievements-earned-date{color:#bbc9d8!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+.achievements-row-actions{display:flex;gap:12px;white-space:nowrap}
+.achievements-row-actions a:first-child{color:#d7bc82}
+@media(max-width:700px){.achievements-detail-summary{gap:7px}.achievements-detail-summary article{align-items:flex-start;flex-direction:column;gap:3px;padding:12px 10px}.achievements-detail-summary span{font-size:8px}.achievements-character-ident{flex-wrap:wrap}.achievements-character-ident>a{margin-left:auto}.achievements-detail-toolbar{align-items:flex-start;flex-direction:column}}
