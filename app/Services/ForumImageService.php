@@ -83,6 +83,12 @@ final class ForumImageService
                 if (!move_uploaded_file($temporary, $destination)) {
                     throw new RuntimeException('No se pudo guardar una imagen adjunta.');
                 }
+                try {
+                    self::stripLocationMetadata($destination, $mime);
+                } catch (\\Throwable $sanitizeError) {
+                    @unlink($destination);
+                    throw $sanitizeError;
+                }
                 @chmod($destination, 0644);
                 $stored[] = [
                     'filename' => $filename,
@@ -94,6 +100,88 @@ final class ForumImageService
         } catch (\Throwable $error) {
             self::deleteStored($stored);
             throw $error;
+        }
+    }
+
+
+    /**
+     * Strip common location-bearing metadata without re-encoding pixels.
+     * JPEG EXIF/XMP/IPTC, PNG eXIf/text chunks and WebP EXIF/XMP chunks are removed.
+     */
+    private static function stripLocationMetadata(string $path, string $mime): void
+    {
+        $data = file_get_contents($path);
+        if (!is_string($data) || $data === '') throw new RuntimeException('No se pudo verificar la imagen.');
+
+        if ($mime === 'image/jpeg') {
+            if (substr($data, 0, 2) !== "\xFF\xD8") throw new RuntimeException('JPEG no válido.');
+            $out = substr($data, 0, 2);
+            $offset = 2;
+            $length = strlen($data);
+            while ($offset < $length) {
+                $start = $offset;
+                if (ord($data[$offset]) !== 0xFF) { $out .= substr($data, $offset); break; }
+                while ($offset < $length && ord($data[$offset]) === 0xFF) $offset++;
+                if ($offset >= $length) break;
+                $marker = ord($data[$offset++]);
+                if ($marker === 0xDA || $marker === 0xD9) { $out .= substr($data, $start); break; }
+                if ($marker === 0x01 || ($marker >= 0xD0 && $marker <= 0xD7)) {
+                    $out .= substr($data, $start, $offset - $start);
+                    continue;
+                }
+                if ($offset + 2 > $length) throw new RuntimeException('JPEG truncado.');
+                $size = unpack('n', substr($data, $offset, 2))[1];
+                if ($size < 2 || $offset + $size > $length) throw new RuntimeException('JPEG truncado.');
+                $end = $offset + $size;
+                if (!(($marker >= 0xE1 && $marker <= 0xED) || $marker === 0xFE)) {
+                    $out .= substr($data, $start, $end - $start);
+                }
+                $offset = $end;
+            }
+            $data = $out;
+        } elseif ($mime === 'image/png') {
+            $signature = "\x89PNG\r\n\x1A\n";
+            if (substr($data, 0, 8) !== $signature) throw new RuntimeException('PNG no válido.');
+            $out = $signature;
+            $offset = 8;
+            $length = strlen($data);
+            while ($offset + 12 <= $length) {
+                $size = unpack('N', substr($data, $offset, 4))[1];
+                $end = $offset + 12 + $size;
+                if ($end > $length) throw new RuntimeException('PNG truncado.');
+                $type = substr($data, $offset + 4, 4);
+                if (!in_array($type, ['eXIf','tEXt','zTXt','iTXt','tIME','iCCP'], true)) {
+                    $out .= substr($data, $offset, 12 + $size);
+                }
+                $offset = $end;
+                if ($type === 'IEND') break;
+            }
+            $data = $out;
+        } elseif ($mime === 'image/webp') {
+            if (substr($data, 0, 4) !== 'RIFF' || substr($data, 8, 4) !== 'WEBP') throw new RuntimeException('WEBP no válido.');
+            $chunks = [];
+            $offset = 12;
+            $length = strlen($data);
+            while ($offset + 8 <= $length) {
+                $type = substr($data, $offset, 4);
+                $size = unpack('V', substr($data, $offset + 4, 4))[1];
+                $end = $offset + 8 + $size + ($size % 2);
+                if ($end > $length) throw new RuntimeException('WEBP truncado.');
+                if (!in_array($type, ['EXIF','XMP ','ICCP'], true)) {
+                    $chunk = substr($data, $offset, $end - $offset);
+                    if ($type === 'VP8X' && $size >= 10) {
+                        $chunk[8] = chr(ord($chunk[8]) & ~(0x20 | 0x08 | 0x04));
+                    }
+                    $chunks[] = $chunk;
+                }
+                $offset = $end;
+            }
+            $body = 'WEBP' . implode('', $chunks);
+            $data = 'RIFF' . pack('V', strlen($body)) . $body;
+        }
+
+        if (file_put_contents($path, $data, LOCK_EX) !== strlen($data)) {
+            throw new RuntimeException('No se pudieron eliminar los metadatos de la imagen.');
         }
     }
 
