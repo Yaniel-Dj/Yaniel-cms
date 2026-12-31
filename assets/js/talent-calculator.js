@@ -367,6 +367,25 @@
   const i18n = window.YanielTalentI18n || { name: (value) => value, tree: (value) => value, description: (value) => value };
   const talentLabel = (talent) => talent && (talent.nameEs || i18n.name(talent.name));
   const treeLabel = (tree) => tree.nameEs || i18n.tree(tree.name);
+
+  // Fondos originales disponibles en el repositorio (no se generan ni se sustituyen).
+  const treeBackgrounds = {
+    Deathknight: ['blood', 'frost', 'unholy'],
+    Druid: ['balance', 'feralcombat', 'restoration'],
+    Hunter: ['beastmastery', 'marksmanship', 'survival'],
+    Mage: ['arcane', 'fire', 'frost'],
+    Paladin: ['holy', 'protection', 'retribution'],
+    Priest: ['discipline', 'holy', 'shadow'],
+    Rogue: ['assassination']
+  };
+
+  function treeBackgroundPath(tree) {
+    const treeKey = String(tree.name || '').toLowerCase().replace(/[^a-z]/g, '');
+    const available = treeBackgrounds[currentClass] || [];
+    if (!available.includes(treeKey)) return '';
+    return base + 'shared/global/talents/' + currentClass.toLowerCase()
+      + '/images/' + treeKey + '/background.jpg';
+  }
   const localizedDescriptions = (talent) => (talent.descriptionsEs || talent.descriptions || []).map((description) => {
     const cleanDescription = String(description).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     return talent.descriptionsEs ? cleanDescription : i18n.description(cleanDescription);
@@ -796,7 +815,8 @@
       return '<section class="talent-tree" data-tree-index="' + treeIndex + '">'
         + '<header class="talent-tree-head"><h2>' + esc(treeLabel(tree)) + '</h2><span>'
         + treePoints(treeIndex) + ' puntos</span></header>'
-        + '<div class="talent-grid" data-talent-grid data-tree-index="' + treeIndex
+        + '<div class="talent-grid' + (treeBackgroundPath(tree) ? ' has-tree-background' : '') + '" data-talent-grid data-tree-index="' + treeIndex
+        + (treeBackgroundPath(tree) ? '" style="--talent-tree-background:url(&quot;' + esc(treeBackgroundPath(tree)) + '&quot;)' : '')
         + '" aria-label="Árbol de talentos ' + esc(treeLabel(tree)) + '">' + slots.join('') + '</div></section>';
     }).join('');
 
