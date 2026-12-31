@@ -25,8 +25,22 @@ $talentError = (string) ($talentError ?? '');
   <?php elseif (empty($talentBuilds['specs'])): ?>
     <p class="armory-talents-message">Este personaje todavía no tiene talentos asignados.</p>
   <?php else: ?>
+    <?php if (count($talentBuilds['specs']) > 1): ?>
+      <nav class="armory-spec-switch" role="group" aria-label="Cambiar especialización" data-armory-spec-controls hidden>
+        <?php foreach ($talentBuilds['specs'] as $spec): ?>
+          <?php $specIndex = (int) ($spec['index'] ?? 0); ?>
+          <button
+            type="button"
+            class="armory-spec-switch-button<?= !empty($spec['active']) ? ' is-active' : '' ?>"
+            data-armory-spec-switch="<?= $specIndex ?>"
+            aria-pressed="<?= !empty($spec['active']) ? 'true' : 'false' ?>"
+            aria-label="<?= Http::escape((string) $spec['label']) ?>"
+          ><?= Http::escape((string) $spec['label']) ?></button>
+        <?php endforeach; ?>
+      </nav>
+    <?php endif; ?>
     <?php foreach ($talentBuilds['specs'] as $spec): ?>
-      <section class="armory-talent-spec">
+      <section class="armory-talent-spec" data-armory-spec-panel="<?= (int) ($spec['index'] ?? 0) ?>">
         <header class="armory-spec-heading">
           <div>
             <h3><?= Http::escape((string) $spec['label']) ?><?php if (!empty($spec['active'])): ?> <span class="armory-active-label">Activa</span><?php endif; ?></h3>
@@ -58,6 +72,9 @@ $talentError = (string) ($talentError ?? '');
                     class="armory-talent-node <?= $rank > 0 ? 'is-selected' : 'is-empty' ?>"
                     style="grid-column:<?= (int) $talent['col'] ?>;grid-row:<?= (int) $talent['row'] ?>;"
                     title="<?= Http::escape($tooltip) ?>"
+                    data-armory-tooltip="<?= Http::escape($tooltip) ?>"
+                    tabindex="0"
+                    role="img"
                     aria-label="<?= Http::escape($tooltip) ?>"
                   >
                     <img src="<?= Http::escape((string) $talent['icon']) ?>" alt="" loading="lazy">

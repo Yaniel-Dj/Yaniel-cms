@@ -205,6 +205,7 @@ View::render('armory/index', [
     'pageTitle' => 'Armería',
     'talentBuilds' => $talentBuild,
     'talentError' => '',
+    'pageScripts' => ['/assets/js/armory-interactions.js'],
 ]);
 $talentHtml = (string) ob_get_clean();
 $checks['armory_talents_tab_is_linked_and_renders_the_character_build'] =
@@ -215,6 +216,16 @@ $checks['armory_talents_tab_is_linked_and_renders_the_character_build'] =
 $checks['armory_talents_use_only_local_icon_assets'] =
     str_contains($talentHtml, '/assets/img/calculador-talentos/shared/global/talents/hunter/images/beastmastery/')
     && str_contains($talentHtml, '/assets/img/calculador-talentos/shared/global/glyphs/glifo-mayor-c.webp');
+$checks['armory_talents_have_a_two_specialization_switcher'] =
+    str_contains($talentHtml, 'data-armory-spec-controls')
+    && str_contains($talentHtml, 'data-armory-spec-switch="0"')
+    && str_contains($talentHtml, 'data-armory-spec-switch="1"')
+    && str_contains($talentHtml, 'data-armory-spec-panel="0"')
+    && str_contains($talentHtml, 'data-armory-spec-panel="1"');
+$checks['armory_talents_have_local_accessible_hover_tooltips'] =
+    str_contains($talentHtml, 'data-armory-tooltip=')
+    && str_contains($talentHtml, 'tabindex="0"')
+    && str_contains($talentHtml, '/assets/js/armory-interactions.js');
 
 
 $repositorySource = (string) file_get_contents(dirname(__DIR__) . '/app/Models/ArmoryRepository.php');

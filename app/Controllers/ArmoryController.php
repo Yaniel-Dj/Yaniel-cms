@@ -92,6 +92,8 @@ final class ArmoryController
                 '/js/OrbitControls.js',
                 '/assets/js/armory-viewer.js',
             ];
+        } elseif ($character !== null && $tab === 'talentos') {
+            $pageScripts = ['/assets/js/armory-interactions.js'];
         }
 
         $pageStylesheets = ['/assets/css/armory.css'];
