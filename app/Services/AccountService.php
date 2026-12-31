@@ -16,18 +16,24 @@ final class AccountService
         $account=$this->accounts->findById($accountId);
         if(!$account||!$this->srp->verify((string)$account['username'],$current,(string)$account['salt'],(string)$account['verifier']))return [false,'La contraseña actual es incorrecta.'];
         if(!$this->ledger->reserve($accountId,'password_change',$requestKey))return [false,'Esta solicitud ya fue procesada.'];
-        $cost=500*10000;$debited=false;
+        $cost=500*10000;$debited=false;$passwordUpdated=false;
         try{
             $debited=$this->characters->debit($characterGuid,$accountId,$cost);
             if(!$debited){$this->ledger->finish($accountId,$requestKey,'rejected','Saldo insuficiente.');return [false,'Necesitas 500 de oro y el personaje debe estar desconectado.'];}
             $pair=$this->srp->createVerifier((string)$account['username'],$new);
             $this->accounts->updateVerifier($accountId,$pair['salt'],$pair['verifier']);
-            $this->ledger->finish($accountId,$requestKey,'completed','Contraseña actualizada; coste 500 oro.');
+            $passwordUpdated=true;
+            try{$this->ledger->finish($accountId,$requestKey,'completed','Contraseña actualizada; coste 500 oro.');}
+            catch(Throwable $ledgerError){error_log('[account:password-ledger] '.$ledgerError->getMessage());}
             return [true,'Contraseña cambiada correctamente. Se descontaron 500 de oro.'];
         }catch(Throwable $error){
-            if($debited){try{$this->characters->refund($characterGuid,$cost);}catch(Throwable $refund){error_log('[account:password-refund] '.$refund->getMessage());}}
-            try{$this->ledger->finish($accountId,$requestKey,'refunded','No se actualizó la contraseña; oro devuelto.');}catch(Throwable $ignored){}
-            error_log('[account:password] '.$error->getMessage());return [false,'No se pudo cambiar la contraseña. Si se descontó oro, se ha solicitado su devolución.'];
+            if($passwordUpdated){error_log('[account:password-audit] '.$error->getMessage());return [true,'La contraseña se cambió, pero el historial necesita revisión administrativa.'];}
+            $refundConfirmed=false;
+            if($debited){try{$refundConfirmed=$this->characters->refund($characterGuid,$cost,$accountId);}catch(Throwable $refund){error_log('[account:password-refund] '.$refund->getMessage());}}
+            try{$this->ledger->finish($accountId,$requestKey,$refundConfirmed?'refunded':'failed',$refundConfirmed?'No se actualizó la contraseña; reembolso confirmado.':'No se actualizó la contraseña; reembolso no confirmado.');}catch(Throwable $ignored){}
+            error_log('[account:password] '.$error->getMessage());
+            if($debited&&!$refundConfirmed)return [false,'No se pudo cambiar la contraseña y no se confirmó la devolución del oro. Contacta con un GM.'];
+            return [false,'No se pudo cambiar la contraseña. No se descontó oro o el reembolso fue confirmado.'];
         }
     }
 
