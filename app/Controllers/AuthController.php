@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Yaniel\Controllers;
 
+use RuntimeException;
 use Throwable;
 use Yaniel\Core\{Auth, Captcha, Flash, Guard, Http, LoginThrottle, Translator};
 use Yaniel\Models\AccountRepository;
@@ -42,7 +43,8 @@ final class AuthController
         try {
             $account = $this->accounts->findByUsername($username);
             if (!$account || !$this->srp->verify($username, $password, (string) $account['salt'], (string) $account['verifier'])
-                || (int) ($account['locked'] ?? 0) === 1) {
+                || (int) ($account['locked'] ?? 0) === 1
+                || $this->accounts->isBanned((int) $account['id'])) {
                 if ($account) {
                     try {
                         (new AccountSecurityLogRepository())->record((int) $account['id'], 'login', 'failure', 'Intento de inicio de sesión rechazado.');
