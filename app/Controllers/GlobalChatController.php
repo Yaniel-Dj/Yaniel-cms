@@ -21,7 +21,7 @@ final class GlobalChatController
 
     private function canSendAnnouncements(): bool
     {
-        if (!Auth::check()) {
+        if (!Auth::check() || !Auth::isAdmin()) {
             return false;
         }
 
