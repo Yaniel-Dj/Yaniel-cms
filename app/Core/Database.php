@@ -64,7 +64,7 @@ final class Database
      * Detect only connection-level failures that may succeed after reconnecting.
      * SQL/schema errors (missing tables, unknown columns, permission errors) are excluded.
      */
-    public static function isConnectionFailure(\\Throwable $error): bool
+    public static function isConnectionFailure(\Throwable $error): bool
     {
         $connectionDriverCodes = [1040, 2002, 2003, 2006, 2013, 2026, 2055];
 
