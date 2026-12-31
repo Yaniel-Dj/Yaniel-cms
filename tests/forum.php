@@ -11,6 +11,7 @@ $migration = (string) file_get_contents($root . '/database/migrations/010_forum.
 $indexView = (string) file_get_contents($root . '/app/Views/forum/index.php');
 $sectionView = (string) file_get_contents($root . '/app/Views/forum/section.php');
 $topicView = (string) file_get_contents($root . '/app/Views/forum/topic.php');
+$forumStyles = (string) file_get_contents($root . '/assets/css/forum.css');
 $visuals = (string) file_get_contents($root . '/app/Services/ForumVisuals.php');
 $socialRank = (string) file_get_contents($root . '/app/Services/SocialRank.php');
 $adminController = (string) file_get_contents($root . '/app/Controllers/AdminController.php');
@@ -68,7 +69,14 @@ $checks = [
     'topic_creation_and_reply_permissions_are_checked' => str_contains($controller, 'topic_gm_level') && str_contains($controller, 'reply_gm_level'),
     'reply_deletion_is_limited_to_owner_window_or_staff' => str_contains($controller, 'time() <= $createdAt + 1800') && str_contains($controller, '$gmLevel < 1'),
     'moderation_supports_pin_lock_and_delete' => str_contains($controller, "'pin'") && str_contains($controller, "'lock'") && str_contains($controller, "'delete'"),
-    'custom_profile_image_endpoint_checks_gm_level' => str_contains($controller, '$gmLevel < 3') && str_contains($controller, "ProfileAvatarCatalog::isUploadedFilename"),
+    'forum_avatar_endpoint_serves_valid_uploaded_profiles_without_gm_level_gate' => str_contains($controller, 'ProfileAvatarCatalog::isUploadedFilename($storedAvatar)')
+        && !str_contains($controller, '$gmLevel < 3')
+        && str_contains($controller, "'/uploads/perfiles/' . $storedAvatar"),
+    'forum_author_displays_uploaded_profile_image_without_gm_level_gate' => str_contains($repository, 'elseif (ProfileAvatarCatalog::isUploadedFilename($storedAvatar))')
+        && !str_contains($repository, '$gmLevel >= 3 && ProfileAvatarCatalog::isUploadedFilename($storedAvatar)'),
+    'forum_rank_gif_is_not_cropped_or_circular' => str_contains($forumStyles, '.forum-post-author img.yaniel-rank-image')
+        && str_contains($forumStyles, 'max-height:30px')
+        && str_contains($forumStyles, 'border-radius:0'),
     'migration_creates_four_forum_tables' => str_contains($migration, 'CREATE TABLE IF NOT EXISTS web_forum_categories')
         && str_contains($migration, 'CREATE TABLE IF NOT EXISTS web_forums')
         && str_contains($migration, 'CREATE TABLE IF NOT EXISTS web_forum_topics')
