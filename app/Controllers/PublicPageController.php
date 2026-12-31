@@ -296,9 +296,15 @@ final class PublicPageController
                 // Load GM accounts first. If auth cannot be checked, fail closed:
                 // never risk exposing a GM character on the public map.
                 $auth = Database::connection('auth');
+                $access = GameCoreSchema::accountAccessColumns($auth);
+                $quote = static fn(string $column): string => chr(96) . $column . chr(96);
+                $accountColumn = $quote($access['account']);
+                $levelColumn = $quote($access['level']);
+                $realmFilter = $access['realm'] !== null
+                    ? ' AND ' . $quote($access['realm']) . ' IN (-1, 1)'
+                    : '';
                 $gmRows = $auth->query(
-                    "SELECT DISTINCT id FROM account_access
-                     WHERE gmlevel > 0 AND RealmID IN (-1, 1)"
+                    "SELECT DISTINCT {$accountColumn} FROM account_access WHERE {$levelColumn} > 0{$realmFilter}"
                 )->fetchAll(\PDO::FETCH_COLUMN);
                 $gmAccountIds = array_fill_keys(array_map('intval', $gmRows), true);
     
