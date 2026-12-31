@@ -26,7 +26,7 @@ final class GiftCodeService
             $check=$pdo->prepare('SELECT id FROM web_gift_redemptions WHERE codigo_id=? AND account_id=? LIMIT 1');
             $check->execute([(int)$gift['id'],$accountId]);
             if ($check->fetch()) { $pdo->rollBack(); return [false,'Tu cuenta ya utilizó este código.']; }
-            $ins=$pdo->prepare('INSERT INTO web_gift_redemptions (codigo_id,account_id,character_guid) VALUES (?,?,?)');
+            $ins=$pdo->prepare('INSERT INTO web_gift_redemptions (codigo_id,account_id,character_guid,delivery_state) VALUES (?,?,?,'processing')');
             $ins->execute([(int)$gift['id'],$accountId,$characterGuid]);
             $rewardType=(string)$gift['tipo'];
             $rewardValue=(int)$gift['valor'];
@@ -56,10 +56,18 @@ final class GiftCodeService
             } else {
                 throw new \RuntimeException('Tipo de recompensa desconocido.');
             }
+            $done=$pdo->prepare("UPDATE web_gift_redemptions SET delivery_state='completed' WHERE codigo_id=? AND account_id=? AND delivery_state='processing'");
+            $done->execute([$reserved['id'],$accountId]);
             return [true,'Código canjeado correctamente.'];
         } catch(Throwable $error) {
             error_log('[gift:delivery] '.$error->getMessage());
             if (!SoapService::wasNotDelivered($error)) {
+                try {
+                    $pending=$pdo->prepare("UPDATE web_gift_redemptions SET delivery_state='pending' WHERE codigo_id=? AND account_id=? AND delivery_state='processing'");
+                    $pending->execute([$reserved['id'],$accountId]);
+                } catch (Throwable $stateError) {
+                    error_log('[gift:pending-state] '.$stateError->getMessage());
+                }
                 error_log('[gift:pending] Revisar código '.$reserved['id'].' de la cuenta '.$accountId);
                 return [false,'No se pudo confirmar la entrega. Revisa tu correo en el juego; si no llegó, contacta con un GM.'];
             }
