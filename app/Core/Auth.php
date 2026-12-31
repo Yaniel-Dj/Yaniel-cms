@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Core;
+namespace Yaniel\Core;
 
 final class Auth
 {
     public static function login(int $accountId, string $username, bool $isAdmin): void
     {
         if ($accountId <= 0) {
-            throw new \\InvalidArgumentException('Identificador de cuenta no válido.');
+            throw new \InvalidArgumentException('Identificador de cuenta no válido.');
         }
 
         Session::regenerate();
