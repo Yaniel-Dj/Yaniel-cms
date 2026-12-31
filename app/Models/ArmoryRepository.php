@@ -63,11 +63,25 @@ final class ArmoryRepository
             return null;
         }
 
-        $character['guild'] = $this->findGuild($characters, $guid);
-        $character['equipment'] = $this->findEquipment($characters, $guid);
+        // These enrichments are optional: a temporary world/characters query failure
+        // must not discard the core character sheet.
+        $character['guild'] = $this->withOptionalConnectionRetry(
+            fn(): ?array => $this->findGuild(Database::connection('characters'), $guid),
+            null,
+            'guild'
+        );
+        $character['equipment'] = $this->withOptionalConnectionRetry(
+            fn(): array => $this->findEquipment(Database::connection('characters'), $guid),
+            [],
+            'equipment'
+        );
         $character['avg_ilvl'] = $this->averageItemLevel($character['equipment']);
         $character['title_name'] = self::titleName((int) ($character['chosenTitle'] ?? 0));
-        $character['reputations'] = $this->findReputations($characters, $guid);
+        $character['reputations'] = $this->withOptionalConnectionRetry(
+            fn(): array => $this->findReputations(Database::connection('characters'), $guid),
+            [],
+            'reputations'
+        );
 
         return $character;
     }
@@ -126,9 +140,7 @@ final class ArmoryRepository
         try {
             $mounts = ArmoryCollectionMetadata::enrichMounts(Database::connection('world'), $mounts);
         } catch (Throwable $exception) {
-            if (Database::isConnectionFailure($exception)) {
-                throw $exception;
-            }
+            // The local catalog remains usable when world metadata is temporarily unavailable.
             error_log('[armory:mount-metadata] ' . $exception->getMessage());
         }
         $spellIdMap = [];
@@ -197,9 +209,7 @@ final class ArmoryRepository
         try {
             $pets = ArmoryCollectionMetadata::discoverPets(Database::connection('world'), $pets);
         } catch (Throwable $exception) {
-            if (Database::isConnectionFailure($exception)) {
-                throw $exception;
-            }
+            // The local catalog remains usable when world metadata is temporarily unavailable.
             error_log('[armory:pet-metadata] ' . $exception->getMessage());
         }
         $spellIdMap = [];
@@ -481,6 +491,31 @@ final class ArmoryRepository
             }
             error_log('[armory:reputations] ' . $exception->getMessage());
             return [];
+        }
+    }
+
+    /**
+     * Run a non-essential armory enrichment with one fresh-connection retry.
+     * If it still fails, return its safe fallback and keep the main character sheet.
+     */
+    private function withOptionalConnectionRetry(callable $operation, mixed $fallback, string $context): mixed
+    {
+        try {
+            return $operation();
+        } catch (Throwable $exception) {
+            if (Database::isConnectionFailure($exception)) {
+                Database::closeAll();
+
+                try {
+                    return $operation();
+                } catch (Throwable $retryException) {
+                    error_log('[armory:' . $context . '] Optional lookup failed after reconnect: ' . $retryException->getMessage());
+                    return $fallback;
+                }
+            }
+
+            error_log('[armory:' . $context . '] Optional lookup unavailable: ' . $exception->getMessage());
+            return $fallback;
         }
     }
 
