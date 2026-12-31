@@ -16,6 +16,14 @@ final class RaffleRepository
         $stmt = Database::connection('shop')->query("SELECT * FROM web_rifas WHERE estado='activa' ORDER BY id DESC LIMIT 1");
         return $stmt->fetch() ?: null;
     }
+    public function latestFinalized(): ?array
+    {
+        $stmt = Database::connection('shop')->query(
+            "SELECT * FROM web_rifas WHERE estado = 'finalizada' ORDER BY id DESC LIMIT 1"
+        );
+        return $stmt->fetch() ?: null;
+    }
+
     public function participants(int $raffleId): array
     {
         $stmt=Database::connection('shop')->prepare('SELECT character_name,SUM(cantidad) AS total_boletos FROM web_rifas_boletos WHERE rifa_id=? GROUP BY character_name ORDER BY total_boletos DESC');
