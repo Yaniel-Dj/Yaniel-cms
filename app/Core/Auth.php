@@ -43,9 +43,9 @@ final class Auth
 
         if (!array_key_exists($accountId, $banVerified)) {
             try {
-                $isBanned = (new \\Yaniel\\Models\\AccountRepository())->isBanned($accountId);
+                $isBanned = (new \Yaniel\Models\AccountRepository())->isBanned($accountId);
                 $banVerified[$accountId] = !$isBanned;
-            } catch (\\Throwable $error) {
+            } catch (\Throwable $error) {
                 // A database/schema failure is not proof that the account is banned.
                 // Deny this request, but preserve the session so a temporary outage
                 // does not force the user to authenticate again.
