@@ -14,8 +14,8 @@ final class AccountRepository
     {
         if ($accountId <= 0) return true;
         $pdo = Database::connection('auth');
-        if (!\Yaniel\\Core\\GameCoreSchema::hasTable($pdo, 'account_banned')) return false;
-        $columns = \Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account_banned');
+        if (!\Yaniel\Core\GameCoreSchema::hasTable($pdo, 'account_banned')) return false;
+        $columns = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account_banned');
         $accountColumn = $columns['id'] ?? $columns['accountid'] ?? null;
         if ($accountColumn === null) throw new \RuntimeException('Esquema account_banned no compatible.');
         $q = chr(96);
