@@ -18,6 +18,9 @@ $soapAt = strpos($service, '->sendItem(');
 $checks = [
     'automatic finalizer selects only expired active raffles' =>
         str_contains($service, "WHERE estado = 'activa' AND fecha_fin <= ?"),
+    'purchase and draw use the same PHP deadline clock' =>
+        str_contains($repository, 'fecha_fin > ?') && str_contains($repository, "date('Y-m-d H:i:s')")
+        && str_contains($service, 'fecha_fin > ?') && str_contains($service, '$raffleNow'),
     'automatic finalization locks the raffle row' =>
         str_contains($service, "WHERE id = ? AND estado = 'activa' AND fecha_fin <= ?") && str_contains($service, 'FOR UPDATE'),
     'winner selection is weighted by ticket quantity' =>
