@@ -30,6 +30,23 @@ foreach ([
 $_SERVER['DOCUMENT_ROOT'] = $testRoot;
 
 $checks = [];
+$lostConnection = new \\PDOException('MySQL server has gone away', 2006);
+$wrappedLostConnection = new \\RuntimeException('No se pudo conectar con la base de datos.', 0, $lostConnection);
+$schemaFailure = new \\PDOException('Table does not exist', 1146);
+$checks['database_detects_lost_mysql_connection_through_wrapped_exception'] =
+    Database::isConnectionFailure($lostConnection)
+    && Database::isConnectionFailure($wrappedLostConnection);
+$checks['database_does_not_treat_schema_errors_as_connection_failures'] =
+    !Database::isConnectionFailure($schemaFailure);
+$armoryControllerSource = (string) file_get_contents(dirname(__DIR__) . '/app/Controllers/ArmoryController.php');
+$checks['armory_retries_connection_errors_once_after_resetting_database_handles'] =
+    str_contains($armoryControllerSource, 'Database::isConnectionFailure($exception)')
+    && str_contains($armoryControllerSource, 'Database::closeAll();')
+    && str_contains($armoryControllerSource, 'return $operation();');
+$checks['armory_retries_character_world_and_collection_queries'] =
+    str_contains($armoryControllerSource, 'withConnectionRetry(fn(): ?array => $repository->findPublicByGuid')
+    && str_contains($armoryControllerSource, 'withConnectionRetry(fn(): array => $repository->findMountCollection')
+    && str_contains($armoryControllerSource, 'withConnectionRetry(fn(): array => $repository->findPetCollection');
 $checks['hunter_uses_local_talent_calculator_class_icon'] = str_contains(CharacterIcons::classOnly(3), '/assets/img/calculador-talentos/class-images/hunter.png');
 $checks['unknown_class_does_not_get_a_substitute_icon'] = CharacterIcons::classOnly(12) === '';
 $checks['race_avatar_uses_race_gender_path'] = str_contains(CharacterIcons::raceOnly(7, 1), '/Img/armeria/avatares/7-1.png');
