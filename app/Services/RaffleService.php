@@ -19,7 +19,7 @@ final class RaffleService
         if (!$character) return [false,'El personaje seleccionado no pertenece a tu cuenta.'];
         $cost=$price*$quantity*10000;
         if ($cost>2147483647) return [false,'La cantidad solicitada supera el límite permitido.'];
-        if (!$this->ledger->reserve($accountId,'raffle_tickets',$key)) return [false,'Esta solicitud ya fue procesada.'];
+        if (!$this->ledger->reserve($accountId,'raffle_tickets',$key,'Rifa '.$raffle['id'].'; personaje '.$characterGuid.'; cantidad '.$quantity.'; importe '.$cost.' cobre.')) return [false,'Esta solicitud ya fue procesada.'];
         $debited=false;
         $shop=null;
         $ticketId=0;
