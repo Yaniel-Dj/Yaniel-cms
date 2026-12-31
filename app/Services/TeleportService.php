@@ -20,7 +20,9 @@ final class TeleportService
             $destination=$this->destinations->destination($destinationId);
             if(!$destination) return [false,'El destino no existe o está desactivado.'];
             if(!in_array((int)$destination['faction'],[0,1,2],true)) return [false,'El destino tiene una facción no válida.'];
-            if(!$this->ledger->reserve($accountId,'teleport',$requestKey)) return [false,'Esta solicitud ya fue procesada. Recarga la página antes de intentarlo de nuevo.'];
+            $price=(int)$destination['price_copper'];
+            if($price<=0 || $price>4294967295) return [false,'El precio del destino no es válido.'];
+            if(!$this->ledger->reserve($accountId,'teleport',$requestKey,'Teletransporte; personaje '.$guid.'; destino '.$destinationId.'; importe '.$price.' cobre.')) return [false,'Esta solicitud ya fue procesada. Recarga la página antes de intentarlo de nuevo.'];
         } catch(Throwable $error) {
             error_log('[teleport:preflight] '.$error->getMessage());
             return [false,'El sistema de teletransporte no está preparado. Comprueba que hayas actualizado el esquema de acore_shop.'];
@@ -34,20 +36,22 @@ final class TeleportService
             return [false,'No se pudo conectar con la base de personajes. No se descontó oro.'];
         }
         $committed=false;
-        $price=(int)$destination['price_copper'];
+        $commitAttempted=false;
+        $expectedMoney=0;
         try {
             $db->beginTransaction();
             $stmt=$db->prepare('SELECT guid,name,race,money,online FROM characters WHERE guid=? AND account=? LIMIT 1 FOR UPDATE');
             $stmt->execute([$guid,$accountId]);
             $character=$stmt->fetch();
-            if(!$character) throw new \RuntimeException('El personaje seleccionado no pertenece a tu cuenta.');
-            if((int)$character['online']!==0) throw new \RuntimeException('El personaje debe estar desconectado para programar el viaje.');
+            if(!$character) throw new \\RuntimeException('El personaje seleccionado no pertenece a tu cuenta.');
+            if((int)$character['online']!==0) throw new \\RuntimeException('El personaje debe estar desconectado para programar el viaje.');
             $race=(int)$character['race'];
             $faction=in_array($race,[1,3,4,7,11],true)?1:(in_array($race,[2,5,6,8,10],true)?2:0);
             if((int)$destination['faction']!==0 && (int)$destination['faction']!==$faction) {
-                throw new \RuntimeException('Ese destino está reservado para la facción contraria.');
+                throw new \\RuntimeException('Ese destino está reservado para la facción contraria.');
             }
-            if($price<=0 || (int)$character['money']<$price) throw new \RuntimeException('El personaje no tiene suficiente oro para este viaje.');
+            if($price<=0 || (int)$character['money']<$price) throw new \\RuntimeException('El personaje no tiene suficiente oro para este viaje.');
+            $expectedMoney=(int)$character['money']-$price;
             $update=$db->prepare(
                 'UPDATE characters SET money=money-?, map=?, position_x=?, position_y=?, position_z=?, orientation=?
                  WHERE guid=? AND account=? AND online=0 AND money>=?'
@@ -56,15 +60,43 @@ final class TeleportService
                 $price,(int)$destination['map_id'],(float)$destination['position_x'],(float)$destination['position_y'],
                 (float)$destination['position_z'],(float)$destination['orientation'],$guid,$accountId,$price
             ]);
-            if($update->rowCount()!==1) throw new \RuntimeException('No se pudo asegurar el personaje desconectado. Recarga e inténtalo de nuevo.');
+            if($update->rowCount()!==1) throw new \\RuntimeException('No se pudo asegurar el personaje desconectado. Recarga e inténtalo de nuevo.');
+            $commitAttempted=true;
             $db->commit();
             $committed=true;
         } catch(Throwable $error) {
-            if($db->inTransaction()) $db->rollBack();
-            try{$this->ledger->finish($accountId,$requestKey,'rejected',$error->getMessage());}catch(Throwable $ignored){}
-            if($error instanceof \RuntimeException) return [false,$error->getMessage()];
-            error_log('[teleport:purchase] '.$error->getMessage());
-            return [false,'No se pudo completar el viaje. No se descontó oro.'];
+            if($db->inTransaction()) {
+                try { $db->rollBack(); }
+                catch(Throwable $rollbackError) { error_log('[teleport:rollback] '.$rollbackError->getMessage()); }
+            }
+            if($commitAttempted) {
+                try {
+                    $verify=$db->prepare('SELECT map,position_x,position_y,position_z,money FROM characters WHERE guid=? AND account=? LIMIT 1');
+                    $verify->execute([$guid,$accountId]);
+                    $state=$verify->fetch();
+                    $matches=$state
+                        && (int)$state['map']===(int)$destination['map_id']
+                        && (int)$state['money']===$expectedMoney
+                        && abs((float)$state['position_x']-(float)$destination['position_x'])<=0.01
+                        && abs((float)$state['position_y']-(float)$destination['position_y'])<=0.01
+                        && abs((float)$state['position_z']-(float)$destination['position_z'])<=0.01;
+                    if(!$matches) {
+                        try{$this->ledger->finish($accountId,$requestKey,'pending','REVISIÓN GM: resultado del COMMIT incierto. Personaje '.$guid.'; destino '.$destinationId.'; importe '.$price.' cobre.');}catch(Throwable $ledgerError){error_log('[teleport:pending-ledger] '.$ledgerError->getMessage());}
+                        error_log('[teleport:commit-uncertain] '.$error->getMessage());
+                        return [false,'No se pudo confirmar el resultado del viaje. No repitas la compra ni gastes más oro; contacta con un GM.'];
+                    }
+                    $committed=true;
+                } catch(Throwable $verifyError) {
+                    try{$this->ledger->finish($accountId,$requestKey,'pending','REVISIÓN GM: no se pudo verificar el COMMIT. Personaje '.$guid.'; destino '.$destinationId.'; importe '.$price.' cobre.');}catch(Throwable $ledgerError){error_log('[teleport:pending-ledger] '.$ledgerError->getMessage());}
+                    error_log('[teleport:verify] '.$verifyError->getMessage());
+                    return [false,'El viaje quedó pendiente de verificación. No repitas la compra; contacta con un GM.'];
+                }
+            } else {
+                try{$this->ledger->finish($accountId,$requestKey,'rejected',$error->getMessage());}catch(Throwable $ignored){}
+                if($error instanceof \\RuntimeException) return [false,$error->getMessage()];
+                error_log('[teleport:purchase] '.$error->getMessage());
+                return [false,'No se pudo completar el viaje. No se descontó oro.'];
+            }
         }
 
         if($committed) {
