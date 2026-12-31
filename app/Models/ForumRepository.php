@@ -547,7 +547,7 @@ final class ForumRepository
             $preset = ProfileAvatarCatalog::filenameFromStored($storedAvatar);
             if ($preset !== null && is_file(YANIEL_ROOT . '/assets/images/profiles/' . $preset)) {
                 $avatarUrl = '/assets/images/profiles/' . rawurlencode($preset);
-            } elseif ($gmLevel >= 3 && ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
+            } elseif (ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
                 $avatarUrl = '/foro/avatar?id=' . $accountId;
             }
         } catch (\Throwable $error) {
