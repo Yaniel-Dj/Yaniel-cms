@@ -18,7 +18,6 @@ final class TeleportController
             $destinations=(new TeleportRepository())->activeDestinations();
         } catch(Throwable $error) {
             error_log('[teleport:index] '.$error->getMessage());
-            Flash::set('error','No se pudo cargar el servicio. Comprueba la conexión con acore_shop y actualiza el esquema desde install.php.');
         }
         View::render('teleport/index',[
             'pageTitle'=>'Teletransporte por oro',
