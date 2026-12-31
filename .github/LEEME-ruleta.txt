@@ -1,7 +1,0 @@
-INSTALACION DE LA RULETA (rama pruebas)
-
-1. Copia el contenido del zip en la raiz del proyecto, respetando las carpetas.
-   OJO: app/Views/roulette/index.php NO reemplaza el index.php de la raiz.
-2. app/Views/layouts/main.php ya trae los botones Ruleta y Ruleta GM: no hay que pegar nada.
-3. La carpeta storage/ necesita permiso de escritura.
-4. Prueba primero con un personaje de prueba desconectado.
