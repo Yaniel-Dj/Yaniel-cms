@@ -69,14 +69,17 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
 <body>
 <header class="site-header">
   <a class="brand" href="/">YANIEL <span>CMS</span></a>
-  <nav class="main-nav" aria-label="Navegación principal">
+  <div class="header-actions">
+    <details class="nav-menu">
+      <summary aria-label="Abrir menú de navegación"><span></span><span></span><span></span></summary>
+      <nav class="nav-menu-list" aria-label="Navegación principal">
     <a href="/noticias"><?= $navIcon('newspaper') ?><span>Noticias</span></a><a href="/reglas"><?= $navIcon('scroll') ?><span>Reglas</span></a><a href="/guias"><?= $navIcon('book-open') ?><span>Guías</span></a><a href="/facciones"><?= $navIcon('users') ?><span>Facciones</span></a><a href="/ranking"><?= $navIcon('trophy') ?><span>Ranking</span></a><a href="/logros"><?= $navIcon('trophy') ?><span>Logros</span></a><a href="/mapa"><?= $navIcon('map-pin') ?><span>Mapa</span></a><a href="/hermandades"><?= $navIcon('users') ?><span>Hermandades</span></a><a href="/sanciones"><?= $navIcon('ban') ?><span>Sanciones</span></a><a href="/armeria"><?= $navIcon('shield') ?><span>Armería</span></a><a href="/calculador-talentos"><?= $navIcon('book-open') ?><span>Talentos</span></a><a href="/profesiones"><?= $navIcon('briefcase') ?><span>Profesiones</span></a><a href="/chat-global"><?= $navIcon('users') ?><span>Chat Global</span></a><a href="/foro"><?= $navIcon('users') ?><span>Foro</span></a>
     <?php if(Auth::check()): ?>
       <a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a><a href="/ruleta"><?= $navIcon('trophy') ?><span>Ruleta</span></a>
       <?php if (Auth::isAdmin()): ?><a href="/ruleta-admin"><?= $navIcon('settings') ?><span>Ruleta GM</span></a><?php endif; ?>
     <?php endif; ?>
-  </nav>
-  <div class="header-actions">
+      </nav>
+    </details>
     <details class="user-menu" data-user-menu>
       <summary class="user-menu-trigger" aria-label="<?= Auth::check() ? 'Abrir menú de usuario' : 'Abrir menú de perfil' ?>">
         <span class="header-avatar-round">
