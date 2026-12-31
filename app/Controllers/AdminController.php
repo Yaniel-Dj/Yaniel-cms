@@ -592,7 +592,28 @@ final class AdminController
         $end=date('Y-m-d H:i:s',time()+$seconds);$s=Database::connection('shop')->prepare("INSERT INTO web_rifas (item_entry,item_nombre,item_nombre_en,precio_boleto,fecha_fin,estado) VALUES (?,?,NULL,?,?,'activa')");$s->execute([$entry,$name,$price,$end]);
     }
     private function raffleToggle(int $id): void { if($id<=0)throw new \RuntimeException('ID no válido.');$s=Database::connection('shop')->prepare("UPDATE web_rifas SET estado=IF(estado='activa','pausada','activa') WHERE id=? AND estado IN ('activa','pausada')");$s->execute([$id]); }
-    private function raffleDelete(int $id): void { if($id<=0)throw new \RuntimeException('ID no válido.');$pdo=Database::connection('shop');$pdo->beginTransaction();try{$s=$pdo->prepare('DELETE FROM web_rifas_boletos WHERE rifa_id=?');$s->execute([$id]);$s=$pdo->prepare('DELETE FROM web_rifas WHERE id=?');$s->execute([$id]);$pdo->commit();}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;} }
+    private function raffleDelete(int $id): void
+    {
+        if ($id <= 0) throw new \RuntimeException('ID no válido.');
+        $pdo = Database::connection('shop');
+        $pdo->beginTransaction();
+        try {
+            $lock = $pdo->prepare('SELECT id FROM web_rifas WHERE id = ? FOR UPDATE');
+            $lock->execute([$id]);
+            if (!$lock->fetchColumn()) throw new \RuntimeException('La rifa no existe.');
+            $tickets = $pdo->prepare('SELECT COALESCE(SUM(cantidad),0) FROM web_rifas_boletos WHERE rifa_id = ?');
+            $tickets->execute([$id]);
+            if ((int) $tickets->fetchColumn() > 0) {
+                throw new \RuntimeException('No se puede borrar una rifa que tiene boletos comprados. Finalízala o gestiona primero los reembolsos.');
+            }
+            $delete = $pdo->prepare('DELETE FROM web_rifas WHERE id = ?');
+            $delete->execute([$id]);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
     private function raffleFinish(int $id): void
     {
         if($id<=0)throw new \RuntimeException('ID no válido.');$pdo=Database::connection('shop');
