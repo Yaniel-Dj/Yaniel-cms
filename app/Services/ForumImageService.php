@@ -85,7 +85,7 @@ final class ForumImageService
                 }
                 try {
                     self::stripLocationMetadata($destination, $mime);
-                } catch (\\Throwable $sanitizeError) {
+                } catch (\Throwable $sanitizeError) {
                     @unlink($destination);
                     throw $sanitizeError;
                 }
