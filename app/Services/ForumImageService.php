@@ -93,7 +93,7 @@ final class ForumImageService
                 $stored[] = [
                     'filename' => $filename,
                     'mime_type' => $mime,
-                    'file_size' => $actualSize,
+                    'file_size' => (int) filesize($destination),
                 ];
             }
             return $stored;
