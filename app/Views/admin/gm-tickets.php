@@ -34,8 +34,8 @@
   </form>
 </section>
 
-<?php if(!empty($ticketSystemError)): ?>
-  <div class="alert error"><?= Http::escape($ticketSystemError) ?></div>
+<?php if (!empty($ticketSystemError)): ?>
+  <!-- La consulta no está disponible; no mostrar alertas técnicas en la página. -->
 <?php elseif(empty($tickets)): ?>
   <div class="empty">No hay consultas en este filtro. Cuando un jugador abra una consulta desde el juego, aparecerá aquí.</div>
 <?php else: ?>
