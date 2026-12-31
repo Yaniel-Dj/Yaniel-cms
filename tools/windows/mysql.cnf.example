@@ -1,0 +1,5 @@
+# Copia este archivo como mysql.cnf y configura credenciales locales.
+[client]
+user=USUARIO_MYSQL
+password=CAMBIAR_CONTRASENA
+host=127.0.0.1
