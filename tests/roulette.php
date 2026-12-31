@@ -13,10 +13,10 @@ $ledgerMigration = (string)file_get_contents($root . '/database/migrations/001_o
 $pendingMigration = (string)file_get_contents($root . '/database/migrations/013_operation_pending_state.sql');
 
 $checks = [
-    'roulette_get_and_post_routes_exist' => str_contains($router, "$router->get('/ruleta'") && str_contains($router, "$router->post('/ruleta'"),
-    'roulette_gm_get_and_post_routes_exist' => str_contains($router, "$router->get('/ruleta-admin'") && str_contains($router, "$router->post('/ruleta-admin'"),
+    'roulette_get_and_post_routes_exist' => str_contains($router, '$router->get(\'/ruleta\'') && str_contains($router, '$router->post(\'/ruleta\''),
+    'roulette_gm_get_and_post_routes_exist' => str_contains($router, '$router->get(\'/ruleta-admin\'') && str_contains($router, '$router->post(\'/ruleta-admin\''),
     'roulette_requires_login_and_csrf' => str_contains($controller, 'Guard::login();') && str_contains($controller, 'Guard::post();'),
-    'roulette_checks_owned_offline_character' => str_contains($controller, '$repo->owned($guid, $account)') && str_contains($controller, "(int) $char['online'] !== 0"),
+    'roulette_checks_owned_offline_character' => str_contains($controller, '$repo->owned($guid, $account)') && str_contains($controller, '(int) $char[\'online\'] !== 0'),
     'roulette_filters_empty_prize_pool_before_debit' => strpos($controller, '$pool = $char ?') < strpos($controller, '$repo->debit(') && str_contains($controller, 'No hay premios disponibles para ese personaje. No se cobró nada.'),
     'roulette_reserves_idempotency_key_before_debit' => strpos($controller, '$ledger->reserve(') < strpos($controller, '$repo->debit('),
     'roulette_uses_server_side_random_prize' => str_contains($controller, 'random_int('),
