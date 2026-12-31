@@ -572,6 +572,16 @@
     return bounds[region] || null;
   }
 
+  // One shared transform for every feature positioned relative to a zone anchor.
+  // Standalone continent maps keep a scale of 1; only the combined Azeroth
+  // overview compresses each continent into its own rectangle.
+  function regionOverviewScale(region) {
+    const bounds = currentView.level === 'world' && activeMap === 'azeroth'
+      ? regionTargetBounds(region)
+      : null;
+    return {x:bounds?.width ?? 1,y:bounds?.height ?? 1};
+  }
+
   function getPrimaryMapIdForRegion(region) {
     return ({
       'kalimdor':1,
@@ -655,13 +665,9 @@
     // The combined Azeroth overview scales each continent into a smaller
     // rectangle. Apply that same scale to local offsets; otherwise docks and
     // zeppelin towers are displaced several times farther from their zone anchors.
-    const overviewBounds = currentView.level === 'world' && activeMap === 'azeroth'
-      ? regionTargetBounds(region)
-      : null;
-    const overviewScaleX = overviewBounds ? overviewBounds.width : 1;
-    const overviewScaleY = overviewBounds ? overviewBounds.height : 1;
-    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*widthFactor*overviewScaleX;
-    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*heightFactor*overviewScaleY;
+    const overviewScale = regionOverviewScale(region);
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*widthFactor*overviewScale.x;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*heightFactor*overviewScale.y;
     point.x += (localX-.5)*areaWidth;
     point.y += (localY-.5)*areaHeight;
     return point;
@@ -721,8 +727,9 @@
     if (![left,right,top,bottom,spanY,spanX].every(Number.isFinite)
         || left === right || top === bottom || spanY <= 0 || spanX <= 0) return null;
     const scale = areaImageScale(area,region);
-    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*scale.x;
-    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*scale.y;
+    const overviewScale = regionOverviewScale(region);
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*scale.x*overviewScale.x;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*scale.y*overviewScale.y;
     if (areaWidth <= 0 || areaHeight <= 0) return null;
     const x = 0.5 + (point.x-anchorPoint.x)/areaWidth;
     const y = 0.5 + (point.y-anchorPoint.y)/areaHeight;
