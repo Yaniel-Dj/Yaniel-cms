@@ -1,0 +1,240 @@
+<?php
+use Yaniel\Core\{Auth,Captcha,Csrf,Http,Translator};
+use Yaniel\Models\AccountProfileRepository;
+use Yaniel\Services\ProfileAvatarCatalog;
+$flash=$flash??null;
+$versionedPageAsset = static function (string $asset): string {
+  $path = parse_url($asset, PHP_URL_PATH);
+  if (!is_string($path) || $path === '' || $path[0] !== '/') return $asset;
+  $file = YANIEL_ROOT . $path;
+  if (!is_file($file)) return $asset;
+  $queryString = parse_url($asset, PHP_URL_QUERY);
+  $query = [];
+  if (is_string($queryString) && $queryString !== '') parse_str($queryString, $query);
+  $query['v'] = (string) filemtime($file);
+  return $path . '?' . http_build_query($query);
+};
+$siteJsFile=dirname(__DIR__,3).'/assets/js/site.js';
+$siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
+$avatarUrl=null;
+$displayName=(string)(Auth::username() ?? '');
+if(Auth::check()){
+  try{
+    $profileRepository=new AccountProfileRepository();
+    $avatar=$profileRepository->avatarFor((int)Auth::id());
+    $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
+    if($preset !== null){
+      $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
+      if(is_file($presetPath) && is_readable($presetPath)){
+        $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
+      }
+    }elseif(Auth::isAdmin() && ProfileAvatarCatalog::isUploadedFilename($avatar)){
+      $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
+      if(is_file($avatarPath) && is_readable($avatarPath)){
+        $avatarUrl='/cuenta/avatar?v='.(string)filemtime($avatarPath);
+      }
+    }
+    $displayName=$profileRepository->displayNameFor((int)Auth::id()) ?? $displayName;
+  }catch(\Throwable $error){error_log('[layout:avatar] '.$error->getMessage());}
+  if($avatarUrl === null){
+    $avatarUrl='/assets/images/profiles/'.ProfileAvatarCatalog::DEFAULT_FILENAME;
+  }
+}
+$navIconsFile=dirname(__DIR__,3).'/assets/icons/nav.svg';
+$navIconsVersion=is_file($navIconsFile)?(string)filemtime($navIconsFile):'1';
+$navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg?v='.Http::escape($navIconsVersion).'#'.Http::escape($name).'"></use></svg>';
+?>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title><?= Http::escape($pageTitle??'Yaniel CMS') ?> · <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?></title>
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <?php $adminCssFile = dirname(__DIR__,3).'/assets/css/admin-panel.css'; $adminCssVersion = is_file($adminCssFile) ? (string) filemtime($adminCssFile) : '1'; ?>
+  <link rel="stylesheet" href="/assets/css/admin-panel.css?v=<?= Http::escape($adminCssVersion) ?>">
+  <link rel="stylesheet" href="/assets/css/nav-icons.css">
+  <?php $userMenuCssFile = dirname(__DIR__,3).'/assets/css/user-menu.css'; $userMenuCssVersion = is_file($userMenuCssFile) ? (string) filemtime($userMenuCssFile) : '1'; ?>
+  <link rel="stylesheet" href="/assets/css/user-menu.css?v=<?= Http::escape($userMenuCssVersion) ?>">
+  <?php $avatarFrameCssFile = dirname(__DIR__,3).'/assets/css/avatar-frame.css'; $avatarFrameCssVersion = is_file($avatarFrameCssFile) ? (string) filemtime($avatarFrameCssFile) : '1'; ?>
+  <link rel="stylesheet" href="/assets/css/avatar-frame.css?v=<?= Http::escape($avatarFrameCssVersion) ?>">
+  <?php $socialRanksCss = dirname(__DIR__,3).'/assets/css/social-ranks.css'; $socialRanksCssVersion = is_file($socialRanksCss) ? (string) filemtime($socialRanksCss) : '1'; ?>
+  <link rel="stylesheet" href="/assets/css/social-ranks.css?v=<?= Http::escape($socialRanksCssVersion) ?>">
+  <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?>
+    <?php $stylesheetUrl = $versionedPageAsset((string) $stylesheet); ?>
+    <link rel="stylesheet" href="<?= Http::escape($stylesheetUrl) ?>">
+  <?php endforeach; ?>
+  <style>
+    .nav-menu{position:relative}
+    .nav-menu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #6b5426;border-radius:8px}
+    .nav-menu>summary::-webkit-details-marker{display:none}
+    .nav-menu>summary span{display:block;width:22px;height:2px;background:#f2c75c}
+    .nav-menu-list{position:absolute;right:0;top:52px;z-index:1000;width:230px;max-height:70vh;overflow-y:auto;padding:8px;background:#14100b;border:1px solid #6b5426;border-radius:10px}
+    .nav-menu-list a{display:flex;align-items:center;gap:10px;padding:10px;color:#f4e6c4;text-decoration:none}
+    .nav-menu-list a:hover,.nav-menu-list a:focus{background:#2a2114}
+    .nav-menu-list .nav-icon{width:18px;height:18px;flex:none}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">YANIEL <span>CMS</span></a>
+  <div class="header-actions" style="display:flex;align-items:center;gap:8px;margin-left:auto">
+    <details class="nav-menu">
+      <summary aria-label="Abrir menú de navegación"><span></span><span></span><span></span></summary>
+      <nav class="nav-menu-list" aria-label="Navegación principal">
+        <a href="/noticias"><?= $navIcon('newspaper') ?><span>Noticias</span></a>
+        <a href="/reglas"><?= $navIcon('scroll') ?><span>Reglas</span></a>
+        <a href="/guias"><?= $navIcon('book-open') ?><span>Guías</span></a>
+        <a href="/facciones"><?= $navIcon('users') ?><span>Facciones</span></a>
+        <a href="/ranking"><?= $navIcon('trophy') ?><span>Ranking</span></a>
+        <a href="/logros"><?= $navIcon('trophy') ?><span>Logros</span></a>
+        <a href="/mapa"><?= $navIcon('map-pin') ?><span>Mapa</span></a>
+        <a href="/hermandades"><?= $navIcon('users') ?><span>Hermandades</span></a>
+        <a href="/sanciones"><?= $navIcon('ban') ?><span>Sanciones</span></a>
+        <a href="/armeria"><?= $navIcon('shield') ?><span>Armería</span></a>
+        <a href="/calculador-talentos"><?= $navIcon('book-open') ?><span>Talentos</span></a>
+        <a href="/profesiones"><?= $navIcon('briefcase') ?><span>Profesiones</span></a>
+        <a href="/chat-global"><?= $navIcon('users') ?><span>Chat Global</span></a>
+        <a href="/foro"><?= $navIcon('users') ?><span>Foro</span></a>
+        <?php if(Auth::check()): ?>
+          <a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a>
+          <a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a>
+          <?php if(is_file(YANIEL_ROOT.'/ruleta.php')): ?>
+            <a href="/ruleta.php"><?= $navIcon('trophy') ?><span>Ruleta</span></a>
+          <?php endif; ?>
+          <?php if(Auth::isAdmin() && is_file(YANIEL_ROOT.'/ruleta-admin.php')): ?>
+            <a href="/ruleta-admin.php"><?= $navIcon('shield') ?><span>Ruleta GM</span></a>
+          <?php endif; ?>
+        <?php endif; ?>
+      </nav>
+    </details>
+    <details class="user-menu" data-user-menu>
+      <summary class="user-menu-trigger" aria-label="<?= Auth::check() ? 'Abrir menú de usuario' : 'Abrir menú de perfil' ?>">
+        <span class="header-avatar-round">
+          <?php if(Auth::check() && $avatarUrl): ?>
+            <img id="yaniel-header-avatar-img" width="32" height="32" src="<?= Http::escape($avatarUrl) ?>" alt="Foto de perfil">
+          <?php elseif(Auth::check()): ?>
+            <span class="header-avatar-fallback" aria-hidden="true"><?= Http::escape(mb_substr((string)Auth::username(),0,1)) ?></span>
+          <?php else: ?>
+            <?= $navIcon('user') ?>
+          <?php endif; ?>
+        </span>
+        <span class="signed-user"><?= Auth::check() ? Http::escape($displayName) : 'Mi perfil' ?></span>
+        <span class="user-menu-caret" aria-hidden="true"></span>
+      </summary>
+      <div class="user-menu-dropdown">
+        <?php if(Auth::check()): ?>
+          <a class="user-menu-item" href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a>
+          <a class="user-menu-item" href="/amigos"><?= $navIcon('users') ?><span>Amigos</span></a>
+          <?php if(Auth::isAdmin()): ?>
+            <a class="user-menu-item user-menu-gm" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a>
+          <?php endif; ?>
+          <div class="user-menu-divider" aria-hidden="true"></div>
+          <form method="post" action="/logout" class="user-menu-logout">
+            <?= Csrf::field() ?>
+            <button class="user-menu-item user-menu-logout-button" type="submit"><?= $navIcon('log-out') ?><span>Cerrar sesión</span></button>
+          </form>
+        <?php else: ?>
+          <div class="user-menu-heading">
+            <strong>Tu cuenta</strong>
+            <small>Entra al reino o crea tu cuenta.</small>
+          </div>
+          <button class="user-menu-item user-menu-auth-button" type="button" data-open-auth="login"><?= $navIcon('user') ?><span>Iniciar sesión</span></button>
+          <button class="user-menu-item user-menu-auth-button" type="button" data-open-auth="register"><?= $navIcon('user-plus') ?><span>Registrarse</span></button>
+        <?php endif; ?>
+      </div>
+    </details>
+  </div>
+</header>
+<?php if(!Auth::check()): ?>
+<dialog class="account-auth-dialog" id="account-auth-dialog" aria-labelledby="account-auth-title">
+  <section class="auth-card account-auth-dialog-card">
+    <button class="account-auth-dialog-close" type="button" data-close-auth aria-label="Cerrar ventana">×</button>
+    <div class="auth-card-heading">
+      <div class="auth-card-mark" aria-hidden="true">Y</div>
+      <div><span class="eyebrow">CUENTA DE JUGADOR</span><h2 id="account-auth-title">Tu aventura comienza aquí</h2></div>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="Acceso o registro">
+      <button class="auth-tab is-active" type="button" role="tab" aria-selected="true" data-switch-auth="login">Iniciar sesión</button>
+      <button class="auth-tab" type="button" role="tab" aria-selected="false" data-switch-auth="register">Registrarse</button>
+    </div>
+    <div class="auth-forms">
+      <div data-auth-panel="login">
+        <form class="form auth-form auth-login" method="post" action="/login" id="login">
+          <div class="auth-form-intro"><h3>Inicia tu aventura</h3><p>Introduce los datos de tu cuenta para continuar.</p></div>
+          <?= Csrf::field() ?>
+          <label>Nombre de cuenta
+            <input name="username" minlength="3" maxlength="16" required autocomplete="username" placeholder="Tu nombre de usuario">
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+          </label>
+          <label class="auth-captcha-label">Verificación matemática · <?= Http::escape(Captcha::question('login')) ?>
+            <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">
+          </label>
+          <?= Captcha::tokenField('login') ?>
+          <button class="button auth-submit" type="submit">Entrar al reino</button>
+          <p class="auth-form-footer">¿Todavía no tienes cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="register">Registrarse</button></p>
+        </form>
+      </div>
+      <div data-auth-panel="register" hidden>
+        <form class="form auth-form auth-register" method="post" action="/register" id="register">
+          <div class="auth-form-intro"><h3>Crea tu cuenta</h3><p>Prepárate para descubrir Azeroth.</p></div>
+          <?= Csrf::field() ?>
+          <label>Nombre de cuenta
+            <input name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9]+" required autocomplete="username" placeholder="Elige un nombre de usuario">
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Crea una contraseña">
+          </label>
+          <label>Repetir contraseña
+            <input name="password_confirm" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Repite tu contraseña">
+          </label>
+          <label class="auth-captcha-label">Verificación matemática · <?= Http::escape(Captcha::question('register')) ?>
+            <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">
+          </label>
+          <?= Captcha::tokenField('register') ?>
+          <button class="button auth-submit" type="submit">Crear mi cuenta</button>
+          <p class="auth-form-footer">¿Ya tienes una cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="login">Iniciar sesión</button></p>
+        </form>
+      </div>
+    </div>
+    <div class="auth-security"><span aria-hidden="true">🔒</span> Acceso protegido · Autenticación SRP6 de WoW 3.3.5a</div>
+  </section>
+</dialog>
+<?php endif; ?>
+
+<main class="container">
+  <?php if($flash): ?><div class="alert <?= Http::escape($flash['type']??'info') ?>"><?= Http::escape($flash['message']??'') ?></div><?php endif; ?>
+  <?= $content ?>
+</main>
+
+<section class="cookie-consent" id="cookie-consent" aria-label="Preferencias de cookies" hidden>
+  <div class="cookie-consent-card">
+    <div class="cookie-consent-copy">
+      <span class="cookie-consent-eyebrow">TU PRIVACIDAD</span>
+      <h2>Tu privacidad importa</h2>
+      <p>Usamos almacenamiento necesario para que YanielCMS funcione. Las categorías opcionales quedan guardadas según tu elección. Actualmente no hay herramientas de analítica conectadas; si se añaden, deberán respetar este consentimiento. Puedes cambiar tu elección cuando quieras.</p>
+    </div>
+    <div class="cookie-consent-actions">
+      <button type="button" class="cookie-button cookie-button-primary" data-cookie-accept-all>Aceptar todas</button>
+      <button type="button" class="cookie-button" data-cookie-reject>Rechazar opcionales</button>
+      <button type="button" class="cookie-button cookie-button-text" data-cookie-settings>Configurar</button>
+    </div>
+    <div class="cookie-consent-settings" data-cookie-settings-panel hidden>
+      <div class="cookie-setting-row"><span><strong>Necesarias</strong><small>Imprescindibles para seguridad, sesión y funcionamiento.</small></span><label class="cookie-switch"><input type="checkbox" checked disabled aria-label="Cookies necesarias siempre activas"><span></span></label></div>
+      <div class="cookie-setting-row"><span><strong>Preferencias</strong><small>Recordar opciones y personalización de la web.</small></span><label class="cookie-switch"><input type="checkbox" data-cookie-preferences><span></span></label></div>
+      <div class="cookie-setting-row"><span><strong>Estadísticas</strong><small>Medir el uso de la web para mejorarla. No se activa ningún servicio de análisis hasta que se configure.</small></span><label class="cookie-switch"><input type="checkbox" data-cookie-analytics><span></span></label></div>
+      <button type="button" class="cookie-button cookie-button-primary" data-cookie-save>Guardar mi elección</button>
+    </div>
+  </div>
+</section>
+<footer class="site-footer">© <?= date('Y') ?> <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?> · AzerothCore 3.3.5a</footer>
+<button type="button" class="cookie-preferences-link" data-cookie-reopen hidden>Preferencias de cookies</button>
+<?php foreach (($pageScripts ?? []) as $script): ?>
+<?php $scriptUrl = $versionedPageAsset((string) $script); ?>
+<script src="<?= Http::escape($scriptUrl) ?>" defer></script>
+<?php endforeach; ?>
+<script src="/assets/js/site.js?v=<?= Http::escape($siteJsVersion) ?>" defer></script>
+</body></html>

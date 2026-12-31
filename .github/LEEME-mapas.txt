@@ -1,0 +1,5 @@
+MAPAS (rama pruebas)
+Abre assets/js/world-map.js y pega AL FINAL, sin borrar nada:
+  1. El contenido de world-map-vuelos.js (si ya lo pegaste, no lo repitas).
+  2. El contenido de world-map-transportes.js
+No subas estos dos .js como archivos sueltos: no se cargarian.
