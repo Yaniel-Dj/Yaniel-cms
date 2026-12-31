@@ -477,9 +477,10 @@ final class ForumController
         }
 
         try {
-            $gmLevel = (new AccountRepository())->gmLevel($accountId);
+            // Las fotos de perfil guardadas son públicas dentro del foro.
+            // Su visualización no depende del nivel GM actual de la cuenta.
             $storedAvatar = (new AccountProfileRepository())->avatarFor($accountId);
-            if ($gmLevel < 3 || !ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
+            if (!ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
                 http_response_code(404);
                 exit;
             }
