@@ -149,7 +149,7 @@ $checks['detail_view_renders_original_equipment_slots'] = str_contains($html, 'T
 $checks['layout_loads_armory_stylesheet'] = str_contains($html, '/assets/css/armory.css');
 $checks['layout_loads_external_3d_libraries_and_viewer'] = str_contains($html, '/js/three.min.js') && str_contains($html, '/assets/js/armory-viewer.js');
 $checks['armory_has_achievements_button_filtered_to_selected_character'] =
-    str_contains($html, 'href="/logros?search=TestHunter"')
+    str_contains($html, 'href="/logros?guid=123"')
     && str_contains($html, '>Logros</a>');
 
 ob_start();
