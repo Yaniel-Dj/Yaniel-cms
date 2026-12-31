@@ -153,7 +153,8 @@ $checks = [
         && str_contains($controller, 'c.position_y'),
     'map_uses_existing_location_resolver' => str_contains($controller, 'CharacterLocation::enrich'),
     'all_gm_accounts_are_always_hidden_from_public_map' => str_contains($controller, 'account_access')
-        && str_contains($controller, 'gmlevel > 0')
+        && str_contains($controller, 'GameCoreSchema::accountAccessColumns($auth)')
+        && str_contains($controller, '$levelColumn')
         && str_contains($controller, '!isset($gmAccountIds[(int) ($character[\'account_id\'] ?? 0)])')
         && str_contains($controller, 'never risk exposing a GM character')
         && !str_contains($controller, 'extra_flags'),
