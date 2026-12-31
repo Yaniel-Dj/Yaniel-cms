@@ -43,14 +43,14 @@ final class TeleportService
             $stmt=$db->prepare('SELECT guid,name,race,money,online FROM characters WHERE guid=? AND account=? LIMIT 1 FOR UPDATE');
             $stmt->execute([$guid,$accountId]);
             $character=$stmt->fetch();
-            if(!$character) throw new \\RuntimeException('El personaje seleccionado no pertenece a tu cuenta.');
-            if((int)$character['online']!==0) throw new \\RuntimeException('El personaje debe estar desconectado para programar el viaje.');
+            if(!$character) throw new \RuntimeException('El personaje seleccionado no pertenece a tu cuenta.');
+            if((int)$character['online']!==0) throw new \RuntimeException('El personaje debe estar desconectado para programar el viaje.');
             $race=(int)$character['race'];
             $faction=in_array($race,[1,3,4,7,11],true)?1:(in_array($race,[2,5,6,8,10],true)?2:0);
             if((int)$destination['faction']!==0 && (int)$destination['faction']!==$faction) {
-                throw new \\RuntimeException('Ese destino está reservado para la facción contraria.');
+                throw new \RuntimeException('Ese destino está reservado para la facción contraria.');
             }
-            if($price<=0 || (int)$character['money']<$price) throw new \\RuntimeException('El personaje no tiene suficiente oro para este viaje.');
+            if($price<=0 || (int)$character['money']<$price) throw new \RuntimeException('El personaje no tiene suficiente oro para este viaje.');
             $expectedMoney=(int)$character['money']-$price;
             $update=$db->prepare(
                 'UPDATE characters SET money=money-?, map=?, position_x=?, position_y=?, position_z=?, orientation=?
@@ -60,9 +60,9 @@ final class TeleportService
                 $price,(int)$destination['map_id'],(float)$destination['position_x'],(float)$destination['position_y'],
                 (float)$destination['position_z'],(float)$destination['orientation'],$guid,$accountId,$price
             ]);
-            if($update->rowCount()!==1) throw new \\RuntimeException('No se pudo asegurar el personaje desconectado. Recarga e inténtalo de nuevo.');
+            if($update->rowCount()!==1) throw new \RuntimeException('No se pudo asegurar el personaje desconectado. Recarga e inténtalo de nuevo.');
             $commitAttempted=true;
-            if(!$db->commit()) throw new \\RuntimeException('No se pudo confirmar el COMMIT del viaje.');
+            if(!$db->commit()) throw new \RuntimeException('No se pudo confirmar el COMMIT del viaje.');
             $committed=true;
         } catch(Throwable $error) {
             try {
@@ -94,7 +94,7 @@ final class TeleportService
                 }
             } else {
                 try{$this->ledger->finish($accountId,$requestKey,'rejected',$error->getMessage());}catch(Throwable $ignored){}
-                if($error instanceof \\RuntimeException) return [false,$error->getMessage()];
+                if($error instanceof \RuntimeException) return [false,$error->getMessage()];
                 error_log('[teleport:purchase] '.$error->getMessage());
                 return [false,'No se pudo completar el viaje. No se descontó oro.'];
             }
