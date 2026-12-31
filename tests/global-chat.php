@@ -18,8 +18,8 @@ $checks = [
     'global_chat_is_in_main_navigation' => str_contains($layout, 'href="/chat-global"'),
     'announcements_require_exact_configured_account' => str_contains($controller, 'GLOBAL_ANNOUNCE_USERNAME')
         && str_contains($controller, 'Auth::username()'),
-    'announcement_permission_does_not_use_gm_level' => !str_contains($controller, 'Auth::isAdmin()')
-        && !str_contains($controller, 'Guard::admin()'),
+    'announcement_permission_requires_verified_gm_level_four' => str_contains($controller, 'Auth::isAdmin()')
+        && str_contains($service, 'AccountRepository())->gmLevel($accountId) < 4'),
     'announcement_post_requires_csrf' => str_contains($controller, 'Guard::post()')
         && str_contains($view, 'Csrf::field()'),
     'announcement_queue_checks_bridge_and_rate_limit' => str_contains($service, 'yaniel_global_bridge_state')
