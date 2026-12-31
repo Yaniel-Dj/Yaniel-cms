@@ -33,19 +33,36 @@ final class Auth
         // Revalidate active bans once per request so a session opened before a
         // ban cannot continue using the shop, forum or account pages.
         static $banVerified = [];
+        static $banCheckFailed = [];
         $accountId = (int) $_SESSION['web_user_id'];
+
+        // Avoid repeating the same failed database check several times in one request.
+        if (isset($banCheckFailed[$accountId])) {
+            return false;
+        }
+
         if (!array_key_exists($accountId, $banVerified)) {
             try {
-                $banVerified[$accountId] = !(new \Yaniel\Models\AccountRepository())->isBanned($accountId);
-            } catch (\Throwable $error) {
+                $isBanned = (new \\Yaniel\\Models\\AccountRepository())->isBanned($accountId);
+                $banVerified[$accountId] = !$isBanned;
+            } catch (\\Throwable $error) {
+                // A database/schema failure is not proof that the account is banned.
+                // Deny this request, but preserve the session so a temporary outage
+                // does not force the user to authenticate again.
                 error_log('[auth:ban-check] ' . $error->getMessage());
-                $banVerified[$accountId] = false;
+                $banCheckFailed[$accountId] = true;
+                $_SESSION['_yaniel_auth_ban_check_error'] = true;
+                return false;
             }
         }
+
+        // Only a confirmed active ban destroys the session.
         if (!$banVerified[$accountId]) {
             self::logout();
             return false;
         }
+
+        unset($_SESSION['_yaniel_auth_ban_check_error']);
         return true;
     }
 
