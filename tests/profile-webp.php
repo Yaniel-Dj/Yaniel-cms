@@ -27,7 +27,8 @@ $checks = [
     'avatar_endpoint_serves_webp_mime_type' => str_contains($controller, "'webp' => 'image/webp'"),
     'account_page_detects_webp_avatar_files' => str_contains($controller, 'gif|webp'),
     'header_layout_uses_gm_custom_avatar_guard' => str_contains($layout, 'ProfileAvatarCatalog::isUploadedFilename($avatar)'),
-    'profile_upload_folder_allows_webp_files' => str_contains($profileHtaccess, 'jpg|gif|webp'),
+    'profile_upload_folder_blocks_direct_public_access' => str_contains($profileHtaccess, 'Require all denied')
+        && !str_contains($profileHtaccess, 'Require all granted'),
     'player_profile_uses_selectable_avatar_gallery' => str_contains($view, '$avatarPresets as $filename => $label')
         && str_contains($view, 'name="avatar_preset"')
         && str_contains($view, 'avatar_action" value="select"'),
