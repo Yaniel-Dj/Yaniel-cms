@@ -41,10 +41,13 @@ $checks['database_detects_lost_mysql_connection_through_wrapped_exception'] =
 $checks['database_does_not_treat_schema_errors_as_connection_failures'] =
     !Database::isConnectionFailure($schemaFailure);
 $armoryControllerSource = (string) file_get_contents(dirname(__DIR__) . '/app/Controllers/ArmoryController.php');
+$armoryRepositorySource = (string) file_get_contents(dirname(__DIR__) . '/app/Models/ArmoryRepository.php');
 $checks['armory_retries_connection_errors_once_after_resetting_database_handles'] =
     str_contains($armoryControllerSource, 'Database::isConnectionFailure($exception)')
     && str_contains($armoryControllerSource, 'Database::closeAll();')
     && str_contains($armoryControllerSource, 'return $operation();');
+$checks['armory_propagates_connection_failures_from_optional_database_lookups'] =
+    substr_count($armoryRepositorySource, 'if (Database::isConnectionFailure($exception))') >= 5;
 $checks['armory_retries_character_world_and_collection_queries'] =
     str_contains($armoryControllerSource, 'withConnectionRetry(fn(): ?array => $repository->findPublicByGuid')
     && str_contains($armoryControllerSource, 'withConnectionRetry(fn(): array => $repository->findMountCollection')
