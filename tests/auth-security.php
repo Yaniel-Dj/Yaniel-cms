@@ -51,8 +51,8 @@ expect(!LoginThrottle::hit($key, 1, 60), 'El segundo intento debe bloquearse.');
 LoginThrottle::clear($key);
 
 
-expect(str_contains($authSource, "return !empty($_SESSION['web_logueado'])"), 'La validación de navegación debe reutilizar la sesión ya autenticada sin consultar auth en cada página.');
-expect(str_contains($authSource, "return self::check() && !empty($_SESSION['es_admin']);"), 'El acceso GM debe usar el nivel verificado al iniciar sesión.');
+expect(str_contains($authSource, 'return !empty($_SESSION[\'web_logueado\'])'), 'La validación de navegación debe reutilizar la sesión ya autenticada sin consultar auth en cada página.');
+expect(str_contains($authSource, 'return self::check() && !empty($_SESSION[\'es_admin\']);'), 'El acceso GM debe usar el nivel verificado al iniciar sesión.');
 expect(!str_contains($authSource, '_yaniel_auth_ban_check_error') && !str_contains($guardSource, '_yaniel_auth_ban_check_error'), 'La navegación normal no debe crear avisos repetidos por verificaciones de base de datos.');
 expect(str_contains($authControllerSource, '$this->accounts->isBanned((int) $account[\'id\'])'), 'El estado de baneo debe seguir comprobándose al iniciar sesión.');
 expect(str_contains($authControllerSource, '$gmLevel >= 4'), 'Solo GM 4 o superior debe conservar acceso de administrador.');
