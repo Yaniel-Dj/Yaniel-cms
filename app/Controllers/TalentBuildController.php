@@ -171,7 +171,7 @@ final class TalentBuildController
             Flash::set('success', 'La build se guardó correctamente.');
         } catch (\Throwable $e) {
             error_log('[talent-build:save] ' . $e->getMessage());
-            Flash::set('error', $e instanceof RuntimeException ? $e->getMessage() : 'No se pudo guardar la build.');
+            Flash::set('error', $e instanceof RuntimeException && !$e instanceof \PDOException ? $e->getMessage() : 'No se pudo guardar la build.');
         }
         Http::redirect('/admin/builds');
     }
