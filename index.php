@@ -75,6 +75,12 @@ $router->get('/profesiones', [$professions, 'index']);
 $router->get('/teletransporte', [$teleport, 'index']);
 $router->post('/teletransporte/comprar', [$teleport, 'purchase']);
 
+// Ruleta: controladores PHP con vistas MVC y acciones protegidas por CSRF.
+$router->get('/ruleta', static function (): void { require __DIR__ . '/ruleta.php'; });
+$router->post('/ruleta', static function (): void { require __DIR__ . '/ruleta.php'; });
+$router->get('/ruleta-admin', static function (): void { require __DIR__ . '/ruleta-admin.php'; });
+$router->post('/ruleta-admin', static function (): void { require __DIR__ . '/ruleta-admin.php'; });
+
 // Compatibility for bookmarks and links from the original standalone PHP website.
 $legacyPages = [
     '/index.php' => '/', '/cuenta.php' => '/cuenta', '/tienda.php' => '/tienda',
