@@ -72,7 +72,8 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <nav class="main-nav" aria-label="Navegación principal">
     <a href="/noticias"><?= $navIcon('newspaper') ?><span>Noticias</span></a><a href="/reglas"><?= $navIcon('scroll') ?><span>Reglas</span></a><a href="/guias"><?= $navIcon('book-open') ?><span>Guías</span></a><a href="/facciones"><?= $navIcon('users') ?><span>Facciones</span></a><a href="/ranking"><?= $navIcon('trophy') ?><span>Ranking</span></a><a href="/logros"><?= $navIcon('trophy') ?><span>Logros</span></a><a href="/mapa"><?= $navIcon('map-pin') ?><span>Mapa</span></a><a href="/hermandades"><?= $navIcon('users') ?><span>Hermandades</span></a><a href="/sanciones"><?= $navIcon('ban') ?><span>Sanciones</span></a><a href="/armeria"><?= $navIcon('shield') ?><span>Armería</span></a><a href="/calculador-talentos"><?= $navIcon('book-open') ?><span>Talentos</span></a><a href="/profesiones"><?= $navIcon('briefcase') ?><span>Profesiones</span></a><a href="/chat-global"><?= $navIcon('users') ?><span>Chat Global</span></a><a href="/foro"><?= $navIcon('users') ?><span>Foro</span></a>
     <?php if(Auth::check()): ?>
-      <a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a>
+      <a href="/tienda"><?= $navIcon('shopping-bag') ?><span>Tienda</span></a><a href="/teletransporte"><?= $navIcon('map-pin') ?><span>Teletransporte</span></a><a href="/ruleta"><?= $navIcon('trophy') ?><span>Ruleta</span></a>
+      <?php if (Auth::isAdmin()): ?><a href="/ruleta-admin"><?= $navIcon('settings') ?><span>Ruleta GM</span></a><?php endif; ?>
     <?php endif; ?>
   </nav>
   <div class="header-actions">
