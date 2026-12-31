@@ -648,3 +648,26 @@
   .mvc-armory .armory-tree-grid { grid-template-columns: repeat(4, minmax(0, 43px)); grid-template-rows: repeat(11, 43px); gap: 4px; }
   .mvc-armory .armory-talent-node { width: 40px; height: 40px; }
 }
+
+
+/* Detailed saved character sheet: compact WoW-style stat groups. */
+.mvc-armory .armory-character-stats{margin:0 0 22px;padding:20px;background:linear-gradient(145deg,rgba(16,23,34,.98),rgba(8,13,21,.98));border:1px solid rgba(212,175,55,.28);border-radius:9px;box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.mvc-armory .armory-stats-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(212,175,55,.2)}
+.mvc-armory .armory-stats-eyebrow{color:#9aabc0;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.mvc-armory .armory-stats-title h3{margin:3px 0 0;color:#f0c94a;font-size:22px;font-weight:800}
+.mvc-armory .armory-stats-level{padding:5px 9px;color:#d8c17b;font-size:11px;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.22);border-radius:20px}
+.mvc-armory .armory-stats-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:stretch}
+.mvc-armory .armory-stat-group{min-width:0;padding:13px 14px;background:rgba(3,8,15,.55);border:1px solid rgba(133,157,188,.16);border-radius:7px}
+.mvc-armory .armory-stat-group h4{display:flex;align-items:center;gap:8px;margin:0 0 9px;padding-bottom:8px;color:#e5d39b;font-size:13px;font-weight:800;border-bottom:1px solid rgba(212,175,55,.16)}
+.mvc-armory .armory-stat-group-icon{display:inline-grid;width:21px;height:21px;place-items:center;color:#f0c94a;font-size:13px;background:rgba(212,175,55,.1);border-radius:5px}
+.mvc-armory .armory-stat-group dl{display:grid;gap:0;margin:0}
+.mvc-armory .armory-stat-group dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.045)}
+.mvc-armory .armory-stat-group dl>div:last-child{border-bottom:0}
+.mvc-armory .armory-stat-group dt{min-width:0;color:#9ba9bc;font-size:11px}
+.mvc-armory .armory-stat-group dd{margin:0;color:#f0c94a;font-size:12px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mvc-armory .armory-stats-notice{margin:0 0 18px;padding:13px 15px;color:#c4cfdd;font-size:12px;line-height:1.55;background:rgba(21,31,45,.8);border:1px solid rgba(133,157,188,.2);border-radius:6px}
+.mvc-armory .armory-stats-notice.is-error{color:#ffaaaa;border-color:rgba(220,90,90,.35)}
+.mvc-armory .armory-stats-notice code{color:#f0d58a}
+.mvc-armory .armory-character-stats+.stats-blizzard{margin-top:0}
+@media(max-width:800px){.mvc-armory .armory-stats-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.mvc-armory .armory-character-stats{padding:13px}.mvc-armory .armory-stats-title h3{font-size:19px}.mvc-armory .armory-stats-groups{grid-template-columns:1fr;gap:9px}.mvc-armory .armory-stat-group{padding:11px 12px}}
