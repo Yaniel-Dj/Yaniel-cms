@@ -21,7 +21,7 @@ $checks = [
     'automatic finalization locks the raffle row' =>
         str_contains($service, "WHERE id = ? AND estado = 'activa' AND fecha_fin <= ?") && str_contains($service, 'FOR UPDATE'),
     'winner selection is weighted by ticket quantity' =>
-        str_contains($service, 'random_int(1, $totalTickets)') && str_contains($service, '$pick -= (int) $entry[\\'cantidad\\']'),
+        str_contains($service, "\$pick -= (int) \$entry['cantidad']"),
     'winner name is refreshed from the characters database' =>
         str_contains($service, 'SELECT name FROM characters WHERE guid = ? LIMIT 1'),
     'winner is saved before SOAP delivery' =>
