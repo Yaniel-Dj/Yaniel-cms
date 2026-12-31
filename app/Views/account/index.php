@@ -266,7 +266,22 @@ $passwordMaxLength = 16;
 
     <!-- 5. RIFA ACTUAL -->
     <section class="seccion-cuenta<?= $activeTab === 'rifa' ? ' activa' : '' ?>" id="rifa">
-        <?php if (!$raffle): ?>
+        <?php if (!$raffle && $raffleResult): ?>
+            <article class="rifa-card-cuenta raffle-result-card">
+                <h3>🎟️ Última rifa: <?= Http::escape($raffleResult['item_nombre']) ?></h3>
+                <?php if (!empty($raffleResult['ganador_nombre'])): ?>
+                    <p class="rifa-subtitle">Ganador: <strong><?= Http::escape($raffleResult['ganador_nombre']) ?></strong></p>
+                    <?php if (($raffleResult['premio_estado'] ?? 'completado') === 'pendiente'): ?>
+                        <p class="rifa-warning">El ganador ya fue seleccionado. La entrega del premio está pendiente de revisión por un GM.</p>
+                    <?php else: ?>
+                        <p>El premio fue enviado al personaje ganador.</p>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <p class="rifa-subtitle">La rifa terminó sin participantes. No hubo ganador.</p>
+                <?php endif; ?>
+                <p>Fecha de cierre: <?= Http::escape($raffleResult['fecha_fin'] ?? '') ?></p>
+            </article>
+        <?php elseif (!$raffle): ?>
             <div class="empty">No hay ninguna rifa activa en este momento.</div>
         <?php else: ?>
             <div class="rifa-card-cuenta">
