@@ -98,6 +98,7 @@
 
   tooltipTargets.forEach((target) => {
     // Keep the native title as a no-JavaScript fallback; JS replaces it visually.
+    target.removeAttribute('title');
     target.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'touch') return;
       pointerTarget = target;
