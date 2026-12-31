@@ -26,6 +26,16 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
   </tbody></table></div>
 </section>
 <section class="panel admin-panel">
+  <h2>Cobros pendientes sin registro de compra</h2>
+  <p class="muted">Estos casos ocurrieron antes de que pudiera guardarse el registro de compra. Comprueba el saldo del personaje y el historial del reino antes de devolver el oro.</p>
+  <div class="table-wrap"><table><thead><tr><th>Operación</th><th>Cuenta</th><th>Detalle</th><th>Fecha</th></tr></thead><tbody>
+  <?php foreach(($shopLedgerPending??[]) as $pending): ?>
+  <tr><td>#<?= (int)$pending['id'] ?></td><td><?= (int)$pending['account_id'] ?></td><td><?= Http::escape($pending['detail']??'Revisión requerida') ?></td><td><?= Http::escape($pending['created_at']) ?></td></tr>
+  <?php endforeach; ?>
+  <?php if(empty($shopLedgerPending)): ?><tr><td colspan="4">No hay cobros sin registro pendientes.</td></tr><?php endif; ?>
+  </tbody></table></div>
+</section>
+<section class="panel admin-panel">
   <h2>Añadir objeto a la tienda</h2><p class="muted">La fotografía se guarda en <code>uploads/tienda</code>, se valida y se convierte a JPG de 500 × 500. Formatos: JPG, PNG, GIF y WEBP. Límite: 5 MB.</p>
   <form class="form admin-form" method="post" enctype="multipart/form-data" action="/admin/accion">
     <?= Csrf::field() ?><input type="hidden" name="tab" value="items"><input type="hidden" name="action" value="item_create">
