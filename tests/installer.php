@@ -6,6 +6,7 @@ $installer = file_get_contents($root . '/install.php');
 $dump = file_get_contents($root . '/database/install/acore_shop.sql');
 $pointsMigration = file_get_contents($root . '/database/migrations/003_shop_account_points.sql');
 $giftMigration = file_get_contents($root . '/database/migrations/014_gift_redemption_delivery_state.sql');
+$rafflePrizeMigration = file_get_contents($root . '/database/migrations/015_raffle_prize_delivery_state.sql');
 $giftService = file_get_contents($root . '/app/Services/GiftCodeService.php');
 $raffleService = file_get_contents($root . '/app/Services/RaffleService.php');
 $adminController = file_get_contents($root . '/app/Controllers/AdminController.php');
@@ -21,6 +22,9 @@ $checks = [
     'ambiguous_gift_delivery_is_persisted_for_review' => str_contains((string)$giftService, "SET delivery_state='pending'") && str_contains((string)$adminController, "r.delivery_state IN ('processing','pending')") && str_contains((string)$adminView, 'Entregas de códigos pendientes de revisión'),
     'gift_codes_with_unresolved_delivery_cannot_be_deleted' => str_contains((string)$adminController, "WHERE codigo_id=? AND delivery_state IN ('processing','pending')"),
     'raffle_purchase_verifies_ambiguous_commit_before_refund' => str_contains((string)$raffleService, '$commitAttempted=true;') && str_contains((string)$raffleService, 'SELECT id FROM web_rifas_boletos WHERE id=? AND rifa_id=? AND account_id=? AND character_guid=?') && str_contains((string)$raffleService, "'pending'") && str_contains((string)$raffleService, 'Resultado del COMMIT incierto'),
+    'raffle_prize_delivery_state_migration_is_registered' => str_contains($installer, "['015', '015_raffle_prize_delivery_state.sql', ['web_rifas']]") && str_contains((string)$rafflePrizeMigration, "ENUM('pendiente','completado')"),
+    'ambiguous_raffle_prize_delivery_is_persisted_without_resending' => str_contains((string)$adminController, "premio_estado='pendiente'") && str_contains((string)$adminController, "premio_estado='completado'") && str_contains((string)$adminController, 'no vuelvas a enviarlo automáticamente'),
+    'raffle_prize_pending_confirmation_is_visible_to_gm' => str_contains((string)$adminView, 'Pendiente de revisión') && str_contains((string)$adminView, 'raffle_prize_confirm') && str_contains((string)$adminController, 'rafflePrizeConfirm'),
     'social_rank_migration_is_registered_and_verified' => str_contains($installer, "['012', '012_social_friends_ranks.sql'") && str_contains($installer, "'web_account_social_profiles'") && str_contains($installer, "'web_account_friendships'"),
     'never_imports_dump_with_drop_or_truncate' => !preg_match('/^\\s*(DROP\\s+TABLE|DROP\\s+DATABASE|TRUNCATE\\s+TABLE)\\b/im', (string)$dump),
     'sanitized_dump_has_original_table_definitions' => preg_match_all('/CREATE\\s+TABLE\\s+`?web_/i', (string)$dump) === 8,
