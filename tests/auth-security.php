@@ -54,7 +54,7 @@ LoginThrottle::clear($key);
 expect(str_contains($authSource, "return !empty($_SESSION['web_logueado'])"), 'La validación de navegación debe reutilizar la sesión ya autenticada sin consultar auth en cada página.');
 expect(str_contains($authSource, "return self::check() && !empty($_SESSION['es_admin']);"), 'El acceso GM debe usar el nivel verificado al iniciar sesión.');
 expect(!str_contains($authSource, '_yaniel_auth_ban_check_error') && !str_contains($guardSource, '_yaniel_auth_ban_check_error'), 'La navegación normal no debe crear avisos repetidos por verificaciones de base de datos.');
-expect(str_contains($authControllerSource, '$this->isBanned((int) $account[\'id\'])'), 'El estado de baneo debe seguir comprobándose al iniciar sesión.');
+expect(str_contains($authControllerSource, '$this->accounts->isBanned((int) $account[\'id\'])'), 'El estado de baneo debe seguir comprobándose al iniciar sesión.');
 expect(str_contains($authControllerSource, '$gmLevel >= 4'), 'Solo GM 4 o superior debe conservar acceso de administrador.');
 expect(str_contains($databaseSource, 'public static function close(string $name): void') && str_contains($databaseSource, 'unset(self::$connections[$name])'), 'La capa de base de datos debe poder reiniciar conexiones aisladas cuando una consulta lo necesite.');
 expect(str_contains($adminControllerSource, '$level>3'), 'El panel GM no debe asignar nivel administrador a través del selector normal.');
