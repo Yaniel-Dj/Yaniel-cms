@@ -3,6 +3,8 @@ declare(strict_types=1);
 namespace Yaniel\Services;
 use Yaniel\Core\Env;
 use RuntimeException;
+use SoapFault;
+use Throwable;
 final class SoapService
 {
     public function execute(string $command): string
@@ -25,6 +27,14 @@ final class SoapService
         ]);
         $result = $client->executeCommand(new \SoapParam($command, 'command'));
         return (string) $result;
+    }
+
+    public static function wasNotDelivered(Throwable $error): bool
+    {
+        if ($error instanceof RuntimeException) return true;
+        if (!$error instanceof SoapFault) return false;
+        $message = strtolower(trim($error->getMessage()));
+        return in_array($message, ['could not connect to host', 'connection refused', 'connection timed out', 'failed to connect to host'], true);
     }
 
     public function sendItem(string $characterName, int $itemEntry, int $count = 1, string $source = 'Tienda'): string
