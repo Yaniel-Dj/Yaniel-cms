@@ -58,7 +58,12 @@ final class GiftCodeService
             }
             return [true,'Código canjeado correctamente.'];
         } catch(Throwable $error) {
-            // Revert the reservation so that an undelivered reward does not consume a use.
+            error_log('[gift:delivery] '.$error->getMessage());
+            if (!SoapService::wasNotDelivered($error)) {
+                error_log('[gift:pending] Revisar código '.$reserved['id'].' de la cuenta '.$accountId);
+                return [false,'No se pudo confirmar la entrega. Revisa tu correo en el juego; si no llegó, contacta con un GM.'];
+            }
+            // Revert only when delivery is definitely known not to have happened.
             try {
                 $pdo->beginTransaction();
                 $del=$pdo->prepare('DELETE FROM web_gift_redemptions WHERE codigo_id=? AND account_id=?'); $del->execute([$reserved['id'],$accountId]);
