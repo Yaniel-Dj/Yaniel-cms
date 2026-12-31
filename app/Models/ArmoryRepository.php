@@ -74,6 +74,45 @@ final class ArmoryRepository
 
 
     /**
+     * Read the saved WotLK character sheet snapshot. AzerothCore exposes this
+     * table for external applications; absent/disabled snapshots stay optional.
+     */
+    public function findCharacterStats(int $guid): ?array
+    {
+        if ($guid <= 0) return null;
+
+        $characters = Database::connection('characters');
+        if (!GameCoreSchema::hasTable($characters, 'character_stats')) return null;
+
+        $columns = GameCoreSchema::tableColumns($characters, 'character_stats');
+        $fields = [
+            'maxhealth','maxpower1','strength','agility','stamina','intellect','spirit',
+            'armor','dodgePct','parryPct','blockPct','resilience',
+            'resArcane','resFire','resNature','resFrost','resShadow',
+            'attackPower','critPct','rangedAttackPower','rangedCritPct','spellPower','spellCritPct',
+        ];
+        foreach ($fields as $field) {
+            if (!isset($columns[strtolower($field)])) return null;
+        }
+
+        $select = implode(', ', array_map(
+            static fn(string $field): string => '`' . $columns[strtolower($field)] . '`',
+            $fields
+        ));
+        $stmt = $characters->prepare('SELECT ' . $select . ' FROM `character_stats` WHERE guid = ? LIMIT 1');
+        $stmt->execute([$guid]);
+        $row = $stmt->fetch();
+        if (!$row) return null;
+
+        foreach ($fields as $field) {
+            $row[$field] = in_array($field, ['dodgePct','parryPct','blockPct','critPct','rangedCritPct','spellCritPct'], true)
+                ? (float) ($row[$field] ?? 0)
+                : max(0, (int) ($row[$field] ?? 0));
+        }
+        return $row;
+    }
+
+    /**
      * Build a character-bound WotLK mount collection from learned character spells.
      * A mount with alternative spell IDs is counted once when any variant is known.
      */
