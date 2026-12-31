@@ -652,8 +652,16 @@
       heightFactor = imageContentScale.y;
     }
 
-    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*widthFactor;
-    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*heightFactor;
+    // The combined Azeroth overview scales each continent into a smaller
+    // rectangle. Apply that same scale to local offsets; otherwise docks and
+    // zeppelin towers are displaced several times farther from their zone anchors.
+    const overviewBounds = currentView.level === 'world' && activeMap === 'azeroth'
+      ? regionTargetBounds(region)
+      : null;
+    const overviewScaleX = overviewBounds ? overviewBounds.width : 1;
+    const overviewScaleY = overviewBounds ? overviewBounds.height : 1;
+    const areaWidth = Math.abs(right-left)/spanY*MAP_WIDTH*widthFactor*overviewScaleX;
+    const areaHeight = Math.abs(bottom-top)/spanX*MAP_HEIGHT*heightFactor*overviewScaleY;
     point.x += (localX-.5)*areaWidth;
     point.y += (localY-.5)*areaHeight;
     return point;
