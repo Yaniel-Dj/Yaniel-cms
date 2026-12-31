@@ -35,7 +35,7 @@ final class ShopPurchaseService
             }
 
             // Reserve the browser request before charging. The unique key prevents double clicks/retries.
-            if (!$this->ledger->reserve($accountId, 'shop_purchase', $requestKey)) {
+            if (!$this->ledger->reserve($accountId, 'shop_purchase', $requestKey, 'Compra 0; personaje ' . $characterGuid . '; objeto ' . $entry . '; importe ' . $price . ' cobre.')) {
                 return [false, 'Esta solicitud ya fue procesada o caducó. Vuelve a cargar la tienda antes de comprar otra vez.'];
             }
         } catch (Throwable $error) {
@@ -58,6 +58,11 @@ final class ShopPurchaseService
             $stmt = $shopDb->prepare("INSERT INTO web_shop_purchases (account_id, character_guid, item_entry, cantidad, precio_pagado, estado) VALUES (?, ?, ?, 1, ?, 'pendiente')");
             $stmt->execute([$accountId, $characterGuid, $entry, $price]);
             $purchaseId = (int)$shopDb->lastInsertId();
+            try {
+                $this->ledger->finish($accountId, $requestKey, 'processing', 'Compra ' . $purchaseId . '; personaje ' . $characterGuid . '; objeto ' . $entry . '; importe ' . $price . ' cobre.');
+            } catch (Throwable $ledgerError) {
+                error_log('[shop:ledger-context] ' . $ledgerError->getMessage());
+            }
 
             try {
                 $deliveryAttempted = true;
