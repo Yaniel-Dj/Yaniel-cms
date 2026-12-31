@@ -19,7 +19,7 @@ $checks = [
     'validates_wotlk_class_ids' => str_contains($repository, '[1,2,3,4,5,6,7,8,9,11]'),
     'supports_faction_filters' => str_contains($repository, 'ranked.race IN (1,3,4,7,11)') && str_contains($repository, 'ranked.race IN (2,5,6,8,10)'),
     'uses_prepared_filters_and_pagination' => str_contains($repository, 'ranked.name LIKE ?') && str_contains($repository, 'LIMIT ? OFFSET ?'),
-    'marks_dbc_fallback_as_incomplete' => str_contains($repository, "'complete' => $table === 'achievement'") && str_contains($view, "sourceInfo['complete']"),
+    'marks_dbc_fallback_as_incomplete' => str_contains($repository, "'complete' => " . '$table' . " === 'achievement'") && str_contains($view, "sourceInfo['complete']"),
     'uses_local_class_and_race_icons' => str_contains($view, 'CharacterIcons::classOnly') && str_contains($view, 'CharacterIcons::raceOnly'),
     'links_to_armory' => str_contains($view, '/armeria?guid='),
     'detail_route_accepts_character_guid' => str_contains($controller, "\$_GET['guid']") && str_contains($controller, 'showCharacterAchievements'),
