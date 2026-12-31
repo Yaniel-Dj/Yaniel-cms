@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
+use Yaniel\Core\Database;
 use Yaniel\Core\View;
 use Yaniel\Models\ArmoryRepository;
 use Yaniel\Support\ArmoryPresenter;
@@ -30,9 +31,9 @@ foreach ([
 $_SERVER['DOCUMENT_ROOT'] = $testRoot;
 
 $checks = [];
-$lostConnection = new \\PDOException('MySQL server has gone away', 2006);
-$wrappedLostConnection = new \\RuntimeException('No se pudo conectar con la base de datos.', 0, $lostConnection);
-$schemaFailure = new \\PDOException('Table does not exist', 1146);
+$lostConnection = new \PDOException('MySQL server has gone away', 2006);
+$wrappedLostConnection = new \RuntimeException('No se pudo conectar con la base de datos.', 0, $lostConnection);
+$schemaFailure = new \PDOException('Table does not exist', 1146);
 $checks['database_detects_lost_mysql_connection_through_wrapped_exception'] =
     Database::isConnectionFailure($lostConnection)
     && Database::isConnectionFailure($wrappedLostConnection);
