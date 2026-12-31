@@ -185,6 +185,11 @@ final class ForumController
                 Http::redirect('/foro/crear?id=' . $sectionId);
             }
 
+            if (!LoginThrottle::hit('forum-topic|' . (int) Auth::id(), 3, 300)) {
+                Flash::set('error', 'Has publicado demasiados temas. Espera unos minutos antes de intentarlo de nuevo.');
+                Http::redirect('/foro/crear?id=' . $sectionId);
+            }
+
             $stored = [];
             try {
                 $stored = ForumImageService::storeUploads($_FILES['images'] ?? []);
@@ -229,6 +234,11 @@ final class ForumController
         $content = $this->cleanText((string) ($_POST['content'] ?? ''));
         if (!$this->validContent($content, 2, 6000)) {
             Flash::set('error', 'La respuesta debe tener entre 2 y 6 000 caracteres.');
+            Http::redirect('/foro/tema?id=' . $topicId);
+        }
+
+        if (!LoginThrottle::hit('forum-reply|' . (int) Auth::id(), 8, 300)) {
+            Flash::set('error', 'Has publicado demasiadas respuestas. Espera unos minutos antes de intentarlo de nuevo.');
             Http::redirect('/foro/tema?id=' . $topicId);
         }
 
