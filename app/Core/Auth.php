@@ -42,18 +42,32 @@ final class Auth
         }
 
         if (!array_key_exists($accountId, $banVerified)) {
+            $repository = new \Yaniel\Models\AccountRepository();
             try {
-                $isBanned = (new \Yaniel\Models\AccountRepository())->isBanned($accountId);
-                $banVerified[$accountId] = !$isBanned;
+                $isBanned = $repository->isBanned($accountId);
             } catch (\Throwable $error) {
-                // A database/schema failure is not proof that the account is banned.
-                // Deny this request, but preserve the session so a temporary outage
-                // does not force the user to authenticate again.
-                error_log('[auth:ban-check] ' . $error->getMessage());
-                $banCheckFailed[$accountId] = true;
-                $_SESSION['_yaniel_auth_ban_check_error'] = true;
-                return false;
+                // Reconnect and retry exactly once only for a real MySQL connection
+                // failure. Missing tables/columns and permission errors are not retried.
+                if (!Database::isConnectionFailure($error)) {
+                    error_log('[auth:ban-check] ' . $error->getMessage());
+                    $banCheckFailed[$accountId] = true;
+                    $_SESSION['_yaniel_auth_ban_check_error'] = true;
+                    return false;
+                }
+
+                error_log('[auth:ban-check-retry] ' . $error->getMessage());
+                Database::close('auth');
+                try {
+                    $isBanned = $repository->isBanned($accountId);
+                } catch (\Throwable $retryError) {
+                    error_log('[auth:ban-check-retry-failed] ' . $retryError->getMessage());
+                    $banCheckFailed[$accountId] = true;
+                    $_SESSION['_yaniel_auth_ban_check_error'] = true;
+                    return false;
+                }
             }
+
+            $banVerified[$accountId] = !$isBanned;
         }
 
         // Only a confirmed active ban destroys the session.
