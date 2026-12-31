@@ -173,10 +173,10 @@ document.addEventListener('change', function (event) {
 
 
 
-// User menu: close it when the user clicks outside or presses Escape.
+// User and navigation menus: close them outside or with Escape.
 (() => {
   const closeOpenMenus = (except = null) => {
-    document.querySelectorAll('details.user-menu[open]').forEach((menu) => {
+    document.querySelectorAll('details.user-menu[open], details.nav-menu[open]').forEach((menu) => {
       if (menu !== except) menu.removeAttribute('open');
     });
   };
@@ -184,13 +184,13 @@ document.addEventListener('change', function (event) {
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const insideMenu = target.closest('details.user-menu');
+    const insideMenu = target.closest('details.user-menu, details.nav-menu');
     closeOpenMenus(insideMenu);
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    const openMenu = document.querySelector('details.user-menu[open]');
+    const openMenu = document.querySelector('details.user-menu[open], details.nav-menu[open]');
     if (!openMenu) return;
     openMenu.removeAttribute('open');
     const trigger = openMenu.querySelector('summary');
