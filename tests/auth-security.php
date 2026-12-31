@@ -56,7 +56,7 @@ $banCheckSource = ($banCheckStart !== false && $banCheckEnd !== false)
     ? substr($authSource, $banCheckStart, $banCheckEnd - $banCheckStart)
     : '';
 $banCatchStart = strpos($banCheckSource, 'catch (');
-$banCatchEnd = $banCatchStart === false ? false : strpos($banCheckSource, "\\n            }", $banCatchStart);
+$banCatchEnd = $banCatchStart === false ? false : strpos($banCheckSource, "\n            }", $banCatchStart);
 $banCatchSource = ($banCatchStart !== false && $banCatchEnd !== false)
     ? substr($banCheckSource, $banCatchStart, $banCatchEnd - $banCatchStart)
     : '';
