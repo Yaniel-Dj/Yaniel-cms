@@ -24,7 +24,7 @@ final class HomeController
         };
 
         $repo=new CharacterRepository();
-        $botAccountIds = array_values(array_filter(array_map('intval', preg_split('/\\s*,\\s*/', (string)\\Yaniel\\Core\\Env::get('GAME_BOT_ACCOUNT_IDS', '')) ?: []), static fn(int $id): bool => $id > 0));
+        $botAccountIds = array_values(array_filter(array_map('intval', preg_split('/\s*,\s*/', (string)\Yaniel\Core\Env::get('GAME_BOT_ACCOUNT_IDS', '')) ?: []), static fn(int $id): bool => $id > 0));
         $factions=$load('factions',static fn()=>$repo->factionCounts($botAccountIds),$factions);
         $newest=$load('newest',static fn()=>$repo->newest(8),[]);
         $topCharacters=$load('level-ranking',static fn()=>$repo->rankings('level',5),[]);
@@ -46,7 +46,7 @@ final class HomeController
         $uptime=$gameStatus->uptimeSeconds();
         $wintergrasp=$gameStatus->wintergraspStatus();
         $online=$gameStatus->online();
-        $realmStatus=(new RealmStatusService())->record($factions,$online,(string)\\Yaniel\\Core\\Env::get('REALM_NAME','EverDawn'));
+        $realmStatus=(new \Yaniel\Services\RealmStatusService())->record($factions,$online,(string)\Yaniel\Core\Env::get('REALM_NAME','EverDawn'));
 
         View::render('home/index',[
             'pageTitle'=>'Inicio',
