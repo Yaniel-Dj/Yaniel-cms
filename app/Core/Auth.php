@@ -26,7 +26,27 @@ final class Auth
 
     public static function check(): bool
     {
-        return !empty($_SESSION['web_logueado']) && (int) ($_SESSION['web_user_id'] ?? 0) > 0;
+        if (empty($_SESSION['web_logueado']) || (int) ($_SESSION['web_user_id'] ?? 0) <= 0) {
+            return false;
+        }
+
+        // Revalidate active bans once per request so a session opened before a
+        // ban cannot continue using the shop, forum or account pages.
+        static $banVerified = [];
+        $accountId = (int) $_SESSION['web_user_id'];
+        if (!array_key_exists($accountId, $banVerified)) {
+            try {
+                $banVerified[$accountId] = !(new \Yaniel\Models\AccountRepository())->isBanned($accountId);
+            } catch (\Throwable $error) {
+                error_log('[auth:ban-check] ' . $error->getMessage());
+                $banVerified[$accountId] = false;
+            }
+        }
+        if (!$banVerified[$accountId]) {
+            self::logout();
+            return false;
+        }
+        return true;
     }
 
     public static function isAdmin(): bool
