@@ -26,7 +26,7 @@ final class GiftCodeService
             $check=$pdo->prepare('SELECT id FROM web_gift_redemptions WHERE codigo_id=? AND account_id=? LIMIT 1');
             $check->execute([(int)$gift['id'],$accountId]);
             if ($check->fetch()) { $pdo->rollBack(); return [false,'Tu cuenta ya utilizó este código.']; }
-            $ins=$pdo->prepare('INSERT INTO web_gift_redemptions (codigo_id,account_id,character_guid,delivery_state) VALUES (?,?,?,'processing')');
+            $ins=$pdo->prepare("INSERT INTO web_gift_redemptions (codigo_id,account_id,character_guid,delivery_state) VALUES (?,?,?,'processing')");
             $ins->execute([(int)$gift['id'],$accountId,$characterGuid]);
             $rewardType=(string)$gift['tipo'];
             $rewardValue=(int)$gift['valor'];
