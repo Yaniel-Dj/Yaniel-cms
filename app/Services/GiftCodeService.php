@@ -47,6 +47,7 @@ final class GiftCodeService
             error_log('[gift:reserve] '.$error->getMessage()); return [false,'No se pudo procesar el código.'];
         }
 
+        $rewardApplied = false;
         try {
             if ($reserved['type']==='oro') {
                 $amount=$reserved['value']*10000;
@@ -58,10 +59,12 @@ final class GiftCodeService
             }
             $done=$pdo->prepare("UPDATE web_gift_redemptions SET delivery_state='completed' WHERE codigo_id=? AND account_id=? AND delivery_state='processing'");
             $done->execute([$reserved['id'],$accountId]);
+            if ($done->rowCount() !== 1) throw new \\RuntimeException('No se pudo confirmar el estado del canje.');
             return [true,'Código canjeado correctamente.'];
         } catch(Throwable $error) {
             error_log('[gift:delivery] '.$error->getMessage());
-            if (!SoapService::wasNotDelivered($error)) {
+            // Once the reward was applied, never release the code: doing so could duplicate gold/items.
+            if ($rewardApplied || !SoapService::wasNotDelivered($error)) {
                 try {
                     $pending=$pdo->prepare("UPDATE web_gift_redemptions SET delivery_state='pending' WHERE codigo_id=? AND account_id=? AND delivery_state='processing'");
                     $pending->execute([$reserved['id'],$accountId]);
