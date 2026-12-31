@@ -63,6 +63,14 @@ final class CharacterLocation
             error_log('[online-players:location] ' . $exception->getMessage());
         }
 
+        // Use the local WotLK AreaTable.dbc as a fallback when the world database
+        // has no imported areatable_dbc row for one of these zone IDs.
+        foreach (self::readLocalAreaTableNames($zoneIds) as $id => $name) {
+            if (trim((string) ($areaNames[$id] ?? '')) === '') {
+                $areaNames[$id] = $name;
+            }
+        }
+
         foreach ($characters as &$character) {
             $zoneId = (int) ($character['zone_id'] ?? 0);
             $mapId = (int) ($character['map_id'] ?? 0);
@@ -158,5 +166,93 @@ final class CharacterLocation
         }
 
         return $names;
+    }
+
+    /**
+     * Read area names from the local WotLK 3.3.5a AreaTable.dbc.
+     * Spanish locales are preferred; the base DBC name is the fallback.
+     *
+     * @param list<int> $ids
+     * @return array<int, string>
+     */
+    private static function readLocalAreaTableNames(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            static fn(int $id): bool => $id > 0
+        )));
+        if ($ids === []) {
+            return [];
+        }
+
+        static $areaNames = null;
+        if ($areaNames === null) {
+            $areaNames = [];
+            $root = defined('YANIEL_ROOT') ? YANIEL_ROOT : dirname(__DIR__, 2);
+            $path = $root . '/assets/data/world-map/dbc/AreaTable.dbc';
+            if (!is_file($path) || !is_readable($path)) {
+                return [];
+            }
+
+            $bytes = file_get_contents($path);
+            if (!is_string($bytes) || strlen($bytes) < 20 || substr($bytes, 0, 4) !== 'WDBC') {
+                error_log('[online-players:location] Local AreaTable.dbc is missing or invalid.');
+                return [];
+            }
+
+            $header = unpack('Vrecords/Vfields/VrecordSize/VstringSize', substr($bytes, 4, 16));
+            if (!is_array($header)
+                || (int) $header['records'] < 1
+                || (int) $header['records'] > 10000
+                || (int) $header['fields'] !== 36
+                || (int) $header['recordSize'] !== 144
+            ) {
+                error_log('[online-players:location] Local AreaTable.dbc has an unexpected WotLK schema.');
+                return [];
+            }
+
+            $recordCount = (int) $header['records'];
+            $recordSize = (int) $header['recordSize'];
+            $stringSize = (int) $header['stringSize'];
+            $stringStart = 20 + ($recordCount * $recordSize);
+            if ($stringSize < 1 || $stringStart + $stringSize > strlen($bytes)) {
+                error_log('[online-players:location] Local AreaTable.dbc is truncated.');
+                return [];
+            }
+
+            // AreaTable fields 17 and 18 contain esES and esMX in the 3.3.5a DBC.
+            // Field 11 is the base name and is used when no Spanish string exists.
+            $nameFields = [17, 18, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26];
+            for ($index = 0; $index < $recordCount; $index++) {
+                $record = substr($bytes, 20 + ($index * $recordSize), $recordSize);
+                $idValue = unpack('Vvalue', substr($record, 0, 4));
+                $id = (int) ($idValue['value'] ?? 0);
+                if ($id <= 0) {
+                    continue;
+                }
+
+                foreach ($nameFields as $field) {
+                    $offsetValue = unpack('Vvalue', substr($record, $field * 4, 4));
+                    $offset = (int) ($offsetValue['value'] ?? 0);
+                    if ($offset < 0 || $offset >= $stringSize) {
+                        continue;
+                    }
+
+                    $start = $stringStart + $offset;
+                    $end = strpos($bytes, "\\0", $start);
+                    if ($end === false) {
+                        $end = $stringStart + $stringSize;
+                    }
+                    $name = trim(substr($bytes, $start, $end - $start));
+                    if ($name !== '' && preg_match('//u', $name) === 1) {
+                        $areaNames[$id] = $name;
+                        break;
+                    }
+                }
+            }
+        }
+
+        $requested = array_fill_keys($ids, true);
+        return array_intersect_key($areaNames, $requested);
     }
 }
