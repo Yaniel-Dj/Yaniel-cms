@@ -475,7 +475,7 @@ final class PublicPageController
         $snapshot = $this->loadWorldMapSnapshot();
         $payload = [
             'ok' => empty($snapshot['worldMapDatabaseError']),
-            'error' => empty($snapshot['worldMapDatabaseError']) ? '' : 'No se pudo consultar la base de datos de personajes.',
+            'error' => '',
             'players' => $snapshot['worldMapPlayers'],
             'total' => $snapshot['worldMapTotal'],
             'counts' => $snapshot['worldMapCounts'],
