@@ -25,10 +25,8 @@ final class Auth
     }
 
     /**
-     * The login controller validates the account and active ban before creating
-     * the session. Keep page rendering session-based so every navigation does not
-     * perform another auth-database round trip or interrupt an existing session
-     * during a temporary database hiccup.
+     * Credentials are verified when the user signs in. Keep ordinary page
+     * navigation session-based so account-table checks do not block the CMS.
      */
     public static function check(): bool
     {
