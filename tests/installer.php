@@ -5,6 +5,7 @@ $root = dirname(__DIR__);
 $installer = file_get_contents($root . '/install.php');
 $dump = file_get_contents($root . '/database/install/acore_shop.sql');
 $pointsMigration = file_get_contents($root . '/database/migrations/003_shop_account_points.sql');
+$ledgerMigration = file_get_contents($root . '/database/migrations/013_operation_pending_state.sql');
 $giftMigration = file_get_contents($root . '/database/migrations/014_gift_redemption_delivery_state.sql');
 $rafflePrizeMigration = file_get_contents($root . '/database/migrations/015_raffle_prize_delivery_state.sql');
 $giftService = file_get_contents($root . '/app/Services/GiftCodeService.php');
@@ -19,6 +20,7 @@ $checks = [
     'checks_existing_database_schema' => str_contains($installer, 'information_schema.TABLES'),
     'does_not_reimport_completed_shop_dump' => str_contains($installer, "'state' => 'imported'") || str_contains($installer, "state = 'imported'"),
     'records_migration_versions' => str_contains($installer, 'web_schema_migrations'),
+    'operation_ledger_pending_state_migration_is_registered' => str_contains($installer, "['013', '013_operation_pending_state.sql', ['web_operation_requests']]") && str_contains((string)$ledgerMigration, "ENUM('processing','pending','completed','rejected','refunded','failed')"),
     'gift_delivery_state_migration_is_registered' => str_contains($installer, "['014', '014_gift_redemption_delivery_state.sql', ['web_gift_redemptions']]") && str_contains((string)$giftMigration, "ENUM('processing','pending','completed')"),
     'gift_redemptions_start_processing_and_finish_completed' => str_contains((string)$giftService, "delivery_state) VALUES (?,?,?,'processing')") && str_contains((string)$giftService, "SET delivery_state='completed'"),
     'operation_ledger_reserve_persists_initial_review_context' => str_contains((string)$operationLedger, 'state, detail, created_at') && str_contains((string)$shopPurchaseService, 'Compra 0; personaje ') && str_contains((string)$raffleService, 'cantidad '),
