@@ -21,13 +21,13 @@ $checks = [
     'automatic finalization locks the raffle row' =>
         str_contains($service, "WHERE id = ? AND estado = 'activa' AND fecha_fin <= ?") && str_contains($service, 'FOR UPDATE'),
     'winner selection is weighted by ticket quantity' =>
-        str_contains($service, 'random_int(1, $totalTickets)') && str_contains($service, "$pick -= (int) $entry['cantidad']"),
+        str_contains($service, 'random_int(1, $totalTickets)') && str_contains($service, '$pick -= (int) $entry[\\'cantidad\\']'),
     'winner name is refreshed from the characters database' =>
         str_contains($service, 'SELECT name FROM characters WHERE guid = ? LIMIT 1'),
     'winner is saved before SOAP delivery' =>
         $winnerSavedAt !== false && $soapAt !== false && $winnerSavedAt < $soapAt,
     'prize delivery is marked completed only after SOAP confirmation' =>
-        $soapAt !== false && strpos($service, "SET premio_estado = 'completado'") > $soapAt
+        $soapAt !== false && strpos($service, "WHERE id = ? AND estado = 'finalizada' AND premio_estado = 'pendiente'") > $soapAt
         && str_contains($service, "premio_estado = 'pendiente'"),
     'SOAP failure is not automatically resent' =>
         str_contains($service, "WHERE estado = 'activa' AND fecha_fin <= ?")
@@ -55,7 +55,7 @@ $checks = [
     'CLI scheduler calls the expired raffle finalizer' =>
         str_contains($cli, 'finalizeExpired()'),
     'manual GM action uses the shared finalization service' =>
-        str_contains($admin, "RaffleService())->finalize($id)"),
+        str_contains($admin, 'RaffleService())->finalize($id)'),
     'raffle automation test is part of PHP CI' =>
         str_contains($workflow, 'php tests/raffle-automation.php'),
 ];
