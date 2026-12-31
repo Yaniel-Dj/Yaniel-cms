@@ -63,6 +63,8 @@ $checks = [
         && str_contains($sectionView, 'forum-topic-author-avatar'),
     'forum_uses_csrf_and_login_guards' => str_contains($controller, 'Guard::login()') && str_contains($controller, 'Guard::post()'),
     'forum_uses_prepared_queries' => str_contains($repository, '$this->pdo->prepare('),
+    'forum_shows_original_account_username_not_public_profile_alias' => str_contains($repository, "trim((string) (\$account['username'] ?? ''))")
+        && !str_contains($repository, '$this->profiles->displayNameFor($accountId)'),
     'topic_and_reply_content_is_escaped' => str_contains($topicView, 'nl2br(Http::escape($topic[\'content\']))')
         && str_contains($topicView, 'nl2br(Http::escape($reply[\'content\']))'),
     'topics_and_replies_are_paginated' => str_contains($controller, 'TOPICS_PER_PAGE') && str_contains($controller, 'REPLIES_PER_PAGE'),
