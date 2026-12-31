@@ -96,10 +96,7 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
     </section>
   <?php endif; ?>
 
-  <?php if (!empty($worldMapDatabaseError)): ?>
-    <div class="alert error">No se pudo consultar la base de datos de personajes. Comprueba la conexión local y vuelve a cargar.</div>
-  <?php else: ?>
-    <div class="world-map-stats">
+  <div class="world-map-stats">
       <article class="panel world-map-stat world-map-stat-total"><span><?= $focusedPlayer ? 'Personaje localizado' : 'Jugadores conectados' ?></span><strong data-map-stat-total><?= number_format($total) ?></strong></article>
       <?php foreach ([
           'Reinos del Este' => 'Azeroth',
@@ -237,7 +234,7 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
         <div><strong><?= $focusedPlayer ? 'Jugador localizado' : 'Selecciona un marcador' ?></strong><p><?= $focusedPlayer ? 'El marcador indica la última posición guardada del personaje.' : 'Los personajes conectados aparecerán sobre el mapa. Pulsa un punto para ver sus datos.' ?></p></div>
       </aside>
 
-      <?php if ($players === []): ?>
+      <?php if ($players === [] && empty($worldMapDatabaseError)): ?>
         <div class="world-map-empty"><span>⌖</span><h2>No hay jugadores conectados</h2><p>Cuando entren personajes al reino, aparecerán directamente sobre el mapa.</p></div>
       <?php endif; ?>
     </section>
@@ -266,5 +263,4 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
     <?php if (!$focusedPlayer): ?>
       <?php require YANIEL_ROOT . '/app/Views/world-map/online-directory.php'; ?>
     <?php endif; ?>
-  <?php endif; ?>
 </section>
