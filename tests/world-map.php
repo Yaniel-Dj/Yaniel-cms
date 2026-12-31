@@ -8,6 +8,34 @@ $css = (string) file_get_contents($root . '/assets/css/world-map.css');
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
 $index = (string) file_get_contents($root . '/index.php');
 $mapDataService = (string) file_get_contents($root . '/app/Services/WorldMapDataService.php');
+$characterLocation = (string) file_get_contents($root . '/app/Support/CharacterLocation.php');
+
+$areaTableDbcPath = $root . '/assets/data/world-map/dbc/AreaTable.dbc';
+$areaTableDbc = is_file($areaTableDbcPath) ? (string) file_get_contents($areaTableDbcPath) : '';
+$areaTableHasDalaran4395 = false;
+if (strlen($areaTableDbc) >= 20 && substr($areaTableDbc, 0, 4) === 'WDBC') {
+    $dbcHeader = unpack('Vrecords/Vfields/VrecordSize/VstringSize', substr($areaTableDbc, 4, 16));
+    if (is_array($dbcHeader) && (int) $dbcHeader['fields'] === 36 && (int) $dbcHeader['recordSize'] === 144) {
+        $dbcStringStart = 20 + ((int) $dbcHeader['records'] * (int) $dbcHeader['recordSize']);
+        $dbcStringSize = (int) $dbcHeader['stringSize'];
+        for ($recordIndex = 0; $recordIndex < (int) $dbcHeader['records']; $recordIndex++) {
+            $recordOffset = 20 + ($recordIndex * 144);
+            $recordId = (int) (unpack('Vvalue', substr($areaTableDbc, $recordOffset, 4))['value'] ?? 0);
+            if ($recordId !== 4395) continue;
+            foreach ([17, 18, 11] as $nameField) {
+                $nameOffset = (int) (unpack('Vvalue', substr($areaTableDbc, $recordOffset + ($nameField * 4), 4))['value'] ?? 0);
+                if ($nameOffset < 0 || $nameOffset >= $dbcStringSize) continue;
+                $nameStart = $dbcStringStart + $nameOffset;
+                $nameEnd = strpos($areaTableDbc, "\\0", $nameStart);
+                if ($nameEnd === false) $nameEnd = $dbcStringStart + $dbcStringSize;
+                if (trim(substr($areaTableDbc, $nameStart, $nameEnd - $nameStart)) === 'Dalaran') {
+                    $areaTableHasDalaran4395 = true;
+                    break 2;
+                }
+            }
+        }
+    }
+}
 $envExample = (string) file_get_contents($root . '/.env.example');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 
@@ -152,6 +180,10 @@ $checks = [
         && str_contains($controller, 'c.position_x')
         && str_contains($controller, 'c.position_y'),
     'map_uses_existing_location_resolver' => str_contains($controller, 'CharacterLocation::enrich'),
+    'online_character_locations_fall_back_to_local_wotlk_area_table' => str_contains($characterLocation, 'readLocalAreaTableNames($zoneIds)')
+        && str_contains($characterLocation, 'assets/data/world-map/dbc/AreaTable.dbc')
+        && str_contains($characterLocation, '$areaNames[$id] = $name'),
+    'local_wotlk_area_table_resolves_dalaran_zone_4395' => $areaTableHasDalaran4395,
     'all_gm_accounts_are_always_hidden_from_public_map' => str_contains($controller, 'account_access')
         && str_contains($controller, 'GameCoreSchema::accountAccessColumns($auth)')
         && str_contains($controller, '$levelColumn')
