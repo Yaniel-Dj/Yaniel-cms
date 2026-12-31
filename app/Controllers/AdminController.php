@@ -46,7 +46,7 @@ final class AdminController
                 $data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
                 $data['giftPending']=$shop->query("SELECT r.id,r.codigo_id,r.account_id,r.character_guid,r.delivery_state,r.fecha_canje,c.codigo,c.tipo,c.valor FROM web_gift_redemptions r INNER JOIN web_gift_codes c ON c.id=r.codigo_id WHERE r.delivery_state IN ('processing','pending') ORDER BY r.fecha_canje ASC LIMIT 100")->fetchAll();
             }
-            if($tab==='rifas')$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();
+            if($tab==='rifas'){$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();$data['raffleMoneyPending']=$shop->query("SELECT id,account_id,request_key,state,detail,created_at,updated_at FROM web_operation_requests WHERE operation='raffle_tickets' AND state IN ('processing','pending') ORDER BY created_at ASC LIMIT 100")->fetchAll();}
             if($tab==='teletransporte'){$data['teleportDestinations']=(new \Yaniel\Services\TeleportAdminService())->all();}
             if($tab==='monturas'){$data['mounts']=\Yaniel\Models\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
             if($tab==='anuncios'){$data['announcementState']=(new \Yaniel\Services\ServerAnnouncementScheduleService())->dashboard();}
