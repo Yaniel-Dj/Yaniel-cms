@@ -56,8 +56,8 @@ final class GlobalChatService
 
     public function enqueueServerAnnouncement(string $message, int $accountId): void
     {
-        if ($accountId <= 0) {
-            throw new RuntimeException('No se pudo identificar la cuenta que envía el anuncio.');
+        if ($accountId <= 0 || (new \\Yaniel\\Models\\AccountRepository())->gmLevel($accountId) < 4) {
+            throw new RuntimeException('Solo un administrador GM de nivel 4 puede enviar anuncios globales.');
         }
 
         $message = trim($message);
