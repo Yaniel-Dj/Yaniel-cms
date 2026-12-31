@@ -1,28 +1,27 @@
-# Cambios preparados con Claude para Yaniel CMS (rama `pruebas`)
+# Estado de las mejoras revisadas (rama pruebas)
 
-Ninguno está subido al repo (GitHub dio error 403 al escribir) ni probado en ejecución.
-Por favor revisa cada archivo antes de integrarlo.
+Estas mejoras se revisaron y adaptaron para la estructura MVC actual de Yaniel CMS. No se han integrado en main.
 
-## 1. Ruleta (se paga con oro del juego)
-- `ruleta.php` y `ruleta-admin.php`: raíz del proyecto.
-- `app/Support/ruleta_config.php`: configuración (se guarda en `storage/ruleta.json`, requiere permiso de escritura).
-- `app/Views/roulette/index.php` y `admin.php`. No reemplazar el `index.php` de la raíz.
-- Revisar: cobro, reembolso si falla SOAP, `.character level` y `.send money`, IDs de ítems (41599, 49426).
+## Integrado
 
-## 2. Menú de tres rayitas
-- `main.php` reemplaza `app/Views/layouts/main.php`.
-- Ya incluye los enlaces Ruleta y Ruleta GM: **no pegar** las líneas de `LEEME-ruleta.txt`.
-- Revisar: estilos en celular y que `site.js` / CSS no dependan de `.main-nav`.
+- Ruleta: controladores en la raíz, configuración en app/Support, vistas en app/Views/roulette, rutas MVC y enlaces en el menú.
+- Ruleta: validación de configuración, reserva idempotente, comprobación de personaje desconectado y exclusión de premios de nivel antes de cobrar.
+- Ruleta: pruebas estáticas en tests/roulette.php, ejecutadas desde el workflow PHP checks.
+- Menú: navegación convertida a botón desplegable; estilos añadidos a assets/css/nav-icons.css y acceso dinámico de jugadores conservado en assets/js/site.js.
+- Mapa: ajuste de posiciones de barcos y zepelines integrado al final de assets/js/world-map.js; no se sustituyó el sistema de marcadores ni se borraron las rutas originales.
+- Herramientas Windows: scripts movidos a tools/windows, con plantillas de configuración y credenciales locales excluidas de Git. El reinicio programado queda desactivado por defecto.
 
-## 3. Mapa
-- Pegar al final de `assets/js/world-map.js`: `world-map-vuelos.js` (39 puntos en Rasganorte) y `world-map-transportes.js` (barcos y zepelines en Azeroth).
-- Posiciones medidas sobre capturas; verificar visualmente. Lo ideal es integrarlas en el propio código del mapa.
+## Conservado como propuesta, no activado
 
-## 4. Fuera de la web (opcional, Windows)
-- `gestor-servidor.zip`: reinicio de procesos, copias de la base y reinicio diario.
-- `voz-servidor.zip`: anuncios automáticos y saludos por SOAP.
-- Contienen claves: no subirlos a GitHub ni ponerlos dentro de la web.
+- docs/propuestas/world-map-vuelos.js conserva los 39 puntos de vuelo de Rasganorte. No se activa porque anteriormente se pidió retirar los iconos y rutas de vuelo por problemas de posición y rendimiento.
 
-## Pendiente
-- El último commit visto indica que no hay límite de intentos de login: conviene restaurarlo.
-- El asistente/IA de la página solo se habló; no se construyó.
+## Seguridad y ejecución
+
+- No se han ejecutado scripts PowerShell ni se ha instalado ninguna tarea programada.
+- No se han guardado credenciales reales.
+- La ruleta necesita que las migraciones existentes del registro de operaciones estén aplicadas en la base shop.
+- Las pruebas PHP de integración de ruleta y mapa se ejecutan en GitHub Actions. Un fallo previo del workflow PHP checks fue en la prueba de imágenes de monturas, no en la ruleta ni en el mapa.
+
+## Alcance
+
+Todos los cambios se mantienen en la rama pruebas. La rama main no se ha modificado.
