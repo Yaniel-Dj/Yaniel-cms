@@ -52,34 +52,34 @@ final class ArmoryController
                         $talentBuilds = $this->withConnectionRetry(fn(): array => $repository->findTalentBuilds($guid, (int) $character['class']));
                     } catch (Throwable $talentException) {
                         error_log('[armory:talents] ' . $talentException->getMessage());
-                        $talentError = 'No se pudieron consultar los talentos. Comprueba character_talent y character_glyphs en la base de personajes.';
+                        $talentError = '';
                     }
                 } elseif ($tab === 'stats') {
                     try {
                         $characterStats = $this->withConnectionRetry(fn(): ?array => $repository->findCharacterStats($guid));
                     } catch (Throwable $statsException) {
                         error_log('[armory:stats] ' . $statsException->getMessage());
-                        $statsError = 'No se pudieron consultar las estadísticas guardadas del personaje.';
+                        $statsError = '';
                     }
                 } elseif ($tab === 'monturas') {
                     try {
                         $mountCollection = $this->withConnectionRetry(fn(): array => $repository->findMountCollection($guid));
                     } catch (Throwable $mountException) {
                         error_log('[armory:mounts] ' . $mountException->getMessage());
-                        $mountError = 'No se pudo consultar la colección de monturas. Comprueba character_spell en la base de personajes.';
+                        $mountError = '';
                     }
                 } elseif ($tab === 'mascotas') {
                     try {
                         $petCollection = $this->withConnectionRetry(fn(): array => $repository->findPetCollection($guid));
                     } catch (Throwable $petException) {
                         error_log('[armory:pets] ' . $petException->getMessage());
-                        $petError = 'No se pudo consultar la colección de mascotas. Comprueba character_spell en la base de personajes.';
+                        $petError = '';
                     }
                 }
             }
         } catch (Throwable $exception) {
             error_log('[armory] ' . $exception->getMessage());
-            $error = 'No se pudo consultar la armería. Comprueba las conexiones de personajes y mundo.';
+            $error = '';
         }
 
         $pageScripts = [];
