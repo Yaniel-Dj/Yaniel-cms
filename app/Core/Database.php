@@ -86,6 +86,18 @@ final class Database
         return false;
     }
 
+    /**
+     * Discard one cached PDO handle so the next query opens a fresh connection.
+     */
+    public static function close(string $name): void
+    {
+        if (!isset(self::DATABASES[$name])) {
+            throw new RuntimeException('Conexión de base de datos no permitida.');
+        }
+
+        unset(self::$connections[$name]);
+    }
+
     public static function closeAll(): void
     {
         self::$connections = [];
