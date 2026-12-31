@@ -15,7 +15,7 @@ final class RealmStatusService
         $horde = $online ? max(0, (int)($factions['horde_online'] ?? 0)) : 0;
         $total = $alliance + $horde;
         $now = time();
-        $path = dirname(__DIR__, 2) . '/storage/cache/realm-status.json';
+        $path = dirname(__DIR__, 2) . '/storage/data/realm-status.json';
         $directory = dirname($path);
         if (!is_dir($directory)) @mkdir($directory, 0775, true);
 
