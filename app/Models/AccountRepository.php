@@ -14,10 +14,10 @@ final class AccountRepository
     {
         if ($accountId <= 0) return true;
         $pdo = Database::connection('auth');
-        if (!\\Yaniel\\Core\\GameCoreSchema::hasTable($pdo, 'account_banned')) return false;
-        $columns = \\Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account_banned');
+        if (!\Yaniel\\Core\\GameCoreSchema::hasTable($pdo, 'account_banned')) return false;
+        $columns = \Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account_banned');
         $accountColumn = $columns['id'] ?? $columns['accountid'] ?? null;
-        if ($accountColumn === null) throw new \\RuntimeException('Esquema account_banned no compatible.');
+        if ($accountColumn === null) throw new \RuntimeException('Esquema account_banned no compatible.');
         $q = chr(96);
         $conditions = [];
         if (isset($columns['active'])) $conditions[] = $q . $columns['active'] . $q . ' = 1';
@@ -26,7 +26,7 @@ final class AccountRepository
             $unbandate = $q . $columns['unbandate'] . $q;
             $conditions[] = "({$unbandate}=0 OR {$unbandate}={$bandate} OR {$unbandate}>UNIX_TIMESTAMP())";
         }
-        if (!$conditions) throw new \\RuntimeException('No se pueden determinar los baneos activos.');
+        if (!$conditions) throw new \RuntimeException('No se pueden determinar los baneos activos.');
         $sql = 'SELECT 1 FROM account_banned WHERE ' . $q . $accountColumn . $q . '=? AND ' . implode(' AND ', $conditions) . ' LIMIT 1';
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$accountId]);
