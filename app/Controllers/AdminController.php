@@ -4,7 +4,6 @@ namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth,Database,Env,Flash,Guard,Http,Translator,View};
 use Yaniel\Models\AccountRepository;
-use Yaniel\Services\SoapService;
 use Yaniel\Services\GmTicketService;
 final class AdminController
 {
@@ -629,29 +628,9 @@ final class AdminController
     }
     private function raffleFinish(int $id): void
     {
-        if($id<=0)throw new \RuntimeException('ID no válido.');$pdo=Database::connection('shop');
-        $pdo->beginTransaction();
-        try{
-            $s=$pdo->prepare("SELECT * FROM web_rifas WHERE id=? AND estado IN ('activa','pausada') FOR UPDATE");$s->execute([$id]);$raffle=$s->fetch();if(!$raffle)throw new \RuntimeException('La rifa ya está finalizada o no existe.');
-            $s=$pdo->prepare('SELECT character_guid,character_name,SUM(cantidad) cantidad FROM web_rifas_boletos WHERE rifa_id=? GROUP BY character_guid,character_name');$s->execute([$id]);$entries=$s->fetchAll();$total=array_sum(array_map(static fn($r)=>(int)$r['cantidad'],$entries));if($total<=0)throw new \RuntimeException('La rifa no tiene participantes.');
-            $pick=random_int(1,$total);$winner=null;foreach($entries as $row){$pick-=(int)$row['cantidad'];if($pick<=0){$winner=$row;break;}}
-            if(!$winner)throw new \RuntimeException('No se pudo seleccionar ganador.');
-            // Ticket rows retain the name at purchase time; resolve the current name after a character rename.
-            $characterLookup=Database::connection('characters')->prepare('SELECT name FROM characters WHERE guid=? LIMIT 1');
-            $characterLookup->execute([(int)$winner['character_guid']]);
-            $currentCharacterName=$characterLookup->fetchColumn();
-            if(!is_string($currentCharacterName)||trim($currentCharacterName)==='')throw new \RuntimeException('El personaje ganador ya no existe. La rifa no se finalizó ni se envió ningún premio.');
-            $winner['character_name']=$currentCharacterName;
-            $s=$pdo->prepare("UPDATE web_rifas SET estado='finalizada',ganador_guid=?,ganador_nombre=?,premio_estado='pendiente',premio_actualizado_en=NOW() WHERE id=?");$s->execute([(int)$winner['character_guid'],(string)$winner['character_name'],$id]);$pdo->commit();
-        }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
-        try{
-            (new SoapService())->sendItem((string)$winner['character_name'],(int)$raffle['item_entry'],1,'Rifa');
-            $done=$pdo->prepare("UPDATE web_rifas SET premio_estado='completado',premio_actualizado_en=NOW() WHERE id=? AND premio_estado='pendiente'");
-            $done->execute([$id]);
-        }catch(Throwable $e){
-            // SOAP may have delivered the item even when its response was lost. Keep it pending; never resend automatically.
-            error_log('[raffle:prize] '.$e->getMessage());
-            throw new \RuntimeException('La rifa fue finalizada y el ganador seleccionado, pero SOAP no confirmó la entrega. Revisa el personaje antes de marcar el premio como entregado; no vuelvas a enviarlo automáticamente.');
+        $result = (new YanielServicesRaffleService())->finalize($id);
+        if ($result === null) {
+            throw new RuntimeException('La rifa ya está finalizada o no existe.');
         }
     }
 
