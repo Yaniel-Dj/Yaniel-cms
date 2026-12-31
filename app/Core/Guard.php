@@ -11,7 +11,7 @@ final class Guard
 
         if (!empty($_SESSION['_yaniel_auth_ban_check_error'])) {
             unset($_SESSION['_yaniel_auth_ban_check_error']);
-            Flash::set('error', 'No se pudo comprobar el estado de seguridad de la cuenta por un problema temporal de la base de datos. Tu sesión se conserva; vuelve a cargar la página.');
+            Flash::set('error', 'No se pudo verificar el estado de seguridad de la cuenta. Tu sesión se conserva; vuelve a intentarlo. Si el problema continúa, revisa la conexión y las tablas de la base auth.');
         } else {
             Flash::set('error', Translator::t('need_login'));
         }
