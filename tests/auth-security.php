@@ -10,6 +10,12 @@ require YANIEL_ROOT . '/app/Core/LoginThrottle.php';
 use Yaniel\Core\Captcha;
 use Yaniel\Core\LoginThrottle;
 
+$authSource = file_get_contents(YANIEL_ROOT . '/app/Core/Auth.php');
+$authControllerSource = file_get_contents(YANIEL_ROOT . '/app/Controllers/AuthController.php');
+$adminControllerSource = file_get_contents(YANIEL_ROOT . '/app/Controllers/AdminController.php');
+$publicPagesSource = file_get_contents(YANIEL_ROOT . '/app/Controllers/PublicPageController.php');
+$sanctionsViewSource = file_get_contents(YANIEL_ROOT . '/app/Views/content/sanctions.php');
+
 session_save_path(sys_get_temp_dir());
 session_id('yaniel-auth-security-' . bin2hex(random_bytes(8)));
 session_start();
@@ -42,5 +48,12 @@ expect(LoginThrottle::hit($key, 1, 60), 'El primer intento debe permitirse.');
 expect(!LoginThrottle::hit($key, 1, 60), 'El segundo intento debe bloquearse.');
 LoginThrottle::clear($key);
 
+
+expect(str_contains($authSource, 'gmLevel($accountId) >= 4'), 'Solo GM 4 o superior debe conservar acceso de administrador.');
+expect(str_contains($authControllerSource, '$gmLevel >= 4'), 'El inicio de sesión debe asignar administrador desde GM 4.');
+expect(str_contains($adminControllerSource, '$level>3'), 'El panel GM no debe asignar nivel administrador a través del selector normal.');
+expect(str_contains($publicPagesSource, "COALESCE(NULLIF(c.name,''),CONCAT('Personaje #',cb.guid))"), 'Las sanciones de personaje deben mostrar el nombre y usar GUID como respaldo.');
+expect(str_contains($publicPagesSource, 'Cuenta (nombre privado)'), 'La página pública de sanciones no debe revelar nombres de cuenta.');
+expect(str_contains($sanctionsViewSource, "['display_name']"), 'La vista pública debe mostrar el nombre del personaje baneado.');
 session_destroy();
 echo "Pruebas de CAPTCHA y limitador superadas.\n";
