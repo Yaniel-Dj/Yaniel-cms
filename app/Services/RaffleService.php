@@ -67,7 +67,7 @@ final class RaffleService
                 try { $refundConfirmed = $this->characters->refund($characterGuid,$cost,$accountId); }
                 catch(Throwable $refundError){ $refundConfirmed=false; error_log('[raffle:refund] '.$refundError->getMessage()); }
             }
-            try { $this->ledger->finish($accountId,$key,$refundConfirmed?'refunded':'failed',$refundConfirmed?'No se guardaron los boletos; oro devuelto.':'Falló el registro y no se pudo confirmar la devolución.'); } catch(Throwable $ignored){}
+            try { $this->ledger->finish($accountId,$key,$refundConfirmed?'refunded':($debited?'pending':'failed'),$refundConfirmed?'No se guardaron los boletos; oro devuelto.':'REVISIÓN GM: no se pudo confirmar el reembolso. Personaje '.$characterGuid.'; oro descontado '.$cost.' cobre; rifa '.$raffle['id'].'.'); } catch(Throwable $ignored){}
             error_log('[raffle:purchase] '.$error->getMessage());
             return $refundConfirmed
                 ? [false,'No se pudo registrar la compra. El oro fue devuelto a tu personaje.']
