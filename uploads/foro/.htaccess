@@ -1,4 +1,6 @@
+# Prevent directory listing and execution of uploaded scripts or active documents.
 Options -Indexes
-<FilesMatch "\.(php[0-9]?|phtml|phar|cgi|pl|py|sh)$">
+
+<FilesMatch "(?i)(^|\.)(?:php[0-9]*|phtml|pht|phps|phar|cgi|fcgi|pl|py|sh|shtml|html?|asp|aspx|jsp|jspx)($|\.)">
     Require all denied
 </FilesMatch>
