@@ -42,7 +42,10 @@ final class AdminController
             if($tab==='noticias'||$tab==='reglas'){$data['rowsEs']=(new \Yaniel\Models\ContentRepository())->all($tab,'es');}
             if($tab==='usuarios'){$data['users']=(new AccountRepository())->listUsers((string)($_GET['buscar']??''),50,0);foreach($data['users'] as &$socialUser){$socialUser['social_rank_key']=\Yaniel\Services\SocialRank::storedKey((int)$socialUser['id']);}unset($socialUser);$data['accountBanTableAvailable']=(bool)Database::connection('auth')->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();}
             if($tab==='personajes'){$data['characters']=(new \Yaniel\Models\CharacterRepository())->searchForModeration((string)($_GET['buscar']??''),100);$data['characterBanTableAvailable']=(bool)Database::connection('characters')->query("SHOW TABLES LIKE 'character_banned'")->fetchColumn();}
-            if($tab==='codigos')$data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
+            if($tab==='codigos'){
+                $data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
+                $data['giftPending']=$shop->query("SELECT r.id,r.codigo_id,r.account_id,r.character_guid,r.delivery_state,r.fecha_canje,c.codigo,c.tipo,c.valor FROM web_gift_redemptions r INNER JOIN web_gift_codes c ON c.id=r.codigo_id WHERE r.delivery_state IN ('processing','pending') ORDER BY r.fecha_canje ASC LIMIT 100")->fetchAll();
+            }
             if($tab==='rifas')$data['raffles']=$shop->query('SELECT * FROM web_rifas ORDER BY id DESC LIMIT 100')->fetchAll();
             if($tab==='teletransporte'){$data['teleportDestinations']=(new \Yaniel\Services\TeleportAdminService())->all();}
             if($tab==='monturas'){$data['mounts']=\Yaniel\Models\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
@@ -325,7 +328,16 @@ final class AdminController
         catch(\PDOException $e){if((string)$e->getCode()==='23000')throw new \RuntimeException('Ese código ya existe. Usa otro código.');throw $e;}
     }
     private function giftToggle(int $id): void { if($id<=0)throw new \RuntimeException('ID no válido.');$s=Database::connection('shop')->prepare('UPDATE web_gift_codes SET activo=1-activo WHERE id=?');$s->execute([$id]); }
-    private function giftDelete(int $id): void { if($id<=0)throw new \RuntimeException('ID no válido.');$s=Database::connection('shop')->prepare('DELETE FROM web_gift_codes WHERE id=?');$s->execute([$id]); }
+    private function giftDelete(int $id): void
+    {
+        if($id<=0)throw new \\RuntimeException('ID no válido.');
+        $db=Database::connection('shop');
+        $check=$db->prepare("SELECT COUNT(*) FROM web_gift_redemptions WHERE codigo_id=? AND delivery_state IN ('processing','pending')");
+        $check->execute([$id]);
+        if((int)$check->fetchColumn()>0)throw new \\RuntimeException('No se puede eliminar este código: tiene una entrega pendiente de revisión.');
+        $s=$db->prepare('DELETE FROM web_gift_codes WHERE id=?');
+        $s->execute([$id]);
+    }
     private function itemCreate(): void
     {
         $entry = (int)($_POST['item_entry'] ?? 0);
