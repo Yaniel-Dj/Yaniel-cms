@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Yaniel\Controllers;
 
 use Throwable;
+use Yaniel\Core\Database;
 use Yaniel\Core\View;
 use Yaniel\Models\ArmoryRepository;
 use Yaniel\Support\ArmoryTalentPresenter;
