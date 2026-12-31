@@ -32,8 +32,8 @@ final class AdminController
             }
         }catch(Throwable $ticketError){
             error_log('[admin:gm-tickets] '.$ticketError->getMessage());
-            $data['ticketSystemError']='No se pudieron cargar las consultas a GM. Comprueba la tabla gm_ticket y la conexión con characters.';
-            $data['tickets']=[];
+            $data['ticketSystemError'] = true;
+            $data['tickets'] = [];
         }
         try{
             $shop = in_array($tab, ['items','codigos','rifas','teletransporte'], true) ? Database::connection('shop') : null;
@@ -49,7 +49,7 @@ final class AdminController
             if($tab==='teletransporte'){$data['teleportDestinations']=(new \Yaniel\Services\TeleportAdminService())->all();$data['teleportPending']=$shop->query("SELECT id,account_id,state,detail,created_at FROM web_operation_requests WHERE operation='teleport' AND state IN ('processing','pending') ORDER BY created_at ASC LIMIT 100")->fetchAll();}
             if($tab==='monturas'){$data['mounts']=\Yaniel\Models\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
             if($tab==='anuncios'){$data['announcementState']=(new \Yaniel\Services\ServerAnnouncementScheduleService())->dashboard();}
-        }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());$data['loadError']='No se pudieron cargar todos los datos de administración. Revisa las conexiones y que se haya ejecutado install.php / Actualizar esquema.';}
+        }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());}
         View::render('admin/index',$data);
     }
 
@@ -181,7 +181,6 @@ final class AdminController
             ]);
         } catch (Throwable $error) {
             error_log('[admin:gm-ticket-map] ' . $error->getMessage());
-            Flash::set('error', 'No se pudo cargar la ubicación de ese personaje. Comprueba la base de datos characters.');
             Http::redirect('/admin?tab=consultas');
         }
     }
