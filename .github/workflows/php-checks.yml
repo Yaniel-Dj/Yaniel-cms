@@ -21,6 +21,10 @@ jobs:
         run: php tests/teleport.php
       - name: Verify installer migrations and gift delivery tracking
         run: php tests/installer.php
+      - name: Verify automatic raffle finalization
+        run: php tests/raffle-automation.php
+      - name: Check account JavaScript syntax
+        run: node --check assets/js/account.js
       - name: Verify account profile, static and animated WEBP/GIF avatars
         run: php tests/profile-webp.php
       - name: Verify TrinityCore LK compatibility
