@@ -5,7 +5,7 @@ namespace Yaniel\Controllers;
 
 use RuntimeException;
 use Throwable;
-use Yaniel\Core\{Auth, Flash, Guard, Http, Translator};
+use Yaniel\Core\{Auth, Captcha, Flash, Guard, Http, Translator};
 use Yaniel\Models\AccountRepository;
 use Yaniel\Models\AccountSecurityLogRepository;
 use Yaniel\Services\Srp6Service;
@@ -20,6 +20,11 @@ final class AuthController
     public function login(): void
     {
         Guard::post();
+
+        if (!Captcha::verify('login', $_POST['captcha_token'] ?? null, $_POST['captcha_answer'] ?? null)) {
+            Flash::set('error', 'La verificación matemática no es correcta. Resuelve el nuevo cálculo e inténtalo otra vez.');
+            Http::redirect('/#login');
+        }
 
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
@@ -79,6 +84,11 @@ final class AuthController
     public function register(): void
     {
         Guard::post();
+
+        if (!Captcha::verify('register', $_POST['captcha_token'] ?? null, $_POST['captcha_answer'] ?? null)) {
+            Flash::set('error', 'La verificación matemática no es correcta. Resuelve el nuevo cálculo e inténtalo otra vez.');
+            Http::redirect('/#register');
+        }
 
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
