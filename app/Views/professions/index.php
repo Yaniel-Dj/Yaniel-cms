@@ -40,9 +40,7 @@ $listQuery = array_filter([
 <div class="mvc-armory professions-armory">
   <section class="armeria-wrap">
     <div class="armeria-container">
-      <?php if (!empty($professionDatabaseError)): ?>
-        <div class="armory-error" role="alert"><?= 'No se pudieron cargar las profesiones. Comprueba la base de personajes y la tabla character_skills.' ?></div>
-      <?php elseif ($selectedCharacter !== null): ?>
+      <?php if ($selectedCharacter !== null): ?>
         <div class="profession-profile-topbar">
           <a class="nice_button profession-back-button" href="<?= Http::escape($professionBackUrl ?? '/profesiones') ?>">‹ <?= 'Volver a personajes' ?></a>
           <a class="nice_button profession-armory-button" href="/armeria?guid=<?= (int) $character['guid'] ?>"><?= 'Ver armería' ?> ›</a>
