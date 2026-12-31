@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Yaniel\Controllers;
 
 use Throwable;
-use Yaniel\Core\{Auth, Csrf, Flash, Guard, Http, View};
+use Yaniel\Core\{Auth, Csrf, Flash, Guard, Http, LoginThrottle, View};
 use Yaniel\Models\{AccountProfileRepository, AccountRepository, ForumRepository};
 use Yaniel\Services\{ForumImageService, ProfileAvatarCatalog};
 
