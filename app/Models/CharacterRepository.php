@@ -103,10 +103,19 @@ final class CharacterRepository
         return $characters;
     }
 
-    public function factionCounts(): array
+    /** Faction population; configured bot accounts are excluded from online counts only. */
+    public function factionCounts(array $excludedAccountIds = []): array
     {
-        $sql = 'SELECT SUM(race IN (1,3,4,7,11)) AS alliance_total, SUM(race IN (2,5,6,8,10)) AS horde_total, SUM(online=1 AND race IN (1,3,4,7,11)) AS alliance_online, SUM(online=1 AND race IN (2,5,6,8,10)) AS horde_online FROM characters';
-        $row = Database::connection('characters')->query($sql)->fetch() ?: [];
+        $ids = array_values(array_unique(array_filter(array_map('intval', $excludedAccountIds), static fn(int $id): bool => $id > 0)));
+        $exclude = $ids !== [] ? ' AND account NOT IN (' . implode(',', array_fill(0, count($ids), '?')) . ')' : '';
+        $sql = 'SELECT SUM(race IN (1,3,4,7,11)) AS alliance_total,
+                       SUM(race IN (2,5,6,8,10)) AS horde_total,
+                       SUM(online=1 AND race IN (1,3,4,7,11)' . $exclude . ') AS alliance_online,
+                       SUM(online=1 AND race IN (2,5,6,8,10)' . $exclude . ') AS horde_online
+                FROM characters';
+        $stmt = Database::connection('characters')->prepare($sql);
+        $stmt->execute(array_merge($ids, $ids));
+        $row = $stmt->fetch() ?: [];
         return ['alliance_total'=>(int)($row['alliance_total']??0),'horde_total'=>(int)($row['horde_total']??0),'alliance_online'=>(int)($row['alliance_online']??0),'horde_online'=>(int)($row['horde_online']??0)];
     }
 
