@@ -208,6 +208,7 @@ final class AccountController
         $characters = [];
         $purchases = [];
         $raffle = null;
+        $raffleResult = null;
         $participants = [];
         $avatar = null;
         $avatarUrl = null;
@@ -275,10 +276,15 @@ final class AccountController
         }
 
         try {
+            // Page visits are a fallback trigger; the CLI scheduler also runs without visitors.
+            (new RaffleService())->finalizeExpired();
+
             $raffleRepository = new RaffleRepository();
             $raffle = $raffleRepository->activeForAccountPage();
             if ($raffle !== null) {
                 $participants = $raffleRepository->participants((int) $raffle['id']);
+            } else {
+                $raffleResult = $raffleRepository->latestFinalized();
             }
         } catch (Throwable $error) {
             error_log('[account:raffles] ' . $error->getMessage());
@@ -313,6 +319,7 @@ final class AccountController
             'accountJoined' => (string) ($accountDetails['joindate'] ?? ''),
             'purchases' => $purchases,
             'raffle' => $raffle,
+            'raffleResult' => $raffleResult,
             'raffleName' => $raffleName,
             'raffleDeadlineMs' => $deadline !== false ? $deadline * 1000 : 0,
             'participants' => $participants,
