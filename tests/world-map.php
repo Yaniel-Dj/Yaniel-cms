@@ -413,11 +413,13 @@ $checks = [
         && str_contains($js, 'if (!area) return null;')
         && str_contains($js, 'return areaPositionInContinent(area,{')
         && str_contains($js, 'const point = projectMapFeature(centerX,centerY,Number(area.map_id),featureRecord)'),
-    'azeroth_world_overview_scales_transport_offsets_with_continent_bounds' => str_contains($js, "const overviewBounds = currentView.level === 'world' && activeMap === 'azeroth'")
-        && str_contains($js, 'const overviewScaleX = overviewBounds ? overviewBounds.width : 1;')
-        && str_contains($js, 'const overviewScaleY = overviewBounds ? overviewBounds.height : 1;')
-        && str_contains($js, 'widthFactor*overviewScaleX')
-        && str_contains($js, 'heightFactor*overviewScaleY'),
+    'azeroth_world_overview_scales_transport_offsets_with_continent_bounds' => str_contains($js, 'function regionOverviewScale(region)')
+        && str_contains($js, "currentView.level === 'world' && activeMap === 'azeroth'")
+        && str_contains($js, 'const overviewScale = regionOverviewScale(region);')
+        && str_contains($js, 'widthFactor*overviewScale.x')
+        && str_contains($js, 'heightFactor*overviewScale.y')
+        && str_contains($js, 'scale.x*overviewScale.x')
+        && str_contains($js, 'scale.y*overviewScale.y'),
     'connected_player_hover_exposes_name_level_race_class_and_zone' => str_contains($js, 'function playerTooltip(player)')
         && str_contains($js, "'Nivel ' + player.level")
         && str_contains($js, 'raceNames[Number(player.race)]')
