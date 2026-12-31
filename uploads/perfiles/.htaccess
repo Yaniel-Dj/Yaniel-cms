@@ -1,6 +1,4 @@
-# Prevent directory listing and execution of uploaded scripts or active documents.
 Options -Indexes
-
-<FilesMatch "(?i)(^|\.)(?:php[0-9]*|phtml|pht|phps|phar|cgi|fcgi|pl|py|sh|shtml|html?|asp|aspx|jsp|jspx)($|\.)">
-    Require all denied
-</FilesMatch>
+# Uploaded GM avatars are private. They are served only through /cuenta/avatar,
+# whose controller checks the authenticated account's GM permissions.
+Require all denied
