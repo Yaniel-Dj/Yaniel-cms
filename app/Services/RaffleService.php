@@ -36,7 +36,7 @@ final class RaffleService
             $stmt->execute([(int)$raffle['id'],$accountId,$characterGuid,$character['name'],$quantity]);
             $ticketId=(int)$shop->lastInsertId();
             $commitAttempted=true;
-            if (!$shop->commit()) throw new \\RuntimeException('No se pudo confirmar el COMMIT de la compra de boletos.');
+            if (!$shop->commit()) throw new \RuntimeException('No se pudo confirmar el COMMIT de la compra de boletos.');
         } catch (Throwable $error) {
             if ($shop && $shop->inTransaction()) {
                 try { $shop->rollBack(); }
