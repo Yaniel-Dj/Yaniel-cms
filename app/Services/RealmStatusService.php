@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Services;
-
-use Yaniel\\Core\\Env;
+namespace Yaniel\Services;
 
 /**
  * Persists lightweight realm population samples outside the public web root.
