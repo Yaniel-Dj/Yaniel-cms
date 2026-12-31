@@ -6,7 +6,12 @@ final class RaffleRepository
 {
     public function active(): ?array
     {
-        $stmt=Database::connection('shop')->query("SELECT * FROM web_rifas WHERE estado='activa' AND fecha_fin > NOW() ORDER BY id DESC LIMIT 1");
+        $stmt = Database::connection('shop')->prepare(
+            "SELECT * FROM web_rifas
+             WHERE estado = 'activa' AND fecha_fin > ?
+             ORDER BY id DESC LIMIT 1"
+        );
+        $stmt->execute([date('Y-m-d H:i:s')]);
         return $stmt->fetch() ?: null;
     }
 
