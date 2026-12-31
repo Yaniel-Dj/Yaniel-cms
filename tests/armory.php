@@ -194,6 +194,45 @@ $checks['armory_talents_use_only_local_icon_assets'] =
     str_contains($talentHtml, '/assets/img/calculador-talentos/shared/global/talents/hunter/images/beastmastery/')
     && str_contains($talentHtml, '/assets/img/calculador-talentos/shared/global/glyphs/glifo-mayor-c.webp');
 
+
+$combatStatsFixture = [
+    'maxhealth'=>1589201912,'maxpower1'=>1716668793,'strength'=>1213803,'agility'=>1325330,
+    'stamina'=>156275419,'intellect'=>114442782,'spirit'=>47044601,'armor'=>3145314,
+    'dodgePct'=>22.0,'parryPct'=>0.0,'blockPct'=>0.0,'resilience'=>5251,
+    'resArcane'=>3740,'resFire'=>3740,'resNature'=>3740,'resFrost'=>3740,'resShadow'=>3740,
+    'attackPower'=>9852640,'critPct'=>38591.2,'rangedAttackPower'=>8926257,
+    'rangedCritPct'=>38540.2,'spellPower'=>172114184,'spellCritPct'=>286149.0,
+];
+ob_start();
+View::render('armory/index', [
+    'character'=>$character,'characterStats'=>$combatStatsFixture,'statsError'=>'',
+    'results'=>[],'search'=>'','characterGuid'=>123,'tab'=>'stats','error'=>'','pageTitle'=>'Armería',
+]);
+$statsHtml = (string) ob_get_clean();
+$checks['armory_character_stats_renders_all_six_groups'] =
+    str_contains($statsHtml,'Character stats')
+    && str_contains($statsHtml,'Attributes')
+    && str_contains($statsHtml,'Defense')
+    && str_contains($statsHtml,'Resistances')
+    && str_contains($statsHtml,'Melee')
+    && str_contains($statsHtml,'Ranged')
+    && str_contains($statsHtml,'Spell');
+$checks['armory_character_stats_formats_real_values_and_percentages'] =
+    str_contains($statsHtml,'1,589,201,912')
+    && str_contains($statsHtml,'1,716,668,793')
+    && str_contains($statsHtml,'22.00%')
+    && str_contains($statsHtml,'38,591.20%')
+    && str_contains($statsHtml,'286,149.00%');
+$checks['armory_character_stats_preserves_existing_honor_gold_and_playtime'] =
+    str_contains($statsHtml,'Bajas con honor')
+    && str_contains($statsHtml,'Puntos Arena')
+    && str_contains($statsHtml,'Oro Actual')
+    && str_contains($statsHtml,'Tiempo Jugado');
+$checks['armory_stats_repository_uses_optional_character_stats_table'] =
+    str_contains($repositorySource,'hasTable($characters, \'character_stats\')')
+    && str_contains($repositorySource,'maxpower1')
+    && str_contains($repositorySource,'spellCritPct');
+
 $failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
 foreach ($checks as $name => $passed) {
     echo ($passed ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
