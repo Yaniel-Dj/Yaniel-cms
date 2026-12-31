@@ -376,7 +376,10 @@
     Mage: ['arcane', 'fire', 'frost'],
     Paladin: ['holy', 'protection', 'retribution'],
     Priest: ['discipline', 'holy', 'shadow'],
-    Rogue: ['assassination']
+    Rogue: ['assassination', 'combat', 'subtlety'],
+    Shaman: ['elemental', 'enhancement', 'restoration'],
+    Warlock: ['affliction', 'demonology', 'destruction'],
+    Warrior: ['arms', 'fury', 'protection']
   };
 
   function treeBackgroundPath(tree) {
