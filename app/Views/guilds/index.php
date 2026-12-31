@@ -26,9 +26,7 @@ $endPage = min($totalPages, $page + 2);
     </div>
   </form>
 
-  <?php if (!empty($databaseError)): ?>
-    <div class="empty guild-empty" role="alert">No se pudieron cargar las hermandades. Comprueba la conexión con la base de personajes.</div>
-  <?php elseif ($guilds === []): ?>
+  <?php if ($guilds === []): ?>
     <div class="empty guild-empty"><?= $search !== '' ? 'No hay hermandades que coincidan con esa búsqueda.' : 'Todavía no hay hermandades registradas en el reino.' ?></div>
   <?php else: ?>
     <div class="guild-directory-summary">
