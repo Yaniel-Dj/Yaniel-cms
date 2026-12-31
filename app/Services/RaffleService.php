@@ -29,8 +29,9 @@ final class RaffleService
             if (!$debited) { $this->ledger->finish($accountId,$key,'rejected','Saldo insuficiente o personaje conectado.'); return [false,'No tienes suficiente oro o el personaje está conectado.']; }
             $shop=Database::connection('shop');
             $shop->beginTransaction();
-            $lock=$shop->prepare("SELECT id FROM web_rifas WHERE id=? AND estado='activa' AND fecha_fin > NOW() FOR UPDATE");
-            $lock->execute([(int)$raffle['id']]);
+            $raffleNow = date('Y-m-d H:i:s');
+            $lock=$shop->prepare("SELECT id FROM web_rifas WHERE id=? AND estado='activa' AND fecha_fin > ? FOR UPDATE");
+            $lock->execute([(int)$raffle['id'], $raffleNow]);
             if (!$lock->fetchColumn()) throw new \RuntimeException('La rifa se cerró durante la compra.');
             $stmt=$shop->prepare('INSERT INTO web_rifas_boletos (rifa_id,account_id,character_guid,character_name,cantidad) VALUES (?,?,?,?,?)');
             $stmt->execute([(int)$raffle['id'],$accountId,$characterGuid,$character['name'],$quantity]);
