@@ -40,7 +40,7 @@ final class CharacterRepository
     {
         if ($guid <= 0 || $amount <= 0) return false;
         if ($accountId !== null) {
-            $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND account = ? AND money <= 4294967295 - ?');
+            $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND account = ? AND online = 0 AND money <= 4294967295 - ?');
             $stmt->execute([$amount, $guid, $accountId, $amount]);
         } else {
             $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND online = 0 AND money <= 4294967295 - ?');
