@@ -46,6 +46,7 @@ final class ShopPurchaseService
         $debited = false;
         $purchaseId = 0;
         $delivered = false;
+        $deliveryAttempted = false;
         try {
             $debited = $this->characters->debit($characterGuid, $accountId, $price);
             if (!$debited) {
@@ -59,9 +60,17 @@ final class ShopPurchaseService
             $purchaseId = (int)$shopDb->lastInsertId();
 
             try {
+                $deliveryAttempted = true;
                 $this->soap->sendItem((string)$character['name'], $entry, 1, 'Tienda');
                 $delivered = true;
             } catch (Throwable $soapError) {
+                if (!SoapService::wasNotDelivered($soapError)) {
+                    $upd = $shopDb->prepare("UPDATE web_shop_purchases SET estado='pendiente' WHERE id=?");
+                    $upd->execute([$purchaseId]);
+                    $this->ledger->finish($accountId, $requestKey, 'pending', 'Respuesta SOAP ambigua; requiere revisión manual.');
+                    error_log('[shop:soap-uncertain] ' . $soapError->getMessage());
+                    return [false, 'No se pudo confirmar la entrega. No repitas la compra; revisa el correo o contacta con un GM.'];
+                }
                 $refunded = $this->characters->refund($characterGuid, $price, $accountId);
                 if ($refunded) $debited = false; // prevent a second credit if audit persistence fails
                 $status = $refunded ? 'fallido' : 'pendiente';
@@ -87,8 +96,19 @@ final class ShopPurchaseService
         } catch (Throwable $error) {
             error_log('[shop:purchase] ' . $error->getMessage());
             if ($delivered) {
-                // Delivery is already confirmed: do not credit the player again.
                 return [true, 'El artículo fue enviado. El registro de la compra necesita revisión administrativa.'];
+            }
+            if ($deliveryAttempted) {
+                try {
+                    if ($purchaseId > 0) {
+                        $upd = Database::connection('shop')->prepare("UPDATE web_shop_purchases SET estado='pendiente' WHERE id=?");
+                        $upd->execute([$purchaseId]);
+                    }
+                    $this->ledger->finish($accountId, $requestKey, 'pending', 'SOAP incierto; revisión manual requerida.');
+                } catch (Throwable $auditError) {
+                    error_log('[shop:pending-audit] ' . $auditError->getMessage());
+                }
+                return [false, 'La entrega quedó pendiente de verificación. No repitas la compra; contacta con un GM.'];
             }
 
             $refundConfirmed = true;
