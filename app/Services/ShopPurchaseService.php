@@ -76,7 +76,7 @@ final class ShopPurchaseService
                 $status = $refunded ? 'fallido' : 'pendiente';
                 $upd = $shopDb->prepare('UPDATE web_shop_purchases SET estado=? WHERE id=?');
                 $upd->execute([$status, $purchaseId]);
-                $this->ledger->finish($accountId, $requestKey, $refunded ? 'refunded' : 'failed', $refunded ? 'SOAP no entregó; oro devuelto.' : 'SOAP falló y no se pudo confirmar el reembolso. Revisar manualmente.');
+                $this->ledger->finish($accountId, $requestKey, $refunded ? 'refunded' : 'pending', $refunded ? 'SOAP no entregó; oro devuelto.' : 'REVISIÓN GM: SOAP no entregó y no se pudo confirmar el reembolso. Compra ' . $purchaseId . '; personaje ' . $characterGuid . '; importe ' . $price . ' cobre.');
                 error_log('[shop:soap] ' . $soapError->getMessage());
                 return $refunded
                     ? [false, 'No se pudo entregar el artículo. El oro fue devuelto a tu personaje.']
@@ -123,12 +123,17 @@ final class ShopPurchaseService
             }
             if ($purchaseId > 0) {
                 try {
-                    $upd = Database::connection('shop')->prepare("UPDATE web_shop_purchases SET estado='fallido' WHERE id=? AND estado='pendiente'");
-                    $upd->execute([$purchaseId]);
+                    $purchaseState = $debited && !$refundConfirmed ? 'pendiente' : 'fallido';
+                    $upd = Database::connection('shop')->prepare('UPDATE web_shop_purchases SET estado=? WHERE id=? AND estado=\'pendiente\'');
+                    $upd->execute([$purchaseState, $purchaseId]);
                 } catch (Throwable $ignored) {}
             }
             try {
-                $this->ledger->finish($accountId, $requestKey, $debited ? ($refundConfirmed ? 'refunded' : 'failed') : 'failed', 'Error interno antes de confirmar la entrega.');
+                $ledgerState = $debited ? ($refundConfirmed ? 'refunded' : 'pending') : 'failed';
+                $ledgerDetail = $debited && !$refundConfirmed
+                    ? 'REVISIÓN GM: error antes de confirmar la entrega y reembolso no confirmado. Compra ' . $purchaseId . '; personaje ' . $characterGuid . '; importe ' . $price . ' cobre.'
+                    : 'Error interno antes de confirmar la entrega.';
+                $this->ledger->finish($accountId, $requestKey, $ledgerState, $ledgerDetail);
             } catch (Throwable $ignored) {}
 
             if ($debited && !$refundConfirmed) {
