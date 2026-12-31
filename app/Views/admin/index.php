@@ -28,11 +28,11 @@ if(!empty($canManageAnnouncements)) $adminTabs['anuncios']='Avisos en pantalla';
 <section class="panel admin-panel">
   <h2>Cobros pendientes sin registro de compra</h2>
   <p class="muted">Estos casos ocurrieron antes de que pudiera guardarse el registro de compra. Comprueba el saldo del personaje y el historial del reino antes de devolver el oro.</p>
-  <div class="table-wrap"><table><thead><tr><th>Operación</th><th>Cuenta</th><th>Detalle</th><th>Fecha</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Operación</th><th>Cuenta</th><th>Estado</th><th>Detalle</th><th>Fecha</th></tr></thead><tbody>
   <?php foreach(($shopLedgerPending??[]) as $pending): ?>
-  <tr><td>#<?= (int)$pending['id'] ?></td><td><?= (int)$pending['account_id'] ?></td><td><?= Http::escape($pending['detail']??'Revisión requerida') ?></td><td><?= Http::escape($pending['created_at']) ?></td></tr>
+  <tr><td>#<?= (int)$pending['id'] ?></td><td><?= (int)$pending['account_id'] ?></td><td><?= ($pending['state']??'')==='pending'?'Pendiente':'Proceso detenido (>5 min)' ?></td><td><?= Http::escape($pending['detail']??'Revisión requerida') ?></td><td><?= Http::escape($pending['created_at']) ?></td></tr>
   <?php endforeach; ?>
-  <?php if(empty($shopLedgerPending)): ?><tr><td colspan="4">No hay cobros sin registro pendientes.</td></tr><?php endif; ?>
+  <?php if(empty($shopLedgerPending)): ?><tr><td colspan="5">No hay cobros sin registro pendientes.</td></tr><?php endif; ?>
   </tbody></table></div>
 </section>
 <section class="panel admin-panel">
