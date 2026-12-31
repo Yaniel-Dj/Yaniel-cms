@@ -133,7 +133,7 @@ final class AccountController
             }
         } catch (Throwable $error) {
             error_log('[account:avatar] ' . $error->getMessage());
-            Flash::set('error', $error instanceof \RuntimeException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
+            Flash::set('error', $error instanceof \RuntimeException && !$error instanceof \PDOException ? $error->getMessage() : 'No se pudo actualizar la foto de perfil.');
         }
 
         Http::redirect('/cuenta?tab=perfil');
@@ -195,7 +195,7 @@ final class AccountController
             Flash::set('success', 'Tu perfil se ha actualizado correctamente.');
         } catch (Throwable $error) {
             error_log('[account:profile-save] ' . $error->getMessage());
-            Flash::set('error', 'No se pudo guardar el perfil. Comprueba que ejecutaste las migraciones 007 y 008.');
+            Flash::set('error', 'No se pudo guardar el perfil. Inténtalo de nuevo.');
         }
         Http::redirect('/cuenta?tab=perfil');
     }
