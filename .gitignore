@@ -22,3 +22,7 @@ storage/.installed
 storage/logs/*.log
 
 /storage/content/.seeds_initialized
+
+# Configuración privada de herramientas Windows
+/tools/windows/config.local.ps1
+/tools/windows/mysql.cnf
