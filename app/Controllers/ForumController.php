@@ -198,7 +198,10 @@ final class ForumController
                 Http::redirect('/foro/tema?id=' . $topicId);
             } catch (Throwable $error) {
                 ForumImageService::deleteStored($stored);
-                Flash::set('error', $error->getMessage());
+                error_log('[forum:create] ' . $error->getMessage());
+                Flash::set('error', $error instanceof \RuntimeException && !$error instanceof \PDOException
+                    ? $error->getMessage()
+                    : 'No se pudo publicar el tema. Inténtalo de nuevo.');
                 Http::redirect('/foro/crear?id=' . $sectionId);
             }
         }
@@ -249,7 +252,10 @@ final class ForumController
             Flash::set('success', 'Tu respuesta se ha publicado.');
         } catch (Throwable $error) {
             ForumImageService::deleteStored($stored);
-            Flash::set('error', $error->getMessage());
+            error_log('[forum:reply] ' . $error->getMessage());
+            Flash::set('error', $error instanceof \RuntimeException && !$error instanceof \PDOException
+                ? $error->getMessage()
+                : 'No se pudo publicar la respuesta. Inténtalo de nuevo.');
         }
         Http::redirect('/foro/tema?id=' . $topicId);
     }
@@ -400,7 +406,10 @@ final class ForumController
             Flash::set('success', $result['reacted'] ? 'Has reaccionado a la publicación.' : 'Has retirado tu reacción.');
             Http::redirect('/foro/tema?id=' . (int) $result['topic_id']);
         } catch (Throwable $error) {
-            Flash::set('error', $error->getMessage());
+            error_log('[forum:reaction] ' . $error->getMessage());
+            Flash::set('error', $error instanceof \RuntimeException && !$error instanceof \PDOException
+                ? $error->getMessage()
+                : 'No se pudo guardar la reacción. Inténtalo de nuevo.');
             Http::redirect('/foro');
         }
     }
