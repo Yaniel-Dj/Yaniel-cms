@@ -53,7 +53,7 @@ final class AchievementsController
                 $top = $repository->leaderboard('', 0, '', 3, 0);
             } catch (Throwable $exception) {
                 error_log('[achievements] ' . $exception->getMessage());
-                $error = 'No se pudo consultar el ranking. Revisa los permisos de lectura de characters y world y la estructura de las tablas de logros.';
+                $error = '';
                 $summary = ['characters' => 0, 'points' => 0, 'completions' => 0];
                 $rows = [];
                 $top = [];
@@ -141,7 +141,7 @@ final class AchievementsController
             }
         } catch (Throwable $exception) {
             error_log('[achievements:character] ' . $exception->getMessage());
-            $error = 'No se pudieron consultar los logros de este personaje. Revisa las conexiones y las tablas character_achievement y achievement.';
+            $error = '';
             $earnedAchievements = [];
         }
 
