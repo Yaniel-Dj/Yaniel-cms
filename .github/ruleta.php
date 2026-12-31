@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/app/bootstrap.php';
+require_once __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Auth, Flash, Guard, Http, View};
 use Yaniel\Models\CharacterRepository;
 use Yaniel\Services\{OperationLedger, SoapService};
 
 // Se configura desde /ruleta-admin.php (solo GM).
-require __DIR__ . '/app/Support/ruleta_config.php';
+require_once __DIR__ . '/app/Support/ruleta_config.php';
 $config = ruleta_config();
 $costo = (int) $config['costo'] * 10000;
 $premios = array_map(static function (array $p): array {
@@ -24,6 +24,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $guid = (int) ($_POST['character_guid'] ?? 0);
     $key = (string) ($_POST['_operation'] ?? '');
     $ledger = new OperationLedger();
+    $pool = array_values(array_filter($premios, static fn(array $prize): bool => (int)$prize['peso'] > 0 && ($prize['tipo'] !== 'nivel' || (int)$char['level'] < (int)$prize['valor'])));
     $paid = false;
     $sending = false;
     $reserved = false;
@@ -38,14 +39,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $message = 'El nombre de ese personaje no admite envíos.';
         } elseif (!class_exists(\SoapClient::class)) {
             $message = 'La ruleta no está disponible ahora. No se cobró nada.';
+        } elseif (!$pool || array_sum(array_column($pool, 'peso')) <= 0) {
+            $message = 'No hay premios disponibles para ese personaje. No se cobró nada.';
         } elseif (!($reserved = $ledger->reserve($account, 'roulette_spin', $key, 'Giro; personaje ' . $guid))) {
             $message = 'Este giro ya fue procesado. Vuelve a girar desde la página.';
         } elseif (!($paid = $repo->debit($guid, $account, $costo))) {
             $ledger->finish($account, $key, 'rejected', 'Saldo insuficiente.');
             $message = 'No tienes suficiente oro.';
         } else {
-            // El premio lo decide el servidor. Si ya es 80, no entra la subida.
-            $pool = array_values(array_filter($premios, fn(array $p): bool => $p['tipo'] !== 'nivel' || (int) $char['level'] < $p['valor']));
+            // El premio lo decide el servidor y el pool se validó antes del cobro.
             $roll = random_int(1, array_sum(array_column($pool, 'peso')));
             foreach ($pool as $prize) {
                 if (($roll -= $prize['peso']) <= 0) break;
@@ -90,7 +92,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
     Flash::set($type, $message);
-    Http::redirect('/ruleta.php');
+    Http::redirect('/ruleta');
 }
 
 $characters = [];
@@ -104,6 +106,7 @@ View::render('roulette/index', [
     'pageTitle' => 'Ruleta',
     'characters' => $characters,
     'premios' => $premios,
+    'configActive' => (bool)$config['activa'],
     'costo' => $costo,
     'flash' => Flash::take(),
     'operationKey' => bin2hex(random_bytes(24)),
