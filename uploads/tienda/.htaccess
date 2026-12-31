@@ -1,16 +1,6 @@
-# ==========================================
-# SEGURIDAD Y VISUALIZACIÓN EN LA CARPETA DE LA TIENDA
-# ==========================================
-
-# 1. Evitar que se listen los archivos si no hay un index
+# Prevent directory listing and execution of uploaded scripts or active documents.
 Options -Indexes
 
-# 2. Evitar que se ejecute cualquier script (PHP, Python, etc.)
-<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|jsp|asp|htm|shtml|sh|cgi)$">
+<FilesMatch "(?i)(^|\.)(?:php[0-9]*|phtml|pht|phps|phar|cgi|fcgi|pl|py|sh|shtml|html?|asp|aspx|jsp|jspx)($|\.)">
     Require all denied
-</FilesMatch>
-
-# 3. Permitir que las imágenes se vean y descarguen normalmente
-<FilesMatch "\.(jpg|jpeg|png|gif|webp)$">
-    Require all granted
 </FilesMatch>
