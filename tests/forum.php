@@ -76,6 +76,9 @@ $checks = [
         && str_contains($controller, "'/uploads/perfiles/' . $storedAvatar"),
     'forum_author_displays_uploaded_profile_image_without_gm_level_gate' => str_contains($repository, 'elseif (ProfileAvatarCatalog::isUploadedFilename($storedAvatar))')
         && !str_contains($repository, '$gmLevel >= 3 && ProfileAvatarCatalog::isUploadedFilename($storedAvatar)'),
+    'forum_uploaded_avatar_requires_an_existing_file_and_uses_a_cache_busting_url' => str_contains($repository, "clearstatcache(true, \$avatarPath)")
+        && str_contains($repository, 'is_file($avatarPath) && is_readable($avatarPath)')
+        && str_contains($repository, "'&v=' . \$avatarVersion"),
     'forum_rank_gif_is_not_cropped_or_circular' => str_contains($forumStyles, '.forum-post-author img.yaniel-rank-image')
         && str_contains($forumStyles, 'max-height:30px')
         && str_contains($forumStyles, 'border-radius:0'),
