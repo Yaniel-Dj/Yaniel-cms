@@ -540,7 +540,12 @@ final class ForumRepository
 
         try {
             $account = $this->accounts->findById($accountId) ?? [];
-            $displayName = (string) ($this->profiles->displayNameFor($accountId) ?? $displayName);
+            // El foro muestra el nombre original de la cuenta del emulador,
+            // no el alias público opcional guardado en el perfil web.
+            $accountName = trim((string) ($account['username'] ?? ''));
+            if ($accountName !== '') {
+                $displayName = $accountName;
+            }
             $gmLevel = $this->accounts->gmLevel($accountId);
             $storedAvatar = $this->profiles->avatarFor($accountId);
 
