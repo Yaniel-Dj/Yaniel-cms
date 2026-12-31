@@ -47,7 +47,7 @@ expect(
 );
 expect(
     str_contains($authControllerSource, '$this->srp->verify(')
-        && str_contains($authControllerSource, "'locked' ?? 0"),
+        && str_contains($authControllerSource, "['locked'] ?? 0"),
     'El inicio de sesión debe seguir verificando la contraseña y el estado locked.'
 );
 expect(
