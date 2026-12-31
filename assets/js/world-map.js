@@ -2217,18 +2217,15 @@
       });
       const data = await response.json();
 
-      // Fail closed if either auth or characters DB cannot be checked.
+      // Fail closed when auth or characters cannot be verified, but keep
+      // the map interface quiet: clear live positions without a repeated alert.
       if (!response.ok || !data || data.ok !== true) {
         players = [];
         filteredPlayers = [];
         root.dataset.players = '[]';
         if (root.querySelector('.world-map-explorer')) {
           applyFilters();
-          showSelection(
-            'No se pudo actualizar la ubicación',
-            data?.error || 'No se pudo consultar la base de datos del reino. Se han ocultado las posiciones anteriores.',
-            []
-          );
+          updateMapCounters({ total: 0, counts: {}, factions: {} });
         }
         return;
       }
