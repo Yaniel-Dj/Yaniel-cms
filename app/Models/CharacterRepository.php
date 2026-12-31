@@ -31,7 +31,7 @@ final class CharacterRepository
     public function credit(int $guid, int $accountId, int $amount): bool
     {
         if ($amount <= 0) return false;
-        $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND account = ? AND money <= 4294967295 - ?');
+        $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND account = ? AND online = 0 AND money <= 4294967295 - ?');
         $stmt->execute([$amount, $guid, $accountId, $amount]);
         return $stmt->rowCount() === 1;
     }
@@ -43,7 +43,7 @@ final class CharacterRepository
             $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND account = ? AND money <= 4294967295 - ?');
             $stmt->execute([$amount, $guid, $accountId, $amount]);
         } else {
-            $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND money <= 4294967295 - ?');
+            $stmt = Database::connection('characters')->prepare('UPDATE characters SET money = money + ? WHERE guid = ? AND online = 0 AND money <= 4294967295 - ?');
             $stmt->execute([$amount, $guid, $amount]);
         }
         return $stmt->rowCount() === 1;
