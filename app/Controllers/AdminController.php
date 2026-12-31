@@ -330,11 +330,11 @@ final class AdminController
     private function giftToggle(int $id): void { if($id<=0)throw new \RuntimeException('ID no válido.');$s=Database::connection('shop')->prepare('UPDATE web_gift_codes SET activo=1-activo WHERE id=?');$s->execute([$id]); }
     private function giftDelete(int $id): void
     {
-        if($id<=0)throw new \\RuntimeException('ID no válido.');
+        if($id<=0)throw new \RuntimeException('ID no válido.');
         $db=Database::connection('shop');
         $check=$db->prepare("SELECT COUNT(*) FROM web_gift_redemptions WHERE codigo_id=? AND delivery_state IN ('processing','pending')");
         $check->execute([$id]);
-        if((int)$check->fetchColumn()>0)throw new \\RuntimeException('No se puede eliminar este código: tiene una entrega pendiente de revisión.');
+        if((int)$check->fetchColumn()>0)throw new \RuntimeException('No se puede eliminar este código: tiene una entrega pendiente de revisión.');
         $s=$db->prepare('DELETE FROM web_gift_codes WHERE id=?');
         $s->execute([$id]);
     }
