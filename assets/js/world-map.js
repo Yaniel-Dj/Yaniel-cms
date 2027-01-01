@@ -50,8 +50,8 @@
   };
   const layerPresets = {
     leveling: ['players'],
-    travel: ['boat','zepp','tram'],
-    everything: ['players','boat','zepp','tram','zones','cities']
+    travel: ['boat','zepp','tram','flight'],
+    everything: ['players','boat','zepp','tram','flight','zones','cities']
   };
   const instanceX = {
     0: {2:0,13:0,17:0,30:762,33:712,34:732,35:732,36:712,37:0,43:245,44:0,47:238,48:172,70:833,90:738,109:849,129:254,150:0,169:0,189:773,209:269,229:782,230:778,249:290,269:315,289:816,309:782,329:834,349:123,369:745,389:308,409:783,429:164,449:741,450:305,451:0,469:778,489:244,509:160,529:820,531:144,532:798,534:317,560:320,568:897,572:750,580:868,585:883,595:322,618:313},
@@ -1117,6 +1117,8 @@
       boat: worldMapMarkers.filter(marker => marker.type === 'boat'
         && (marker.map === (continentKey || activeMap)
           || (!continentKey && activeMap === 'azeroth' && marker.showInWorldOverview === true))).length,
+      flight: worldMapMarkers.filter(marker => marker.type === 'flight'
+        && marker.map === 'northrend' && (continentKey || activeMap) === 'northrend').length,
       zones: continentData[continentKey]?.zones.length || 0,
       cities: continentData[continentKey]?.cities.length || 0
     };
@@ -1363,7 +1365,8 @@
         : activeMap;
       const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
         || (currentView.level === 'world' && activeMap === 'azeroth'
-          && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
+          && marker.type !== 'flight' && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
+        && (marker.type !== 'flight' || (marker.map === 'northrend' && mapMarkerKey === 'northrend'))
         && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
       const projectedTransportPoints = new Map();
       let visibleTransportMarkers = 0;
