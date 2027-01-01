@@ -6,7 +6,7 @@ use Yaniel\Core\{Auth, Flash, Guard, Http, View};
 use Yaniel\Models\CharacterRepository;
 use Yaniel\Services\{OperationLedger, SoapService};
 
-// Se configura desde /ruleta-admin.php (solo GM).
+// La configuración de GM se administra desde /admin?tab=ruleta.
 require_once __DIR__ . '/app/Support/ruleta_config.php';
 $config = ruleta_config();
 $costo = (int) $config['costo'] * 10000;
