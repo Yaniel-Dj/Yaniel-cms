@@ -43,7 +43,7 @@ $checks=[
 
 ];
 $checks['homepage_only_queries_data_that_stays_on_the_landing_page']=str_contains($controller,'factionCounts(')&&str_contains($controller,'newest(')&&!str_contains($controller,'guildTop(')&&!str_contains($controller,'classStats(')&&!str_contains($controller,'pvpSummary(')&&!str_contains($controller,'topArenaBracket(')&&!str_contains($controller,"rankings('pvp'");
-$failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));,static fn(bool $passed):bool=>!$passed));
+$failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));
 foreach($checks as $name=>$passed)echo($passed?'[OK] ':'[FAIL] ').$name.PHP_EOL;
 if($failed!==[]){echo'Failed checks: '.implode(', ',$failed).PHP_EOL;exit(1);}
 echo"OK: homepage dashboard and PvP ranking checks passed.".PHP_EOL;
