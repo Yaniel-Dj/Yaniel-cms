@@ -121,3 +121,19 @@ jobs:
           path: /tmp/yanielcms-rendimiento-pruebas.zip
           if-no-files-found: error
           retention-days: 7
+
+      - name: Package PvP icons and animated profile images for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/yanielcms-pvp-perfil-pruebas.zip HEAD \
+            assets/icons/nav.svg \
+            app/Services/ProfileImageService.php \
+            tests/profile-webp.php
+      - name: Upload PvP and profile ZIP for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yanielcms-pvp-perfil-pruebas
+          path: /tmp/yanielcms-pvp-perfil-pruebas.zip
+          if-no-files-found: error
+          retention-days: 7
