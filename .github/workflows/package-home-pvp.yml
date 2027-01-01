@@ -33,3 +33,5 @@ jobs:
           name: YanielCMS-Inicio-PvP-archivos-modificados
           path: YanielCMS-Inicio-PvP-archivos-modificados.zip
           if-no-files-found: error
+
+# This workflow packages the homepage/PvP patch for the user.
