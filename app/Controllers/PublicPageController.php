@@ -128,9 +128,7 @@ final class PublicPageController
 
     public function ranking(): void
     {
-        // Migración completa de la página ranking.php original a MVC.
-        // La definición de pestañas conserva los cuatro rankings, sus iconos,
-        // columnas de orden y formatos; la consulta SQL vive en el repositorio.
+        // Los rankings generales se mantienen aquí; PvP y arenas viven en /pvp.
         $rankings = [
             'nivel' => ['title'=>'Nivel','icon'=>'★','metric'=>'level','valueField'=>'level','format'=>fn($value): string => (string)(int)$value],
             'oro' => ['title'=>'Oro','icon'=>'◈','metric'=>'gold','valueField'=>'money','format'=>fn($value): string => number_format(intdiv(max(0,(int)$value),10000)).' oro'],
@@ -161,13 +159,7 @@ final class PublicPageController
             'class_names' => [1=>'Guerrero',2=>'Paladín',3=>'Cazador',4=>'Pícaro',5=>'Sacerdote',6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida'],
         ];
 
-        $labels['subtitle'] = match ($metric) {
-            'pvp' => 'Los personajes con más bajas JcJ acumuladas en el reino.',
-            'arena2' => 'Clasificación individual de rating en arenas 2v2.',
-            'arena3' => 'Clasificación individual de rating en arenas 3v3.',
-            'arena5' => 'Clasificación individual de rating en arenas 5v5.',
-            default => 'Los 50 mejores personajes del reino.',
-        };
+        $labels['subtitle'] = 'Los 50 mejores personajes del reino.';
 
         $rows = [];
         $databaseError = false;
