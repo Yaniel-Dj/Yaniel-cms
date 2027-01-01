@@ -10,8 +10,6 @@ use Yaniel\Services\ShopPurchaseService;
 
 final class ShopController
 {
-    private const PAGE_SIZE = 24;
-
     public function index(): void
     {
         Guard::login();
@@ -22,8 +20,6 @@ final class ShopController
         $characters = [];
         $selected = (string) ($_GET['cat'] ?? 'all');
         $categoryId = null;
-        $page = max(1, min(10000, (int) ($_GET['page'] ?? 1)));
-        $hasNextPage = false;
         $shopConnectionFailed = false;
         $shopError = '';
         $shopWarning = '';
@@ -53,11 +49,7 @@ final class ShopController
 
         if (!$shopConnectionFailed) {
             try {
-                $items = $repo->items($categoryId, self::PAGE_SIZE + 1, ($page - 1) * self::PAGE_SIZE);
-                if (count($items) > self::PAGE_SIZE) {
-                    array_pop($items);
-                    $hasNextPage = true;
-                }
+                $items = $repo->items($categoryId);
             } catch (Throwable $error) {
                 $shopConnectionFailed = Database::isConnectionFailure($error);
                 error_log('[shop:items] ' . $error->getMessage());
@@ -77,8 +69,6 @@ final class ShopController
             'items' => $items,
             'characters' => $characters,
             'selectedCategory' => $selected,
-            'currentPage' => $page,
-            'hasNextPage' => $hasNextPage,
             'shopError' => $shopError,
             'shopWarning' => $shopWarning,
             'flash' => Flash::take(),
