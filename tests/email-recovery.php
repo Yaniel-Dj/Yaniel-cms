@@ -13,6 +13,7 @@ $adminView = $read('app/Views/admin/index.php');
 $router = $read('index.php');
 $install = $read('install.php');
 $mail = $read('app/Services/MailService.php');
+$accountRepository = $read('app/Models/AccountRepository.php');
 $migration = $read('database/migrations/017_account_activation_and_recovery.sql');
 
 $checks = [
@@ -20,7 +21,8 @@ $checks = [
     [str_contains($auth, "statusFor((int) \$account['id'])") && str_contains($auth, "'pending'"), 'El inicio de sesión debe rechazar las cuentas pendientes o desactivadas.'],
     [str_contains($recovery, "'/recuperar'") && str_contains($recovery, "'/restablecer'"), 'La recuperación debe exponer el formulario y el restablecimiento.'],
     [str_contains($recoveryService, "hash('sha256'") && str_contains($recoveryService, 'INTERVAL 30 MINUTE') && str_contains($recoveryService, 'FOR UPDATE'), 'Los enlaces deben almacenarse como hash, caducar y consumirse bajo bloqueo.'],
-    [str_contains($recoveryService, "hash('sha256'") && str_contains($recoveryService, 'INTERVAL 30 MINUTE') && str_contains($recoveryService, 'FOR UPDATE'), 'Los enlaces deben almacenarse como hash, caducar y consumirse bajo bloqueo.'],
+    [str_contains($recoveryService, "new MailService())->send") && str_contains($mail, 'stream_socket_client'), 'Los mensajes deben utilizar el transporte SMTP configurado.'],
+    [str_contains($accountRepository, "isset(\$columns['reg_mail'])") && str_contains($accountRepository, 'updateEmail'), 'El cambio de correo debe mantener sincronizados email y reg_mail cuando exista el segundo campo.'],
     [str_contains($activation, "['pending', 'active', 'disabled']") && str_contains($adminView, 'user_account_status'), 'La activación debe estar gestionada desde el panel GM.'],
     [str_contains($registerView, 'He olvidado mi contraseña') || str_contains($registerView, 'recuperar'), 'El inicio de sesión debe enlazar a recuperación.'],
     [str_contains($accountView, 'action="/cuenta/correo"') && str_contains($accountView, 'Correo actual:'), 'Mi cuenta debe permitir mantener el correo de recuperación.'],
