@@ -43,8 +43,10 @@ set_exception_handler(static function (Throwable $exception) use ($debug): void 
 
     // Discard partial template output. A failed view must not leave a half-rendered
     // page or a blank screen before the controlled error document.
-    while (ob_get_level() > 0) {
-        @ob_end_clean();
+    for ($bufferLevel = ob_get_level(); $bufferLevel > 0; $bufferLevel--) {
+        if (!@ob_end_clean()) {
+            break;
+        }
     }
 
     if (!headers_sent()) {
@@ -91,7 +93,7 @@ small{display:block;margin-top:24px;color:#77889d;font-size:11px;overflow-wrap:a
 <h1>La página no pudo cargarse</h1>
 <p>Ha ocurrido un problema interno al procesar esta solicitud. No se ha perdido tu cuenta ni tus datos por mostrar este aviso. Vuelve a intentarlo dentro de un momento.</p>
 <div class="note">Si el problema continúa, envía al administrador este código de referencia. El detalle técnico está guardado en el registro del servidor.</div>
-<div class="actions"><a class="primary" href="/">Volver al inicio</a><a href="javascript:location.reload()">Reintentar</a></div>
+<div class="actions"><a class="primary" href="/">Volver al inicio</a></div>
 <small>Referencia: ' . htmlspecialchars($errorId, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</small>
 </main>
 </body>
