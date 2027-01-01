@@ -77,11 +77,21 @@ $checks = [
     'forum_avatar_endpoint_serves_valid_uploaded_profiles_without_gm_level_gate' => str_contains($controller, 'ProfileAvatarCatalog::isUploadedFilename($storedAvatar)')
         && !str_contains($controller, '$gmLevel < 3')
         && str_contains($controller, "'/uploads/perfiles/' . $storedAvatar"),
+    'forum_profile_route_disables_personalized_page_cache' => str_contains($controller, "header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0')")
+        && str_contains($controller, "header('Pragma: no-cache')"),
+    'forum_avatar_route_verifies_mime_and_serves_animations_inline' => str_contains($controller, 'FILEINFO_MIME_TYPE')
+        && str_contains($controller, 'Content-Disposition: inline; filename=')
+        && str_contains($controller, 'image/gif')
+        && str_contains($controller, 'image/webp'),
+    'forum_profile_avatar_and_rank_are_loaded_without_lazy_delay' => str_contains($profileView, 'loading="eager"')
+        && str_contains($profileView, 'fetchpriority="high"'),
     'forum_author_displays_uploaded_profile_image_without_gm_level_gate' => str_contains($repository, 'elseif (ProfileAvatarCatalog::isUploadedFilename($storedAvatar))')
         && !str_contains($repository, '$gmLevel >= 3 && ProfileAvatarCatalog::isUploadedFilename($storedAvatar)'),
     'forum_uploaded_avatar_requires_an_existing_file_and_uses_a_cache_busting_url' => str_contains($repository, "clearstatcache(true, \$avatarPath)")
         && str_contains($repository, 'is_file($avatarPath) && is_readable($avatarPath)')
-        && str_contains($repository, "'&v=' . \$avatarVersion"),
+        && str_contains($repository, "'&v=' . rawurlencode(\$avatarVersion)")
+        && str_contains($repository, 'filemtime($avatarPath)')
+        && str_contains($repository, 'filesize($avatarPath)'),
     'forum_rank_gif_is_not_cropped_or_circular' => str_contains($forumStyles, '.forum-post-author img.yaniel-rank-image')
         && str_contains($forumStyles, 'max-height:30px')
         && str_contains($forumStyles, 'border-radius:0'),
