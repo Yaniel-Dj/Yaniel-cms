@@ -14,12 +14,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($password !== $confirm) $errors[] = 'Las contraseñas no coinciden.';
     if (!$errors) {
         $email = $username . '@' . $domain;
-        $q = db()->prepare('SELECT id FROM users WHERE username = ? OR email_address = ?');
+        $q = db()->prepare('SELECT id FROM yaniel_mail_users WHERE username = ? OR email_address = ?');
         $q->execute([$username, $email]);
         if ($q->fetch()) {
             $errors[] = 'Ese nombre ya está registrado. Elige otro.';
         } else {
-            $q = db()->prepare('INSERT INTO users(username, email_address, password_hash, display_name) VALUES(?,?,?,?)');
+            $q = db()->prepare('INSERT INTO yaniel_mail_users(username, email_address, password_hash, display_name) VALUES(?,?,?,?)');
             $q->execute([$username, $email, password_hash($password, PASSWORD_DEFAULT), $username]);
             session_regenerate_id(true);
             $_SESSION['user'] = ['id' => (int) db()->lastInsertId(), 'username' => $username, 'email_address' => $email, 'display_name' => $username, 'role' => 'user'];
