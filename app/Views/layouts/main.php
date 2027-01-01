@@ -41,7 +41,7 @@ if(Auth::check()){
         'avatar'=>$profile['avatar'],
         'display_name'=>$profile['display_name'],
       ];
-    }catch(\Throwable $error){
+    }catch(\\Throwable $error){
       // A brief negative cache prevents a slow unavailable DB connection on every page.
       $headerProfileCache=[
         'account_id'=>$headerAccountId,
@@ -58,9 +58,21 @@ if(Auth::check()){
   $displayName=is_string($headerProfileCache['display_name']??null)
     ?$headerProfileCache['display_name']
     :$displayName;
-  $avatarUrl = $avatar !== null
-    ? $profileRepository->avatarUrlFor($headerAccountId, $avatar)
-    : '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME;
+  $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
+  if($preset !== null){
+    $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
+    if(is_file($presetPath) && is_readable($presetPath)){
+      $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
+    }
+  }elseif(Auth::isAdmin() && ProfileAvatarCatalog::isUploadedFilename($avatar)){
+    $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
+    if(is_file($avatarPath) && is_readable($avatarPath)){
+      $avatarUrl=$profileRepository->avatarUrlFor($headerAccountId, $avatar);
+    }
+  }
+  if($avatarUrl === null){
+    $avatarUrl='/assets/images/profiles/'.ProfileAvatarCatalog::DEFAULT_FILENAME;
+  }
 }
 $navIconsFile=dirname(__DIR__,3).'/assets/icons/nav.svg';
 $navIconsVersion=is_file($navIconsFile)?(string)filemtime($navIconsFile):'1';
