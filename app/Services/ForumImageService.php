@@ -36,7 +36,7 @@ final class ForumImageService
 
         $stored = [];
         try {
-            $directory = YANIEL_ROOT . '/uploads/foro';
+            $directory = self::uploadDirectory();
             if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
                 throw new RuntimeException('No se pudo preparar la carpeta local de imágenes del foro.');
             }
@@ -185,10 +185,50 @@ final class ForumImageService
         }
     }
 
+    /**
+     * Support the canonical folder and legacy public_html/public folder layouts.
+     * New installations use uploads/foro; existing attachments remain readable
+     * when an older deployment stored them under uploads/forum or public/uploads.
+     */
+    private static function uploadDirectories(): array
+    {
+        $root = rtrim(YANIEL_ROOT, DIRECTORY_SEPARATOR);
+        return [
+            $root . '/uploads/foro',
+            $root . '/uploads/forum',
+            $root . '/public/uploads/foro',
+            $root . '/public/uploads/forum',
+            $root . '/public_html/uploads/foro',
+        ];
+    }
+
+    private static function uploadDirectory(): string
+    {
+        foreach (self::uploadDirectories() as $directory) {
+            if (is_dir($directory) && is_writable($directory)) {
+                return $directory;
+            }
+        }
+        return self::uploadDirectories()[0];
+    }
+
     public static function path(string $filename): ?string
     {
-        if (!preg_match('/^[a-f0-9]{48}\.(?:jpg|png|gif|webp)$/', $filename)) return null;
-        return YANIEL_ROOT . '/uploads/foro/' . $filename;
+        if (!preg_match('/^[a-f0-9]{48}\\.(?:jpg|png|gif|webp)$/', $filename)) {
+            return null;
+        }
+
+        foreach (self::uploadDirectories() as $directory) {
+            $candidate = $directory . DIRECTORY_SEPARATOR . $filename;
+            clearstatcache(true, $candidate);
+            if (is_file($candidate) && is_readable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        // Keep the canonical path for diagnostics when an attachment record
+        // exists but the uploaded file itself has been removed.
+        return self::uploadDirectories()[0] . DIRECTORY_SEPARATOR . $filename;
     }
 
     public static function deleteStored(array $attachments): void
