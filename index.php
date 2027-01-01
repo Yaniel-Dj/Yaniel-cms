@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AchievementsController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController, FriendsController, MessagesController};
+use Yaniel\Controllers\{AccountController, AchievementsController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController, FriendsController, MessagesController, PasswordRecoveryController};
 
 $router = new Router();
 $home = new HomeController();
@@ -30,16 +30,22 @@ $forum = new ForumController();
 $achievements = new AchievementsController();
 $friends = new FriendsController();
 $messages = new MessagesController();
+$passwordRecovery = new PasswordRecoveryController();
 
 $router->get('/', [$home, 'index']);
 $router->post('/login', [$auth, 'login']);
 $router->post('/register', [$auth, 'register']);
+$router->get('/recuperar', [$passwordRecovery, 'forgotForm']);
+$router->post('/recuperar', [$passwordRecovery, 'request']);
+$router->get('/restablecer', [$passwordRecovery, 'resetForm']);
+$router->post('/restablecer', [$passwordRecovery, 'reset']);
 $router->post('/logout', [$auth, 'logout']);
 $router->get('/cuenta', [$account, 'index']);
 $router->get('/cuenta/avatar', [$account, 'avatarImageAction']);
 $router->post('/cuenta/accion', [$account, 'action']);
 $router->post('/cuenta/perfil', [$account, 'avatarAction']);
 $router->post('/cuenta/datos', [$account, 'profileAction']);
+$router->post('/cuenta/correo', [$account, 'emailAction']);
 $router->get('/tienda', [$shop, 'index']);
 $router->post('/tienda/comprar', [$shop, 'purchase']);
 $router->get('/rifa', [$raffle, 'index']);
