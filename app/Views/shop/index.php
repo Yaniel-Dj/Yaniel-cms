@@ -1,9 +1,10 @@
 <?php use Yaniel\Core\{Csrf,Http}; ?>
 <section class="page-heading"><div class="eyebrow">SERVICIOS DEL REINO</div><h1>Tienda</h1><p>Compra objetos con el oro de tus personajes. El personaje debe estar desconectado para que se pueda descontar el oro.</p><p class="muted">Los objetos se envían por correo dentro del juego. La entrega necesita SOAP de AzerothCore habilitado y una cuenta GM de servicio con permisos suficientes.</p></section>
+<?php if (!empty($shopError)): ?><div class="alert error shop-load-error"><?= Http::escape($shopError) ?></div><?php elseif (!empty($shopWarning)): ?><div class="alert warning shop-load-warning"><?= Http::escape($shopWarning) ?></div><?php endif; ?>
 <div class="filter-row"><a class="chip <?= $selectedCategory==='all'?'active':'' ?>" href="/tienda">Todas</a><?php foreach($categories as $category): ?><a class="chip <?= $selectedCategory===$category['slug']?'active':'' ?>" href="/tienda?cat=<?= rawurlencode($category['slug']) ?>"><?= Http::escape($category['nombre']) ?></a><?php endforeach; ?></div>
-<?php if(empty($items)): ?>
+<?php if(empty($items) && empty($shopError)): ?>
   <div class="empty"><?= $currentPage > 1 ? 'No hay más productos en esta página.' : 'No hay productos disponibles en esta categoría.' ?></div>
-<?php else: ?>
+<?php elseif (!empty($items)): ?>
   <div class="cards-grid shop-grid">
     <?php foreach($items as $item): ?>
       <article class="panel product-card">
