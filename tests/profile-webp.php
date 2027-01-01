@@ -19,7 +19,10 @@ $checks = [
     'animated_webp_is_saved_without_reencoding' => str_contains($service, "(\$mime === 'image/webp' && \$this->isAnimatedWebp(\$temporary))")
         && str_contains($service, "\$extension = \$mime === 'image/gif' ? 'gif' : 'webp';")
         && str_contains($service, 'move_uploaded_file($temporary,'),
-    'animated_gif_is_saved_without_reencoding' => str_contains($service, "if (\$mime === 'image/gif' || (\$mime === 'image/webp'")
+    'animated_images_can_be_smaller_than_128_without_losing_frames' => str_contains($service, '$isAnimatedImage')
+        && str_contains($service, '$width < 64 || $height < 64')
+        && str_contains($service, '$width < 128 || $height < 128'),
+    'animated_gif_is_saved_without_reencoding' => str_contains($service, 'if ($isAnimatedImage)')
         && str_contains($service, "\$extension = \$mime === 'image/gif' ? 'gif' : 'webp';")
         && str_contains($service, 'move_uploaded_file($temporary,'),
     'avatar_cleanup_accepts_all_saved_extensions' => str_contains($service, '\.(?:jpg|gif|webp)$'),
