@@ -42,7 +42,6 @@
 
     const THREE = window.THREE;
     let renderer = null;
-    let animationStarted = false;
     let model = null;
     let mixer = null;
     let rotating = true;
@@ -124,7 +123,6 @@
           controls.update();
           renderer.render(scene, camera);
         };
-        animationStarted = true;
         animate();
 
         window.addEventListener('resize', () => {
