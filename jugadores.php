@@ -4,9 +4,9 @@ declare(strict_types=1);
 // Página pública de personajes conectados y endpoint JSON para la actualización en vivo.
 require __DIR__ . '/app/bootstrap.php';
 
-use Yaniel\\Core\\Database;
-use Yaniel\\Core\\View;
-use Yaniel\\Support\\CharacterLocation;
+use Yaniel\Core\Database;
+use Yaniel\Core\View;
+use Yaniel\Support\CharacterLocation;
 
 $characters = [];
 $stats = ['total' => 0, 'alliance' => 0, 'horde' => 0];
@@ -41,7 +41,7 @@ try {
          LIMIT 200'
     )->fetchAll();
     $characters = CharacterLocation::enrich($characters);
-} catch (\\Throwable $error) {
+} catch (\Throwable $error) {
     $databaseError = true;
     error_log('[online-players] ' . $error->getMessage());
 }
