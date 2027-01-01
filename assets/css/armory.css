@@ -456,7 +456,14 @@
   gap: 12px;
   color: #69ccf0;
   font-size: 12px;
-  pointer-events: none;
+  pointer-events: auto;
+}
+.mvc-armory .spinner-3d [data-armory-load-model] {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .mvc-armory .spinner-3d .ring {
   width: 42px;
