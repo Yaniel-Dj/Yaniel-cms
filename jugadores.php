@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Página pública de personajes conectados. Accesible como /jugadores.php.
+// Página pública de personajes conectados y endpoint JSON para la actualización en vivo.
 require __DIR__ . '/app/bootstrap.php';
 
-use Yaniel\Core\Database;
-use Yaniel\Core\View;
-use Yaniel\Support\CharacterLocation;
+use Yaniel\\Core\\Database;
+use Yaniel\\Core\\View;
+use Yaniel\\Support\\CharacterLocation;
 
 $characters = [];
 $stats = ['total' => 0, 'alliance' => 0, 'horde' => 0];
@@ -41,9 +41,37 @@ try {
          LIMIT 200'
     )->fetchAll();
     $characters = CharacterLocation::enrich($characters);
-} catch (\Throwable $error) {
+} catch (\\Throwable $error) {
     $databaseError = true;
     error_log('[online-players] ' . $error->getMessage());
+}
+
+if (($_GET['format'] ?? '') === 'json') {
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+
+    if ($databaseError) {
+        http_response_code(503);
+        echo json_encode([
+            'ok' => false,
+            'error' => 'No se pudo consultar la base de datos de personajes.',
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    ob_start();
+    require __DIR__ . '/app/Views/online/rows.php';
+    $rowsHtml = (string) ob_get_clean();
+
+    echo json_encode([
+        'ok' => true,
+        'stats' => $stats,
+        'totalCharacters' => count($characters),
+        'rowsHtml' => $rowsHtml,
+        'updatedAt' => date('H:i:s'),
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
 }
 
 View::render('online/index', [
