@@ -114,6 +114,7 @@ $listQuery = array_filter([
                 <div class="profession-detail-grid">
                   <?php foreach ($group['items'] as $skill): ?>
                     <?php
+                      $skillId = (int) ($skill['skill'] ?? 0);
                       $skillValue = max(0, (int) ($skill['skill_value'] ?? 0));
                       $skillMax = max(1, (int) ($skill['skill_max'] ?? 1));
                       $progress = min(100, (int) round(($skillValue / $skillMax) * 100));
