@@ -72,6 +72,8 @@ if(Auth::check()){
 $navIconsFile=dirname(__DIR__,3).'/assets/icons/nav.svg';
 $navIconsVersion=is_file($navIconsFile)?(string)filemtime($navIconsFile):'1';
 $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/nav.svg?v='.Http::escape($navIconsVersion).'#'.Http::escape($name).'"></use></svg>';
+$requestPath = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
+$isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/admin/');
 ?>
 <!doctype html>
 <html lang="es">
@@ -81,8 +83,10 @@ $navIcon=static fn(string $name): string => '<svg class="nav-icon" aria-hidden="
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title><?= Http::escape($pageTitle??'Yaniel CMS') ?> · <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?></title>
   <link rel="stylesheet" href="/assets/css/site.css">
+  <?php if ($isAdminRequest): ?>
   <?php $adminCssFile = dirname(__DIR__,3).'/assets/css/admin-panel.css'; $adminCssVersion = is_file($adminCssFile) ? (string) filemtime($adminCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/admin-panel.css?v=<?= Http::escape($adminCssVersion) ?>">
+  <?php endif; ?>
   <link rel="stylesheet" href="/assets/css/nav-icons.css">
   <?php $userMenuCssFile = dirname(__DIR__,3).'/assets/css/user-menu.css'; $userMenuCssVersion = is_file($userMenuCssFile) ? (string) filemtime($userMenuCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/user-menu.css?v=<?= Http::escape($userMenuCssVersion) ?>">
