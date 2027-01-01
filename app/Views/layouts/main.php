@@ -126,7 +126,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
         <?php if(Auth::check()): ?>
           <a class="user-menu-item" href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a>
           <a class="user-menu-item" href="/amigos"><?= $navIcon('users') ?><span>Amigos</span></a>
-          <a class="user-menu-item" href="/mensajes"><?= $navIcon('messages-square') ?><span>Mensajes</span></a>
+          <a class="user-menu-item" href="/mensajes"><?= $navIcon('message-circle') ?><span>Mensajes</span></a>
           <?php if(Auth::isAdmin()): ?>
             <a class="user-menu-item user-menu-gm" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a>
           <?php endif; ?>
