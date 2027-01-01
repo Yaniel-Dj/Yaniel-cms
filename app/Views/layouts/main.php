@@ -182,6 +182,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
           <label>Contraseña
             <input name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
           </label>
+          <p class="auth-form-footer"><a href="/recuperar">¿Has olvidado tu contraseña?</a></p>
           
           <label class="auth-captcha-label">Verificación matemática · <?= Http::escape(Captcha::question('login')) ?>
             <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">
@@ -197,6 +198,9 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
           <?= Csrf::field() ?>
           <label>Nombre de cuenta
             <input name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9]+" required autocomplete="username" placeholder="Elige un nombre de usuario">
+          </label>
+          <label>Correo electrónico
+            <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="Tu correo de contacto">
           </label>
           <label>Contraseña
             <input name="password" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Crea una contraseña">
