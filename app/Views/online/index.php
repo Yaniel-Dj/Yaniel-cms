@@ -17,9 +17,7 @@ $characterCount = count($onlineCharacters ?? []);
     <p class="online-updated" data-online-updated><?= 'Última actualización:' ?> <?= Http::escape($onlineUpdatedAt ?? '') ?> · <?= 'Se actualiza cada 10 segundos' ?></p>
   </header>
 
-  <?php if (!empty($onlineDatabaseError)): ?>
-    <div class="alert error"><?= 'No se pudo cargar la lista de jugadores. Revisa la conexión con la base de datos de personajes.' ?></div>
-  <?php else: ?>
+  <div class="alert error" data-online-error <?= empty($onlineDatabaseError) ? 'hidden' : '' ?>><?= 'No se pudo cargar la lista de jugadores. Se volverá a intentar automáticamente.' ?></div>
     <section class="online-stats" aria-label="<?= 'Totales de jugadores conectados' ?>">
       <article class="panel online-stat online-stat-total"><span><?= 'Jugadores conectados' ?></span><strong data-online-total><?= number_format($totalOnline) ?></strong><small><?= 'En todo el reino' ?></small></article>
       <article class="panel online-stat online-stat-alliance"><span><?= \Yaniel\Support\CharacterIcons::faction(1) ?> <?= 'Alianza' ?></span><strong data-online-alliance><?= number_format((int) ($onlineStats['alliance'] ?? 0)) ?></strong><small><?= 'Personajes conectados' ?></small></article>
@@ -44,5 +42,4 @@ $characterCount = count($onlineCharacters ?? []);
       <p class="online-location-note"><?= 'La ubicación se basa en la última zona guardada por el servidor del juego.' ?></p>
       <p class="online-limit-note" data-online-limit-note <?= $totalOnline <= $characterCount ? 'hidden' : '' ?>><?= 'Mostrando los primeros 200 personajes conectados.' ?></p>
     </section>
-  <?php endif; ?>
 </section>
