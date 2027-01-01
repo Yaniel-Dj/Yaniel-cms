@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-namespace Yaniel\\Models;
-use Yaniel\\Core\\Database;
+namespace Yaniel\Models;
+use Yaniel\Core\Database;
 final class ShopRepository
 {
     public function categories(): array
@@ -41,9 +41,9 @@ final class ShopRepository
 
     public function purchaseHistory(int $accountId): array
     {
-        $charDb = \\Yaniel\\Core\\Env::required('DB_CHARACTERS_DATABASE');
+        $charDb = \Yaniel\Core\Env::required('DB_CHARACTERS_DATABASE');
         if (!preg_match('/^[A-Za-z0-9_]+$/', $charDb)) {
-            throw new \\RuntimeException('Nombre de base de datos no válido.');
+            throw new \RuntimeException('Nombre de base de datos no válido.');
         }
         $sql = 'SELECT p.id,p.character_guid,p.item_entry,p.cantidad,p.precio_pagado,p.estado,p.fecha_compra,c.name AS char_name,i.nombre AS item_nombre FROM web_shop_purchases p LEFT JOIN `'.$charDb.'`.characters c ON c.guid=p.character_guid LEFT JOIN web_shop_items i ON i.item_entry=p.item_entry WHERE p.account_id=? ORDER BY p.id DESC LIMIT 50';
         $stmt=Database::connection('shop')->prepare($sql);
