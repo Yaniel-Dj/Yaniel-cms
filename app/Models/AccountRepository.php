@@ -111,7 +111,7 @@ final class AccountRepository
         if ($accountId <= 0) return 0;
 
         $pdo = Database::connection('auth');
-        $columns = \\Yaniel\\Core\\GameCoreSchema::accountAccessColumns($pdo);
+        $columns = \Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
         $q = chr(96);
         $accountColumn = $q . $columns['account'] . $q;
         $levelColumn = $q . $columns['level'] . $q;
