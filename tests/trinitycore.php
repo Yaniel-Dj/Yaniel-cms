@@ -19,7 +19,7 @@ $checks = [
     'account_ban_listing_detects_available_columns' => str_contains($accounts, 'GameCoreSchema::tableColumns') && str_contains($accounts, 'account_banned'),
     'account_access_realm_scope_detects_configured_or_first_realmlist_realm' => str_contains($accounts, "Env::get('GAME_REALM_ID'")
         && str_contains($accounts, 'SELECT id FROM realmlist ORDER BY id ASC LIMIT 1')
-        && str_contains($accounts, "IN (-1,' . \$activeRealmId . ')'),
+        && str_contains($accounts, 'activeRealmId($pdo)'),
     'gm_admin_action_uses_detected_account_access_columns' => str_contains($admin, 'GameCoreSchema::accountAccessColumns'),
     'gm_admin_action_preserves_other_realm_grants' => str_contains($admin, 'AND {$realmColumn}=-1'),
     'mounts_keep_azerothcore_specmask_query' => str_contains($armory, 'specMask > 0'),
