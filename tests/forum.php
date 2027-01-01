@@ -4,6 +4,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $controller = (string) file_get_contents($root . '/app/Controllers/ForumController.php');
 $repository = (string) file_get_contents($root . '/app/Models/ForumRepository.php');
+$accountRepository = (string) file_get_contents($root . '/app/Models/AccountRepository.php');
 $profileRepository = (string) file_get_contents($root . '/app/Models/AccountProfileRepository.php');
 $router = (string) file_get_contents($root . '/index.php');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
