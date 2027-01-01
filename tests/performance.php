@@ -18,7 +18,8 @@ $checks = [
     'database_caches_failed_connections_until_explicit_reset' =>
         str_contains($database, 'private static array $connectionFailures = [];')
         && str_contains($database, 'isset(self::$connectionFailures[$name])')
-        && str_contains($database, 'unset(self::$connections[$name], self::$connectionFailures[$name])')
+        && str_contains($database, 'unset(self::$connections[$name]);')
+        && str_contains($database, 'unset(self::$connectionFailures[$name]);')
         && str_contains($database, 'self::$connectionFailures = [];'),
     'shop_product_query_is_bounded_and_paginated' =>
         str_contains($shopRepository, 'LIMIT \' . $limit . \' OFFSET \' . $offset')
