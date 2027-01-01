@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+$database = (string) file_get_contents($root . '/app/Core/Database.php');
+$router = (string) file_get_contents($root . '/app/Core/Router.php');
+$shopController = (string) file_get_contents($root . '/app/Controllers/ShopController.php');
+$shopRepository = (string) file_get_contents($root . '/app/Models/ShopRepository.php');
+$shopView = (string) file_get_contents($root . '/app/Views/shop/index.php');
+$armoryController = (string) file_get_contents($root . '/app/Controllers/ArmoryController.php');
+$armoryView = (string) file_get_contents($root . '/app/Views/armory/partials/equipment.php');
+$armoryJs = (string) file_get_contents($root . '/assets/js/armory-viewer.js');
+$layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
+$onlineView = (string) file_get_contents($root . '/app/Views/online/index.php');
+$onlineJs = (string) file_get_contents($root . '/assets/js/site.js');
+
+$checks = [
+    'database_caches_failed_connections_until_explicit_reset' =>
+        str_contains($database, 'private static array $connectionFailures = [];')
+        && str_contains($database, 'isset(self::$connectionFailures[$name])')
+        && str_contains($database, 'unset(self::$connections[$name], self::$connectionFailures[$name])')
+        && str_contains($database, 'self::$connectionFailures = [];'),
+    'shop_product_query_is_bounded_and_paginated' =>
+        str_contains($shopRepository, 'LIMIT \' . $limit . \' OFFSET \' . $offset')
+        && str_contains($shopController, 'private const PAGE_SIZE = 24;')
+        && str_contains($shopController, '$hasNextPage = true;'),
+    'shop_skips_products_when_the_shop_connection_failed' =>
+        str_contains($shopController, '$shopConnectionFailed = Database::isConnectionFailure($error)')
+        && str_contains($shopController, 'if (!$shopConnectionFailed)'),
+    'shop_images_are_lazy_loaded' =>
+        str_contains($shopView, 'loading="lazy"') && str_contains($shopView, 'decoding="async"'),
+    'armory_does_not_replay_its_entire_controller_in_router' =>
+        str_contains($router, "str_starts_with($path, '/foro')")
+        && !str_contains($router, "$path === '/armeria'"),
+    'armory_does_not_download_three_js_until_requested' =>
+        str_contains($armoryView, 'data-armory-load-model')
+        && str_contains($armoryJs, "loadButton.addEventListener('click'")
+        && str_contains($armoryJs, "loadScript('/js/three.min.js'")
+        && str_contains($armoryController, "['/assets/js/armory-viewer.js']"),
+    'admin_css_is_not_downloaded_on_public_pages' =>
+        str_contains($layout, '$isAdminRequest')
+        && str_contains($layout, '<?php if ($isAdminRequest): ?>'),
+    'online_refresh_is_ajax_not_a_full_page_reload' =>
+        str_contains($onlineView, 'data-refresh-seconds="10"')
+        && str_contains($onlineJs, 'fetch(endpoint')
+        && str_contains($onlineJs, 'rowsNode.innerHTML'),
+];
+
+$failed = array_keys(array_filter($checks, static fn(bool $passed): bool => !$passed));
+foreach ($checks as $name => $passed) {
+    echo ($passed ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
+}
+if ($failed !== []) {
+    echo 'Failed checks: ' . implode(', ', $failed) . PHP_EOL;
+    exit(1);
+}
+echo 'OK: performance regression checks passed.' . PHP_EOL;
