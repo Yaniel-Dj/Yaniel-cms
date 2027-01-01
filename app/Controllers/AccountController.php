@@ -198,7 +198,8 @@ final class AccountController
             Http::redirect('/cuenta?tab=perfil');
         }
         try {
-            (new AccountProfileRepository())->saveProfile((int) Auth::id(), $displayName, 'es');
+            $profiles = new AccountProfileRepository();
+            $profiles->saveProfile((int) Auth::id(), $displayName, $profiles->languageFor((int) Auth::id()));
             unset($_SESSION['_yaniel_header_profile_cache']);
             $_SESSION['lang'] = 'es';
             $this->logSecurity((int) Auth::id(), 'profile_update', 'success', 'Nombre público del perfil actualizado.');
