@@ -106,8 +106,15 @@ final class MessagesRepository
             return 0;
         }
         $statement = $this->pdo->prepare(
-            'SELECT COUNT(*) FROM web_account_messages
-             WHERE recipient_account_id = ? AND read_at IS NULL'
+            "SELECT COUNT(*)
+             FROM web_account_messages m
+             WHERE m.recipient_account_id = ? AND m.read_at IS NULL
+               AND EXISTS (
+                   SELECT 1 FROM web_account_friendships f
+                   WHERE f.status = 'accepted'
+                     AND ((f.requester_account_id = m.sender_account_id AND f.recipient_account_id = m.recipient_account_id)
+                       OR (f.requester_account_id = m.recipient_account_id AND f.recipient_account_id = m.sender_account_id))
+               )"
         );
         $statement->execute([$accountId]);
         return (int) $statement->fetchColumn();
