@@ -8,6 +8,7 @@ $pointsMigration = file_get_contents($root . '/database/migrations/003_shop_acco
 $ledgerMigration = file_get_contents($root . '/database/migrations/013_operation_pending_state.sql');
 $giftMigration = file_get_contents($root . '/database/migrations/014_gift_redemption_delivery_state.sql');
 $rafflePrizeMigration = file_get_contents($root . '/database/migrations/015_raffle_prize_delivery_state.sql');
+$messagesMigration = file_get_contents($root . '/database/migrations/016_private_messages.sql');
 $giftService = file_get_contents($root . '/app/Services/GiftCodeService.php');
 $raffleService = file_get_contents($root . '/app/Services/RaffleService.php');
 $operationLedger = file_get_contents($root . '/app/Services/OperationLedger.php');
@@ -37,6 +38,9 @@ $checks = [
     'ambiguous_raffle_prize_delivery_is_persisted_without_resending' => str_contains((string)$raffleService, "premio_estado = 'pendiente'") && str_contains((string)$raffleService, "premio_estado = 'completado'") && str_contains((string)$raffleService, 'no se reenviará automáticamente') && str_contains((string)$raffleService, "WHERE id = ? AND estado = 'finalizada' AND premio_estado = 'pendiente'"),
     'raffle_prize_uses_current_character_name_after_rename' => str_contains((string)$raffleService, 'SELECT name FROM characters WHERE guid = ? LIMIT 1') && str_contains((string)$raffleService, 'El personaje ganador ya no existe.'),
     'raffle_prize_pending_confirmation_is_visible_to_gm' => str_contains((string)$adminView, 'Pendiente de revisión') && str_contains((string)$adminView, 'raffle_prize_confirm') && str_contains((string)$adminController, 'rafflePrizeConfirm'),
+    'private_messages_migration_is_registered_and_verified' => str_contains($installer, "['016', '016_private_messages.sql', ['web_account_messages']]")
+        && str_contains($installer, "'web_account_messages'")
+        && str_contains((string)$messagesMigration, 'CREATE TABLE IF NOT EXISTS web_account_messages'),
     'social_rank_migration_is_registered_and_verified' => str_contains($installer, "['012', '012_social_friends_ranks.sql'") && str_contains($installer, "'web_account_social_profiles'") && str_contains($installer, "'web_account_friendships'"),
     'never_imports_dump_with_drop_or_truncate' => !preg_match('/^\\s*(DROP\\s+TABLE|DROP\\s+DATABASE|TRUNCATE\\s+TABLE)\\b/im', (string)$dump),
     'sanitized_dump_has_original_table_definitions' => preg_match_all('/CREATE\\s+TABLE\\s+`?web_/i', (string)$dump) === 8,
