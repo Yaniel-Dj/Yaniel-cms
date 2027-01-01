@@ -16,7 +16,8 @@
 .class-guide-card{min-width:0;overflow:hidden;padding:17px;border:1px solid color-mix(in srgb,var(--class-accent) 38%,transparent);border-radius:14px;background:linear-gradient(145deg,rgba(17,32,52,.96),rgba(7,14,24,.98));box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .class-guide-card[hidden],.class-guide-empty[hidden]{display:none}
 .class-guide-card-head{display:flex;align-items:flex-start;gap:12px}
-.class-guide-emblem{display:grid;flex:0 0 48px;place-items:center;width:48px;height:48px;border:1px solid color-mix(in srgb,var(--class-accent) 65%,transparent);border-radius:12px;background:color-mix(in srgb,var(--class-accent) 15%,#07101c);color:var(--class-accent);font-size:26px}
+.class-guide-emblem{display:grid;flex:0 0 56px;place-items:center;width:56px;height:56px;padding:2px;overflow:hidden;border:1px solid color-mix(in srgb,var(--class-accent) 65%,transparent);border-radius:12px;background:color-mix(in srgb,var(--class-accent) 15%,#07101c)}
+.class-guide-emblem img{display:block;width:100%;height:100%;object-fit:contain}
 .class-guide-card h2{margin:1px 0 5px;color:var(--class-accent);font-size:19px}
 .class-guide-card-head p{margin:0;color:#c2cede;font-size:12px;line-height:1.55}
 .class-guide-tags{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0}

@@ -4,6 +4,9 @@ namespace Yaniel\Models;
 use Yaniel\Core\Database;
 final class ShopRepository
 {
+    /** @var array<string, bool>|null */
+    private ?array $itemColumnsCache = null;
+
     public function categories(): array
     {
         return Database::connection('shop')->query('SELECT id,nombre,slug FROM web_shop_categories ORDER BY id')->fetchAll();
@@ -11,24 +14,85 @@ final class ShopRepository
 
     public function items(?int $categoryId = null): array
     {
-        if ($categoryId !== null) {
-            $stmt = Database::connection('shop')->prepare(
-                'SELECT * FROM web_shop_items WHERE activo = 1 AND categoria_id = ? ORDER BY id DESC'
-            );
-            $stmt->execute([$categoryId]);
-            return $stmt->fetchAll();
+        $columns = $this->itemColumns();
+        $conditions = [];
+        $parameters = [];
+
+        // These fields are optional on older shop installations. Apply them
+        // when available rather than making the whole catalogue fail to load.
+        if (isset($columns['activo'])) {
+            $conditions[] = 'activo = 1';
+        } elseif (isset($columns['active'])) {
+            $conditions[] = 'active = 1';
         }
 
-        return Database::connection('shop')
-            ->query('SELECT * FROM web_shop_items WHERE activo = 1 ORDER BY id DESC')
-            ->fetchAll();
+        $categoryColumn = isset($columns['categoria_id'])
+            ? 'categoria_id'
+            : (isset($columns['category_id']) ? 'category_id' : null);
+        if ($categoryId !== null && $categoryColumn !== null) {
+            $conditions[] = $categoryColumn . ' = ?';
+            $parameters[] = $categoryId;
+        }
+
+        $sql = 'SELECT * FROM web_shop_items'
+            . ($conditions !== [] ? ' WHERE ' . implode(' AND ', $conditions) : '')
+            . ' ORDER BY id DESC';
+        $statement = Database::connection('shop')->prepare($sql);
+        $statement->execute($parameters);
+        return $statement->fetchAll();
     }
 
     public function item(int $id): ?array
     {
-        $stmt=Database::connection('shop')->prepare('SELECT * FROM web_shop_items WHERE id=? AND activo=1 LIMIT 1');
-        $stmt->execute([$id]);
-        return $stmt->fetch() ?: null;
+        $columns = $this->itemColumns();
+        $conditions = ['id = ?'];
+        if (isset($columns['activo'])) {
+            $conditions[] = 'activo = 1';
+        } elseif (isset($columns['active'])) {
+            $conditions[] = 'active = 1';
+        }
+
+        $statement = Database::connection('shop')->prepare(
+            'SELECT * FROM web_shop_items WHERE ' . implode(' AND ', $conditions) . ' LIMIT 1'
+        );
+        $statement->execute([$id]);
+        return $statement->fetch() ?: null;
+    }
+
+    /**
+     * Read the real shop table structure once per repository instance.
+     *
+     * @return array<string, bool>
+     */
+    private function itemColumns(): array
+    {
+        if ($this->itemColumnsCache !== null) {
+            return $this->itemColumnsCache;
+        }
+
+        $rows = Database::connection('shop')
+            ->query('SHOW COLUMNS FROM web_shop_items')
+            ->fetchAll();
+
+        $columns = [];
+        foreach ($rows as $row) {
+            $field = (string) ($row['Field'] ?? '');
+            if ($field !== '') {
+                $columns[$field] = true;
+            }
+        }
+
+        $required = ['id', 'item_entry', 'nombre', 'precio'];
+        $missing = array_values(array_diff($required, array_keys($columns)));
+        if ($missing !== []) {
+            throw new \RuntimeException(
+                'La tabla web_shop_items no tiene los campos obligatorios: ' . implode(', ', $missing)
+                . '. Comprueba la migración database/migrations/002_shop_runtime.sql.'
+            );
+        }
+
+        $this->itemColumnsCache = $columns;
+        return $columns;
     }
 
     public function purchaseHistory(int $accountId): array

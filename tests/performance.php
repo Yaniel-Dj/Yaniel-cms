@@ -7,6 +7,8 @@ $router = (string) file_get_contents($root . '/app/Core/Router.php');
 $shopController = (string) file_get_contents($root . '/app/Controllers/ShopController.php');
 $shopRepository = (string) file_get_contents($root . '/app/Models/ShopRepository.php');
 $shopView = (string) file_get_contents($root . '/app/Views/shop/index.php');
+$chooseClassView = (string) file_get_contents($root . '/app/Views/guides/choose-class.php');
+$chooseClassCss = (string) file_get_contents($root . '/assets/css/guides-choose-class.css');
 $armoryCss = (string) file_get_contents($root . '/assets/css/armory.css');
 $armoryController = (string) file_get_contents($root . '/app/Controllers/ArmoryController.php');
 $armoryView = (string) file_get_contents($root . '/app/Views/armory/partials/equipment.php');
@@ -25,11 +27,18 @@ $checks = [
         && str_contains($database, 'unset(self::$connections[$name]);')
         && str_contains($database, 'unset(self::$connectionFailures[$name]);')
         && str_contains($database, 'self::$connectionFailures = [];'),
-    'shop_uses_the_original_unpaginated_catalogue_query' =>
-        str_contains($shopRepository, 'SELECT * FROM web_shop_items WHERE activo = 1 ORDER BY id DESC')
+    'shop_detects_optional_legacy_columns_before_building_catalogue_query' =>
+        str_contains($shopRepository, 'SHOW COLUMNS FROM web_shop_items')
+        && str_contains($shopRepository, "isset($columns['activo'])")
+        && str_contains($shopRepository, "isset($columns['categoria_id'])")
+        && str_contains($shopRepository, "'id', 'item_entry', 'nombre', 'precio'")
         && str_contains($shopController, '$items = $repo->items($categoryId);')
         && !str_contains($shopController, 'PAGE_SIZE')
         && !str_contains($shopView, '$currentPage'),
+    'guide_class_cards_use_the_existing_local_class_icons' =>
+        str_contains($chooseClassView, '/assets/img/calculador-talentos/class-images/')
+        && str_contains($chooseClassView, "rawurlencode($class['id'])")
+        && str_contains($chooseClassCss, '.class-guide-emblem img'),
     'shop_skips_products_when_the_shop_connection_failed' =>
         str_contains($shopController, '$shopConnectionFailed = Database::isConnectionFailure($error)')
         && str_contains($shopController, 'if (!$shopConnectionFailed)'),

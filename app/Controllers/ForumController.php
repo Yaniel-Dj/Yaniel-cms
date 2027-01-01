@@ -91,6 +91,9 @@ final class ForumController
 
     public function topic(): void
     {
+        header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+
         $forum = new ForumRepository();
         $topicId = max(0, (int) ($_GET['id'] ?? 0));
         $topic = $forum->topic($topicId);

@@ -67,6 +67,9 @@ $checks = [
         && !str_contains($repository, '$this->profiles->displayNameFor($accountId)'),
     'topic_and_reply_content_is_escaped' => str_contains($topicView, 'nl2br(Http::escape($topic[\'content\']))')
         && str_contains($topicView, 'nl2br(Http::escape($reply[\'content\']))'),
+    'topic_pages_are_not_cached_between_visits_or_accounts' =>
+        str_contains($controller, "header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0')")
+        && str_contains($controller, "header('Pragma: no-cache')"),
     'topics_and_replies_are_paginated' => str_contains($controller, 'TOPICS_PER_PAGE') && str_contains($controller, 'REPLIES_PER_PAGE'),
     'topic_creation_and_reply_permissions_are_checked' => str_contains($controller, 'topic_gm_level') && str_contains($controller, 'reply_gm_level'),
     'reply_deletion_is_limited_to_owner_window_or_staff' => str_contains($controller, 'time() <= $createdAt + 1800') && str_contains($controller, '$gmLevel < 1'),

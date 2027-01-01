@@ -88,11 +88,13 @@ jobs:
             .github/workflows/php-checks.yml \
             .github/workflows/php-tests.yml \
             app/Controllers/ArmoryController.php \
+            app/Controllers/ForumController.php \
             app/Controllers/ShopController.php \
             app/Core/Database.php \
             app/Core/Router.php \
             app/Models/ShopRepository.php \
             app/Support/CharacterIcons.php \
+            app/Views/guides/choose-class.php \
             app/Support/CharacterLocation.php \
             app/Views/armory/partials/character.php \
             app/Views/armory/partials/equipment-slot.php \
@@ -102,11 +104,13 @@ jobs:
             app/Views/online/rows.php \
             app/Views/shop/index.php \
             assets/css/armory.css \
+            assets/css/guides-choose-class.css \
             assets/css/online-players.css \
             assets/js/armory-viewer.js \
             assets/js/site.js \
             jugadores.php \
             tests/armory.php \
+            tests/forum.php \
             tests/online-players.php \
             tests/performance.php
       - name: Upload performance ZIP for pruebas

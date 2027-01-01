@@ -68,7 +68,9 @@ $armorLabels = ['cloth'=>'Tela','leather'=>'Cuero','mail'=>'Malla','plate'=>'Pla
         data-traits="<?= Http::escape(implode(' ', $class['traits'])) ?>"
         style="--class-accent:<?= Http::escape($class['color']) ?>">
         <header class="class-guide-card-head">
-          <span class="class-guide-emblem" aria-hidden="true"><?= Http::escape($class['mark']) ?></span>
+          <span class="class-guide-emblem" aria-hidden="true">
+            <img src="/assets/img/calculador-talentos/class-images/<?= rawurlencode($class['id']) ?>.png" alt="" width="56" height="56" loading="lazy" decoding="async">
+          </span>
           <div><h2><?= Http::escape($class['name']) ?></h2><p><?= Http::escape($class['summary']) ?></p></div>
         </header>
         <div class="class-guide-tags">
