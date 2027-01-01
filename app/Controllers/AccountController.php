@@ -103,6 +103,7 @@ final class AccountController
                 $new = ProfileAvatarCatalog::storageValue($filename);
                 $old = $profiles->avatarFor($accountId);
                 $profiles->saveAvatar($accountId, $new);
+                unset($_SESSION['_yaniel_header_profile_cache']);
                 if ($old !== $new) {
                     $images->delete($old);
                 }
@@ -111,6 +112,7 @@ final class AccountController
                 $this->logSecurity($accountId, 'profile_update', 'success', 'Avatar predeterminado seleccionado: ' . $filename);
             } elseif ($action === 'delete') {
                 $old = $profiles->removeAvatar($accountId);
+                unset($_SESSION['_yaniel_header_profile_cache']);
                 $images->delete($old);
                 Flash::set('success', 'Se restauró el avatar predeterminado.');
                 $this->logSecurity($accountId, 'profile_update', 'success', 'Avatar de perfil restaurado.');
@@ -122,6 +124,7 @@ final class AccountController
                 $new = $images->save($_FILES['avatar'] ?? []);
                 $old = $profiles->avatarFor($accountId);
                 $profiles->saveAvatar($accountId, $new);
+                unset($_SESSION['_yaniel_header_profile_cache']);
                 if ($old !== $new) {
                     $images->delete($old);
                 }
@@ -148,7 +151,13 @@ final class AccountController
         }
 
         $accountId = (int) Auth::id();
-        $filename = (new AccountProfileRepository())->avatarFor($accountId);
+        $headerProfileCache = $_SESSION['_yaniel_header_profile_cache'] ?? null;
+        $filename = is_array($headerProfileCache)
+            && (int) ($headerProfileCache['account_id'] ?? 0) === $accountId
+            && (int) ($headerProfileCache['expires_at'] ?? 0) > time()
+            && is_string($headerProfileCache['avatar'] ?? null)
+                ? $headerProfileCache['avatar']
+                : (new AccountProfileRepository())->avatarFor($accountId);
 
         if (!is_string($filename) || !preg_match('/^avatar_[a-f0-9]{32}\\.(?:jpg|gif|webp)$/', $filename)) {
             http_response_code(404);
@@ -190,6 +199,7 @@ final class AccountController
         }
         try {
             (new AccountProfileRepository())->saveProfile((int) Auth::id(), $displayName, 'es');
+            unset($_SESSION['_yaniel_header_profile_cache']);
             $_SESSION['lang'] = 'es';
             $this->logSecurity((int) Auth::id(), 'profile_update', 'success', 'Nombre público del perfil actualizado.');
             Flash::set('success', 'Tu perfil se ha actualizado correctamente.');
@@ -218,10 +228,22 @@ final class AccountController
         $accountDetails = [];
         $securityLogs = [];
         try {
-            $profileRepository = new AccountProfileRepository();
-            $avatar = $profileRepository->avatarFor($accountId);
-            $displayName = $profileRepository->displayNameFor($accountId) ?? $displayName;
+            $profile = (new AccountProfileRepository())->headerProfileFor($accountId);
+            $avatar = $profile['avatar'];
+            $displayName = $profile['display_name'] ?? $displayName;
+            $_SESSION['_yaniel_header_profile_cache'] = [
+                'account_id' => $accountId,
+                'expires_at' => time() + 600,
+                'avatar' => $avatar,
+                'display_name' => $profile['display_name'],
+            ];
         } catch (Throwable $error) {
+            $_SESSION['_yaniel_header_profile_cache'] = [
+                'account_id' => $accountId,
+                'expires_at' => time() + 60,
+                'avatar' => null,
+                'display_name' => null,
+            ];
             error_log('[account:profile] ' . $error->getMessage());
         }
 
