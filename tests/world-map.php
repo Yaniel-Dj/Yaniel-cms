@@ -588,9 +588,12 @@ $checks = [
         && str_contains($view, 'assets/img/world-map/markers/flight-horde.png')
         && str_contains($view, 'assets/img/world-map/markers/flight-neutral.png')
         && str_contains($js, "travel: ['boat','zepp','tram','flight']")
-        && str_contains($js, "marker.type !== 'flight'")
-        && str_contains($js, "marker.type !== 'flight' || (marker.map === 'northrend' && mapMarkerKey === 'northrend')")
-        && str_contains($js, "flight: worldMapMarkers.filter(marker => marker.type === 'flight'")
+        && str_contains($js, 'const northrendFlightMarkers = [')
+        && substr_count($js, "type:'flight'") === 0
+        && substr_count($js, "type:'flight'") === 0
+        && str_contains($js, "currentView.continent === 'northrend'")
+        && str_contains($js, 'northrendFlightMarkers.length')
+        && substr_count($js, "type:'flight'") === 0
         && is_file($root . '/assets/img/world-map/markers/flight-alliance.png')
         && is_file($root . '/assets/img/world-map/markers/flight-horde.png')
         && is_file($root . '/assets/img/world-map/markers/flight-neutral.png'),
