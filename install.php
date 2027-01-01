@@ -262,7 +262,7 @@ function runShopMigrations(array $cfg, string $root): array
         'web_account_points', 'web_gift_codes', 'web_gift_redemptions',
         'web_rifas', 'web_rifas_boletos', 'web_shop_categories',
         'web_shop_items', 'web_shop_purchases', 'web_operation_requests',
-        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles', 'web_account_security_logs', 'web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies', 'web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications', 'web_account_social_profiles', 'web_account_friendships', 'web_account_messages', 'web_account_activation', 'web_password_reset_tokens',
+        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles', 'web_account_security_logs', 'web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies', 'web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications', 'web_account_social_profiles', 'web_account_friendships', 'web_account_messages', 'web_account_activation', 'web_password_reset_tokens', 'web_account_activation_tokens', 'web_account_email_tokens',
     ];
     $placeholders = implode(',', array_fill(0, count($requiredTables), '?'));
     $verify = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ($placeholders)");
