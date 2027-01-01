@@ -158,3 +158,20 @@ jobs:
           path: /tmp/yanielcms-foro-avatar-gm4-pruebas.zip
           if-no-files-found: error
           retention-days: 7
+
+      - name: Package GM4 realm detection fix for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/yanielcms-gm4-realm-pruebas.zip HEAD \
+            .env.example \
+            app/Models/AccountRepository.php \
+            tests/auth-security.php \
+            tests/trinitycore.php
+      - name: Upload GM4 realm detection ZIP for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yanielcms-gm4-realm-pruebas
+          path: /tmp/yanielcms-gm4-realm-pruebas.zip
+          if-no-files-found: error
+          retention-days: 7
