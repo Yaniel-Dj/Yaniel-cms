@@ -36,7 +36,7 @@ final class Router
 
         try {
             $handler();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             if (!Database::isConnectionFailure($exception)) {
                 throw $exception;
             }
