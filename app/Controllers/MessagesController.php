@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Controllers;
+namespace Yaniel\Controllers;
 
 use Throwable;
-use Yaniel\\Core\\{Auth, Flash, Guard, Http, LoginThrottle, View};
-use Yaniel\\Models\\{MessagesRepository, SocialRepository};
+use Yaniel\Core\{Auth, Flash, Guard, Http, LoginThrottle, View};
+use Yaniel\Models\{MessagesRepository, SocialRepository};
 
 final class MessagesController
 {
@@ -72,13 +72,13 @@ final class MessagesController
 
         try {
             if (!LoginThrottle::hit('private-message|' . $accountId, 20, 60)) {
-                throw new \\RuntimeException('Has enviado demasiados mensajes. Espera un minuto antes de volver a intentarlo.');
+                throw new \RuntimeException('Has enviado demasiados mensajes. Espera un minuto antes de volver a intentarlo.');
             }
             (new MessagesRepository())->send($accountId, $friendId, $body);
             Flash::set('success', 'Mensaje enviado.');
         } catch (Throwable $error) {
             error_log('[messages:send] ' . $error->getMessage());
-            Flash::set('error', $error instanceof \\RuntimeException && !$error instanceof \\PDOException
+            Flash::set('error', $error instanceof \RuntimeException && !$error instanceof \PDOException
                 ? $error->getMessage()
                 : 'No se pudo enviar el mensaje. Inténtalo de nuevo.');
         }
