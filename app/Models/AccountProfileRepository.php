@@ -7,6 +7,30 @@ use Yaniel\Core\Database;
 
 final class AccountProfileRepository
 {
+    /**
+     * Minimal profile data used by the global header. One query replaces the
+     * separate avatarFor() and displayNameFor() calls on every page.
+     *
+     * @return array{avatar:?string, display_name:?string}
+     */
+    public function headerProfileFor(int $accountId): array
+    {
+        $stmt = Database::connection('shop')->prepare(
+            'SELECT avatar, display_name FROM web_account_profiles WHERE account_id = ? LIMIT 1'
+        );
+        $stmt->execute([$accountId]);
+        $row = $stmt->fetch();
+
+        $avatar = is_array($row) && is_string($row['avatar'] ?? null) && $row['avatar'] !== ''
+            ? $row['avatar']
+            : null;
+        $displayName = is_array($row) && is_string($row['display_name'] ?? null) && trim($row['display_name']) !== ''
+            ? trim($row['display_name'])
+            : null;
+
+        return ['avatar' => $avatar, 'display_name' => $displayName];
+    }
+
     public function avatarFor(int $accountId): ?string
     {
         $stmt = Database::connection('shop')->prepare('SELECT avatar FROM web_account_profiles WHERE account_id = ? LIMIT 1');
