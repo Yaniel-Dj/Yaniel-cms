@@ -107,7 +107,7 @@ final class AccountRepository
      * detect the first realm from auth.realmlist instead of assuming realm 1.
      * Global GM grants (realmID -1) are always included.
      */
-    private function activeRealmId(\\PDO $pdo): int
+    private function activeRealmId(\PDO $pdo): int
     {
         $configured = trim((string) Env::get('GAME_REALM_ID', ''));
         if ($configured !== '' && ctype_digit($configured)) {
@@ -119,7 +119,7 @@ final class AccountRepository
             if ($realmId !== false && $realmId !== null && (int) $realmId >= 0) {
                 return (int) $realmId;
             }
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             error_log('[auth:realm-id] ' . $error->getMessage());
         }
 
