@@ -108,7 +108,7 @@ expect(
     str_contains($authControllerSource, '$gmLevel >= 4')
         && str_contains($accountRepositorySource, "Env::get('GAME_REALM_ID'")
         && str_contains($accountRepositorySource, 'SELECT id FROM realmlist ORDER BY id ASC LIMIT 1')
-        && str_contains($accountRepositorySource, "IN (-1,' . \$activeRealmId . ')"),
+        && str_contains($accountRepositorySource, 'activeRealmId($pdo)'),
     'Solo GM nivel 4 o superior puede abrir el Panel GM y el nivel procede del realm configurado/detectado.'
 );
 expect(
