@@ -51,12 +51,12 @@ final class FriendsController
         Guard::login();
         Guard::post();
 
-        $repository = new SocialRepository();
         $accountId = (int) Auth::id();
         $target = max(0, (int) ($_POST['friend_id'] ?? 0));
         $action = (string) ($_POST['social_action'] ?? '');
 
         try {
+            $repository = new SocialRepository();
             if ($action === 'add') {
                 $repository->send($accountId, $target);
                 $message = 'Solicitud de amistad enviada.';
