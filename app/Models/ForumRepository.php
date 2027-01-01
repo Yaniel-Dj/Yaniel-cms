@@ -549,11 +549,11 @@ final class ForumRepository
             $storedAvatar = $this->profiles->avatarFor($accountId);
             $avatarUrl = $this->profiles->avatarUrlFor($accountId, $storedAvatar);
             $avatarFrame = $this->profiles->frameFor($accountId);
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             error_log('[forum:author:' . $accountId . '] ' . $error->getMessage());
         }
 
-        $rank = \\Yaniel\\Services\\SocialRank::forAccount($accountId);
+        $rank = \Yaniel\Services\SocialRank::forAccount($accountId);
         return [
             'id' => $accountId,
             'name' => $displayName,
