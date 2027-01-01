@@ -96,11 +96,43 @@ final class AccountRepository
         $stmt->execute([$salt, $verifier, $id]);
         if ($stmt->rowCount() !== 1) throw new \RuntimeException('No se pudo actualizar la contraseña.');
     }
-    public function create(string $username, string $salt, string $verifier, string $ip, int $expansion): int
+    public function create(string $username, string $salt, string $verifier, string $ip, int $expansion, string $email): int
     {
-        $stmt = Database::connection('auth')->prepare("INSERT INTO account (username, salt, verifier, email, reg_mail, joindate, last_ip, expansion) VALUES (?, ?, ?, '', '', NOW(), ?, ?)");
-        $stmt->execute([strtoupper($username), $salt, $verifier, $ip, $expansion]);
+        $stmt = Database::connection('auth')->prepare(
+            'INSERT INTO account (username, salt, verifier, email, reg_mail, joindate, last_ip, expansion) VALUES (?, ?, ?, ?, ?, NOW(), ?, ?)'
+        );
+        $stmt->execute([strtoupper($username), $salt, $verifier, $email, $email, $ip, $expansion]);
         return (int) Database::connection('auth')->lastInsertId();
+    }
+
+    /** Find a single account by its recovery email. Ambiguous duplicate emails fail closed. */
+    public function findByEmail(string $email): ?array
+    {
+        $email = trim($email);
+        if ($email === '' || strlen($email) > 254) {
+            return null;
+        }
+        $pdo = Database::connection('auth');
+        $columns = \\Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account');
+        if (!isset($columns['email'])) {
+            throw new \\RuntimeException('La tabla account no dispone del campo email.');
+        }
+        $stmt = $pdo->prepare(
+            'SELECT id, username, salt, verifier, email, locked FROM account WHERE LOWER(email) = LOWER(?) LIMIT 2'
+        );
+        $stmt->execute([$email]);
+        $rows = $stmt->fetchAll();
+        return count($rows) === 1 ? $rows[0] : null;
+    }
+
+    /** Remove only a just-created account when its required CMS approval record could not be created. */
+    public function deleteCreatedAccount(int $accountId): void
+    {
+        if ($accountId <= 0) {
+            return;
+        }
+        $stmt = Database::connection('auth')->prepare('DELETE FROM account WHERE id = ? LIMIT 1');
+        $stmt->execute([$accountId]);
     }
     /**
      * The CMS admin grant is account-wide: accept GM4+ stored in account_access
@@ -223,7 +255,7 @@ final class AccountRepository
         }
 
         $where = $search !== '' ? 'WHERE (a.username LIKE ? OR CAST(a.id AS CHAR) LIKE ?)' : '';
-        $sql = 'SELECT a.id,a.username,a.locked,a.last_login,COALESCE(ac.gmlevel,0) AS gmlevel,'
+        $sql = 'SELECT a.id,a.username,a.email,a.locked,a.last_login,COALESCE(ac.gmlevel,0) AS gmlevel,'
             . 'COALESCE(ab.banned,0) AS banned,COALESCE(a.mutetime,0) AS mutetime,'
             . "COALESCE(a.mutereason,'') AS mutereason,COALESCE(a.muteby,'') AS muteby FROM account a "
             . $accessJoin . $banJoin . ' ' . $where
