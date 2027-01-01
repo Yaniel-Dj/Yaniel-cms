@@ -281,6 +281,48 @@
     {id:'boat-moaki-unupe',map:'northrend',areaId:65,region:'northrend',zoneCoords:[47.6,79.1],icon:'boat.png',type:'boat',title:'Puerto Moa’ki',detail:'Barco · Puerto Moa’ki → Unu’pe · Neutral',showInWorldOverview:true},
     {id:'boat-unupe',map:'northrend',areaId:3537,region:'northrend',zoneCoords:[79,54.1],icon:'boat.png',type:'boat',title:'Unu’pe',detail:'Barco · Unu’pe → Puerto Moa’ki · Neutral',showInWorldOverview:true},
   ];
+  const northrendFlightMarkers = [
+    {id:'flight-northrend-horde-1',map:'northrend',screenCoords:[433,134],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-2',map:'northrend',screenCoords:[649,167],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-3',map:'northrend',screenCoords:[781,169],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-4',map:'northrend',screenCoords:[646,311],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-5',map:'northrend',screenCoords:[530,350],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-6',map:'northrend',screenCoords:[371,345],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-7',map:'northrend',screenCoords:[244,381],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-8',map:'northrend',screenCoords:[346,443],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-9',map:'northrend',screenCoords:[507,421],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-10',map:'northrend',screenCoords:[645,461],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-11',map:'northrend',screenCoords:[210,478],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-12',map:'northrend',screenCoords:[745,455],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-13',map:'northrend',screenCoords:[888,417],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-14',map:'northrend',screenCoords:[879,495],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-15',map:'northrend',screenCoords:[790,529],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-16',map:'northrend',screenCoords:[992,541],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-horde-17',map:'northrend',screenCoords:[890,637],icon:'flight-horde.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Rojo'},
+    {id:'flight-northrend-neutral-1',map:'northrend',screenCoords:[548,128],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-2',map:'northrend',screenCoords:[625,129],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-3',map:'northrend',screenCoords:[686,104],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-4',map:'northrend',screenCoords:[337,196],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-5',map:'northrend',screenCoords:[767,203],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-6',map:'northrend',screenCoords:[863,228],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-7',map:'northrend',screenCoords:[573,260],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-8',map:'northrend',screenCoords:[606,274],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-9',map:'northrend',screenCoords:[669,273],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-10',map:'northrend',screenCoords:[575,296],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-11',map:'northrend',screenCoords:[236,310],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-12',map:'northrend',screenCoords:[305,315],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-13',map:'northrend',screenCoords:[685,333],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-14',map:'northrend',screenCoords:[741,336],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-15',map:'northrend',screenCoords:[772,314],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-16',map:'northrend',screenCoords:[831,296],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-17',map:'northrend',screenCoords:[182,437],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-18',map:'northrend',screenCoords:[227,435],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-19',map:'northrend',screenCoords:[348,480],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-20',map:'northrend',screenCoords:[589,431],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-21',map:'northrend',screenCoords:[546,487],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'},
+    {id:'flight-northrend-neutral-22',map:'northrend',screenCoords:[787,613],icon:'flight-neutral.png',type:'flight',title:'Maestro de vuelo de Rasganorte',detail:'Punto de vuelo · Grupo Dorado'}
+  ];
+
   const worldMapRoutes = [
     {id:'boat-ruttheran-auberdine',layer:'boat',label:'Barco: Aldea Rut’theran ↔ Auberdine',from:'boat-ruttheran',to:'boat-auberdine-ruttheran'},
     {id:'boat-valaar-auberdine',layer:'boat',label:'Barco: Amarre de Valaar ↔ Auberdine',from:'boat-valaar',to:'boat-auberdine-valaar'},
@@ -1366,8 +1408,16 @@
       const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
         || (currentView.level === 'world' && activeMap === 'azeroth'
           && marker.type !== 'flight' && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
-        && (marker.type !== 'flight' || (marker.map === 'northrend' && mapMarkerKey === 'northrend'))
-        && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+        && marker.type !== 'flight' && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
+      if (activeLayers.has('flight') && currentView.level === 'continent' && currentView.continent === 'northrend') {
+        northrendFlightMarkers.forEach(marker => {
+          const [sourceX,sourceY] = marker.screenCoords;
+          const x = (0.0891 * sourceX - 1.94) * MAP_WIDTH / 100;
+          const y = (0.1337 * sourceY + 0.9) * MAP_HEIGHT / 100;
+          makeMarker([],x,y,marker.icon,marker.title + '\\n' + marker.detail,
+            () => showSelection(marker.title,marker.detail,[]), 'is-world-marker is-flight');
+        });
+      }
       const projectedTransportPoints = new Map();
       let visibleTransportMarkers = 0;
       visibleWorldMarkers.forEach(marker => {
