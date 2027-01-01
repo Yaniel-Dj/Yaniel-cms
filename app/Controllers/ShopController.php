@@ -25,6 +25,8 @@ final class ShopController
         $page = max(1, min(10000, (int) ($_GET['page'] ?? 1)));
         $hasNextPage = false;
         $shopConnectionFailed = false;
+        $shopError = '';
+        $shopWarning = '';
 
         try {
             $categories = $repo->categories();
@@ -42,6 +44,11 @@ final class ShopController
             error_log('[shop:categories] ' . $error->getMessage());
             // Continue after schema/query errors, but never retry a failed DB connection.
             $categoryId = null;
+            if ($shopConnectionFailed) {
+                $shopError = 'No se pudo conectar con la base de datos de la tienda. Comprueba DB_SHOP_DATABASE y la conexión MySQL.';
+            } else {
+                $shopWarning = 'No se pudieron cargar las categorías; se intentará mostrar el catálogo completo.';
+            }
         }
 
         if (!$shopConnectionFailed) {
@@ -54,6 +61,7 @@ final class ShopController
             } catch (Throwable $error) {
                 $shopConnectionFailed = Database::isConnectionFailure($error);
                 error_log('[shop:items] ' . $error->getMessage());
+                $shopError = 'No se pudieron consultar los productos de la tienda. Revisa la conexión y la tabla web_shop_items.';
             }
         }
 
@@ -71,6 +79,8 @@ final class ShopController
             'selectedCategory' => $selected,
             'currentPage' => $page,
             'hasNextPage' => $hasNextPage,
+            'shopError' => $shopError,
+            'shopWarning' => $shopWarning,
             'flash' => Flash::take(),
             'operationKey' => bin2hex(random_bytes(24)),
         ]);
