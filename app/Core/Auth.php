@@ -16,6 +16,7 @@ final class Auth
         $_SESSION['web_username'] = strtoupper(trim($username));
         $_SESSION['web_logueado'] = true;
         $_SESSION['es_admin'] = $isAdmin;
+        $_SESSION['gm_admin_policy'] = 4;
         Csrf::rotate();
     }
 
@@ -39,7 +40,9 @@ final class Auth
      */
     public static function isAdmin(): bool
     {
-        return self::check() && !empty($_SESSION['es_admin']);
+        return self::check()
+            && !empty($_SESSION['es_admin'])
+            && (int) ($_SESSION['gm_admin_policy'] ?? 0) === 4;
     }
 
     public static function id(): ?int
