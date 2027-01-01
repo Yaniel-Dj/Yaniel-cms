@@ -22,7 +22,8 @@ $modelPath = ArmoryPresenter::modelPath((int) $character['race'], (int) ($charac
     >
       <div class="spinner-3d" id="loader-3d">
         <div class="ring"></div>
-        <span>Cargando modelo 3D…</span>
+        <span>El modelo 3D se carga únicamente cuando lo solicitas para acelerar la Armería.</span>
+        <button class="button button-gold" type="button" data-armory-load-model>Mostrar modelo 3D</button>
       </div>
     </div>
 
