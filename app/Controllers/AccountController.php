@@ -237,6 +237,44 @@ final class AccountController
         Http::redirect('/cuenta?tab=seguridad');
     }
 
+    public function emailConfirmForm(): void
+    {
+        $token = trim((string) ($_GET['token'] ?? ''));
+        $valid = false;
+        try {
+            $valid = (new AccountService())->isEmailChangeTokenValid($token);
+        } catch (Throwable $error) {
+            error_log('[account:email-confirm-check] ' . $error->getMessage());
+        }
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Referrer-Policy: no-referrer');
+        View::render('account/confirm-email', [
+            'pageTitle' => 'Confirmar correo',
+            'token' => $valid ? $token : '',
+            'tokenValid' => $valid,
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function emailConfirmAction(): void
+    {
+        Guard::post();
+        $token = trim((string) ($_POST['token'] ?? ''));
+        try {
+            $ok = (new AccountService())->confirmEmailChange($token);
+            if ($ok) {
+                $this->logSecurity((int) ($_SESSION['account_id'] ?? Auth::id() ?? 0), 'email_change', 'success', 'Correo de recuperación confirmado.');
+                Flash::set('success', 'Tu correo quedó vinculado correctamente a tu cuenta de juego.');
+            } else {
+                Flash::set('error', 'El enlace no es válido, caducó o el correo ya está asociado a otra cuenta.');
+            }
+        } catch (Throwable $error) {
+            error_log('[account:email-confirm] ' . $error->getMessage());
+            Flash::set('error', 'No se pudo confirmar el correo. Inténtalo de nuevo.');
+        }
+        Http::redirect('/cuenta?tab=seguridad');
+    }
+
     public function index(): void
     {
         Guard::login();
