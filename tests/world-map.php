@@ -583,6 +583,23 @@ $checks = [
         && str_contains($js, "areaId:3537,region:'northrend',zoneCoords:[41.3,53.6]")
         && str_contains($js, "areaId:14,region:'kalimdor',zoneCoords:[50.5,12.7]")
         && str_contains($js, "areaId:14,region:'kalimdor',zoneCoords:[41.3,17.7]"),
+    'northrend_flight_layer_is_scoped_and_has_local_icons' => str_contains($view, 'data-map-layer="flight"')
+        && str_contains($view, 'assets/img/world-map/markers/flight-alliance.png')
+        && str_contains($view, 'assets/img/world-map/markers/flight-horde.png')
+        && str_contains($view, 'assets/img/world-map/markers/flight-neutral.png')
+        && str_contains($js, "travel: ['boat','zepp','tram','flight']")
+        && str_contains($js, "marker.type !== 'flight'")
+        && str_contains($js, "marker.type !== 'flight' || (marker.map === 'northrend' && mapMarkerKey === 'northrend')")
+        && str_contains($js, "flight: worldMapMarkers.filter(marker => marker.type === 'flight'")
+        && is_file($root . '/assets/img/world-map/markers/flight-alliance.png')
+        && is_file($root . '/assets/img/world-map/markers/flight-horde.png')
+        && is_file($root . '/assets/img/world-map/markers/flight-neutral.png'),
+    'future_portal_and_instance_layers_remain_disabled' => !str_contains($view, 'data-map-layer="portal"')
+        && !str_contains($view, 'data-map-layer="dungeon"')
+        && !str_contains($view, 'data-map-layer="raid"')
+        && !str_contains($js, "type:'portal'")
+        && !str_contains($js, "type:'dungeon'")
+        && !str_contains($js, "type:'raid'"),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
