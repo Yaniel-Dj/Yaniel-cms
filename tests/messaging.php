@@ -49,7 +49,7 @@ $checks = [
         && str_contains($forumRepository, '$this->profiles->avatarUrlFor($accountId, $storedAvatar)')
         && str_contains($socialRepository, '$this->profiles->avatarUrlFor($id,$stored)')
         && str_contains($accountController, 'avatarUrlFor($accountId, $avatar)'),
-    'forum_and_friends_use_the_same_public_display_name' => str_contains($forumRepository, '$this->profiles->displayNameFor($accountId)')
+    'forum_and_friends_use_the_same_public_display_name' => str_contains($forumRepository, '$this->profiles->publicProfilesFor($missing)')
         && str_contains($socialRepository, '$this->profiles->displayNameFor($id)'),
     'profile_page_offers_friend_and_message_actions' => str_contains($forumController, 'relationshipStatus')
         && str_contains($profileView, 'Añadir a amigos')
