@@ -7,7 +7,7 @@ use Yaniel\Models\AccountRepository;
 use Yaniel\Services\GmTicketService;
 final class AdminController
 {
-    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','monturas','teletransporte','anuncios','consultas'];
+    private const TABS=['items','noticias','reglas','usuarios','personajes','codigos','rifas','ruleta','monturas','teletransporte','anuncios','consultas'];
 
     public function index(): void
     {
@@ -50,6 +50,10 @@ final class AdminController
             if($tab==='monturas'){$data['mounts']=\Yaniel\Models\MountCatalog::all();$selectedKey=(string)($_GET['mount']??'');$data['selectedMount']=null;foreach($data['mounts'] as $mount){if($mount['key']===$selectedKey){$data['selectedMount']=$mount;break;}}if($data['selectedMount']===null && !empty($data['mounts']))$data['selectedMount']=$data['mounts'][0];}
             if($tab==='anuncios'){$data['announcementState']=(new \Yaniel\Services\ServerAnnouncementScheduleService())->dashboard();}
         }catch(Throwable $e){error_log('[admin:index] '.$e->getMessage());}
+        if ($tab === 'ruleta') {
+            require_once YANIEL_ROOT . '/app/Support/ruleta_config.php';
+            $data['config'] = ruleta_config();
+        }
         View::render('admin/index',$data);
     }
 
@@ -222,6 +226,7 @@ final class AdminController
                 case 'raffle_finish': $this->raffleFinish((int)($_POST['id']??0)); break;
                 case 'raffle_prize_confirm': $this->rafflePrizeConfirm((int)($_POST['id']??0)); $successMessage='Entrega del premio marcada como confirmada.'; break;
                 case 'raffle_delete': $this->raffleDelete((int)($_POST['id']??0)); break;
+                case 'roulette_save': $this->saveRouletteSettings(); $successMessage='Configuración de la ruleta guardada.'; break;
                 case 'ticket_view': (new GmTicketService())->markViewed((int)($_POST['id']??0)); $successMessage='Consulta marcada como revisada.'; break;
                 case 'ticket_reply': (new GmTicketService())->reply((int)($_POST['id']??0),(string)($_POST['message']??'')); $successMessage='Respuesta enviada al jugador y ticket marcado como completado.'; break;
                 case 'ticket_close': (new GmTicketService())->close((int)($_POST['id']??0)); $successMessage='Consulta cerrada correctamente.'; break;
@@ -595,6 +600,88 @@ final class AdminController
             throw $e;
         }
     }
+    private function saveRouletteSettings(): void
+    {
+        $cost = (int) ($_POST['costo'] ?? 0);
+        $rows = is_array($_POST['p'] ?? null) ? array_slice($_POST['p'], 0, 50) : [];
+        $prizes = [];
+        $invalidNames = [];
+        $hasWeightedNonLevelPrize = false;
+        $limits = ['nada' => 0, 'oro' => 200000, 'item' => 16777215, 'nivel' => 80];
+
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $name = trim((string) ($row['nombre'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+
+            $type = (string) ($row['tipo'] ?? 'nada');
+            $value = (int) ($row['valor'] ?? 0);
+            $count = (int) ($row['cant'] ?? 1);
+            $weight = (int) ($row['peso'] ?? 0);
+            $maximum = $limits[$type] ?? null;
+
+            if ($maximum === null || $weight < 0 || $weight > 1000000
+                || ($type !== 'nada' && ($value < 1 || $value > $maximum))
+                || ($type === 'item' && ($count < 1 || $count > 1000))) {
+                $invalidNames[] = $name;
+                continue;
+            }
+
+            if ($type !== 'nivel' && $weight > 0) {
+                $hasWeightedNonLevelPrize = true;
+            }
+
+            $shortName = function_exists('mb_substr')
+                ? mb_substr($name, 0, 60, 'UTF-8')
+                : substr($name, 0, 60);
+            $prizes[] = [
+                'nombre' => $shortName,
+                'tipo' => $type,
+                'valor' => $type === 'nada' ? 0 : $value,
+                'cant' => max(1, $count),
+                'peso' => $weight,
+            ];
+        }
+
+        $totalWeight = array_sum(array_column($prizes, 'peso'));
+        if ($cost < 1 || $cost > 200000 || $invalidNames !== [] || !$hasWeightedNonLevelPrize
+            || $totalWeight < 1 || $totalWeight > 10000000) {
+            $message = $invalidNames !== []
+                ? 'Revisa estos premios: ' . implode(', ', $invalidNames)
+                : 'Indica un precio válido y al menos un premio que no sea de nivel con peso mayor que 0.';
+            throw new \RuntimeException($message);
+        }
+
+        $json = json_encode([
+            'activa' => isset($_POST['activa']),
+            'costo' => $cost,
+            'premios' => $prizes,
+        ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        if (!is_string($json)) {
+            throw new \RuntimeException('No se pudo preparar la configuración de la ruleta.');
+        }
+
+        $directory = YANIEL_ROOT . '/storage';
+        if (!is_dir($directory) && !@mkdir($directory, 0770, true) && !is_dir($directory)) {
+            throw new \RuntimeException('No se pudo crear la carpeta de almacenamiento de la ruleta.');
+        }
+        $temporary = $directory . '/ruleta.json.tmp';
+        $target = $directory . '/ruleta.json';
+        $written = is_writable($directory) && file_put_contents($temporary, $json, LOCK_EX) !== false;
+        $saved = $written && @rename($temporary, $target);
+        if (!$saved) {
+            if (is_file($temporary)) {
+                @unlink($temporary);
+            }
+            throw new \RuntimeException('No se pudo guardar la ruleta. Revisa los permisos de storage/.');
+        }
+    }
+
     private function raffleCreate(): void
     {
         $entry=(int)($_POST['item_entry']??0);$name=trim((string)($_POST['item_name']??''));$price=(int)($_POST['ticket_price']??0);$seconds=max(0,(int)($_POST['duration_seconds']??0));
