@@ -69,8 +69,15 @@ final class AccountRepository
         if (!isset($columns['email'], $columns['id'])) {
             throw new \RuntimeException('La tabla account no dispone de los campos necesarios para cambiar el correo.');
         }
-        $stmt = $pdo->prepare('UPDATE account SET `' . $columns['email'] . '` = ? WHERE `' . $columns['id'] . '` = ?');
-        $stmt->execute([$email, $accountId]);
+        $sets = ['`' . $columns['email'] . '` = ?'];
+        $values = [$email];
+        if (isset($columns['reg_mail'])) {
+            $sets[] = '`' . $columns['reg_mail'] . '` = ?';
+            $values[] = $email;
+        }
+        $values[] = $accountId;
+        $stmt = $pdo->prepare('UPDATE account SET ' . implode(', ', $sets) . ' WHERE `' . $columns['id'] . '` = ?');
+        $stmt->execute($values);
         if ($stmt->rowCount() > 1) {
             throw new \RuntimeException('La actualización del correo no devolvió un resultado válido.');
         }
