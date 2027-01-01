@@ -24,7 +24,7 @@ $checks = [
     'missing_world_data_does_not_break_online_list' => str_contains($location, 'catch (Throwable $exception)')
         && str_contains($location, 'must not hide online players'),
     'online_table_displays_location_column' => str_contains($view, "<th><?= 'Ubicación' ?></th>")
-        && str_contains($view, 'location_name'),
+        && str_contains($rows, 'location_name'),
     'mobile_layout_preserves_location_column' => str_contains($css, 'online-table th:nth-child(4),.online-table td:nth-child(4)')
         && str_contains($css, 'online-table th:nth-child(6),.online-table td:nth-child(6)'),
     'online_page_refreshes_every_ten_seconds' => str_contains($view, 'data-refresh-seconds="10"')
