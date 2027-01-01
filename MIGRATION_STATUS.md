@@ -21,3 +21,11 @@ Este archivo remite al estado actualizado del paquete. Consulta `ESTADO-MIGRACIO
 - La entrega no puede afirmar una prueba de integración contra el AzerothCore real: el entorno de construcción no dispone de `pdo_mysql`, `gmp`, `soap` ni `gd`.
 
 Haz copia de seguridad y ejecuta `install.php` → **Actualizar tablas del CMS** antes de probar las nuevas funciones de cuenta. El instalador aplica las migraciones 007-009 sobre `acore_shop` existente sin volver a importar el SQL original ni modificar `acore_auth`, `acore_characters` o `acore_world`. El SQL original está incluido en `database/install/acore_shop.sql` sin instrucciones destructivas; se ejecuta únicamente cuando `acore_shop` es nueva o está vacía.
+
+
+## Migración 018 · Activación y vinculación de correo
+
+- `018_email_activation_and_linking.sql` añade tokens de activación de cuenta y tokens para confirmar la propiedad de una dirección de Yaniel Mail.
+- Las cuentas nuevas se activan al confirmar el enlace recibido; no requieren aprobación GM4.
+- El cambio de correo desde Mi cuenta solo actualiza `auth.account.email` y `reg_mail` después de confirmar el enlace.
+- La migración solo crea tablas en `acore_shop`; no modifica `auth`, `characters` ni `world`.
