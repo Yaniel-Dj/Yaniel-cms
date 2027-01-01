@@ -148,16 +148,18 @@ $passwordMaxLength = 16;
             <div class="account-section-heading">
                 <div><span class="account-eyebrow">CORREO DE RECUPERACIÓN</span><h2>Correo electrónico</h2><p>Tu dirección de Yaniel Mail se utiliza para enviarte enlaces de recuperación y avisos de seguridad.</p></div>
             </div>
-            <p class="account-note">Correo actual: <strong><?= Http::escape((string) ($accountDetails['email'] ?? 'Sin correo registrado')) ?></strong></p>
+            <?php $linkedEmail = trim((string) ($accountDetails['email'] ?? '')); ?>
+            <p class="account-note">Correo actual: <strong><?= Http::escape($linkedEmail !== '' ? $linkedEmail : 'Sin correo vinculado') ?></strong></p>
+            <?php if ($linkedEmail === ''): ?><p class="account-note">Tu cuenta de juego todavía no tiene correo. Vincula un buzón de Yaniel Mail para recibir enlaces de activación, recuperación y avisos de seguridad.</p><?php endif; ?>
             <form method="post" action="/cuenta/correo" class="form account-form account-form-narrow">
                 <?= Csrf::field() ?>
-                <label for="account-recovery-email">Nuevo correo electrónico
-                    <input id="account-recovery-email" type="email" name="email" maxlength="254" value="<?= Http::escape((string) ($accountDetails['email'] ?? '')) ?>" required autocomplete="email" placeholder="jugador@yaniel.mail">
+                <label for="account-recovery-email"><?= $linkedEmail === '' ? 'Correo que deseas vincular' : 'Nueva dirección de correo' ?>
+                    <input id="account-recovery-email" type="email" name="email" maxlength="254" value="" required autocomplete="email" placeholder="usuario@yaniel.mail">
                 </label>
                 <label for="account-email-current-password">Contraseña actual de juego
                     <input id="account-email-current-password" type="password" name="current_password" required autocomplete="current-password">
                 </label>
-                <button class="button button-gold" type="submit">Guardar correo</button>
+                <button class="button button-gold" type="submit"><?= $linkedEmail === '' ? 'Enviar enlace para vincular' : 'Enviar enlace de confirmación' ?></button>
             </form>
         </section>
         <article class="account-security-card account-security-password">
