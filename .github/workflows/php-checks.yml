@@ -46,20 +46,20 @@ jobs:
           php tests/admin_content.php
       - name: Verify public guild directory and rosters
         run: php tests/guild-directory.php
-      - name: Verify interactive realm map
-        run: |
-          php tests/world-map.php
-          node --check assets/js/world-map.js
       - name: Verify roulette integration and safeguards
         run: php tests/roulette.php
       - name: Verify armory and reputation rendering
         run: php tests/armory.php
-      - name: Verify WotLK achievements leaderboard
-        run: php tests/achievements.php
       - name: Verify mount and companion pet collections
         run: |
           php tests/armory-mounts.php
           php tests/armory-pets.php
+      - name: Verify interactive realm map
+        run: |
+          php tests/world-map.php
+          node --check assets/js/world-map.js
+      - name: Verify WotLK achievements leaderboard
+        run: php tests/achievements.php
       - name: Verify WotLK talent calculator layout and data
         run: |
           php tests/talent-calculator.php
