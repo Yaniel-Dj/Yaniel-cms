@@ -4,6 +4,8 @@ namespace Yaniel\Controllers;
 use Throwable;
 use Yaniel\Core\{Auth,Database,Env,Flash,Guard,Http,Translator,View};
 use Yaniel\Models\AccountRepository;
+use Yaniel\Models\AccountActivationRepository;
+use Yaniel\Services\AccountMailService;
 use Yaniel\Services\GmTicketService;
 final class AdminController
 {
@@ -39,7 +41,15 @@ final class AdminController
             $shop = in_array($tab, ['items','codigos','rifas','teletransporte'], true) ? Database::connection('shop') : null;
             if($tab==='items'){$data['items']=$shop->query('SELECT * FROM web_shop_items ORDER BY id DESC LIMIT 200')->fetchAll();$data['categories']=$shop->query('SELECT * FROM web_shop_categories ORDER BY id')->fetchAll();$charDb=Database::connection('characters');$charName=(string)$charDb->query('SELECT DATABASE()')->fetchColumn();if(!preg_match('/^[A-Za-z0-9_]+$/',$charName))throw new \RuntimeException('Nombre de base de personajes no válido.');$data['shopPending']=$shop->query("SELECT p.id,p.account_id,p.character_guid,p.item_entry,p.cantidad,p.precio_pagado,p.estado,p.fecha_compra,c.name AS char_name,i.nombre AS item_nombre FROM web_shop_purchases p LEFT JOIN `{$charName}`.characters c ON c.guid=p.character_guid LEFT JOIN web_shop_items i ON i.item_entry=p.item_entry WHERE p.estado='pendiente' ORDER BY p.id ASC LIMIT 100")->fetchAll();$data['shopLedgerPending']=$shop->query("SELECT id,account_id,state,detail,created_at FROM web_operation_requests WHERE operation='shop_purchase' AND (state='pending' OR (state='processing' AND created_at < DATE_SUB(NOW(), INTERVAL 5 MINUTE))) AND detail LIKE '%Compra 0;%' ORDER BY created_at ASC LIMIT 100")->fetchAll();}
             if($tab==='noticias'||$tab==='reglas'){$data['rowsEs']=(new \Yaniel\Models\ContentRepository())->all($tab,'es');}
-            if($tab==='usuarios'){$data['users']=(new AccountRepository())->listUsers((string)($_GET['buscar']??''),50,0);foreach($data['users'] as &$socialUser){$socialUser['social_rank_key']=\Yaniel\Services\SocialRank::storedKey((int)$socialUser['id']);}unset($socialUser);$data['accountBanTableAvailable']=(bool)Database::connection('auth')->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();}
+            if($tab==='usuarios'){
+                $data['users']=(new AccountRepository())->listUsers((string)($_GET['buscar']??''),50,0);
+                foreach($data['users'] as &$socialUser){$socialUser['social_rank_key']=\Yaniel\Services\SocialRank::storedKey((int)$socialUser['id']);}
+                unset($socialUser);
+                $activationRepository = new AccountActivationRepository();
+                $data['accountStatuses'] = $activationRepository->statusesFor(array_column($data['users'], 'id'));
+                $data['pendingAccountCount'] = $activationRepository->pendingCount();
+                $data['accountBanTableAvailable']=(bool)Database::connection('auth')->query("SHOW TABLES LIKE 'account_banned'")->fetchColumn();
+            }
             if($tab==='personajes'){$data['characters']=(new \Yaniel\Models\CharacterRepository())->searchForModeration((string)($_GET['buscar']??''),100);$data['characterBanTableAvailable']=(bool)Database::connection('characters')->query("SHOW TABLES LIKE 'character_banned'")->fetchColumn();}
             if($tab==='codigos'){
                 $data['codes']=$shop->query('SELECT * FROM web_gift_codes ORDER BY id DESC LIMIT 200')->fetchAll();
@@ -213,6 +223,7 @@ final class AdminController
                 case 'item_update': $this->itemUpdate(); break;
                 case 'item_toggle': $this->itemToggle((int)($_POST['id']??0)); break;
                 case 'item_delete': $this->itemDelete((int)($_POST['id']??0)); break;
+                case 'user_account_status': $successMessage=$this->userAccountStatus((int)($_POST['id']??0),(string)($_POST['account_status']??'')); break;
                 case 'user_ban': $this->userBan((int)($_POST['id']??0),trim((string)($_POST['reason']??'')),(int)($_POST['duration']??0)); break;
                 case 'user_unban': $this->userUnban((int)($_POST['id']??0)); break;
                 case 'user_mute': $this->userMute((int)($_POST['id']??0),trim((string)($_POST['reason']??'')),(int)($_POST['mute_duration']??0)); break;
@@ -419,6 +430,36 @@ final class AdminController
         $delete->execute([$id]);
         if ($delete->rowCount() > 0 && is_string($image) && $image !== '') (new \Yaniel\Services\ImageUploadService())->delete($image);
     }
+    private function userAccountStatus(int $id, string $status): string
+    {
+        if ($id <= 0 || $id === (int) Auth::id() || !in_array($status, ['active', 'disabled'], true)) {
+            throw new \RuntimeException('Selecciona una cuenta y un estado válidos. No puedes cambiar tu propio acceso.');
+        }
+
+        $accounts = new AccountRepository();
+        $account = $accounts->findById($id);
+        if (!$account) {
+            throw new \RuntimeException('La cuenta seleccionada no existe.');
+        }
+        if ($accounts->gmLevel($id) >= 4) {
+            throw new \RuntimeException('Por seguridad, este panel no permite cambiar el estado de otra cuenta GM nivel 4 o superior.');
+        }
+
+        (new AccountActivationRepository())->setStatus($id, $status, (int) Auth::id());
+        $email = trim((string) ($account['email'] ?? ''));
+        if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            try {
+                (new AccountMailService())->sendStatusChanged($email, (string) $account['username'], $status);
+            } catch (Throwable $mailError) {
+                error_log('[admin:account-status:mail] ' . $mailError->getMessage());
+            }
+        }
+
+        return $status === 'active'
+            ? 'Cuenta #' . $id . ' confirmada y activada.'
+            : 'Cuenta #' . $id . ' desactivada.';
+    }
+
     private function userBan(int $id,string $reason,int $duration=0): void
     {
         if($id<=0||$id===(int)Auth::id())throw new \RuntimeException('No puedes aplicar esta acción a esa cuenta.');
