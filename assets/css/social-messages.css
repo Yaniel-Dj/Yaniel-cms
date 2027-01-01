@@ -37,3 +37,10 @@
 .messages-welcome h2{margin:4px 0;color:#f1e5c9}
 .messages-welcome p{max-width:420px;margin:0 0 8px;color:#a7b5c5;line-height:1.6}
 @media(max-width:760px){.messages-shell{grid-template-columns:1fr;min-height:0}.messages-sidebar{max-height:260px;overflow:auto}.messages-conversation{min-height:450px}.messages-history{max-height:420px}.message-bubble{max-width:90%}}
+
+.messages-rank-badges{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-height:18px}
+.messages-rank-badges .yaniel-rank-image{display:block;width:auto;max-width:100px;height:auto;max-height:21px;object-fit:contain;border-radius:0}
+.messages-error{display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:820px;margin:24px auto 44px;padding:clamp(22px,4vw,34px);border:1px solid rgba(213,174,91,.28);background:linear-gradient(145deg,rgba(34,39,48,.96),rgba(13,21,32,.98))}
+.messages-error h2{margin:0;color:#f1e5c9}
+.messages-error p{margin:0 0 8px;color:#b4c0ce;line-height:1.7}
+.messages-error-secondary{color:#d9b66b;font-size:13px;text-decoration:none}
