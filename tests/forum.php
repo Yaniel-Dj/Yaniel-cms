@@ -64,8 +64,9 @@ $checks = [
         && str_contains($sectionView, 'forum-topic-author-avatar'),
     'forum_uses_csrf_and_login_guards' => str_contains($controller, 'Guard::login()') && str_contains($controller, 'Guard::post()'),
     'forum_uses_prepared_queries' => str_contains($repository, '$this->pdo->prepare('),
-    'forum_shows_shared_public_display_name_with_game_username_fallback' => str_contains($repository, "trim((string) (\$account['username'] ?? ''))")
-        && str_contains($repository, '$this->profiles->displayNameFor($accountId)'),
+    'forum_shows_shared_public_display_name_with_game_username_fallback' => str_contains($repository, '$this->profiles->publicProfilesFor($missing)')
+        && str_contains($repository, '$this->accounts->publicSummariesFor($missing)')
+        && str_contains($repository, "\$account['username'] ?? ''"),
     'topic_and_reply_content_is_escaped' => str_contains($topicView, 'nl2br(Http::escape($topic[\'content\']))')
         && str_contains($topicView, 'nl2br(Http::escape($reply[\'content\']))'),
     'topic_pages_are_not_cached_between_visits_or_accounts' =>
@@ -86,7 +87,7 @@ $checks = [
         && str_contains($controller, 'image/webp'),
     'forum_profile_avatar_and_rank_are_loaded_without_lazy_delay' => str_contains($profileView, 'loading="eager"')
         && str_contains($profileView, 'fetchpriority="high"'),
-    'forum_author_displays_uploaded_profile_image_through_shared_avatar_resolver' => str_contains($repository, '$this->profiles->avatarUrlFor($accountId, $storedAvatar)')
+    'forum_author_displays_uploaded_profile_image_through_shared_avatar_resolver' => str_contains($repository, '$this->profiles->avatarUrlFor($id, $storedAvatar)')
         && str_contains($profileRepository, 'ProfileAvatarCatalog::isUploadedFilename($storedAvatar)'),
     'forum_uploaded_avatar_requires_an_existing_file_and_uses_a_cache_busting_url' => str_contains($profileRepository, 'clearstatcache(true, $path)')
         && str_contains($profileRepository, 'is_file($path) && is_readable($path)')
@@ -129,9 +130,9 @@ $checks = [
     'forum_attachment_mime_comes_from_the_actual_image_file' => str_contains($controller, 'detectForumImageMime($path)')
         && str_contains($controller, 'getimagesize($path)')
         && str_contains($controller, 'Missing or unreadable attachment file'),
-    'forum_profile_uses_shared_account_name_avatar_and_frame' => str_contains($repository, '$this->profiles->displayNameFor($accountId)')
-        && str_contains($repository, '$this->profiles->avatarUrlFor($accountId, $storedAvatar)')
-        && str_contains($repository, '$this->profiles->frameFor($accountId)'),
+    'forum_profile_uses_bulk_shared_account_name_avatar_and_frame' => str_contains($repository, '$this->profiles->publicProfilesFor($missing)')
+        && str_contains($repository, '$this->profiles->avatarUrlFor($id, $storedAvatar)')
+        && str_contains($repository, "'avatar_frame' =>"),
     'forum_images_are_uploaded_as_multipart' => str_contains($newTopicView, 'enctype="multipart/form-data"')
         && str_contains($topicView, 'enctype="multipart/form-data"'),
     'forum_topic_and_reply_views_render_attachments_and_reactions' => str_contains($topicView, 'forum-attachments')
