@@ -149,7 +149,7 @@ final class AccountRepository
         $statement->execute($ids);
 
         $result = [];
-        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        foreach ($statement->fetchAll() as $row) {
             $id = (int) $row['id'];
             $result[$id] = [
                 'id' => $id,
@@ -165,7 +165,7 @@ final class AccountRepository
         // Load GM levels only for the authors visible on this page. If the
         // emulator schema differs, preserve the username and log the GM issue.
         try {
-            $access = \\Yaniel\\Core\\GameCoreSchema::accountAccessColumns($pdo);
+            $access = \Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
             $quote = static fn(string $column): string => chr(96) . $column . chr(96);
             $accountColumn = $quote($access['account']);
             $levelColumn = $quote($access['level']);
@@ -176,13 +176,13 @@ final class AccountRepository
             );
             $levelQuery->execute($ids);
 
-            foreach ($levelQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            foreach ($levelQuery->fetchAll() as $row) {
                 $id = (int) $row['account_id'];
                 if (isset($result[$id])) {
                     $result[$id]['gm_level'] = (int) ($row['gm_level'] ?? 0);
                 }
             }
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             error_log('[forum:authors:gm-level] ' . $error->getMessage());
         }
 
