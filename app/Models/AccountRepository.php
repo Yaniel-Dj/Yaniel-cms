@@ -113,9 +113,9 @@ final class AccountRepository
             return null;
         }
         $pdo = Database::connection('auth');
-        $columns = \\Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account');
+        $columns = \Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account');
         if (!isset($columns['email'])) {
-            throw new \\RuntimeException('La tabla account no dispone del campo email.');
+            throw new \RuntimeException('La tabla account no dispone del campo email.');
         }
         $stmt = $pdo->prepare(
             'SELECT id, username, salt, verifier, email, locked FROM account WHERE LOWER(email) = LOWER(?) LIMIT 2'
