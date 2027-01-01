@@ -229,6 +229,11 @@ jobs:
             assets/css/social-friends.css \
             assets/css/social-messages.css \
             assets/icons/nav.svg \
+            database/migrations/005_account_profiles.sql \
+            database/migrations/006_account_avatar_frames.sql \
+            database/migrations/007_account_display_name.sql \
+            database/migrations/008_account_profile_language.sql \
+            database/migrations/012_social_friends_ranks.sql \
             database/migrations/016_private_messages.sql
       - name: Upload shared profiles, private messages and forum image fix ZIP for pruebas
         if: always() && github.ref_name == 'pruebas'
