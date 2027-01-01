@@ -80,4 +80,35 @@ jobs:
           php tests/guild-directory.php
           php tests/guilds-advanced.php
 
-
+      - name: Package performance changes for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/yanielcms-rendimiento-pruebas.zip HEAD \
+            .github/workflows/php-checks.yml \
+            .github/workflows/php-tests.yml \
+            app/Controllers/ArmoryController.php \
+            app/Controllers/ShopController.php \
+            app/Core/Database.php \
+            app/Core/Router.php \
+            app/Models/ShopRepository.php \
+            app/Support/CharacterLocation.php \
+            app/Views/armory/partials/equipment.php \
+            app/Views/layouts/main.php \
+            app/Views/online/index.php \
+            app/Views/online/rows.php \
+            app/Views/shop/index.php \
+            assets/css/online-players.css \
+            assets/js/armory-viewer.js \
+            assets/js/site.js \
+            jugadores.php \
+            tests/armory.php \
+            tests/online-players.php \
+            tests/performance.php
+      - name: Upload performance ZIP for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yanielcms-rendimiento-pruebas
+          path: /tmp/yanielcms-rendimiento-pruebas.zip
+          if-no-files-found: error
+          retention-days: 7
