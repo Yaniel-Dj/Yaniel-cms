@@ -171,15 +171,35 @@ final class AuthController
         }
     }
 
-    public function activate(): void
+    public function activateForm(): void
     {
         $token = trim((string) ($_GET['token'] ?? ''));
+        $valid = false;
+        try {
+            $valid = (new AccountActivationRepository())->isActivationTokenValid($token);
+        } catch (Throwable $error) {
+            error_log('[auth:activate-check] ' . $error->getMessage());
+        }
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Referrer-Policy: no-referrer');
+        \Yaniel\Core\View::render('auth/activate', [
+            'pageTitle' => 'Activar cuenta',
+            'token' => $valid ? $token : '',
+            'tokenValid' => $valid,
+            'flash' => Flash::take(),
+        ]);
+    }
+
+    public function activateAction(): void
+    {
+        Guard::post();
+        $token = trim((string) ($_POST['token'] ?? ''));
         try {
             $activated = (new AccountActivationRepository())->activateByToken($token);
             if ($activated) {
                 Flash::set('success', '¡Tu cuenta está activada! Ya puedes iniciar sesión.');
             } else {
-                Flash::set('error', 'El enlace de activación no es válido, ha caducado o ya se utilizó. Solicita ayuda a la administración.');
+                Flash::set('error', 'El enlace de activación no es válido, ha caducado o ya se utilizó.');
             }
         } catch (Throwable $error) {
             error_log('[auth:activate] ' . $error->getMessage());
