@@ -14,40 +14,55 @@ final class MessagesController
         Guard::login();
 
         $accountId = (int) Auth::id();
-        $social = new SocialRepository();
-        $messages = new MessagesRepository();
-        $friends = $social->friendsFor($accountId);
-        $friendMap = [];
-        foreach ($friends as $friend) {
-            $friendMap[(int) $friend['id']] = $friend;
-        }
-
-        $selectedId = max(0, (int) ($_GET['id'] ?? 0));
+        $friends = [];
         $selectedFriend = null;
         $conversation = [];
-        if ($selectedId > 0) {
-            if (!isset($friendMap[$selectedId])) {
-                Flash::set('error', 'Los mensajes privados solo están disponibles entre amigos aceptados.');
-                Http::redirect('/mensajes');
+        $unreadMessageCount = 0;
+        $pageError = null;
+
+        try {
+            $social = new SocialRepository();
+            $messages = new MessagesRepository();
+            $friends = $social->friendsFor($accountId);
+            $friendMap = [];
+            foreach ($friends as $friend) {
+                $friendMap[(int) $friend['id']] = $friend;
             }
-            $selectedFriend = $friendMap[$selectedId];
-            $messages->markConversationRead($accountId, $selectedId);
-            $conversation = $messages->conversation($accountId, $selectedId);
-        }
 
-        $summaries = $messages->summariesFor($accountId, array_keys($friendMap));
-        foreach ($friends as &$friend) {
-            $summary = $summaries[(int) $friend['id']] ?? ['last_message' => null, 'unread_count' => 0];
-            $friend['last_message'] = $summary['last_message'];
-            $friend['unread_count'] = (int) $summary['unread_count'];
-        }
-        unset($friend);
+            $selectedId = max(0, (int) ($_GET['id'] ?? 0));
+            if ($selectedId > 0) {
+                if (!isset($friendMap[$selectedId])) {
+                    Flash::set('error', 'Los mensajes privados solo están disponibles entre amigos aceptados.');
+                    Http::redirect('/mensajes');
+                }
+                $selectedFriend = $friendMap[$selectedId];
+                $messages->markConversationRead($accountId, $selectedId);
+                $conversation = $messages->conversation($accountId, $selectedId);
+            }
 
-        usort($friends, static function (array $left, array $right): int {
-            $leftId = (int) ($left['last_message']['id'] ?? 0);
-            $rightId = (int) ($right['last_message']['id'] ?? 0);
-            return $rightId <=> $leftId;
-        });
+            $summaries = $messages->summariesFor($accountId, array_keys($friendMap));
+            foreach ($friends as &$friend) {
+                $summary = $summaries[(int) $friend['id']] ?? ['last_message' => null, 'unread_count' => 0];
+                $friend['last_message'] = $summary['last_message'];
+                $friend['unread_count'] = (int) $summary['unread_count'];
+            }
+            unset($friend);
+
+            usort($friends, static function (array $left, array $right): int {
+                $leftId = (int) ($left['last_message']['id'] ?? 0);
+                $rightId = (int) ($right['last_message']['id'] ?? 0);
+                return $rightId <=> $leftId;
+            });
+            $unreadMessageCount = $messages->unreadCount($accountId);
+        } catch (Throwable $error) {
+            error_log('[messages:index] ' . $error);
+            http_response_code(503);
+            $pageError = 'No se pudieron cargar tus mensajes ni la lista de amigos. Comprueba que las migraciones 012 (amistades y rangos) y 016 (mensajes privados) estén aplicadas en la base de datos de la tienda. El detalle técnico quedó guardado en storage/logs/app.log.';
+            $friends = [];
+            $selectedFriend = null;
+            $conversation = [];
+            $unreadMessageCount = 0;
+        }
 
         View::render('social/messages', [
             'pageTitle' => 'Mensajes privados',
@@ -56,7 +71,8 @@ final class MessagesController
             'selectedFriend' => $selectedFriend,
             'conversation' => $conversation,
             'currentAccountId' => $accountId,
-            'unreadMessageCount' => $messages->unreadCount($accountId),
+            'unreadMessageCount' => $unreadMessageCount,
+            'pageError' => $pageError,
             'flash' => Flash::take(),
         ]);
     }
