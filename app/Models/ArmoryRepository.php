@@ -496,7 +496,8 @@ final class ArmoryRepository
 
     /**
      * Run a non-essential armory enrichment with one fresh-connection retry.
-     * If it still fails, return its safe fallback and keep the main character sheet.
+     * If it still fails, use its safe fallback and keep the main character sheet.
+     * Optional data must never blank out an otherwise valid character profile.
      */
     private function withOptionalConnectionRetry(callable $operation, mixed $fallback, string $context): mixed
     {
@@ -509,11 +510,7 @@ final class ArmoryRepository
                 try {
                     return $operation();
                 } catch (Throwable $retryException) {
-                    // A second connection failure must reach the request-level read retry.
-                    if (Database::isConnectionFailure($retryException)) {
-                        throw $retryException;
-                    }
-                    error_log('[armory:' . $context . '] Optional lookup failed after reconnect: ' . $retryException->getMessage());
+                    error_log('[armory:' . $context . '] Optional lookup failed after reconnect; using fallback: ' . $retryException->getMessage());
                     return $fallback;
                 }
             }
