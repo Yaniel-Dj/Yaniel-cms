@@ -39,13 +39,29 @@ final class SocialRepository {
  public function remove(int $id,int $other):void{$q=$this->pdo->prepare("DELETE FROM web_account_friendships WHERE status='accepted' AND ((requester_account_id=? AND recipient_account_id=?) OR (requester_account_id=? AND recipient_account_id=?))");$q->execute([$id,$other,$other,$id]);}
  private function hydrate(array $ids):array{$out=[];foreach($ids as $id){$id=(int)$id;$a=$this->accounts->findById($id);if($a)$out[]=$this->hydrateOne($id,$a);}return $out;}
  private function hydrateOne(int $id,array $account):array{
-  $stored=$this->profiles->avatarFor($id);
+  $name = trim((string)($account['username'] ?? 'Jugador'));
+  if ($name === '') $name = 'Jugador #' . $id;
+  $avatarUrl = '/assets/images/profiles/default.png';
+  $avatarFrame = 'marco-legendario';
+
+  // Public profile decoration is optional for the messaging/friendship system.
+  // A missing profile migration must not prevent accepted friends from chatting.
+  try {
+   $stored = $this->profiles->avatarFor($id);
+   $displayName = $this->profiles->displayNameFor($id);
+   if (is_string($displayName) && trim($displayName) !== '') $name = trim($displayName);
+   $avatarUrl = $this->profiles->avatarUrlFor($id, $stored);
+   $avatarFrame = $this->profiles->frameFor($id);
+  } catch (\\Throwable $error) {
+   error_log('[social:profile-fallback] account=' . $id . ' ' . $error->getMessage());
+  }
+
   $badges=SocialRank::allForAccount($id);
   return [
    'id'=>$id,
-   'name'=>$this->profiles->displayNameFor($id)??(string)($account['username']??'Jugador'),
-   'avatar_url'=>$this->profiles->avatarUrlFor($id,$stored),
-   'avatar_frame'=>$this->profiles->frameFor($id),
+   'name'=>$name,
+   'avatar_url'=>$avatarUrl,
+   'avatar_frame'=>$avatarFrame,
    'rank'=>$badges[0]??null,
    'ranks'=>$badges
   ];
