@@ -53,7 +53,7 @@ if (!str_contains($js, 'countdown-cuenta') || !str_contains($js, 'setInterval') 
     exit(1);
 }
 
-if (substr_count($view, 'Csrf::field()') !== 3) {
+if (substr_count($view, 'Csrf::field()') !== 4) {
     fwrite(STDERR, "Cada formulario de Mi cuenta debe incluir protección CSRF.\n");
     exit(1);
 }
