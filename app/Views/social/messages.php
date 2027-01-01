@@ -1,5 +1,5 @@
 <?php
-use Yaniel\\Core\\{Csrf, Http};
+use Yaniel\Core\{Csrf, Http};
 $selectedId = (int) ($selectedFriend['id'] ?? 0);
 ?>
 <section class="page-heading messages-heading">
