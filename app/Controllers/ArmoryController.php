@@ -41,8 +41,12 @@ final class ArmoryController
         $talentError = '';
 
         try {
-            // Keep the search/list query independent from the selected character query.
-            $results = $this->withConnectionRetry(fn(): array => $repository->searchPublic($search, 100));
+            // Search results are needed only on the directory view. Re-querying the
+            // directory while a character is selected adds load and can fail even
+            // though the requested character record is available.
+            if ($guid <= 0) {
+                $results = $this->withConnectionRetry(fn(): array => $repository->searchPublic($search, 100));
+            }
             if ($guid > 0) {
                 $character = $this->withConnectionRetry(fn(): ?array => $repository->findPublicByGuid($guid));
                 if ($character === null) {
