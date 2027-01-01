@@ -177,6 +177,7 @@ document.addEventListener('change', function (event) {
   const tableNode = page.querySelector('[data-online-table-wrap]');
   const emptyNode = page.querySelector('[data-online-empty]');
   const limitNode = page.querySelector('[data-online-limit-note]');
+  const errorNode = page.querySelector('[data-online-error]');
   const formatNumber = new Intl.NumberFormat();
   let refreshing = false;
 
@@ -203,6 +204,8 @@ document.addEventListener('change', function (event) {
       const characterCount = Math.max(0, Number(payload.totalCharacters) || 0);
 
       rowsNode.innerHTML = typeof payload.rowsHtml === 'string' ? payload.rowsHtml : '';
+      if (errorNode) errorNode.hidden = false === false;
+      if (errorNode) errorNode.hidden = true;
       if (totalNode) totalNode.textContent = formatNumber.format(total);
       if (allianceNode) allianceNode.textContent = formatNumber.format(alliance);
       if (hordeNode) hordeNode.textContent = formatNumber.format(horde);
@@ -213,6 +216,7 @@ document.addEventListener('change', function (event) {
       if (limitNode) limitNode.hidden = total <= characterCount;
       updatedNode.textContent = 'Última actualización: ' + String(payload.updatedAt || '') + ' · Se actualiza cada ' + seconds + ' segundos';
     } catch (error) {
+      if (errorNode) errorNode.hidden = false;
       updatedNode.textContent = 'No se pudo actualizar la lista. Se reintentará en ' + seconds + ' segundos.';
     } finally {
       refreshing = false;
