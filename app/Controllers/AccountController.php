@@ -263,7 +263,10 @@ final class AccountController
         try {
             $ok = (new AccountService())->confirmEmailChange($token);
             if ($ok) {
-                $this->logSecurity((int) ($_SESSION['account_id'] ?? Auth::id() ?? 0), 'email_change', 'success', 'Correo de recuperación confirmado.');
+                $confirmedAccountId = Auth::id();
+                if ($confirmedAccountId !== null) {
+                    $this->logSecurity((int) $confirmedAccountId, 'email_change', 'success', 'Correo de recuperación confirmado.');
+                }
                 Flash::set('success', 'Tu correo quedó vinculado correctamente a tu cuenta de juego.');
             } else {
                 Flash::set('error', 'El enlace no es válido, caducó o el correo ya está asociado a otra cuenta.');
