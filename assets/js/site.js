@@ -204,7 +204,6 @@ document.addEventListener('change', function (event) {
       const characterCount = Math.max(0, Number(payload.totalCharacters) || 0);
 
       rowsNode.innerHTML = typeof payload.rowsHtml === 'string' ? payload.rowsHtml : '';
-      if (errorNode) errorNode.hidden = false === false;
       if (errorNode) errorNode.hidden = true;
       if (totalNode) totalNode.textContent = formatNumber.format(total);
       if (allianceNode) allianceNode.textContent = formatNumber.format(alliance);
