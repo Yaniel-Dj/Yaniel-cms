@@ -104,9 +104,8 @@ final class AccountService
             $base = $scheme . '://' . $host;
         }
         $url = rtrim($base, '/') . '/cuenta/correo/confirmar?token=' . rawurlencode($token);
-        $plain = "Hola {$account['username']}.\n\nConfirma que controlas esta dirección de Yaniel Mail abriendo el enlace antes de 30 minutos:\n{$url}\n\nTu correo de AzerothCore no cambiará hasta que confirmes el enlace.";
         try {
-            (new MailService())->send($email, 'Confirma tu correo · YanielCMS', '<p>Confirma tu nueva dirección desde el enlace seguro.</p>', $plain);
+            (new AccountMailService())->sendEmailChangeConfirmation($email, (string)$account['username'], $url);
         } catch (Throwable $error) {
             $pdo->prepare('UPDATE web_account_email_tokens SET used_at = NOW() WHERE token_hash = ?')->execute([$hash]);
             throw $error;

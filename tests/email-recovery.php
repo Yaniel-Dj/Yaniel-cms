@@ -24,9 +24,9 @@ $checks = [
     [str_contains($auth, 'Debes confirmar el enlace enviado a tu buzón de Yaniel Mail.'), 'El inicio de sesión debe indicar que falta verificar el correo, no aprobación GM4.'],
     [str_contains($recovery, 'function forgotForm') && str_contains($recovery, 'function resetForm'), 'La recuperación debe exponer el formulario y el restablecimiento.'],
     [str_contains($recoveryService, "hash('sha256'") && str_contains($recoveryService, 'INTERVAL 30 MINUTE') && str_contains($recoveryService, 'FOR UPDATE'), 'Los enlaces de recuperación deben almacenarse como hash, caducar y consumirse bajo bloqueo.'],
-    [str_contains($recoveryService, "new MailService())->send") && str_contains($mail, 'hash_hmac') && str_contains($mail, 'YANIEL_MAIL_API_URL'), 'Los mensajes deben utilizar la API HMAC de Yaniel Mail.'],
+    [str_contains($recoveryService, "new MailService())->send") && str_contains($mail, 'hash_hmac') && str_contains($mail, 'YANIEL_MAIL_API_URL') && str_contains($mail, "'html_body' => trim($html)"), 'Los mensajes deben enviar HTML y texto plano por la API HMAC de Yaniel Mail.'],
     [str_contains($mail, "'from' => 'noreply@'"), 'El remitente técnico debe ser noreply@yaniel.mail.'],
-    [str_contains($accountService, 'web_account_email_tokens') && str_contains($accountService, 'confirmEmailChange') && str_contains($accountService, 'isEmailChangeTokenValid'), 'El cambio de correo debe exigir confirmación del buzón antes de modificar auth.account.'],
+    [str_contains($accountService, 'web_account_email_tokens') && str_contains($accountService, 'confirmEmailChange') && str_contains($accountService, 'isEmailChangeTokenValid') && str_contains($accountService, 'sendEmailChangeConfirmation'), 'El cambio de correo debe enviar un mensaje HTML con botón de confirmación.'],
     [str_contains($accountController, 'emailConfirmForm') && str_contains($accountController, 'emailConfirmAction') && str_contains($confirmView, 'Confirmar y vincular correo'), 'Mi cuenta debe ofrecer el flujo de confirmación de correo.'],
     [str_contains($accountView, 'Sin correo vinculado') && str_contains($accountView, 'Enviar enlace para vincular'), 'Una cuenta sin correo debe mostrar la opción Vincular correo.'],
     [str_contains($router, "get('/activar'") && str_contains($router, "post('/activar'") && str_contains($router, "get('/cuenta/correo/confirmar'") && str_contains($router, "post('/cuenta/correo/confirmar'"), 'Las rutas de activación y vinculación deben estar conectadas.'],
@@ -40,4 +40,4 @@ foreach ($checks as [$ok, $message]) {
     }
 }
 
-echo "OK: activación automática, vinculación verificada y recuperación por Yaniel Mail.\n";
+echo "OK: activación automática, vinculación verificada y recuperación por Yaniel Mail con contenido HTML y texto plano.\n";

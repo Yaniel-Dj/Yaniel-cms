@@ -44,8 +44,14 @@ final class MailService
     public function sendTest(string $recipient): void
     {
         $siteName = Env::get('SERVER_NAME', 'YanielCMS') ?? 'YanielCMS';
+        $safeName = htmlspecialchars($siteName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $plain = "Correo de prueba correcto\n\nEl servicio interno de Yaniel Mail recibió este mensaje de {$siteName}.";
-        $html = '<p>El servicio interno de <strong>' . htmlspecialchars($siteName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong> recibió este mensaje de prueba.</p>';
+        $html = '<!doctype html><html lang="es"><body style="margin:0;padding:28px;background:#eef2f7;font-family:Arial,sans-serif;color:#172033">'
+            . '<div style="max-width:560px;margin:auto;padding:28px;border-radius:16px;background:#fff;border:1px solid #dbe3ef">'
+            . '<div style="font-size:12px;font-weight:bold;letter-spacing:2px;color:#64748b">YANIEL CMS</div>'
+            . '<h1 style="font-size:25px">Correo de prueba correcto</h1>'
+            . '<p>El servicio interno de <strong>' . $safeName . '</strong> recibió este mensaje de prueba.</p>'
+            . '</div></body></html>';
         $this->send($recipient, 'Prueba de correo · ' . $siteName, $html, $plain);
     }
 
@@ -56,7 +62,9 @@ final class MailService
         if (!filter_var($recipient, FILTER_VALIDATE_EMAIL) || !str_ends_with($recipient, '@' . $settings['domain'])) {
             throw new RuntimeException('El destinatario debe ser una dirección activa de Yaniel Mail.');
         }
-        if (trim($subject) === '' || mb_strlen($subject) > 200 || trim($plain) === '' || mb_strlen($plain) > 50000) {
+        if (trim($subject) === '' || mb_strlen($subject) > 200
+            || trim($plain) === '' || mb_strlen($plain) > 50000
+            || trim($html) === '' || mb_strlen($html) > 80000) {
             throw new RuntimeException('El mensaje no cumple los límites permitidos.');
         }
         $this->request([
@@ -64,6 +72,7 @@ final class MailService
             'to' => $recipient,
             'subject' => trim($subject),
             'body' => trim($plain),
+            'html_body' => trim($html),
         ]);
     }
 
