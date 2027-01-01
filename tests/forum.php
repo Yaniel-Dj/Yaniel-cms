@@ -78,7 +78,7 @@ $checks = [
     'moderation_supports_pin_lock_and_delete' => str_contains($controller, "'pin'") && str_contains($controller, "'lock'") && str_contains($controller, "'delete'"),
     'forum_avatar_endpoint_serves_valid_uploaded_profiles_without_gm_level_gate' => str_contains($controller, 'ProfileAvatarCatalog::isUploadedFilename($storedAvatar)')
         && !str_contains($controller, '$gmLevel < 3')
-        && str_contains($controller, "'/uploads/perfiles/' . \\$storedAvatar"),
+        && str_contains($controller, "'/uploads/perfiles/' . \$storedAvatar"),
     'forum_profile_route_disables_personalized_page_cache' => str_contains($controller, "header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0')")
         && str_contains($controller, "header('Pragma: no-cache')"),
     'forum_avatar_route_verifies_mime_and_serves_animations_inline' => str_contains($controller, 'FILEINFO_MIME_TYPE')
