@@ -58,6 +58,16 @@ $passwordMaxLength = 16;
                         <p>Escoge tu avatar entre las imágenes oficiales disponibles. Las cuentas de jugador no pueden subir imágenes personalizadas.</p>
                         <small class="account-upload-hint">Puedes cambiar tu avatar cuando quieras seleccionando otra imagen de la galería.</small>
                     <?php endif; ?>
+                    <form method="post" action="/cuenta/datos" class="account-public-name-form">
+                        <?= Csrf::field() ?>
+                        <label for="account-public-name">Nombre público de la comunidad</label>
+                        <div class="account-public-name-fields">
+                            <input id="account-public-name" type="text" name="display_name" minlength="3" maxlength="24" value="<?= Http::escape($displayName) ?>" required>
+                            <button class="button button-gold" type="submit">Guardar nombre</button>
+                        </div>
+                        <small class="account-upload-hint">Este nombre aparecerá igual en tu cuenta, foro, amigos y mensajes.</small>
+                    </form>
+                    <a class="button account-public-profile-link" href="<?= Http::escape($publicProfileUrl) ?>">Ver mi perfil público</a>
                 </div>
             </section>
 
