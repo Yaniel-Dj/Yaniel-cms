@@ -7,8 +7,9 @@ use RuntimeException;
 use Throwable;
 use Yaniel\Core\{Auth, Captcha, Flash, Guard, Http, Translator};
 use Yaniel\Models\AccountRepository;
+use Yaniel\Models\AccountActivationRepository;
 use Yaniel\Models\AccountSecurityLogRepository;
-use Yaniel\Services\Srp6Service;
+use Yaniel\Services\{Srp6Service, AccountMailService};
 
 final class AuthController
 {
@@ -58,6 +59,18 @@ final class AuthController
                 Http::redirect('/#login');
             }
 
+            $activationStatus = (new AccountActivationRepository())->statusFor((int) $account['id']);
+            if ($activationStatus !== 'active') {
+                Flash::set(
+                    'error',
+                    $activationStatus === 'pending'
+                        ? 'Tu cuenta está pendiente de confirmación por un GM de nivel 4.'
+                        : 'Tu cuenta está desactivada. Contacta con la administración.'
+                );
+                Http::redirect('/#login');
+                return;
+            }
+
             $gmLevel = $this->accounts->gmLevel((int) $account['id']);
             Auth::login((int) $account['id'], (string) $account['username'], $gmLevel >= 4);
 
@@ -91,12 +104,19 @@ final class AuthController
         }
 
         $username = trim((string) ($_POST['username'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         $confirm = (string) ($_POST['password_confirm'] ?? '');
         if (!preg_match('/^[A-Za-z0-9]{3,16}$/', $username) || strlen($password) < 6
             || strlen($password) > 16 || $password !== $confirm) {
             Flash::set('error', Translator::t('register_invalid'));
             Http::redirect('/#register');
+            return;
+        }
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Flash::set('error', 'Introduce un correo electrónico válido para proteger y recuperar tu cuenta.');
+            Http::redirect('/#register');
+            return;
         }
 
         try {
@@ -106,13 +126,36 @@ final class AuthController
             if ($this->accounts->findByUsername($username)) {
                 Flash::set('error', Translator::t('register_exists'));
                 Http::redirect('/#register');
+                return;
+            }
+            if ($this->accounts->emailExists($email, 0)) {
+                Flash::set('error', 'Ese correo ya está asociado a otra cuenta.');
+                Http::redirect('/#register');
+                return;
             }
 
             $pair = $this->srp->createVerifier($username, $password);
             $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
             $expansion = max(0, min(3, (int) \Yaniel\Core\Env::get('GAME_EXPANSION', '2')));
-            $this->accounts->create($username, $pair['salt'], $pair['verifier'], $ip, $expansion);
-            Flash::set('success', Translator::t('register_ok'));
+            $accountId = $this->accounts->create($username, $pair['salt'], $pair['verifier'], $ip, $expansion, $email);
+            try {
+                (new AccountActivationRepository())->registerPending($accountId);
+            } catch (Throwable $activationError) {
+                try {
+                    $this->accounts->deleteCreatedAccount($accountId);
+                } catch (Throwable $cleanupError) {
+                    error_log('[auth:register:cleanup] ' . $cleanupError->getMessage());
+                }
+                throw $activationError;
+            }
+
+            try {
+                (new AccountMailService())->sendPendingApproval($email, $username);
+            } catch (Throwable $mailError) {
+                error_log('[auth:register:mail] ' . $mailError->getMessage());
+            }
+
+            Flash::set('success', 'Cuenta creada. Un GM de nivel 4 debe confirmar su activación antes de que puedas iniciar sesión en la web. Te enviaremos un aviso al correo registrado.');
             Http::redirect('/#login');
         } catch (Throwable $error) {
             if ((string) $error->getCode() === '23000') {
