@@ -298,10 +298,55 @@ final class ForumRepository
 
     public function authors(array $accountIds): array
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $accountIds), static fn(int $id): bool => $id > 0)));
-        foreach ($ids as $id) {
-            if (!isset($this->authorCache[$id])) {
-                $this->authorCache[$id] = $this->author($id);
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $accountIds),
+            static fn(int $id): bool => $id > 0
+        )));
+        if ($ids === []) return [];
+
+        $missing = array_values(array_filter($ids, fn(int $id): bool => !isset($this->authorCache[$id])));
+        if ($missing !== []) {
+            $accounts = [];
+            $profiles = [];
+            $ranks = [];
+
+            // One query per source for the entire visible page, instead of
+            // multiple auth/shop queries for every topic and reply author.
+            try {
+                $accounts = $this->accounts->publicSummariesFor($missing);
+            } catch (\\Throwable $error) {
+                error_log('[forum:authors:accounts] ' . $error->getMessage());
+            }
+            try {
+                $profiles = $this->profiles->publicProfilesFor($missing);
+            } catch (\\Throwable $error) {
+                error_log('[forum:authors:profiles] ' . $error->getMessage());
+            }
+            $ranks = \\Yaniel\\Services\\SocialRank::storedKeysFor($missing);
+
+            foreach ($missing as $id) {
+                $account = $accounts[$id] ?? [];
+                $profile = $profiles[$id] ?? [];
+                $accountName = trim((string) ($account['username'] ?? ''));
+                $displayName = is_string($profile['display_name'] ?? null)
+                    ? $profile['display_name']
+                    : ($accountName !== '' ? $accountName : 'Jugador #' . $id);
+                $gmLevel = (int) ($account['gm_level'] ?? 0);
+                $storedAvatar = is_string($profile['avatar'] ?? null) ? $profile['avatar'] : null;
+                $avatarUrl = $this->profiles->avatarUrlFor($id, $storedAvatar);
+                $avatarFrame = is_string($profile['avatar_frame'] ?? null)
+                    ? $profile['avatar_frame']
+                    : 'marco-legendario';
+
+                $this->authorCache[$id] = [
+                    'id' => $id,
+                    'name' => $displayName,
+                    'gm_level' => $gmLevel,
+                    'is_staff' => $gmLevel > 0,
+                    'rank' => \\Yaniel\\Services\\SocialRank::fromResolvedData($gmLevel, (string) ($ranks[$id] ?? 'player')),
+                    'avatar_url' => $avatarUrl,
+                    'avatar_frame' => $avatarFrame,
+                ];
             }
         }
 
@@ -533,35 +578,15 @@ final class ForumRepository
 
     private function author(int $accountId): array
     {
-        $account = [];
-        $displayName = 'Jugador #' . $accountId;
-        $gmLevel = 0;
-        $avatarUrl = '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME;
-        $avatarFrame = 'marco-legendario';
-
-        try {
-            $account = $this->accounts->findById($accountId) ?? [];
-            // The public name, avatar and frame are shared across account, forum and friends.
-            $accountName = trim((string) ($account['username'] ?? ''));
-            $displayName = $this->profiles->displayNameFor($accountId)
-                ?? ($accountName !== '' ? $accountName : $displayName);
-            $gmLevel = $this->accounts->gmLevel($accountId);
-            $storedAvatar = $this->profiles->avatarFor($accountId);
-            $avatarUrl = $this->profiles->avatarUrlFor($accountId, $storedAvatar);
-            $avatarFrame = $this->profiles->frameFor($accountId);
-        } catch (\Throwable $error) {
-            error_log('[forum:author:' . $accountId . '] ' . $error->getMessage());
-        }
-
-        $rank = \Yaniel\Services\SocialRank::forAccount($accountId);
-        return [
+        $authors = $this->authors([$accountId]);
+        return $authors[$accountId] ?? [
             'id' => $accountId,
-            'name' => $displayName,
-            'gm_level' => $gmLevel,
-            'is_staff' => $gmLevel > 0,
-            'rank' => $rank,
-            'avatar_url' => $avatarUrl,
-            'avatar_frame' => $avatarFrame,
+            'name' => 'Jugador #' . $accountId,
+            'gm_level' => 0,
+            'is_staff' => false,
+            'rank' => \\Yaniel\\Services\\SocialRank::fromResolvedData(0, 'player'),
+            'avatar_url' => '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME,
+            'avatar_frame' => 'marco-legendario',
         ];
     }
 
