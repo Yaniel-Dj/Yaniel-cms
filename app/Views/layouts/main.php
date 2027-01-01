@@ -19,23 +19,52 @@ $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
 $avatarUrl=null;
 $displayName=(string)(Auth::username() ?? '');
 if(Auth::check()){
-  try{
-    $profileRepository=new AccountProfileRepository();
-    $avatar=$profileRepository->avatarFor((int)Auth::id());
-    $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
-    if($preset !== null){
-      $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
-      if(is_file($presetPath) && is_readable($presetPath)){
-        $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
-      }
-    }elseif(Auth::isAdmin() && ProfileAvatarCatalog::isUploadedFilename($avatar)){
-      $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
-      if(is_file($avatarPath) && is_readable($avatarPath)){
-        $avatarUrl='/cuenta/avatar?v='.(string)filemtime($avatarPath);
-      }
+  $headerAccountId=(int)Auth::id();
+  $headerProfileCache=$_SESSION['_yaniel_header_profile_cache']??null;
+  $headerCacheValid=is_array($headerProfileCache)
+    && (int)($headerProfileCache['account_id']??0)===$headerAccountId
+    && (int)($headerProfileCache['expires_at']??0)>time();
+
+  // Cache profile details in the session; ordinary navigation must not query
+  // the shop database repeatedly just to render the global header.
+  if(!$headerCacheValid){
+    try{
+      $profile=(new AccountProfileRepository())->headerProfileFor($headerAccountId);
+      $headerProfileCache=[
+        'account_id'=>$headerAccountId,
+        'expires_at'=>time()+600,
+        'avatar'=>$profile['avatar'],
+        'display_name'=>$profile['display_name'],
+      ];
+    }catch(\Throwable $error){
+      // A brief negative cache prevents a slow unavailable DB connection on every page.
+      $headerProfileCache=[
+        'account_id'=>$headerAccountId,
+        'expires_at'=>time()+60,
+        'avatar'=>null,
+        'display_name'=>null,
+      ];
+      error_log('[layout:avatar] '.$error->getMessage());
     }
-    $displayName=$profileRepository->displayNameFor((int)Auth::id()) ?? $displayName;
-  }catch(\Throwable $error){error_log('[layout:avatar] '.$error->getMessage());}
+    $_SESSION['_yaniel_header_profile_cache']=$headerProfileCache;
+  }
+
+  $avatar=is_string($headerProfileCache['avatar']??null)?$headerProfileCache['avatar']:null;
+  $displayName=is_string($headerProfileCache['display_name']??null)
+    ?$headerProfileCache['display_name']
+    :$displayName;
+  $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
+  if($preset !== null){
+    $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
+    if(is_file($presetPath) && is_readable($presetPath)){
+      $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
+    }
+  }elseif(Auth::isAdmin() && ProfileAvatarCatalog::isUploadedFilename($avatar)){
+    $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
+    if(is_file($avatarPath) && is_readable($avatarPath)){
+      $avatarUrl='/cuenta/avatar?v='.(string)filemtime($avatarPath);
+    }
+  }
   if($avatarUrl === null){
     $avatarUrl='/assets/images/profiles/'.ProfileAvatarCatalog::DEFAULT_FILENAME;
   }
