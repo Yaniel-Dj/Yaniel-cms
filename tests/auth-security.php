@@ -104,8 +104,9 @@ expect(
     'El inicio de sesión debe seguir verificando la contraseña y el estado locked.'
 );
 expect(
-    str_contains($authControllerSource, '$gmLevel >= 4'),
-    'Solo GM nivel 4 o superior puede abrir el Panel GM.'
+    str_contains($authControllerSource, '$gmLevel >= 4')
+        && str_contains($accountControllerSource, 'function activeRealmId') === false,
+    'Solo GM nivel 4 o superior puede abrir el Panel GM y el nivel procede del realm configurado/detectado.'
 );
 expect(
     str_contains($databaseSource, 'public static function close(string $name): void')
