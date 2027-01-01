@@ -30,6 +30,7 @@ use Yaniel\Core\Http;
       <?php foreach ($topics as $topic): ?>
         <?php
           $author = $authors[(int) $topic['author_account_id']] ?? ['name' => 'Jugador', 'avatar_url' => '/assets/images/profiles/default.png', 'is_staff' => false];
+          $authorBadges = is_array($author['ranks'] ?? null) ? $author['ranks'] : (!empty($author['rank']) ? [$author['rank']] : []);
           $lastAuthor = $authors[(int) $topic['last_author_account_id']] ?? $author;
           $excerpt = trim((string) preg_replace('/\s+/u', ' ', strip_tags((string) $topic['content'])));
           if (mb_strlen($excerpt, 'UTF-8') > 150) $excerpt = mb_substr($excerpt, 0, 147, 'UTF-8') . '…';
@@ -46,7 +47,7 @@ use Yaniel\Core\Http;
             </div>
             <a class="forum-topic-title" href="/foro/tema?id=<?= (int) $topic['id'] ?>"><?= Http::escape($topic['title']) ?></a>
             <p><?= Http::escape($excerpt) ?></p>
-            <span class="forum-topic-byline">Por <a href="/foro/usuario?id=<?= (int) $author['id'] ?>"><?= Http::escape($author['name']) ?></a> <?php if (!empty($author['rank']['image'])): ?><img class="yaniel-rank-image" src="<?= Http::escape($author['rank']['image']) ?>" alt="<?= Http::escape($author['rank']['label']) ?>" title="<?= Http::escape($author['rank']['label']) ?>" loading="lazy"><?php elseif (!empty($author['rank'])): ?><span class="<?= Http::escape($author['rank']['class']) ?>"><?= Http::escape($author['rank']['label']) ?></span><?php endif; ?> · <?= date('d/m/Y H:i', strtotime((string) $topic['created_at']) ?: time()) ?></span>
+            <span class="forum-topic-byline">Por <a href="/foro/usuario?id=<?= (int) $author['id'] ?>"><?= Http::escape($author['name']) ?></a> <?php foreach ($authorBadges as $rankBadge): ?><?php if (!empty($rankBadge['image'])): ?><img class="yaniel-rank-image" src="<?= Http::escape($rankBadge['image']) ?>" alt="<?= Http::escape($rankBadge['label']) ?>" title="<?= Http::escape($rankBadge['label']) ?>" loading="lazy"><?php else: ?><span class="<?= Http::escape($rankBadge['class'] ?? '') ?>"><?= Http::escape($rankBadge['label'] ?? '') ?></span><?php endif; ?><?php endforeach; ?> · <?= date('d/m/Y H:i', strtotime((string) $topic['created_at']) ?: time()) ?></span>
           </div>
           <div class="forum-topic-replies"><strong><?= (int) $topic['replies_count'] ?></strong><small>Respuestas</small></div>
           <div class="forum-topic-last">
