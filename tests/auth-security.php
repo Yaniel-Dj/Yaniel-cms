@@ -16,6 +16,7 @@ $layoutSource = (string) file_get_contents(YANIEL_ROOT . '/app/Views/layouts/mai
 // Header profile lookups must be combined and cached instead of being repeated on every navigation.
 $profileRepositorySource = (string) file_get_contents(YANIEL_ROOT . '/app/Models/AccountProfileRepository.php');
 $accountControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/AccountController.php');
+$accountRepositorySource = (string) file_get_contents(YANIEL_ROOT . '/app/Models/AccountRepository.php');
 $shopControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/ShopController.php');
 $adminControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/AdminController.php');
 $publicPagesSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/PublicPageController.php');
@@ -105,7 +106,9 @@ expect(
 );
 expect(
     str_contains($authControllerSource, '$gmLevel >= 4')
-        && str_contains($accountControllerSource, 'function activeRealmId') === false,
+        && str_contains($accountRepositorySource, "Env::get('GAME_REALM_ID'")
+        && str_contains($accountRepositorySource, 'SELECT id FROM realmlist ORDER BY id ASC LIMIT 1')
+        && str_contains($accountRepositorySource, "IN (-1,' . \$activeRealmId . ')"),
     'Solo GM nivel 4 o superior puede abrir el Panel GM y el nivel procede del realm configurado/detectado.'
 );
 expect(
