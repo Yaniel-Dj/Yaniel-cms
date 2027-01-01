@@ -21,6 +21,7 @@ $repo = new CharacterRepository();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     Guard::post();
+    $isAjaxRequest = strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest';
     $guid = (int) ($_POST['character_guid'] ?? 0);
     $key = (string) ($_POST['_operation'] ?? '');
     $ledger = new OperationLedger();
@@ -29,30 +30,50 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $sending = false;
     $reserved = false;
     $type = 'error';
+    $message = 'No se pudo completar el giro.';
+    $prize = null;
+    $winningIndex = null;
+    $retryable = false;
+
     try {
         $char = $repo->owned($guid, $account);
-        $pool = $char ? array_values(array_filter($premios, static fn(array $prize): bool => (int)$prize['peso'] > 0 && ($prize['tipo'] !== 'nivel' || (int)$char['level'] < (int)$prize['valor']))) : [];
+        $pool = $char ? array_values(array_filter($premios, static fn(array $candidate): bool => (int) $candidate['peso'] > 0 && ($candidate['tipo'] !== 'nivel' || (int) $char['level'] < (int) $candidate['valor']))) : [];
+
         if (!$config['activa']) {
+            $retryable = true;
             $message = 'La ruleta está desactivada. No se cobró nada.';
         } elseif (!$char || (int) $char['online'] !== 0) {
+            $retryable = true;
             $message = 'Elige un personaje tuyo que esté desconectado.';
         } elseif (!preg_match('/^[A-Za-z][A-Za-z\-\']{1,11}$/', (string) $char['name'])) {
+            $retryable = true;
             $message = 'El nombre de ese personaje no admite envíos.';
         } elseif (!class_exists(\SoapClient::class)) {
+            $retryable = true;
             $message = 'La ruleta no está disponible ahora. No se cobró nada.';
         } elseif (!$pool || array_sum(array_column($pool, 'peso')) <= 0) {
+            $retryable = true;
             $message = 'No hay premios disponibles para ese personaje. No se cobró nada.';
         } elseif (!($reserved = $ledger->reserve($account, 'roulette_spin', $key, 'Giro; personaje ' . $guid))) {
-            $message = 'Este giro ya fue procesado. Vuelve a girar desde la página.';
+            $message = 'Este giro ya fue procesado. Actualiza la página antes de volver a intentarlo.';
         } elseif (!($paid = $repo->debit($guid, $account, $costo))) {
             $ledger->finish($account, $key, 'rejected', 'Saldo insuficiente.');
+            $retryable = true;
             $message = 'No tienes suficiente oro.';
         } else {
             // El premio lo decide el servidor y el pool se validó antes del cobro.
             $roll = random_int(1, array_sum(array_column($pool, 'peso')));
-            foreach ($pool as $prize) {
-                if (($roll -= $prize['peso']) <= 0) break;
+            foreach ($pool as $index => $candidate) {
+                if (($roll -= (int) $candidate['peso']) <= 0) {
+                    $prize = $candidate;
+                    $winningIndex = (int) $index;
+                    break;
+                }
             }
+            if (!is_array($prize) || $winningIndex === null) {
+                throw new RuntimeException('No se pudo seleccionar un premio válido.');
+            }
+
             $detail = 'Personaje ' . $guid . '; premio ' . $prize['nombre'] . '; pagado ' . $costo;
             $ledger->finish($account, $key, 'processing', $detail);
             $soap = new SoapService();
@@ -74,6 +95,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ledger->finish($account, $key, 'completed', $detail);
         }
     } catch (Throwable $error) {
+        $type = 'error';
         error_log('[roulette] ' . $error->getMessage());
         $message = 'No se pudo completar el giro.';
         $state = $paid ? 'pending' : 'failed';
@@ -92,6 +114,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $message = 'No se pudo completar el giro. No repitas: contacta con un GM.';
         }
     }
+
+    if ($isAjaxRequest) {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+        $response = [
+            'ok' => $type === 'success',
+            'message' => $message,
+            'retryable' => $retryable,
+        ];
+        if ($type === 'success' && is_array($prize) && $winningIndex !== null) {
+            $response['segments'] = array_map(static fn(array $candidate): array => [
+                'name' => (string) $candidate['nombre'],
+                'weight' => (int) $candidate['peso'],
+            ], $pool);
+            $response['winningIndex'] = $winningIndex;
+            $response['prizeName'] = (string) $prize['nombre'];
+        }
+        echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        exit;
+    }
+
     Flash::set($type, $message);
     Http::redirect('/ruleta');
 }
@@ -105,9 +148,11 @@ try {
 
 View::render('roulette/index', [
     'pageTitle' => 'Ruleta',
+    'pageStylesheets' => ['/assets/css/roulette.css'],
+    'pageScripts' => ['/assets/js/roulette.js'],
     'characters' => $characters,
     'premios' => $premios,
-    'configActive' => (bool)$config['activa'],
+    'configActive' => (bool) $config['activa'],
     'costo' => $costo,
     'flash' => Flash::take(),
     'operationKey' => bin2hex(random_bytes(24)),
