@@ -1159,8 +1159,8 @@
       boat: worldMapMarkers.filter(marker => marker.type === 'boat'
         && (marker.map === (continentKey || activeMap)
           || (!continentKey && activeMap === 'azeroth' && marker.showInWorldOverview === true))).length,
-      flight: worldMapMarkers.filter(marker => marker.type === 'flight'
-        && marker.map === 'northrend' && (continentKey || activeMap) === 'northrend').length,
+      flight: (currentView.level === 'continent' && currentView.continent === 'northrend'
+        && activeLayers.has('flight')) ? northrendFlightMarkers.length : 0,
       zones: continentData[continentKey]?.zones.length || 0,
       cities: continentData[continentKey]?.cities.length || 0
     };
