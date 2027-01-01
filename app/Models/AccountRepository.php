@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Yaniel\Models;
-use Yaniel\Core\{Database, Env};
+use Yaniel\Core\Database;
 final class AccountRepository
 {
     public function findByUsername(string $username): ?array
@@ -103,40 +103,19 @@ final class AccountRepository
         return (int) Database::connection('auth')->lastInsertId();
     }
     /**
-     * Resolve the realm used by this CMS. A configured value wins; otherwise
-     * detect the first realm from auth.realmlist instead of assuming realm 1.
-     * Global GM grants (realmID -1) are always included.
+     * The CMS admin grant is account-wide: accept GM4+ stored in account_access
+     * for any RealmID, including global (-1) and realm-specific grants.
      */
-    private function activeRealmId(\PDO $pdo): int
-    {
-        $configured = trim((string) Env::get('GAME_REALM_ID', ''));
-        if ($configured !== '' && ctype_digit($configured)) {
-            return (int) $configured;
-        }
-
-        try {
-            $realmId = $pdo->query('SELECT id FROM realmlist ORDER BY id ASC LIMIT 1')->fetchColumn();
-            if ($realmId !== false && $realmId !== null && (int) $realmId >= 0) {
-                return (int) $realmId;
-            }
-        } catch (\Throwable $error) {
-            error_log('[auth:realm-id] ' . $error->getMessage());
-        }
-
-        // Keep the traditional single-realm default if realmlist is not readable.
-        return 1;
-    }
-
     public function gmLevel(int $accountId): int
     {
+        if ($accountId <= 0) return 0;
+
         $pdo = Database::connection('auth');
-        $columns = \Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
+        $columns = \\Yaniel\\Core\\GameCoreSchema::accountAccessColumns($pdo);
         $q = chr(96);
         $accountColumn = $q . $columns['account'] . $q;
         $levelColumn = $q . $columns['level'] . $q;
-        $activeRealmId = $columns['realm'] !== null ? $this->activeRealmId($pdo) : null;
-        $realmWhere = $activeRealmId !== null ? ' AND ' . $q . $columns['realm'] . $q . ' IN (-1,' . $activeRealmId . ')' : '';
-        $stmt = $pdo->prepare("SELECT COALESCE(MAX({$levelColumn}),0) FROM account_access WHERE {$accountColumn} = ?{$realmWhere}");
+        $stmt = $pdo->prepare("SELECT COALESCE(MAX({$levelColumn}),0) FROM account_access WHERE {$accountColumn} = ?");
         $stmt->execute([$accountId]);
         return (int) $stmt->fetchColumn();
     }
@@ -147,15 +126,11 @@ final class AccountRepository
         $q = chr(96);
         $accountColumn = $q . $access['account'] . $q;
         $levelColumn = $q . $access['level'] . $q;
-        $activeRealmId = $access['realm'] !== null ? $this->activeRealmId($pdo) : null;
-        $accessRealmWhere = $activeRealmId !== null
-            ? ' WHERE ' . $q . $access['realm'] . $q . ' IN (-1,' . $activeRealmId . ')'
-            : '';
 
-        // Aggregate access separately so ONLY_FULL_GROUP_BY installations work
-        // and the ban join cannot multiply account rows.
+        // Aggregate every account_access grant. The CMS authorization is
+        // account-wide and must agree with gmLevel(), regardless of RealmID.
         $accessJoin = 'LEFT JOIN (SELECT ' . $accountColumn . ' AS account_id, MAX(' . $levelColumn . ') AS gmlevel'
-            . ' FROM account_access' . $accessRealmWhere . ' GROUP BY ' . $accountColumn
+            . ' FROM account_access GROUP BY ' . $accountColumn
             . ') ac ON ac.account_id = a.id';
 
         $banJoin = '';

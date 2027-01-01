@@ -104,12 +104,19 @@ expect(
         && str_contains($authControllerSource, "['locked'] ?? 0"),
     'El inicio de sesión debe seguir verificando la contraseña y el estado locked.'
 );
+$gmLookupStart = strpos($accountRepositorySource, 'public function gmLevel(int $accountId): int');
+$gmLookupEnd = strpos($accountRepositorySource, 'public function listUsers(', $gmLookupStart ?: 0);
+$gmLookupSource = ($gmLookupStart !== false && $gmLookupEnd !== false)
+    ? substr($accountRepositorySource, $gmLookupStart, $gmLookupEnd - $gmLookupStart)
+    : '';
 expect(
     str_contains($authControllerSource, '$gmLevel >= 4')
-        && str_contains($accountRepositorySource, "Env::get('GAME_REALM_ID'")
-        && str_contains($accountRepositorySource, 'SELECT id FROM realmlist ORDER BY id ASC LIMIT 1')
-        && str_contains($accountRepositorySource, 'activeRealmId($pdo)'),
-    'Solo GM nivel 4 o superior puede abrir el Panel GM y el nivel procede del realm configurado/detectado.'
+        && str_contains($gmLookupSource, 'FROM account_access WHERE')
+        && str_contains($gmLookupSource, 'MAX(')
+        && str_contains($gmLookupSource, '$accountColumn')
+        && !str_contains($gmLookupSource, 'RealmID')
+        && !str_contains($gmLookupSource, 'activeRealmId'),
+    'El nivel GM4+ se consulta en account_access por ID de cuenta, sin excluir grants por RealmID.'
 );
 expect(
     str_contains($databaseSource, 'public static function close(string $name): void')
