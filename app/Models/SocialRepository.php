@@ -40,12 +40,14 @@ final class SocialRepository {
  private function hydrate(array $ids):array{$out=[];foreach($ids as $id){$id=(int)$id;$a=$this->accounts->findById($id);if($a)$out[]=$this->hydrateOne($id,$a);}return $out;}
  private function hydrateOne(int $id,array $account):array{
   $stored=$this->profiles->avatarFor($id);
+  $badges=SocialRank::allForAccount($id);
   return [
    'id'=>$id,
    'name'=>$this->profiles->displayNameFor($id)??(string)($account['username']??'Jugador'),
    'avatar_url'=>$this->profiles->avatarUrlFor($id,$stored),
    'avatar_frame'=>$this->profiles->frameFor($id),
-   'rank'=>SocialRank::forAccount($id)
+   'rank'=>$badges[0]??null,
+   'ranks'=>$badges
   ];
  }
 }
