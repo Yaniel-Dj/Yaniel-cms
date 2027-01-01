@@ -509,6 +509,10 @@ final class ArmoryRepository
                 try {
                     return $operation();
                 } catch (Throwable $retryException) {
+                    // A second connection failure must reach the request-level read retry.
+                    if (Database::isConnectionFailure($retryException)) {
+                        throw $retryException;
+                    }
                     error_log('[armory:' . $context . '] Optional lookup failed after reconnect: ' . $retryException->getMessage());
                     return $fallback;
                 }
