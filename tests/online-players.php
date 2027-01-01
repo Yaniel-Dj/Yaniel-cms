@@ -30,7 +30,7 @@ $checks = [
     'online_page_refreshes_every_ten_seconds' => str_contains($view, 'data-refresh-seconds="10"')
         && str_contains($view, 'data-refresh-url="/jugadores.php?format=json"')
         && str_contains($view, 'Se actualiza cada 10 segundos'),
-    'online_refresh_uses_json_and_updates_only_the_rows' => str_contains($players, "($_GET['format'] ?? '') === 'json'")
+    'online_refresh_uses_json_and_updates_only_the_rows' => str_contains($players, "format'] ?? '') === 'json'")
         && str_contains($players, "'rowsHtml' =>")
         && str_contains($siteJs, 'fetch(endpoint')
         && str_contains($siteJs, 'rowsNode.innerHTML')
