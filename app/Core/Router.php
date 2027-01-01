@@ -27,7 +27,24 @@ final class Router
             View::render('errors/404', ['pageTitle' => 'Página no encontrada']);
             return;
         }
-        $handler();
+        // Read-only requests may safely recover from a stale MySQL connection.
+        // Never replay POST handlers: they may have already changed game data.
+        if ($method !== 'GET') {
+            $handler();
+            return;
+        }
+
+        try {
+            $handler();
+        } catch (\\Throwable $exception) {
+            if (!Database::isConnectionFailure($exception)) {
+                throw $exception;
+            }
+
+            error_log('[router:db-retry] Conexión temporal perdida en ' . $path . '; se reinician las conexiones y se repite la lectura. ' . $exception->getMessage());
+            Database::closeAll();
+            $handler();
+        }
     }
 
     private function normalize(string $path): string
