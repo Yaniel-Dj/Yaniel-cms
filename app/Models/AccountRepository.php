@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Yaniel\Models;
-use Yaniel\Core\Database;
+use Yaniel\Core\{Database, Env};
 final class AccountRepository
 {
     public function findByUsername(string $username): ?array
@@ -102,6 +102,31 @@ final class AccountRepository
         $stmt->execute([strtoupper($username), $salt, $verifier, $ip, $expansion]);
         return (int) Database::connection('auth')->lastInsertId();
     }
+    /**
+     * Resolve the realm used by this CMS. A configured value wins; otherwise
+     * detect the first realm from auth.realmlist instead of assuming realm 1.
+     * Global GM grants (realmID -1) are always included.
+     */
+    private function activeRealmId(\\PDO $pdo): int
+    {
+        $configured = trim((string) Env::get('GAME_REALM_ID', ''));
+        if ($configured !== '' && ctype_digit($configured)) {
+            return (int) $configured;
+        }
+
+        try {
+            $realmId = $pdo->query('SELECT id FROM realmlist ORDER BY id ASC LIMIT 1')->fetchColumn();
+            if ($realmId !== false && $realmId !== null && (int) $realmId >= 0) {
+                return (int) $realmId;
+            }
+        } catch (\\Throwable $error) {
+            error_log('[auth:realm-id] ' . $error->getMessage());
+        }
+
+        // Keep the traditional single-realm default if realmlist is not readable.
+        return 1;
+    }
+
     public function gmLevel(int $accountId): int
     {
         $pdo = Database::connection('auth');
@@ -109,7 +134,8 @@ final class AccountRepository
         $q = chr(96);
         $accountColumn = $q . $columns['account'] . $q;
         $levelColumn = $q . $columns['level'] . $q;
-        $realmWhere = $columns['realm'] !== null ? ' AND ' . $q . $columns['realm'] . $q . ' IN (-1,1)' : '';
+        $activeRealmId = $columns['realm'] !== null ? $this->activeRealmId($pdo) : null;
+        $realmWhere = $activeRealmId !== null ? ' AND ' . $q . $columns['realm'] . $q . ' IN (-1,' . $activeRealmId . ')' : '';
         $stmt = $pdo->prepare("SELECT COALESCE(MAX({$levelColumn}),0) FROM account_access WHERE {$accountColumn} = ?{$realmWhere}");
         $stmt->execute([$accountId]);
         return (int) $stmt->fetchColumn();
@@ -121,8 +147,9 @@ final class AccountRepository
         $q = chr(96);
         $accountColumn = $q . $access['account'] . $q;
         $levelColumn = $q . $access['level'] . $q;
-        $accessRealmWhere = $access['realm'] !== null
-            ? ' WHERE ' . $q . $access['realm'] . $q . ' IN (-1,1)'
+        $activeRealmId = $access['realm'] !== null ? $this->activeRealmId($pdo) : null;
+        $accessRealmWhere = $activeRealmId !== null
+            ? ' WHERE ' . $q . $access['realm'] . $q . ' IN (-1,' . $activeRealmId . ')'
             : '';
 
         // Aggregate access separately so ONLY_FULL_GROUP_BY installations work
