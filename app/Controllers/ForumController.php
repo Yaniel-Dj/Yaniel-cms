@@ -448,6 +448,7 @@ final class ForumController
             http_response_code(404);
             exit;
         }
+
         $topic = $forum->topic((int) ($attachment['topic_id'] ?? 0));
         if ($topic === null) {
             http_response_code(404);
@@ -458,29 +459,17 @@ final class ForumController
             exit;
         }
 
-        $mime = (string) $attachment['mime_type'];
-        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
-            http_response_code(404);
-            exit;
-        }
         $path = ForumImageService::path((string) $attachment['filename']);
-        if ($path === null || !is_file($path) || !is_readable($path)) {
+        if ($path === null) {
             http_response_code(404);
             exit;
         }
 
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        if ($finfo->file($path) !== $mime) {
-            http_response_code(404);
-            exit;
-        }
-        header('Content-Type: ' . $mime);
-        header('X-Content-Type-Options: nosniff');
-        header('Content-Disposition: inline');
-        header('Cache-Control: public, max-age=86400');
-        header('Content-Length: ' . (string) filesize($path));
-        readfile($path);
-        exit;
+        // El tipo MIME se obtiene del archivo real, no del valor histórico guardado
+        // en la tabla. Así no se rompen adjuntos válidos por metadatos antiguos.
+        $this->streamForumImage($path, 'imagen-adjunta', 86400, [
+            'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+        ]);
     }
 
     public function avatar(): void
@@ -493,7 +482,7 @@ final class ForumController
 
         try {
             // Las fotos de perfil guardadas son públicas dentro del foro.
-            // Su visualización no depende del nivel GM actual de la cuenta.
+            // La visualización no depende de la sesión ni del nivel GM del visitante.
             $storedAvatar = (new AccountProfileRepository())->avatarFor($accountId);
             if (!ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
                 http_response_code(404);
@@ -501,44 +490,89 @@ final class ForumController
             }
 
             $path = YANIEL_ROOT . '/uploads/perfiles/' . $storedAvatar;
-            if (!is_file($path) || !is_readable($path)) {
-                http_response_code(404);
-                exit;
-            }
-
-            clearstatcache(true, $path);
-            $extension = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
-            $mime = match ($extension) {
-                'gif' => 'image/gif',
-                'webp' => 'image/webp',
-                'jpg' => 'image/jpeg',
-                default => null,
-            };
-            if ($mime === null || filesize($path) < 1) {
-                http_response_code(404);
-                exit;
-            }
-
-            // El perfil público conserva los bytes originales de GIF/WebP animados.
-            $detectedMime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
-            if ($detectedMime !== $mime) {
-                http_response_code(404);
-                exit;
-            }
-
-            header('Content-Type: ' . $mime);
-            header('Content-Disposition: inline; filename="avatar.' . $extension . '"');
-            header('X-Content-Type-Options: nosniff');
-            header('Cache-Control: public, max-age=300, must-revalidate');
-            header('Last-Modified: ' . gmdate('D, d M Y H:i:s', (int) filemtime($path)) . ' GMT');
-            header('Content-Length: ' . (string) filesize($path));
-            readfile($path);
-            exit;
+            // Se permite GIF/WebP animado: se envían los bytes originales, sin GD
+            // ni conversión a JPEG que pudiera eliminar los fotogramas.
+            $this->streamForumImage($path, 'avatar', 300, [
+                'image/jpeg', 'image/gif', 'image/webp',
+            ]);
         } catch (Throwable $error) {
             error_log('[forum:avatar] ' . $error->getMessage());
             http_response_code(404);
             exit;
         }
+    }
+
+    /**
+     * Serves a validated local image without altering it.
+     *
+     * Fileinfo is preferred, with getimagesize as a compatibility fallback for
+     * hosts that report a generic MIME type for an otherwise valid image.
+     * The database MIME value and filename extension are not used as the
+     * authority for the response Content-Type.
+     */
+    private function streamForumImage(string $path, string $baseName, int $maxAge, array $allowedMimes): void
+    {
+        clearstatcache(true, $path);
+        if (!is_file($path) || !is_readable($path)) {
+            http_response_code(404);
+            exit;
+        }
+
+        $size = filesize($path);
+        if (!is_int($size) || $size < 1) {
+            http_response_code(404);
+            exit;
+        }
+
+        $mime = $this->detectForumImageMime($path);
+        if ($mime === null || !in_array($mime, $allowedMimes, true)) {
+            http_response_code(404);
+            exit;
+        }
+
+        $extensions = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+        $lastModified = filemtime($path);
+        header('Content-Type: ' . $mime);
+        header('Content-Disposition: inline; filename="' . $baseName . '.' . ($extensions[$mime] ?? 'img') . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: public, max-age=' . max(0, $maxAge) . ', must-revalidate');
+        if (is_int($lastModified) && $lastModified > 0) {
+            header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $lastModified) . ' GMT');
+        }
+        header('Content-Length: ' . (string) $size);
+        readfile($path);
+        exit;
+    }
+
+    private function detectForumImageMime(string $path): ?string
+    {
+        $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+        if (extension_loaded('fileinfo')) {
+            try {
+                $mime = (new \\finfo(FILEINFO_MIME_TYPE))->file($path);
+                if (is_string($mime) && in_array($mime, $allowed, true)) {
+                    return $mime;
+                }
+            } catch (Throwable $error) {
+                error_log('[forum:image-mime:fileinfo] ' . $error->getMessage());
+            }
+        }
+
+        if (function_exists('getimagesize')) {
+            $info = @getimagesize($path);
+            $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
+            if (in_array($mime, $allowed, true)) {
+                return $mime;
+            }
+        }
+
+        return null;
     }
 
     private function currentGmLevel(): int
