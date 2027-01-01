@@ -37,7 +37,23 @@ final class SocialRepository {
  public function accept(int $recipient,int $requester):void{$q=$this->pdo->prepare("UPDATE web_account_friendships SET status='accepted' WHERE requester_account_id=? AND recipient_account_id=? AND status='pending'");$q->execute([$requester,$recipient]);if($q->rowCount()!==1)throw new \RuntimeException('La solicitud ya no está disponible.');}
  public function reject(int $recipient,int $requester):void{$q=$this->pdo->prepare("DELETE FROM web_account_friendships WHERE requester_account_id=? AND recipient_account_id=? AND status='pending'");$q->execute([$requester,$recipient]);}
  public function remove(int $id,int $other):void{$q=$this->pdo->prepare("DELETE FROM web_account_friendships WHERE status='accepted' AND ((requester_account_id=? AND recipient_account_id=?) OR (requester_account_id=? AND recipient_account_id=?))");$q->execute([$id,$other,$other,$id]);}
- private function hydrate(array $ids):array{$out=[];foreach($ids as $id){$id=(int)$id;$a=$this->accounts->findById($id);if($a)$out[]=$this->hydrateOne($id,$a);}return $out;}
+ private function hydrate(array $ids):array{
+  $out=[];
+  foreach($ids as $id){
+   $id=(int)$id;
+   if($id<=0)continue;
+   try{
+    $account=$this->accounts->findById($id)??[];
+   }catch(\\Throwable $error){
+    // Friendship rows live in the CMS database. An auth-database outage should
+    // not hide existing friends or prevent their private conversations.
+    error_log('[social:account-fallback] account=' . $id . ' ' . $error->getMessage());
+    $account=[];
+   }
+   $out[]=$this->hydrateOne($id,$account);
+  }
+  return $out;
+ }
  private function hydrateOne(int $id,array $account):array{
   $name = trim((string)($account['username'] ?? 'Jugador'));
   if ($name === '') $name = 'Jugador #' . $id;
