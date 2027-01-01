@@ -55,6 +55,14 @@ final class AccountActivationRepository
         return $token;
     }
 
+    public function isActivationTokenValid(string $token): bool
+    {
+        if (!preg_match('/^[a-f0-9]{64}$/i', $token)) return false;
+        $q = $this->db()->prepare('SELECT account_id FROM web_account_activation_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1');
+        $q->execute([hash('sha256', $token)]);
+        return (int) $q->fetchColumn() > 0;
+    }
+
     public function activateByToken(string $token): bool
     {
         if (!preg_match('/^[a-f0-9]{64}$/i', $token)) return false;
