@@ -3,7 +3,7 @@
 <?php if (!empty($shopError)): ?><div class="alert error shop-load-error"><?= Http::escape($shopError) ?></div><?php elseif (!empty($shopWarning)): ?><div class="alert warning shop-load-warning"><?= Http::escape($shopWarning) ?></div><?php endif; ?>
 <div class="filter-row"><a class="chip <?= $selectedCategory==='all'?'active':'' ?>" href="/tienda">Todas</a><?php foreach($categories as $category): ?><a class="chip <?= $selectedCategory===$category['slug']?'active':'' ?>" href="/tienda?cat=<?= rawurlencode($category['slug']) ?>"><?= Http::escape($category['nombre']) ?></a><?php endforeach; ?></div>
 <?php if(empty($items) && empty($shopError)): ?>
-  <div class="empty"><?= $currentPage > 1 ? 'No hay más productos en esta página.' : 'No hay productos disponibles en esta categoría.' ?></div>
+  <div class="empty">No hay productos disponibles en esta categoría.</div>
 <?php elseif (!empty($items)): ?>
   <div class="cards-grid shop-grid">
     <?php foreach($items as $item): ?>
@@ -30,14 +30,3 @@
   </div>
 <?php endif; ?>
 
-<?php if ($currentPage > 1 || $hasNextPage): ?>
-  <nav class="filter-row shop-pagination" aria-label="Paginación de productos">
-    <?php if ($currentPage > 1): ?>
-      <a class="chip" href="/tienda?<?= $selectedCategory !== 'all' ? 'cat=' . rawurlencode($selectedCategory) . '&amp;' : '' ?>page=<?= $currentPage - 1 ?>">← Anterior</a>
-    <?php endif; ?>
-    <span class="chip active">Página <?= (int)$currentPage ?></span>
-    <?php if ($hasNextPage): ?>
-      <a class="chip" href="/tienda?<?= $selectedCategory !== 'all' ? 'cat=' . rawurlencode($selectedCategory) . '&amp;' : '' ?>page=<?= $currentPage + 1 ?>">Siguiente →</a>
-    <?php endif; ?>
-  </nav>
-<?php endif; ?>
