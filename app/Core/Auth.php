@@ -25,8 +25,8 @@ final class Auth
     }
 
     /**
-     * Credentials are verified when the user signs in. Keep ordinary page
-     * navigation session-based so account-table checks do not block the CMS.
+     * Credentials are verified at sign-in. This check is deliberately session-only:
+     * never query auth/characters/shop tables while rendering normal navigation.
      */
     public static function check(): bool
     {
