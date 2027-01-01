@@ -32,6 +32,42 @@ final class AccountProfileRepository
     }
 
     /**
+     * Load all public profile fields needed by a forum page with one query.
+     *
+     * @return array<int, array{avatar:?string, display_name:?string, avatar_frame:string}>
+     */
+    public function publicProfilesFor(array $accountIds): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $accountIds),
+            static fn(int $id): bool => $id > 0
+        )));
+        if ($ids === []) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $statement = Database::connection('shop')->prepare(
+            'SELECT account_id, avatar, display_name, avatar_frame
+             FROM web_account_profiles
+             WHERE account_id IN (' . $placeholders . ')'
+        );
+        $statement->execute($ids);
+
+        $result = [];
+        foreach ($statement->fetchAll() as $row) {
+            $id = (int) $row['account_id'];
+            $result[$id] = [
+                'avatar' => is_string($row['avatar'] ?? null) && $row['avatar'] !== '' ? $row['avatar'] : null,
+                'display_name' => is_string($row['display_name'] ?? null) && trim($row['display_name']) !== '' ? trim($row['display_name']) : null,
+                'avatar_frame' => is_string($row['avatar_frame'] ?? null) && $row['avatar_frame'] !== '' ? $row['avatar_frame'] : 'marco-legendario',
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
      * Build the one public avatar URL used by the account page, forum and friends.
      * Uploaded GIF/WebP files are streamed by the same endpoint so animation is preserved.
      */
