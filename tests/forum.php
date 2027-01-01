@@ -13,6 +13,7 @@ $friendsView = (string) file_get_contents($root . '/app/Views/social/friends.php
 $bootstrap = (string) file_get_contents($root . '/app/bootstrap.php');
 $profileRepository = (string) file_get_contents($root . '/app/Models/AccountProfileRepository.php');
 $router = (string) file_get_contents($root . '/index.php');
+$routerCore = (string) file_get_contents($root . '/app/Core/Router.php');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $installer = (string) file_get_contents($root . '/install.php');
 $migration = (string) file_get_contents($root . '/database/migrations/010_forum.sql');
@@ -41,13 +42,13 @@ $checks = [
         && str_contains($socialRank, "'player' => '/assets/images/social-ranks/jugador-brillos.gif'")
         && str_contains($socialRank, "'vip' => '/assets/images/social-ranks/vip-brillos.gif'")
         && str_contains($socialRank, "'ultravip' => '/assets/images/social-ranks/ultravip-brillos.gif'"),
-    'administrator_badge_keeps_gm_level_four_threshold' => str_contains($socialRank, 'if ($gmLevel >= 4)')
+    'administrator_badge_keeps_gm_level_four_threshold' => str_contains($socialRank, '$gmLevel >= 4 => self::make(\'administrator\', \'ADMINISTRADOR\')')
         && str_contains($socialRank, "self::make('administrator', 'ADMINISTRADOR')"),
     'gm_badges_are_derived_from_emulator_account_access' => str_contains($socialRank, 'AccountRepository())->gmLevel($id)')
         && str_contains($socialRank, "self::make('gm-1', 'GM NIVEL 1')")
         && str_contains($socialRank, "self::make('gm-2', 'GM NIVEL 2')")
         && str_contains($socialRank, "self::make('gm-3', 'GM NIVEL 3')"),
-    'normal_accounts_default_to_player_and_social_rank_is_whitelisted' => str_contains($socialRank, "default => 'JUGADOR'")
+    'normal_accounts_default_to_player_and_social_rank_is_whitelisted' => str_contains($socialRank, "self::make('player', 'JUGADOR')")
         && str_contains($socialRank, "['player', 'vip', 'ultravip']"),
     'vip_assignment_action_is_admin_guarded' => str_contains($adminController, "case 'user_social_rank'")
         && str_contains($adminController, 'Guard::admin(); Guard::post();')
@@ -86,7 +87,7 @@ $checks = [
         && str_contains($friendsView, 'No se pudo cargar Amigos'),
     'global_exceptions_show_a_controlled_500_and_unknown_routes_remain_404' => str_contains($bootstrap, 'La página no pudo cargarse')
         && str_contains($bootstrap, 'Referencia:')
-        && str_contains($router, 'http_response_code(404)'),
+        && str_contains($routerCore, 'http_response_code(404)'),
     'forum_account_names_survive_gm_metadata_lookup_failures' => str_contains($accountRepository, 'SELECT id, username FROM account WHERE id IN (')
         && str_contains($accountRepository, 'FROM account_access WHERE ')
         && str_contains($accountRepository, '[forum:authors:gm-level]'),
