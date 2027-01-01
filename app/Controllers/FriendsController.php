@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Controllers;
+namespace Yaniel\Controllers;
 
 use Throwable;
-use Yaniel\\Core\\{Auth, Flash, Guard, Http, View};
-use Yaniel\\Models\\SocialRepository;
+use Yaniel\Core\{Auth, Flash, Guard, Http, View};
+use Yaniel\Models\SocialRepository;
 
 final class FriendsController
 {
@@ -70,12 +70,12 @@ final class FriendsController
                 $repository->remove($accountId, $target);
                 $message = 'Amistad eliminada.';
             } else {
-                throw new \\RuntimeException('Acción no válida.');
+                throw new \RuntimeException('Acción no válida.');
             }
             Flash::set('success', $message);
         } catch (Throwable $error) {
             error_log('[friends:action] ' . $error->getMessage());
-            Flash::set('error', $error instanceof \\RuntimeException && !$error instanceof \\PDOException
+            Flash::set('error', $error instanceof \RuntimeException && !$error instanceof \PDOException
                 ? $error->getMessage()
                 : 'No se pudo completar la acción. Inténtalo de nuevo.');
         }
