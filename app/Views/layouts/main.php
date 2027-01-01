@@ -24,6 +24,7 @@ $avatarUrl=null;
 $displayName=(string)(Auth::username() ?? '');
 if(Auth::check()){
   $headerAccountId=(int)Auth::id();
+  $profileRepository = new AccountProfileRepository();
   $headerProfileCache=$_SESSION['_yaniel_header_profile_cache']??null;
   $headerCacheValid=is_array($headerProfileCache)
     && (int)($headerProfileCache['account_id']??0)===$headerAccountId
@@ -33,14 +34,14 @@ if(Auth::check()){
   // the shop database repeatedly just to render the global header.
   if(!$headerCacheValid){
     try{
-      $profile=(new AccountProfileRepository())->headerProfileFor($headerAccountId);
+      $profile=$profileRepository->headerProfileFor($headerAccountId);
       $headerProfileCache=[
         'account_id'=>$headerAccountId,
         'expires_at'=>time()+600,
         'avatar'=>$profile['avatar'],
         'display_name'=>$profile['display_name'],
       ];
-    }catch(\Throwable $error){
+    }catch(\\Throwable $error){
       // A brief negative cache prevents a slow unavailable DB connection on every page.
       $headerProfileCache=[
         'account_id'=>$headerAccountId,
@@ -57,21 +58,9 @@ if(Auth::check()){
   $displayName=is_string($headerProfileCache['display_name']??null)
     ?$headerProfileCache['display_name']
     :$displayName;
-  $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
-  if($preset !== null){
-    $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
-    if(is_file($presetPath) && is_readable($presetPath)){
-      $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
-    }
-  }elseif(Auth::isAdmin() && ProfileAvatarCatalog::isUploadedFilename($avatar)){
-    $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
-    if(is_file($avatarPath) && is_readable($avatarPath)){
-      $avatarUrl='/cuenta/avatar?v='.(string)filemtime($avatarPath);
-    }
-  }
-  if($avatarUrl === null){
-    $avatarUrl='/assets/images/profiles/'.ProfileAvatarCatalog::DEFAULT_FILENAME;
-  }
+  $avatarUrl = $avatar !== null
+    ? $profileRepository->avatarUrlFor($headerAccountId, $avatar)
+    : '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME;
 }
 $navIconsFile=dirname(__DIR__,3).'/assets/icons/nav.svg';
 $navIconsVersion=is_file($navIconsFile)?(string)filemtime($navIconsFile):'1';
@@ -137,6 +126,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
         <?php if(Auth::check()): ?>
           <a class="user-menu-item" href="/cuenta"><?= $navIcon('user') ?><span>Mi cuenta</span></a>
           <a class="user-menu-item" href="/amigos"><?= $navIcon('users') ?><span>Amigos</span></a>
+          <a class="user-menu-item" href="/mensajes"><?= $navIcon('messages-square') ?><span>Mensajes</span></a>
           <?php if(Auth::isAdmin()): ?>
             <a class="user-menu-item user-menu-gm" href="/admin"><?= $navIcon('shield') ?><span>Panel GM</span></a>
           <?php endif; ?>
