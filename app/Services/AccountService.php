@@ -135,7 +135,8 @@ final class AccountService
             if (!$row) { $pdo->rollBack(); return false; }
             $accountId = (int) $row['account_id'];
             $email = strtolower((string) $row['email_address']);
-            if ($this->accounts->emailExists($email, $accountId)) { $pdo->rollBack(); return false; }
+            if (!$this->accounts->findById($accountId) || $this->accounts->emailExists($email, $accountId)) { $pdo->rollBack(); return false; }
+            if (!(new MailService())->verifyMailbox($email)) { $pdo->rollBack(); return false; }
             $this->accounts->updateEmail($accountId, $email);
             $pdo->prepare('UPDATE web_account_email_tokens SET used_at = NOW() WHERE account_id = ? AND used_at IS NULL')->execute([$accountId]);
             $pdo->commit();
