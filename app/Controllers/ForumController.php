@@ -5,7 +5,7 @@ namespace Yaniel\Controllers;
 
 use Throwable;
 use Yaniel\Core\{Auth, Csrf, Flash, Guard, Http, LoginThrottle, View};
-use Yaniel\Models\{AccountProfileRepository, AccountRepository, ForumRepository};
+use Yaniel\Models\{AccountProfileRepository, AccountRepository, ForumRepository, SocialRepository};
 use Yaniel\Services\{ForumImageService, ProfileAvatarCatalog};
 
 final class ForumController
