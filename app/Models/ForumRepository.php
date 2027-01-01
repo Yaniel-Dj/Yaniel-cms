@@ -558,8 +558,8 @@ final class ForumRepository
                 $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $storedAvatar;
                 clearstatcache(true, $avatarPath);
                 if (is_file($avatarPath) && is_readable($avatarPath)) {
-                    $avatarVersion = substr(hash('sha256', $storedAvatar), 0, 12);
-                    $avatarUrl = '/foro/avatar?id=' . $accountId . '&v=' . $avatarVersion;
+                    $avatarVersion = (string) ((int) filemtime($avatarPath)) . '-' . (string) ((int) filesize($avatarPath));
+                    $avatarUrl = '/foro/avatar?id=' . $accountId . '&v=' . rawurlencode($avatarVersion);
                 }
             }
         } catch (\Throwable $error) {
