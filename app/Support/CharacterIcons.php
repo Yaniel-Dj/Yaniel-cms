@@ -155,7 +155,7 @@ final class CharacterIcons
         $found = self::existingImage('Img/armeria/slots/' . $base . '.gif', ['gif','png','jpg','jpeg','webp']);
 
         if ($found !== null) {
-            return self::imageTag($found, 'Ranura ' . $label, 'slot-icon', $loading)
+            return self::imageTag($found, 'Ranura ' . $label, 'slot-icon', $loading);
         }
 
         $safeLabel = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
