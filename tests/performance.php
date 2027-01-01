@@ -7,6 +7,7 @@ $router = (string) file_get_contents($root . '/app/Core/Router.php');
 $shopController = (string) file_get_contents($root . '/app/Controllers/ShopController.php');
 $shopRepository = (string) file_get_contents($root . '/app/Models/ShopRepository.php');
 $shopView = (string) file_get_contents($root . '/app/Views/shop/index.php');
+$armoryCss = (string) file_get_contents($root . '/assets/css/armory.css');
 $armoryController = (string) file_get_contents($root . '/app/Controllers/ArmoryController.php');
 $armoryView = (string) file_get_contents($root . '/app/Views/armory/partials/equipment.php');
 $armoryJs = (string) file_get_contents($root . '/assets/js/armory-viewer.js');
@@ -30,6 +31,17 @@ $checks = [
         && str_contains($shopController, 'if (!$shopConnectionFailed)'),
     'shop_images_are_lazy_loaded' =>
         str_contains($shopView, 'loading="lazy"') && str_contains($shopView, 'decoding="async"'),
+    'shop_shows_database_errors_instead_of_claiming_catalogue_is_empty' =>
+        str_contains($shopController, "'shopError' => $shopError")
+        && str_contains($shopController, 'No se pudo conectar con la base de datos de la tienda')
+        && str_contains($shopView, '$shopError')
+        && str_contains($shopView, 'shop-load-error')
+        && str_contains($shopView, 'empty($items) && empty($shopError)'),
+    'armory_3d_button_can_receive_mouse_and_touch_clicks' =>
+        str_contains($armoryCss, '.mvc-armory .spinner-3d {')
+        && str_contains($armoryCss, 'pointer-events: auto;')
+        && str_contains($armoryCss, '.mvc-armory .spinner-3d [data-armory-load-model]')
+        && str_contains($armoryCss, 'touch-action: manipulation;'),
     'armory_does_not_replay_its_entire_controller_in_router' =>
         str_contains($router, 'str_starts_with($path, \'/foro\')')
         && !str_contains($router, '$path === \'/armeria\''),
