@@ -135,7 +135,7 @@ final class AccountRepository
         }
 
         $pdo = Database::connection('auth');
-        $access = \\Yaniel\\Core\\GameCoreSchema::accountAccessColumns($pdo);
+        $access = \Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
         $quote = static fn(string $column): string => chr(96) . $column . chr(96);
         $accountColumn = $quote($access['account']);
         $levelColumn = $quote($access['level']);
