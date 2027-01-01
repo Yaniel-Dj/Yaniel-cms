@@ -103,7 +103,8 @@ final class Database
             throw new RuntimeException('Conexión de base de datos no permitida.');
         }
 
-        unset(self::$connections[$name], self::$connectionFailures[$name]);
+        unset(self::$connections[$name]);
+        unset(self::$connectionFailures[$name]);
     }
 
     public static function closeAll(): void
