@@ -555,7 +555,7 @@ final class ForumController
 
         if (extension_loaded('fileinfo')) {
             try {
-                $mime = (new \\finfo(FILEINFO_MIME_TYPE))->file($path);
+                $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
                 if (is_string($mime) && in_array($mime, $allowed, true)) {
                     return $mime;
                 }
