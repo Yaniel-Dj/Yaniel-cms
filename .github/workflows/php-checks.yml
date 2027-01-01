@@ -196,3 +196,36 @@ jobs:
           path: /tmp/yanielcms-profesiones-iconos-pruebas.zip
           if-no-files-found: error
           retention-days: 7
+
+      - name: Package shared profiles, private messages and forum image fix for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/yanielcms-perfil-mensajes-foro-pruebas.zip HEAD \\
+            index.php \\
+            install.php \\
+            app/Controllers/AccountController.php \\
+            app/Controllers/ForumController.php \\
+            app/Controllers/MessagesController.php \\
+            app/Models/AccountProfileRepository.php \\
+            app/Models/ForumRepository.php \\
+            app/Models/MessagesRepository.php \\
+            app/Models/SocialRepository.php \\
+            app/Services/ForumImageService.php \\
+            app/Views/account/index.php \\
+            app/Views/forum/profile.php \\
+            app/Views/layouts/main.php \\
+            app/Views/social/friends.php \\
+            app/Views/social/messages.php \\
+            assets/css/account.css \\
+            assets/css/forum.css \\
+            assets/css/social-messages.css \\
+            assets/icons/nav.svg \\
+            database/migrations/016_private_messages.sql
+      - name: Upload shared profiles, private messages and forum image fix ZIP for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yanielcms-perfil-mensajes-foro-pruebas
+          path: /tmp/yanielcms-perfil-mensajes-foro-pruebas.zip
+          if-no-files-found: error
+          retention-days: 7
