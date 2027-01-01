@@ -227,8 +227,9 @@ final class AccountController
         $displayName = (string) Auth::username();
         $accountDetails = [];
         $securityLogs = [];
+        $profileRepository = new AccountProfileRepository();
         try {
-            $profile = (new AccountProfileRepository())->headerProfileFor($accountId);
+            $profile = $profileRepository->headerProfileFor($accountId);
             $avatar = $profile['avatar'];
             $displayName = $profile['display_name'] ?? $displayName;
             $_SESSION['_yaniel_header_profile_cache'] = [
@@ -248,26 +249,19 @@ final class AccountController
         }
 
         $selectedAvatarPreset = ProfileAvatarCatalog::filenameFromStored($avatar);
-        $customAvatarFilename = $isGm && ProfileAvatarCatalog::isUploadedFilename($avatar) ? $avatar : null;
+        $customAvatarFilename = ProfileAvatarCatalog::isUploadedFilename($avatar) ? $avatar : null;
 
-        // Los avatares de catálogo son públicos y locales. Las fotos subidas solo se sirven a GM.
-        if ($selectedAvatarPreset !== null) {
-            $presetPath = YANIEL_ROOT . '/assets/images/profiles/' . $selectedAvatarPreset;
-            if (is_file($presetPath) && is_readable($presetPath)) {
-                $avatarUrl = '/assets/images/profiles/' . rawurlencode($selectedAvatarPreset);
-            }
-        } elseif ($customAvatarFilename !== null) {
-            $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $customAvatarFilename;
-            if (is_file($avatarPath) && is_readable($avatarPath)) {
-                $avatarUrl = '/cuenta/avatar?v=' . (string) filemtime($avatarPath);
-            }
+        // Use the same public image URL in Mi cuenta, the forum and the friends list.
+        $avatarUrl = $avatar !== null
+            ? $profileRepository->avatarUrlFor($accountId, $avatar)
+            : '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME;
+        try {
+            $avatarFrame = $profileRepository->frameFor($accountId);
+        } catch (Throwable $error) {
+            $avatarFrame = 'marco-legendario';
+            error_log('[account:avatar-frame] ' . $error->getMessage());
         }
 
-        if ($avatarUrl === null) {
-            $avatarUrl = '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME;
-        }
-
-        // Si una cuenta sin privilegios conserva una carga antigua, solo verá el avatar predeterminado hasta elegir uno de la galería.
         if ($selectedAvatarPreset === null && $customAvatarFilename === null) {
             $selectedAvatarPreset = ProfileAvatarCatalog::DEFAULT_FILENAME;
         }
@@ -331,6 +325,8 @@ final class AccountController
             'pageScripts' => ['/assets/js/account.js?v=' . $accountJsVersion],
             'characters' => $characters,
             'avatarUrl' => $avatarUrl,
+            'avatarFrame' => $avatarFrame,
+            'publicProfileUrl' => '/foro/usuario?id=' . $accountId,
             'isGm' => $isGm,
             'avatarPresets' => ProfileAvatarCatalog::all(),
             'selectedAvatarPreset' => $selectedAvatarPreset,
