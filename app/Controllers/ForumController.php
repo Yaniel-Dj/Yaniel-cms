@@ -419,6 +419,9 @@ final class ForumController
 
     public function profile(): void
     {
+        header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+
         $accountId = max(0, (int) ($_GET['id'] ?? 0));
         $forum = new ForumRepository();
         $profile = $accountId > 0 ? $forum->profileSummary($accountId) : null;
@@ -503,21 +506,31 @@ final class ForumController
                 exit;
             }
 
+            clearstatcache(true, $path);
             $extension = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
             $mime = match ($extension) {
                 'gif' => 'image/gif',
                 'webp' => 'image/webp',
-                'jpg', 'jpeg' => 'image/jpeg',
+                'jpg' => 'image/jpeg',
                 default => null,
             };
-            if ($mime === null) {
+            if ($mime === null || filesize($path) < 1) {
+                http_response_code(404);
+                exit;
+            }
+
+            // El perfil público conserva los bytes originales de GIF/WebP animados.
+            $detectedMime = (new info(FILEINFO_MIME_TYPE))->file($path);
+            if ($detectedMime !== $mime) {
                 http_response_code(404);
                 exit;
             }
 
             header('Content-Type: ' . $mime);
+            header('Content-Disposition: inline; filename="avatar.' . $extension . '"');
             header('X-Content-Type-Options: nosniff');
-            header('Cache-Control: public, max-age=300');
+            header('Cache-Control: public, max-age=300, must-revalidate');
+            header('Last-Modified: ' . gmdate('D, d M Y H:i:s', (int) filemtime($path)) . ' GMT');
             header('Content-Length: ' . (string) filesize($path));
             readfile($path);
             exit;
@@ -536,7 +549,7 @@ final class ForumController
         try {
             return (new AccountRepository())->gmLevel((int) Auth::id());
         } catch (Throwable $error) {
-            return Auth::isAdmin() ? 3 : 0;
+            return Auth::isAdmin() ? 4 : 0;
         }
     }
 
