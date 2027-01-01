@@ -55,9 +55,14 @@ final class MessagesController
             });
             $unreadMessageCount = $messages->unreadCount($accountId);
         } catch (Throwable $error) {
-            error_log('[messages:index] ' . $error);
+            $errorReference = 'MSG-' . strtoupper(substr(bin2hex(random_bytes(5)), 0, 10));
+            error_log('[messages:index][' . $errorReference . '] ' . (string) $error);
             http_response_code(503);
-            $pageError = 'No se pudieron cargar tus mensajes ni la lista de amigos. Comprueba que las migraciones 012 (amistades y rangos) y 016 (mensajes privados) estén aplicadas en la base de datos de la tienda. El detalle técnico quedó guardado en storage/logs/app.log.';
+            $diagnostic = self::databaseDiagnostic($error);
+            $pageError = 'No se pudieron cargar tus mensajes ni la lista de amigos. '
+                . $diagnostic
+                . ' Verifica que DB_SHOP_DATABASE apunte a la base propia del CMS y que las migraciones 012 y 016 estén aplicadas allí. '
+                . 'Referencia: ' . $errorReference . '. El detalle técnico está en storage/logs/app.log.';
             $friends = [];
             $selectedFriend = null;
             $conversation = [];
@@ -75,6 +80,35 @@ final class MessagesController
             'pageError' => $pageError,
             'flash' => Flash::take(),
         ]);
+    }
+
+    /**
+     * Translate common MySQL failures into safe guidance without exposing SQL,
+     * connection strings, usernames or server paths to the visitor.
+     */
+    private static function databaseDiagnostic(Throwable $error): string
+    {
+        $current = $error;
+        while ($current !== null) {
+            if ($current instanceof \\PDOException) {
+                $sqlState = (string) $current->getCode();
+                $driverCode = (int) ($current->errorInfo[1] ?? 0);
+                return match ($driverCode) {
+                    1146 => 'MySQL 1146: falta una tabla requerida. Revisa las migraciones 012 (amistades) y 016 (mensajes).',
+                    1054 => 'MySQL 1054: falta una columna. Revisa las migraciones 005–008 de perfiles y 012 de rangos.',
+                    1045 => 'MySQL 1045: el usuario de MySQL no tiene acceso a DB_SHOP_DATABASE o las credenciales no son correctas.',
+                    1049 => 'MySQL 1049: el nombre configurado en DB_SHOP_DATABASE no existe.',
+                    2002, 2003 => 'MySQL no responde en el host y puerto configurados para DB_SHOP_DATABASE.',
+                    2006, 2013, 2055 => 'Se perdió la conexión con MySQL mientras se cargaban los mensajes.',
+                    default => $sqlState !== ''
+                        ? 'Error de base de datos SQLSTATE ' . $sqlState . ($driverCode > 0 ? ' / MySQL ' . $driverCode : '') . '.'
+                        : 'La base de datos del CMS rechazó una consulta.',
+                };
+            }
+            $current = $current->getPrevious();
+        }
+
+        return 'Se produjo un error de aplicación al preparar la lista de conversaciones.';
     }
 
     public function send(): void
