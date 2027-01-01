@@ -109,8 +109,16 @@ final class ProfileImageService
         }
 
         [$width, $height] = $info;
-        if ($width < 128 || $height < 128) {
-            throw new RuntimeException('La imagen debe tener al menos 128 x 128 píxeles, como el formato de perfil de BlizzCMS.');
+        // Las imágenes animadas se muestran a 128x128 en el perfil, pero no se
+        // reescalan con GD porque eso eliminaría los fotogramas. Aceptamos desde
+        // 64x64 y conservamos el archivo original; las imágenes estáticas siguen
+        // usando el mínimo de 128x128 de BlizzCMS.
+        $isAnimatedImage = $mime === 'image/gif'
+            || ($mime === 'image/webp' && $this->isAnimatedWebp($temporary));
+        if (($width < 128 || $height < 128) && (!$isAnimatedImage || $width < 64 || $height < 64)) {
+            throw new RuntimeException($isAnimatedImage
+                ? 'La imagen animada debe tener al menos 64 x 64 píxeles.'
+                : 'La imagen debe tener al menos 128 x 128 píxeles, como el formato de perfil de BlizzCMS.');
         }
         if ($width > 8192 || $height > 8192 || $width * $height > 24000000) {
             throw new RuntimeException('La imagen tiene dimensiones demasiado grandes.');
@@ -125,7 +133,7 @@ final class ProfileImageService
         }
 
         // Keep animated formats byte-for-byte; GD would retain only one frame.
-        if ($mime === 'image/gif' || ($mime === 'image/webp' && $this->isAnimatedWebp($temporary))) {
+        if ($isAnimatedImage) {
             $extension = $mime === 'image/gif' ? 'gif' : 'webp';
             $filename = 'avatar_' . bin2hex(random_bytes(16)) . '.' . $extension;
             if (!move_uploaded_file($temporary, $directory . DIRECTORY_SEPARATOR . $filename)) {
