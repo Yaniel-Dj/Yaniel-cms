@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Models;
+namespace Yaniel\Models;
 
 use PDO;
 use RuntimeException;
-use Yaniel\\Core\\Database;
+use Yaniel\Core\Database;
 
 final class MessagesRepository
 {
@@ -146,7 +146,7 @@ final class MessagesRepository
             $messageId = (int) $this->pdo->lastInsertId();
             $this->pdo->commit();
             return $messageId;
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
