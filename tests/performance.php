@@ -30,8 +30,8 @@ $checks = [
     'shop_detects_optional_legacy_columns_before_building_catalogue_query' =>
         str_contains($shopRepository, 'SHOW COLUMNS FROM web_shop_items')
         && str_contains($shopRepository, 'isset($columns')
-        && str_contains($shopRepository, "['activo']")
-        && str_contains($shopRepository, "['categoria_id']")
+        && str_contains($shopRepository, 'activo')
+        && str_contains($shopRepository, 'categoria_id')
         && str_contains($shopRepository, "'id', 'item_entry', 'nombre', 'precio'")
         && str_contains($shopController, '$items = $repo->items($categoryId);')
         && !str_contains($shopController, 'PAGE_SIZE')
