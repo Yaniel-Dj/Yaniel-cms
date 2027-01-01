@@ -514,6 +514,7 @@ final class ForumController
     {
         clearstatcache(true, $path);
         if (!is_file($path) || !is_readable($path)) {
+            error_log('[forum:image] Missing or unreadable attachment file: ' . basename($path));
             http_response_code(404);
             exit;
         }
