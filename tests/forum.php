@@ -4,6 +4,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $controller = (string) file_get_contents($root . '/app/Controllers/ForumController.php');
 $repository = (string) file_get_contents($root . '/app/Models/ForumRepository.php');
+$profileRepository = (string) file_get_contents($root . '/app/Models/AccountProfileRepository.php');
 $router = (string) file_get_contents($root . '/index.php');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $installer = (string) file_get_contents($root . '/install.php');
@@ -63,8 +64,8 @@ $checks = [
         && str_contains($sectionView, 'forum-topic-author-avatar'),
     'forum_uses_csrf_and_login_guards' => str_contains($controller, 'Guard::login()') && str_contains($controller, 'Guard::post()'),
     'forum_uses_prepared_queries' => str_contains($repository, '$this->pdo->prepare('),
-    'forum_shows_original_account_username_not_public_profile_alias' => str_contains($repository, "trim((string) (\$account['username'] ?? ''))")
-        && !str_contains($repository, '$this->profiles->displayNameFor($accountId)'),
+    'forum_shows_shared_public_display_name_with_game_username_fallback' => str_contains($repository, "trim((string) (\$account['username'] ?? ''))")
+        && str_contains($repository, '$this->profiles->displayNameFor($accountId)'),
     'topic_and_reply_content_is_escaped' => str_contains($topicView, 'nl2br(Http::escape($topic[\'content\']))')
         && str_contains($topicView, 'nl2br(Http::escape($reply[\'content\']))'),
     'topic_pages_are_not_cached_between_visits_or_accounts' =>
@@ -85,13 +86,13 @@ $checks = [
         && str_contains($controller, 'image/webp'),
     'forum_profile_avatar_and_rank_are_loaded_without_lazy_delay' => str_contains($profileView, 'loading="eager"')
         && str_contains($profileView, 'fetchpriority="high"'),
-    'forum_author_displays_uploaded_profile_image_without_gm_level_gate' => str_contains($repository, 'elseif (ProfileAvatarCatalog::isUploadedFilename($storedAvatar))')
-        && !str_contains($repository, '$gmLevel >= 3 && ProfileAvatarCatalog::isUploadedFilename($storedAvatar)'),
-    'forum_uploaded_avatar_requires_an_existing_file_and_uses_a_cache_busting_url' => str_contains($repository, "clearstatcache(true, \$avatarPath)")
-        && str_contains($repository, 'is_file($avatarPath) && is_readable($avatarPath)')
-        && str_contains($repository, "'&v=' . rawurlencode(\$avatarVersion)")
-        && str_contains($repository, 'filemtime($avatarPath)')
-        && str_contains($repository, 'filesize($avatarPath)'),
+    'forum_author_displays_uploaded_profile_image_through_shared_avatar_resolver' => str_contains($repository, '$this->profiles->avatarUrlFor($accountId, $storedAvatar)')
+        && str_contains($profileRepository, 'ProfileAvatarCatalog::isUploadedFilename($storedAvatar)'),
+    'forum_uploaded_avatar_requires_an_existing_file_and_uses_a_cache_busting_url' => str_contains($profileRepository, 'clearstatcache(true, $path)')
+        && str_contains($profileRepository, 'is_file($path) && is_readable($path)')
+        && str_contains($profileRepository, "'&v=' . rawurlencode(\$version)")
+        && str_contains($profileRepository, 'filemtime($path)')
+        && str_contains($profileRepository, 'filesize($path)'),
     'forum_rank_gif_is_not_cropped_or_circular' => str_contains($forumStyles, '.forum-post-author img.yaniel-rank-image')
         && str_contains($forumStyles, 'max-height:30px')
         && str_contains($forumStyles, 'border-radius:0'),
