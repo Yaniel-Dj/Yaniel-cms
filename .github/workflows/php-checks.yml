@@ -203,7 +203,9 @@ jobs:
           git archive --format=zip --output=/tmp/yanielcms-perfil-mensajes-foro-pruebas.zip HEAD \
             index.php \
             install.php \
+            app/bootstrap.php \
             app/Controllers/AccountController.php \
+            app/Controllers/FriendsController.php \
             app/Controllers/ForumController.php \
             app/Controllers/MessagesController.php \
             app/Models/AccountProfileRepository.php \
@@ -216,12 +218,15 @@ jobs:
             app/Services/SocialRank.php \
             app/Views/account/index.php \
             app/Views/forum/profile.php \
+            app/Views/forum/section.php \
+            app/Views/forum/topic.php \
             app/Views/layouts/main.php \
             app/Views/social/friends.php \
             app/Views/social/messages.php \
             app/Views/shop/index.php \
             assets/css/account.css \
             assets/css/forum.css \
+            assets/css/social-friends.css \
             assets/css/social-messages.css \
             assets/icons/nav.svg \
             database/migrations/016_private_messages.sql
