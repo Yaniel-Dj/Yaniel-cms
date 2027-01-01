@@ -38,6 +38,10 @@ jobs:
         run: php tests/achievements.php
       - name: Ejecutar pruebas del consentimiento de cookies
         run: php tests/cookie-consent.php
+      - name: Verificar protecciones de rendimiento del CMS
+        run: php tests/performance.php
+      - name: Verificar actualización dinámica de jugadores
+        run: php tests/online-players.php
       - name: Ejecutar pruebas de seguridad de autenticación
         run: php tests/auth-security.php
       - name: Avisar resultado en Discord (solo push)
