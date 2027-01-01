@@ -13,6 +13,8 @@ use Throwable;
  */
 final class ArmoryCollectionMetadata
 {
+    private const CACHE_TTL_SECONDS = 43200; // 12 hours; world metadata changes infrequently.
+
     private const CLASS_NAMES = [
         1 => 'Guerrero', 2 => 'Paladín', 4 => 'Cazador', 8 => 'Pícaro',
         16 => 'Sacerdote', 32 => 'Caballero de la Muerte', 64 => 'Chamán',
@@ -65,6 +67,55 @@ final class ArmoryCollectionMetadata
     }
 
     private static function enrich(PDO $world, array $catalogue, string $kind): array
+    {
+        $fingerprint = self::catalogueFingerprint($catalogue);
+        $cachePath = self::cachePath($kind, $fingerprint);
+
+        if ($cachePath === null) {
+            return self::buildEnrichedCatalogue($world, $catalogue, $kind) ?? $catalogue;
+        }
+
+        $cached = self::readCache($cachePath, $fingerprint);
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        // Prevent simultaneous first visits from running the same expensive world queries.
+        $lock = @fopen($cachePath . '.lock', 'c');
+        if (!is_resource($lock) || !@flock($lock, LOCK_EX)) {
+            if (is_resource($lock)) {
+                @fclose($lock);
+            }
+            $result = self::buildEnrichedCatalogue($world, $catalogue, $kind);
+            if ($result !== null) {
+                self::writeCache($cachePath, $fingerprint, $result);
+            }
+            return $result ?? $catalogue;
+        }
+
+        try {
+            // Another request may have populated the cache while this request waited.
+            $cached = self::readCache($cachePath, $fingerprint);
+            if ($cached !== null) {
+                return $cached;
+            }
+
+            $result = self::buildEnrichedCatalogue($world, $catalogue, $kind);
+            if ($result !== null) {
+                self::writeCache($cachePath, $fingerprint, $result);
+            }
+            return $result ?? $catalogue;
+        } finally {
+            @flock($lock, LOCK_UN);
+            @fclose($lock);
+        }
+    }
+
+    /**
+     * Build shared catalogue metadata only. Per-character ownership is applied later
+     * by ArmoryRepository, so this cache never contains a character's private state.
+     */
+    private static function buildEnrichedCatalogue(PDO $world, array $catalogue, string $kind): ?array
     {
         try {
             $subclasses = $kind === 'mount' ? [5] : [2, 3];
@@ -149,7 +200,78 @@ final class ArmoryCollectionMetadata
             return $pets ?: $catalogue;
         } catch (Throwable $exception) {
             error_log('[armory:collection-metadata] ' . $exception->getMessage());
-            return $catalogue;
+            return null;
+        }
+    }
+
+    private static function catalogueFingerprint(array $catalogue): string
+    {
+        $encoded = json_encode($catalogue, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return hash('sha256', is_string($encoded) ? $encoded : serialize($catalogue));
+    }
+
+    private static function cachePath(string $kind, string $fingerprint): ?string
+    {
+        $root = defined('YANIEL_ROOT') ? YANIEL_ROOT : dirname(__DIR__, 2);
+        $directory = $root . '/storage/cache';
+        if (!is_dir($directory) && !@mkdir($directory, 0775, true) && !is_dir($directory)) {
+            return null;
+        }
+        if (!is_writable($directory)) {
+            return null;
+        }
+
+        return $directory . '/armory-collection-' . $kind . '-v1-' . $fingerprint . '.json';
+    }
+
+    private static function readCache(string $path, string $fingerprint): ?array
+    {
+        if (!is_file($path) || !is_readable($path)) {
+            return null;
+        }
+
+        $payload = json_decode((string) @file_get_contents($path), true);
+        if (!is_array($payload)
+            || (int) ($payload['version'] ?? 0) !== 1
+            || !hash_equals($fingerprint, (string) ($payload['fingerprint'] ?? ''))
+            || !is_array($payload['items'] ?? null)
+        ) {
+            return null;
+        }
+
+        $createdAt = (int) ($payload['created_at'] ?? 0);
+        $age = time() - $createdAt;
+        if ($createdAt <= 0 || $age < 0 || $age > self::CACHE_TTL_SECONDS) {
+            return null;
+        }
+
+        return $payload['items'];
+    }
+
+    private static function writeCache(string $path, string $fingerprint, array $items): void
+    {
+        try {
+            $json = json_encode([
+                'version' => 1,
+                'created_at' => time(),
+                'fingerprint' => $fingerprint,
+                'items' => $items,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if (!is_string($json)) {
+                return;
+            }
+
+            $temporaryPath = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
+            if (@file_put_contents($temporaryPath, $json, LOCK_EX) === false) {
+                return;
+            }
+            @chmod($temporaryPath, 0660);
+            if (!@rename($temporaryPath, $path)) {
+                @unlink($temporaryPath);
+            }
+        } catch (Throwable $exception) {
+            // Caching is an optimization only; a cache write must never break the armory.
+            error_log('[armory:collection-cache] ' . $exception->getMessage());
         }
     }
 
