@@ -137,3 +137,24 @@ jobs:
           path: /tmp/yanielcms-pvp-perfil-pruebas.zip
           if-no-files-found: error
           retention-days: 7
+
+      - name: Package forum animated avatars and GM4 access for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/yanielcms-foro-avatar-gm4-pruebas.zip HEAD \
+            app/Controllers/AuthController.php \
+            app/Controllers/ForumController.php \
+            app/Core/Auth.php \
+            app/Models/ForumRepository.php \
+            app/Views/forum/profile.php \
+            tests/auth-security.php \
+            tests/forum.php \
+            uploads/perfiles/.htaccess
+      - name: Upload forum animated avatars and GM4 ZIP for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yanielcms-foro-avatar-gm4-pruebas
+          path: /tmp/yanielcms-foro-avatar-gm4-pruebas.zip
+          if-no-files-found: error
+          retention-days: 7
