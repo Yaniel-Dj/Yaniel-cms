@@ -240,6 +240,7 @@ function runShopMigrations(array $cfg, string $root): array
         ['015', '015_raffle_prize_delivery_state.sql', ['web_rifas']],
         ['016', '016_private_messages.sql', ['web_account_messages']],
         ['017', '017_account_activation_and_recovery.sql', ['web_account_activation', 'web_password_reset_tokens']],
+        ['018', '018_email_activation_and_linking.sql', ['web_account_activation_tokens', 'web_account_email_tokens']],
     ];
     $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
     $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
