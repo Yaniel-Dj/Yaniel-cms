@@ -17,7 +17,7 @@
           <div class="eyebrow">OBJETO #<?= (int)$item['item_entry'] ?></div>
           <h3><?= Http::escape($item['nombre']) ?></h3>
           <p><?= number_format((int)$item['precio']/10000,0) ?> oro</p>
-          <form method="post" action="/tienda/comprar" class="form compact">
+          <form method="post" action="/tienda/comprar" class="form compact" data-shop-purchase>
             <?= Csrf::field() ?>
             <input type="hidden" name="_operation" value="<?= bin2hex(random_bytes(24)) ?>">
             <input type="hidden" name="item_id" value="<?= (int)$item['id'] ?>">
