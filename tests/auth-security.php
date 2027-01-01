@@ -13,6 +13,8 @@ $databaseSource = (string) file_get_contents(YANIEL_ROOT . '/app/Core/Database.p
 $guardSource = (string) file_get_contents(YANIEL_ROOT . '/app/Core/Guard.php');
 $authControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/AuthController.php');
 $layoutSource = (string) file_get_contents(YANIEL_ROOT . '/app/Views/layouts/main.php');
+$profileRepositorySource = (string) file_get_contents(YANIEL_ROOT . '/app/Models/AccountProfileRepository.php');
+$accountControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/AccountController.php');
 $shopControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/ShopController.php');
 $adminControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/AdminController.php');
 $publicPagesSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/PublicPageController.php');
@@ -52,6 +54,25 @@ expect(
 expect(
     str_contains($authSource, "return self::check() && !empty(\$_SESSION['es_admin']);"),
     'El acceso GM debe usar el nivel verificado al iniciar sesión.'
+);
+expect(
+    !str_contains($authSource, 'AccountRepository')
+        && !str_contains($authSource, 'isBanned(')
+        && !str_contains($authSource, 'gmLevel('),
+    'La navegación autenticada no debe volver a consultar las bases de datos auth para validar cada página.'
+);
+expect(
+    str_contains($profileRepositorySource, 'SELECT avatar, display_name FROM web_account_profiles')
+        && str_contains($layoutSource, 'headerProfileFor($headerAccountId)')
+        && str_contains($layoutSource, '_yaniel_header_profile_cache')
+        && !str_contains($layoutSource, '->avatarFor(')
+        && !str_contains($layoutSource, '->displayNameFor('),
+    'La cabecera debe cargar el perfil en una sola consulta y reutilizarlo desde la sesión.'
+);
+expect(
+    str_contains($accountControllerSource, "unset(\$_SESSION['_yaniel_header_profile_cache']);")
+        && str_contains($accountControllerSource, "headerProfileCache['avatar']"),
+    'Los cambios de perfil deben invalidar la caché y la imagen privada debe reutilizarla.'
 );
 expect(
     !str_contains($authSource, '_yaniel_auth_ban_check_error')
