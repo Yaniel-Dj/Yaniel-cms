@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/bootstrap.php';
 
 use Yaniel\Core\{Router,Http};
-use Yaniel\Controllers\{AccountController, AchievementsController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController, FriendsController};
+use Yaniel\Controllers\{AccountController, AchievementsController, AdminController, ArmoryController, AuthController, HomeController, ProfessionsController, PublicPageController, RaffleController, RedeemController, ShopController, TeleportController, TalentCalculatorController, TalentBuildController, XpCalculatorController, ZonesByLevelController, TransportRoutesController, GlobalChatController, ForumController, FriendsController, MessagesController};
 
 $router = new Router();
 $home = new HomeController();
@@ -29,6 +29,7 @@ $globalChat = new GlobalChatController();
 $forum = new ForumController();
 $achievements = new AchievementsController();
 $friends = new FriendsController();
+$messages = new MessagesController();
 
 $router->get('/', [$home, 'index']);
 $router->post('/login', [$auth, 'login']);
@@ -116,6 +117,8 @@ $router->get('/chat-global/datos', [$globalChat, 'data']);
 $router->post('/chat-global/anuncio', [$globalChat, 'announce']);
 $router->get('/amigos', [$friends, 'index']);
 $router->post('/amigos/accion', [$friends, 'action']);
+$router->get('/mensajes', [$messages, 'index']);
+$router->post('/mensajes/enviar', [$messages, 'send']);
 $router->get('/foro', [$forum, 'index']);
 $router->get('/foro/seccion', [$forum, 'section']);
 $router->get('/foro/tema', [$forum, 'topic']);
