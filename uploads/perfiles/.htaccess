@@ -1,4 +1,4 @@
 Options -Indexes
-# Uploaded GM avatars are private. They are served only through /cuenta/avatar,
-# whose controller checks the authenticated account's GM permissions.
+# Direct access to uploaded avatars is blocked. Account owners use /cuenta/avatar;
+# public forum profiles use /foro/avatar, which validates the stored filename and MIME type.
 Require all denied
