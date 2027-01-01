@@ -32,16 +32,53 @@ final class SocialRank
             error_log('[social-rank:gm] ' . $error->getMessage());
         }
 
+        return self::fromResolvedData($gmLevel, self::storedKey($id));
+    }
+
+    /**
+     * Resolve rank presentation from already-loaded account data.
+     * Used by forum pages to avoid querying auth/shop once per author.
+     */
+    public static function fromResolvedData(int $gmLevel, string $storedKey): array
+    {
         if ($gmLevel >= 4) return self::make('administrator', 'ADMINISTRADOR');
         if ($gmLevel === 3) return self::make('gm-3', 'GM NIVEL 3');
         if ($gmLevel === 2) return self::make('gm-2', 'GM NIVEL 2');
         if ($gmLevel === 1) return self::make('gm-1', 'GM NIVEL 1');
 
-        return self::make(self::storedKey($id), match (self::storedKey($id)) {
+        $key = in_array($storedKey, ['player', 'vip', 'ultravip'], true) ? $storedKey : 'player';
+        return self::make($key, match ($key) {
             'vip' => 'VIP',
             'ultravip' => 'ULTRAVIP',
             default => 'JUGADOR',
         });
+    }
+
+    /** Load manually assigned ranks for a set of accounts with one shop query. */
+    public static function storedKeysFor(array $accountIds): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $accountIds),
+            static fn(int $id): bool => $id > 0
+        )));
+        if ($ids === []) return [];
+
+        try {
+            $placeholders = implode(',', array_fill(0, count($ids), '?'));
+            $query = Database::connection('shop')->prepare(
+                'SELECT account_id, rank_key FROM web_account_social_profiles WHERE account_id IN (' . $placeholders . ')'
+            );
+            $query->execute($ids);
+            $result = [];
+            foreach ($query->fetchAll() as $row) {
+                $key = (string) ($row['rank_key'] ?? 'player');
+                $result[(int) $row['account_id']] = in_array($key, ['player', 'vip', 'ultravip'], true) ? $key : 'player';
+            }
+            return $result;
+        } catch (Throwable $error) {
+            error_log('[social-rank:profiles-bulk] ' . $error->getMessage());
+            return [];
+        }
     }
 
     /** Returns the manually assigned social rank; unknown/missing values default to Player. */
