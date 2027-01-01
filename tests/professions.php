@@ -21,7 +21,7 @@ $checks = [
     'controller_switches_to_character_detail' => str_contains($controller, '$selectedGuid > 0') && str_contains($controller, '$repository->skillsForCharacter($selectedGuid)'),
     'controller_uses_armory_styles' => str_contains($controller, "'/assets/css/armory.css'"),
     'route_registered' => str_contains($router, "'/profesiones', [\$professions, 'index']"),
-    'navigation_link_present' => str_contains($layout, 'href="/profesiones">Profesiones</a>'),
+    'navigation_link_present' => str_contains($layout, 'href="/profesiones"') && str_contains($layout, '<span>Profesiones</span>'),
     'character_cards_open_profession_profile' => str_contains($view, 'href="/profesiones?<?= http_build_query($listQuery + [\'guid\' => (int) $row[\'guid\']]) ?>"'),
     'profile_links_to_armory' => str_contains($view, 'href="/armeria?guid='),
     'detail_shows_primary_and_secondary_groups' => str_contains($view, 'Profesiones principales') && str_contains($view, 'Profesiones secundarias'),
