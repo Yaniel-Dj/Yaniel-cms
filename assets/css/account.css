@@ -675,3 +675,11 @@
   .account-avatar-picker-heading{flex-direction:column}
   .account-avatar-picker-actions .button{width:100%}
 }
+
+
+/* Edición del nombre público compartido entre cuenta, foro y amigos. */
+.account-public-name-form{display:grid;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(151,174,202,.14)}
+.account-public-name-form label{color:#d9c79e;font-size:12px;font-weight:700}
+.account-public-name-fields{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.account-public-name-fields input{flex:1 1 180px;min-width:0;max-width:320px;padding:10px 12px;border:1px solid rgba(151,174,202,.24);border-radius:8px;background:rgba(4,12,22,.7);color:#f1f4f8}
+.account-public-profile-link{display:inline-flex;margin-top:12px;text-decoration:none}
