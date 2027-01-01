@@ -1,15 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\Controllers;
+namespace Yaniel\\Controllers;
 
 use Throwable;
-use Yaniel\Core\{Auth, Flash, Guard, Http, View};
-use Yaniel\Models\{CharacterRepository, ShopRepository};
-use Yaniel\Services\ShopPurchaseService;
+use Yaniel\\Core\\{Auth, Database, Flash, Guard, Http, View};
+use Yaniel\\Models\\{CharacterRepository, ShopRepository};
+use Yaniel\\Services\\ShopPurchaseService;
 
 final class ShopController
 {
+    private const PAGE_SIZE = 24;
+
     public function index(): void
     {
         Guard::login();
@@ -20,11 +22,14 @@ final class ShopController
         $characters = [];
         $selected = (string) ($_GET['cat'] ?? 'all');
         $categoryId = null;
+        $page = max(1, min(10000, (int) ($_GET['page'] ?? 1)));
+        $hasNextPage = false;
+        $shopConnectionFailed = false;
 
         try {
             $categories = $repo->categories();
             if ($selected !== 'all') {
-                $pdo = \Yaniel\Core\Database::connection('shop');
+                $pdo = Database::connection('shop');
                 $stmt = $pdo->prepare('SELECT id FROM web_shop_categories WHERE slug = ? LIMIT 1');
                 $stmt->execute([$selected]);
                 $found = $stmt->fetchColumn();
@@ -33,15 +38,23 @@ final class ShopController
                 }
             }
         } catch (Throwable $error) {
+            $shopConnectionFailed = Database::isConnectionFailure($error);
             error_log('[shop:categories] ' . $error->getMessage());
-            // A failed category lookup must not prevent the general product query.
+            // Continue after schema/query errors, but never retry a failed DB connection.
             $categoryId = null;
         }
 
-        try {
-            $items = $repo->items($categoryId);
-        } catch (Throwable $error) {
-            error_log('[shop:items] ' . $error->getMessage());
+        if (!$shopConnectionFailed) {
+            try {
+                $items = $repo->items($categoryId, self::PAGE_SIZE + 1, ($page - 1) * self::PAGE_SIZE);
+                if (count($items) > self::PAGE_SIZE) {
+                    array_pop($items);
+                    $hasNextPage = true;
+                }
+            } catch (Throwable $error) {
+                $shopConnectionFailed = Database::isConnectionFailure($error);
+                error_log('[shop:items] ' . $error->getMessage());
+            }
         }
 
         try {
@@ -56,6 +69,8 @@ final class ShopController
             'items' => $items,
             'characters' => $characters,
             'selectedCategory' => $selected,
+            'currentPage' => $page,
+            'hasNextPage' => $hasNextPage,
             'flash' => Flash::take(),
             'operationKey' => bin2hex(random_bytes(24)),
         ]);
