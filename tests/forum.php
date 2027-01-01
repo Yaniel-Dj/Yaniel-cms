@@ -80,8 +80,9 @@ $checks = [
         && str_contains($topicView, 'foreach ($topicAuthorBadges as $rankBadge)')
         && str_contains($friendsView, '$renderBadges($profile)')
         && str_contains($messagesView, '$renderBadges($friend)'),
-    'messages_and_friends_show_actionable_schema_errors_instead_of_generic_blank_output' => str_contains($messagesController, 'migraciones 012')
-        && str_contains($messagesController, '016 (mensajes privados)')
+    'messages_and_friends_show_actionable_schema_errors_instead_of_generic_blank_output' => str_contains($messagesController, 'MySQL 1146')
+        && str_contains($messagesController, 'MySQL 1054')
+        && str_contains($messagesController, 'migraciones 012 y 016')
         && str_contains($friendsController, 'migraciones 012')
         && str_contains($messagesView, 'SERVICIO TEMPORALMENTE NO DISPONIBLE')
         && str_contains($friendsView, 'No se pudo cargar Amigos'),
