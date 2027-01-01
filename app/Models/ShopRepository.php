@@ -9,26 +9,18 @@ final class ShopRepository
         return Database::connection('shop')->query('SELECT id,nombre,slug FROM web_shop_categories ORDER BY id')->fetchAll();
     }
 
-    /**
-     * Read a bounded page of active products so a large catalogue never renders
-     * every product and image in one response.
-     */
-    public function items(?int $categoryId = null, int $limit = 25, int $offset = 0): array
+    public function items(?int $categoryId = null): array
     {
-        $limit = max(1, min(100, $limit));
-        $offset = max(0, $offset);
-        $sql = 'SELECT * FROM web_shop_items WHERE activo = 1';
-
         if ($categoryId !== null) {
             $stmt = Database::connection('shop')->prepare(
-                $sql . ' AND categoria_id = ? ORDER BY id DESC LIMIT ' . $limit . ' OFFSET ' . $offset
+                'SELECT * FROM web_shop_items WHERE activo = 1 AND categoria_id = ? ORDER BY id DESC'
             );
             $stmt->execute([$categoryId]);
             return $stmt->fetchAll();
         }
 
         return Database::connection('shop')
-            ->query($sql . ' ORDER BY id DESC LIMIT ' . $limit . ' OFFSET ' . $offset)
+            ->query('SELECT * FROM web_shop_items WHERE activo = 1 ORDER BY id DESC')
             ->fetchAll();
     }
 
