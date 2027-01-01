@@ -430,10 +430,22 @@ final class ForumController
             return;
         }
 
+        $currentAccountId = (int) (Auth::id() ?? 0);
+        $relationshipStatus = 'guest';
+        if ($currentAccountId > 0) {
+            try {
+                $relationshipStatus = (new SocialRepository())->relationshipStatus($currentAccountId, $accountId);
+            } catch (Throwable $error) {
+                error_log('[forum:profile-relationship] ' . $error->getMessage());
+            }
+        }
+
         View::render('forum/profile', [
             'pageTitle' => 'Perfil del foro · ' . $profile['author']['name'],
             'pageStylesheets' => ['/assets/css/forum.css'],
             'profile' => $profile,
+            'currentAccountId' => $currentAccountId,
+            'relationshipStatus' => $relationshipStatus,
             'unreadNotificationCount' => Auth::check() ? $forum->unreadNotificationCount((int) Auth::id()) : 0,
             'flash' => Flash::take(),
         ]);
