@@ -211,6 +211,7 @@
 
 /* Administración de la ruleta integrada en el Panel GM. */
 .admin-page .roulette-admin-card{margin-top:8px}
+.admin-page .roulette-admin-card .admin-form{grid-template-columns:minmax(0,1fr);align-items:stretch}
 .admin-page .roulette-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(213,174,67,.16)}
 .admin-page .roulette-admin-heading h2{margin:0 0 6px;color:#f0d27c;font-size:18px}
 .admin-page .roulette-admin-heading p{margin:0}
