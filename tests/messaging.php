@@ -22,7 +22,7 @@ $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $checks = [
     'friend_hydration_does_not_require_optional_profile_or_auth_queries_to_succeed' => str_contains($socialRepository, 'social:account-fallback')
         && str_contains($socialRepository, 'social:profile-fallback')
-        && str_contains($socialRepository, "Jugador #' . $id")
+        && str_contains($socialRepository, 'Jugador #' . '$id')
         && str_contains($socialRepository, '/assets/images/profiles/default.png'),
     'messages_page_reports_actionable_mysql_codes_without_exposing_sql_secrets' => str_contains($messagesController, 'databaseDiagnostic')
         && str_contains($messagesController, 'MySQL 1146')
