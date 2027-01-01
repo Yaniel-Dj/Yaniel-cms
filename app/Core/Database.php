@@ -12,6 +12,9 @@ final class Database
     /** @var array<string, PDO> */
     private static array $connections = [];
 
+    /** @var array<string, PDOException> Failed connection attempts for this request. */
+    private static array $connectionFailures = [];
+
     private const DATABASES = [
         'auth' => 'DB_AUTH_DATABASE',
         'characters' => 'DB_CHARACTERS_DATABASE',
@@ -27,6 +30,9 @@ final class Database
 
         if (isset(self::$connections[$name])) {
             return self::$connections[$name];
+        }
+        if (isset(self::$connectionFailures[$name])) {
+            throw new RuntimeException('No se pudo conectar con la base de datos.', 0, self::$connectionFailures[$name]);
         }
 
         $host = Env::required('DB_HOST');
@@ -49,9 +55,11 @@ final class Database
                 PDO::ATTR_STRINGIFY_FETCHES => false,
                 PDO::ATTR_TIMEOUT => 5,
             ]);
+            unset(self::$connectionFailures[$name]);
         } catch (PDOException $exception) {
             // No se propagan credenciales, host ni detalles del servidor al navegador.
             error_log(sprintf('[database:%s] %s', $name, $exception->getMessage()));
+            self::$connectionFailures[$name] = $exception;
             // Preserve the PDO exception internally so callers can distinguish a
             // transient connection failure from a missing table / invalid query.
             throw new RuntimeException('No se pudo conectar con la base de datos.', 0, $exception);
@@ -95,11 +103,12 @@ final class Database
             throw new RuntimeException('Conexión de base de datos no permitida.');
         }
 
-        unset(self::$connections[$name]);
+        unset(self::$connections[$name], self::$connectionFailures[$name]);
     }
 
     public static function closeAll(): void
     {
         self::$connections = [];
+        self::$connectionFailures = [];
     }
 }
