@@ -43,7 +43,7 @@ final class ArmoryRepository
     }
 
     /** Return the full public character sheet or null when the GUID does not exist. */
-    public function findPublicByGuid(int $guid): ?array
+    public function findPublicByGuid(int $guid, bool $includeEquipment = true, bool $includeReputations = true): ?array
     {
         if ($guid <= 0) {
             return null;
@@ -70,18 +70,27 @@ final class ArmoryRepository
             null,
             'guild'
         );
-        $character['equipment'] = $this->withOptionalConnectionRetry(
-            fn(): array => $this->findEquipment(Database::connection('characters'), $guid),
-            [],
-            'equipment'
-        );
-        $character['avg_ilvl'] = $this->averageItemLevel($character['equipment']);
+        // Load only the expensive sections requested by the active tab.
+        // The character header needs guild/title data on every tab, but equipment
+        // and reputation queries must not run while viewing talents, mounts or pets.
+        $character['equipment'] = $includeEquipment
+            ? $this->withOptionalConnectionRetry(
+                fn(): array => $this->findEquipment(Database::connection('characters'), $guid),
+                [],
+                'equipment'
+            )
+            : [];
+        $character['avg_ilvl'] = $includeEquipment
+            ? $this->averageItemLevel($character['equipment'])
+            : 0;
         $character['title_name'] = self::titleName((int) ($character['chosenTitle'] ?? 0));
-        $character['reputations'] = $this->withOptionalConnectionRetry(
-            fn(): array => $this->findReputations(Database::connection('characters'), $guid),
-            [],
-            'reputations'
-        );
+        $character['reputations'] = $includeReputations
+            ? $this->withOptionalConnectionRetry(
+                fn(): array => $this->findReputations(Database::connection('characters'), $guid),
+                [],
+                'reputations'
+            )
+            : [];
 
         return $character;
     }
