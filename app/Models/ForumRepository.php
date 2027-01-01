@@ -314,12 +314,12 @@ final class ForumRepository
             // multiple auth/shop queries for every topic and reply author.
             try {
                 $accounts = $this->accounts->publicSummariesFor($missing);
-            } catch (\\Throwable $error) {
+            } catch (\Throwable $error) {
                 error_log('[forum:authors:accounts] ' . $error->getMessage());
             }
             try {
                 $profiles = $this->profiles->publicProfilesFor($missing);
-            } catch (\\Throwable $error) {
+            } catch (\Throwable $error) {
                 error_log('[forum:authors:profiles] ' . $error->getMessage());
             }
             $ranks = \Yaniel\Services\SocialRank::storedKeysFor($missing);
