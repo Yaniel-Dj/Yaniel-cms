@@ -155,7 +155,7 @@ final class AuthController
                 error_log('[auth:register:mail] ' . $mailError->getMessage());
             }
 
-            Flash::set('success', 'Cuenta creada. Un GM de nivel 4 debe confirmar su activación antes de que puedas iniciar sesión en la web. Te enviaremos un aviso al correo registrado.');
+            Flash::set('success', 'Cuenta creada y pendiente de aprobación. Un GM de nivel 4 debe activarla antes de que puedas iniciar sesión en la web. Se enviará un aviso al correo si el servicio de correo está disponible.');
             Http::redirect('/#login');
         } catch (Throwable $error) {
             if ((string) $error->getCode() === '23000') {
