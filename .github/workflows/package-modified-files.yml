@@ -1,0 +1,46 @@
+name: Package modified YanielCMS files
+on:
+  push:
+    branches: [pruebas]
+    paths:
+      - '.github/workflows/package-modified-files.yml'
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect only modified files
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            "app/Core/Router.php"
+            "app/Views/forum/toolbar.php"
+            "assets/css/forum.css"
+            "app/Controllers/ArmoryController.php"
+            "app/Models/ArmoryRepository.php"
+            "app/Controllers/AdminController.php"
+            "app/Views/admin/index.php"
+            "app/Views/roulette/admin.php"
+            "app/Views/layouts/main.php"
+            "index.php"
+            "ruleta-admin.php"
+            "ruleta.php"
+            "assets/css/admin-panel.css"
+            "tests/roulette.php"
+            ".github/workflows/php-checks.yml"
+          )
+          mkdir -p package
+          for file in "${files[@]}"; do
+            test -f "$file"
+            mkdir -p "package/$(dirname "$file")"
+            cp -- "$file" "package/$file"
+          done
+          cd package
+          zip -qr ../YanielCMS-archivos-modificados-pruebas.zip "${files[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-archivos-modificados-pruebas
+          path: YanielCMS-archivos-modificados-pruebas.zip
+          if-no-files-found: error
+          retention-days: 1
