@@ -16,6 +16,8 @@ use Yaniel\Core\Database;
 final class CharacterLocation
 {
     /** WotLK continent names used when map_dbc has not been imported. */
+    private const NAME_CACHE_TTL_SECONDS = 43200;
+
     private const MAP_FALLBACKS = [
         0 => 'Reinos del Este',
         1 => 'Kalimdor',
@@ -41,33 +43,44 @@ final class CharacterLocation
             $characters
         )));
 
-        $areaNames = [];
-        $mapNames = [];
+        $cachePath = self::namesCachePath($zoneIds, $mapIds);
+        $cachedNames = self::readNamesCache($cachePath);
+        $areaNames = is_array($cachedNames['areas'] ?? null) ? $cachedNames['areas'] : [];
+        $mapNames = is_array($cachedNames['maps'] ?? null) ? $cachedNames['maps'] : [];
 
-        try {
-            $world = Database::connection('world');
-            $areaNames = self::readLocalizedNames(
-                $world,
-                'areatable_dbc',
-                ['AreaName_Lang_esES', 'AreaName_Lang_esMX', 'AreaName_lang', 'AreaName_Lang_enUS', 'AreaName'],
-                $zoneIds
-            );
-            $mapNames = self::readLocalizedNames(
-                $world,
-                'map_dbc',
-                ['MapName_Lang_esES', 'MapName_Lang_esMX', 'MapName_lang', 'MapName_Lang_enUS', 'MapName'],
-                $mapIds
-            );
-        } catch (Throwable $exception) {
-            // Location names are supplementary: a missing world/DBC table must not hide online players.
-            error_log('[online-players:location] ' . $exception->getMessage());
-        }
+        if ($cachedNames === null) {
+            $cacheable = true;
+            try {
+                $world = Database::connection('world');
+                $areaNames = self::readLocalizedNames(
+                    $world,
+                    'areatable_dbc',
+                    ['AreaName_Lang_esES', 'AreaName_Lang_esMX', 'AreaName_lang', 'AreaName_Lang_enUS', 'AreaName'],
+                    $zoneIds
+                );
+                $mapNames = self::readLocalizedNames(
+                    $world,
+                    'map_dbc',
+                    ['MapName_Lang_esES', 'MapName_Lang_esMX', 'MapName_lang', 'MapName_Lang_enUS', 'MapName'],
+                    $mapIds
+                );
+            } catch (Throwable $exception) {
+                // Location names are supplementary: a missing world/DBC table must not hide online players.
+                // Do not cache a connection failure, so the next refresh can recover immediately.
+                $cacheable = !Database::isConnectionFailure($exception);
+                error_log('[online-players:location] ' . $exception->getMessage());
+            }
 
-        // Use the local WotLK AreaTable.dbc as a fallback when the world database
-        // has no imported areatable_dbc row for one of these zone IDs.
-        foreach (self::readLocalAreaTableNames($zoneIds) as $id => $name) {
-            if (trim((string) ($areaNames[$id] ?? '')) === '') {
-                $areaNames[$id] = $name;
+            // Use the local WotLK AreaTable.dbc as a fallback when the world database
+            // has no imported areatable_dbc row for one of these zone IDs.
+            foreach (self::readLocalAreaTableNames($zoneIds) as $id => $name) {
+                if (trim((string) ($areaNames[$id] ?? '')) === '') {
+                    $areaNames[$id] = $name;
+                }
+            }
+
+            if ($cacheable) {
+                self::writeNamesCache($cachePath, $areaNames, $mapNames);
             }
         }
 
@@ -95,6 +108,78 @@ final class CharacterLocation
         unset($character);
 
         return $characters;
+    }
+
+
+    /**
+     * Cache DBC names for the current set of visible player zones for twelve hours.
+     * This avoids repeating information_schema/SHOW COLUMNS and DBC parsing on every poll.
+     */
+    private static function namesCachePath(array $zoneIds, array $mapIds): ?string
+    {
+        sort($zoneIds, SORT_NUMERIC);
+        sort($mapIds, SORT_NUMERIC);
+        $root = defined('YANIEL_ROOT') ? YANIEL_ROOT : dirname(__DIR__, 2);
+        $dbcPath = $root . '/assets/data/world-map/dbc/AreaTable.dbc';
+        $dbcVersion = is_file($dbcPath) ? (string) filesize($dbcPath) . ':' . (string) filemtime($dbcPath) : 'missing';
+        $fingerprint = hash('sha256', (string) json_encode([
+            'zones' => $zoneIds,
+            'maps' => $mapIds,
+            'dbc' => $dbcVersion,
+        ]));
+        $directory = $root . '/storage/cache';
+        if (!is_dir($directory) && !@mkdir($directory, 0775, true) && !is_dir($directory)) {
+            return null;
+        }
+        if (!is_writable($directory)) {
+            return null;
+        }
+        return $directory . '/online-location-names-' . $fingerprint . '.json';
+    }
+
+    private static function readNamesCache(?string $path): ?array
+    {
+        if ($path === null || !is_file($path) || !is_readable($path)) {
+            return null;
+        }
+        $payload = json_decode((string) @file_get_contents($path), true);
+        if (!is_array($payload)
+            || (int) ($payload['version'] ?? 0) !== 1
+            || !is_array($payload['areas'] ?? null)
+            || !is_array($payload['maps'] ?? null)
+        ) {
+            return null;
+        }
+        $createdAt = (int) ($payload['created_at'] ?? 0);
+        $age = time() - $createdAt;
+        if ($createdAt <= 0 || $age < 0 || $age > self::NAME_CACHE_TTL_SECONDS) {
+            return null;
+        }
+        return ['areas' => $payload['areas'], 'maps' => $payload['maps']];
+    }
+
+    private static function writeNamesCache(?string $path, array $areas, array $maps): void
+    {
+        if ($path === null) {
+            return;
+        }
+        $json = json_encode([
+            'version' => 1,
+            'created_at' => time(),
+            'areas' => $areas,
+            'maps' => $maps,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if (!is_string($json)) {
+            return;
+        }
+        $temporaryPath = $path . '.' . bin2hex(random_bytes(5)) . '.tmp';
+        if (@file_put_contents($temporaryPath, $json, LOCK_EX) === false) {
+            return;
+        }
+        @chmod($temporaryPath, 0660);
+        if (!@rename($temporaryPath, $path)) {
+            @unlink($temporaryPath);
+        }
     }
 
     /**
