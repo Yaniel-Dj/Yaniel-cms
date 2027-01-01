@@ -1,4 +1,33 @@
 'use strict';
+
+// Load the armory's secondary 3D controller only after an explicit user request.
+document.addEventListener('click', function (event) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const button = target.closest('[data-armory-viewer-src]');
+  if (!button || button.dataset.armoryViewerState === 'loading' || button.dataset.armoryViewerState === 'ready') return;
+  const source = button.getAttribute('data-armory-viewer-src');
+  if (!source) return;
+  button.dataset.armoryViewerState = 'loading';
+  button.disabled = true;
+  const status = document.querySelector('#loader-3d span');
+  if (status) status.textContent = 'Preparando el visor 3D…';
+  const script = document.createElement('script');
+  script.src = source;
+  script.async = true;
+  script.onload = function () {
+    button.dataset.armoryViewerState = 'ready';
+    button.disabled = false;
+    button.click();
+  };
+  script.onerror = function () {
+    delete button.dataset.armoryViewerState;
+    button.disabled = false;
+    if (status) status.textContent = 'No se pudo cargar el visor 3D. Pulsa para reintentar.';
+  };
+  document.head.appendChild(script);
+}, true);
+
 document.addEventListener('click', function (event) {
   const button = event.target.closest('[data-confirm]');
   if (button && !window.confirm(button.getAttribute('data-confirm') || '¿Continuar?')) {

@@ -104,9 +104,6 @@ final class ArmoryController
         $pageScripts = [];
         if ($character !== null && in_array($tab, ['monturas', 'mascotas'], true)) {
             $pageScripts = ['/assets/js/armory-mounts.js'];
-        } elseif ($character !== null && $tab === 'equipo') {
-            // El visor descarga Three.js y el modelo binario solo después de pulsar el botón.
-            $pageScripts = ['/assets/js/armory-viewer.js'];
         } elseif ($character !== null && $tab === 'talentos') {
             $pageScripts = ['/assets/js/armory-interactions.js'];
         }

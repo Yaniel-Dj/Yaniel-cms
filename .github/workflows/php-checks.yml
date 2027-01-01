@@ -84,6 +84,7 @@ jobs:
         if: always() && github.ref_name == 'pruebas'
         run: |
           git archive --format=zip --output=/tmp/yanielcms-rendimiento-pruebas.zip HEAD \
+            .htaccess \
             .github/workflows/php-checks.yml \
             .github/workflows/php-tests.yml \
             app/Controllers/ArmoryController.php \
@@ -91,7 +92,10 @@ jobs:
             app/Core/Database.php \
             app/Core/Router.php \
             app/Models/ShopRepository.php \
+            app/Support/CharacterIcons.php \
             app/Support/CharacterLocation.php \
+            app/Views/armory/partials/character.php \
+            app/Views/armory/partials/equipment-slot.php \
             app/Views/armory/partials/equipment.php \
             app/Views/layouts/main.php \
             app/Views/online/index.php \

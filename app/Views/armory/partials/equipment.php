@@ -4,6 +4,9 @@ use Yaniel\Support\ArmoryPresenter;
 
 $slotGroups = ArmoryPresenter::slotGroups();
 $modelPath = ArmoryPresenter::modelPath((int) $character['race'], (int) ($character['gender'] ?? 0));
+$viewerFile = (defined('YANIEL_ROOT') ? YANIEL_ROOT : dirname(__DIR__, 4)) . '/assets/js/armory-viewer.js';
+$viewerVersion = is_file($viewerFile) ? (string) filemtime($viewerFile) : '1';
+$viewerSource = '/assets/js/armory-viewer.js?v=' . rawurlencode($viewerVersion);
 ?>
 <section class="equipment-wrapper" aria-label="Equipo del personaje">
   <div class="equipment-grid">
@@ -23,7 +26,7 @@ $modelPath = ArmoryPresenter::modelPath((int) $character['race'], (int) ($charac
       <div class="spinner-3d" id="loader-3d">
         <div class="ring"></div>
         <span>El modelo 3D se carga únicamente cuando lo solicitas para acelerar la Armería.</span>
-        <button class="button button-gold" type="button" data-armory-load-model>Mostrar modelo 3D</button>
+        <button class="button button-gold" type="button" data-armory-load-model data-armory-viewer-src="<?= Http::escape($viewerSource) ?>">Mostrar modelo 3D</button>
       </div>
     </div>
 

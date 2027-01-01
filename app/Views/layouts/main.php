@@ -16,6 +16,10 @@ $versionedPageAsset = static function (string $asset): string {
 };
 $siteJsFile=dirname(__DIR__,3).'/assets/js/site.js';
 $siteJsVersion=is_file($siteJsFile)?(string)filemtime($siteJsFile):'1';
+$siteCssFile=dirname(__DIR__,3).'/assets/css/site.css';
+$siteCssVersion=is_file($siteCssFile)?(string)filemtime($siteCssFile):'1';
+$navIconsCssFile=dirname(__DIR__,3).'/assets/css/nav-icons.css';
+$navIconsCssVersion=is_file($navIconsCssFile)?(string)filemtime($navIconsCssFile):'1';
 $avatarUrl=null;
 $displayName=(string)(Auth::username() ?? '');
 if(Auth::check()){
@@ -82,18 +86,20 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
   <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title><?= Http::escape($pageTitle??'Yaniel CMS') ?> · <?= Http::escape(\Yaniel\Core\Env::get('SERVER_NAME','Yaniel CMS')) ?></title>
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=<?= Http::escape($siteCssVersion) ?>">
   <?php if ($isAdminRequest): ?>
   <?php $adminCssFile = dirname(__DIR__,3).'/assets/css/admin-panel.css'; $adminCssVersion = is_file($adminCssFile) ? (string) filemtime($adminCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/admin-panel.css?v=<?= Http::escape($adminCssVersion) ?>">
   <?php endif; ?>
-  <link rel="stylesheet" href="/assets/css/nav-icons.css">
+  <link rel="stylesheet" href="/assets/css/nav-icons.css?v=<?= Http::escape($navIconsCssVersion) ?>">
   <?php $userMenuCssFile = dirname(__DIR__,3).'/assets/css/user-menu.css'; $userMenuCssVersion = is_file($userMenuCssFile) ? (string) filemtime($userMenuCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/user-menu.css?v=<?= Http::escape($userMenuCssVersion) ?>">
   <?php $avatarFrameCssFile = dirname(__DIR__,3).'/assets/css/avatar-frame.css'; $avatarFrameCssVersion = is_file($avatarFrameCssFile) ? (string) filemtime($avatarFrameCssFile) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/avatar-frame.css?v=<?= Http::escape($avatarFrameCssVersion) ?>">
+  <?php if ($requestPath !== '/armeria' && !str_starts_with($requestPath, '/armeria/')): ?>
   <?php $socialRanksCss = dirname(__DIR__,3).'/assets/css/social-ranks.css'; $socialRanksCssVersion = is_file($socialRanksCss) ? (string) filemtime($socialRanksCss) : '1'; ?>
   <link rel="stylesheet" href="/assets/css/social-ranks.css?v=<?= Http::escape($socialRanksCssVersion) ?>">
+  <?php endif; ?>
   <?php foreach (($pageStylesheets ?? []) as $stylesheet): ?>
     <?php $stylesheetUrl = $versionedPageAsset((string) $stylesheet); ?>
     <link rel="stylesheet" href="<?= Http::escape($stylesheetUrl) ?>">

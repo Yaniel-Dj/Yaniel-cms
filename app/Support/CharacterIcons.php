@@ -15,6 +15,9 @@ final class CharacterIcons
         6=>'Caballero de la Muerte',7=>'Chamán',8=>'Mago',9=>'Brujo',11=>'Druida',
     ];
 
+    /** @var array<string, ?string> Resolved image paths for this request. */
+    private static array $imageLookupCache = [];
+
     /** Search both the public document root and the installed CMS root. */
     private static function existingImage(string $relative, array $extensions = []): ?string
     {
@@ -26,18 +29,24 @@ final class CharacterIcons
         $documentRoot = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/\\');
         if ($documentRoot !== '') $roots[] = $documentRoot;
         $projectRoot = defined('YANIEL_ROOT') ? (string) YANIEL_ROOT : dirname(__DIR__, 2);
-        $roots[] = rtrim($projectRoot, '/\\');
+        $projectRoot = rtrim($projectRoot, '/\\');
+        $roots[] = $projectRoot;
         $roots = array_values(array_unique(array_filter($roots, static fn(string $root): bool => $root !== '')));
+
+        $cacheKey = implode("\0", [$documentRoot, $projectRoot, $relative, implode(',', $extensions)]);
+        if (array_key_exists($cacheKey, self::$imageLookupCache)) {
+            return self::$imageLookupCache[$cacheKey];
+        }
 
         foreach ($roots as $root) {
             foreach ($candidates as $candidate) {
                 $filesystemPath = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $candidate);
                 if (is_file($filesystemPath) && is_readable($filesystemPath)) {
-                    return $candidate;
+                    return self::$imageLookupCache[$cacheKey] = $candidate;
                 }
             }
         }
-        return null;
+        return self::$imageLookupCache[$cacheKey] = null;
     }
 
     private static function publicUrl(string $relative): string
@@ -45,11 +54,14 @@ final class CharacterIcons
         return '/' . implode('/', array_map('rawurlencode', explode('/', ltrim($relative, '/'))));
     }
 
-    private static function imageTag(string $relative, string $alt, string $class): string
+    private static function imageTag(string $relative, string $alt, string $class, string $loading = 'lazy', bool $highPriority = false): string
     {
+        $loading = $loading === 'eager' ? 'eager' : 'lazy';
+        $priority = $highPriority ? ' fetchpriority="high"' : '';
         return '<img class="' . htmlspecialchars($class, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" src="'
             . htmlspecialchars(self::publicUrl($relative), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
-            . '" alt="' . htmlspecialchars($alt, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" loading="lazy">';
+            . '" alt="' . htmlspecialchars($alt, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '" loading="' . $loading . '" decoding="async"' . $priority . '>';
     }
 
     private static function avatarFallback(string $class, string $alt): string
@@ -65,28 +77,28 @@ final class CharacterIcons
     }
 
     /** Exact original path: /Img/armeria/avatares/{race}-{gender}.png. */
-    public static function avatar(int $race, int $gender, string $class = 'char-avatar-img'): string
+    public static function avatar(int $race, int $gender, string $class = 'char-avatar-img', string $loading = 'eager'): string
     {
         $name = self::RACE_NAMES[$race] ?? 'Personaje';
         $relative = 'Img/armeria/avatares/' . $race . '-' . $gender . '.png';
         $found = self::existingImage($relative);
         return $found !== null
-            ? self::imageTag($found, $name, $class)
+            ? self::imageTag($found, $name, $class, $loading, $loading === 'eager')
             : self::avatarFallback($class, $name);
     }
 
-    public static function raceOnly(int $race, int $gender = 0, string $size = 'sm'): string
+    public static function raceOnly(int $race, int $gender = 0, string $size = 'sm', string $loading = 'lazy'): string
     {
         $name = self::RACE_NAMES[$race] ?? 'Raza desconocida';
         return '<span class="character-icon race-icon ' . htmlspecialchars($size, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             . '" title="' . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             . '" aria-label="' . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
-            . self::avatar($race, $gender, 'character-icon-img race-icon-img')
+            . self::avatar($race, $gender, 'character-icon-img race-icon-img', $loading)
             . '</span>';
     }
 
     /** Exact original path: /Img/armeria/clases/{classId}.png. Never substitute Warrior for another class. */
-    public static function classOnly(int $class, string $size = 'sm'): string
+    public static function classOnly(int $class, string $size = 'sm', string $loading = 'lazy'): string
     {
         $name = self::CLASS_NAMES[$class] ?? null;
         if ($name === null) return '';
@@ -106,18 +118,18 @@ final class CharacterIcons
         return '<span class="character-icon class-icon ' . htmlspecialchars($size, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             . '" title="' . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             . '" aria-label="' . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
-            . self::imageTag($found, $name, 'character-icon-img class-icon-img')
+            . self::imageTag($found, $name, 'character-icon-img class-icon-img', $loading)
             . '</span>';
     }
 
-    public static function faction(int $race, string $size = 'sm'): string
+    public static function faction(int $race, string $size = 'sm', string $loading = 'lazy'): string
     {
         $horde = in_array($race, [2,5,6,8,10], true);
         $name = $horde ? 'Horda' : 'Alianza';
         $relative = 'Img/armeria/facciones/' . ($horde ? '2 2.png' : '1 2.png');
         $found = self::existingImage($relative);
         $content = $found !== null
-            ? self::imageTag($found, $name, 'character-icon-img faction-icon-img')
+            ? self::imageTag($found, $name, 'character-icon-img faction-icon-img', $loading)
             : '<span class="character-icon-fallback faction-fallback" aria-hidden="true">' . ($horde ? 'H' : 'A') . '</span>';
 
         return '<span class="character-icon faction-icon ' . htmlspecialchars($size, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
@@ -128,7 +140,7 @@ final class CharacterIcons
      * Original findImage() behavior: look up the slot artwork in GIF, PNG, JPG,
      * JPEG and WebP order. The fallback is only decorative; it is not an item icon.
      */
-    public static function slot(int $slot): string
+    public static function slot(int $slot, string $loading = 'lazy'): string
     {
         $files = [
             0=>'head',1=>'neck',2=>'shoulders',3=>'body',4=>'chest',5=>'waist',
@@ -143,7 +155,7 @@ final class CharacterIcons
         $found = self::existingImage('Img/armeria/slots/' . $base . '.gif', ['gif','png','jpg','jpeg','webp']);
 
         if ($found !== null) {
-            return self::imageTag($found, 'Ranura ' . $label, 'slot-icon');
+            return self::imageTag($found, 'Ranura ' . $label, 'slot-icon', $loading)
         }
 
         $safeLabel = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

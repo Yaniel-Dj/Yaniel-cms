@@ -8,7 +8,7 @@ $quality = (int) ($item['Quality'] ?? -1);
 $qualityClass = ArmoryPresenter::qualityClass($quality);
 ?>
 <div class="gear-slot <?= Http::escape($qualityClass) ?>" title="<?= Http::escape(ArmoryPresenter::slotName($slot)) ?>">
-  <?= CharacterIcons::slot((int) $slot) ?>
+  <?= CharacterIcons::slot((int) $slot, 'eager') ?>
 
   <?php if (is_array($item)): ?>
     <div class="tooltip">

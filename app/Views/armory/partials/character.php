@@ -16,7 +16,7 @@ $preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
 
   <div class="char-identity-copy">
     <h2 class="char-title" style="color:<?= Http::escape(ArmoryPresenter::classColor($class)) ?>;">
-      <?= CharacterIcons::classOnly($class, 'lg') ?>
+      <?= CharacterIcons::classOnly($class, 'lg', 'eager') ?>
       <span><?= Http::escape($character['name']) ?></span>
       <?php if (!empty($character['title_name'])): ?>
         <span class="title-name"><?= Http::escape($character['title_name']) ?></span>
@@ -36,7 +36,7 @@ $preservedSearch = $search !== '' ? '&amp;search=' . rawurlencode($search) : '';
   </div>
 
   <div class="char-header-actions">
-    <?= CharacterIcons::faction($race, 'lg') ?>
+    <?= CharacterIcons::faction($race, 'lg', 'eager') ?>
     <a href="/armeria<?= $search !== '' ? '?search=' . rawurlencode($search) : '' ?>" class="nice_button back-button">← Volver</a>
   </div>
 </header>

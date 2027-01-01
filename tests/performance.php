@@ -11,6 +11,9 @@ $armoryCss = (string) file_get_contents($root . '/assets/css/armory.css');
 $armoryController = (string) file_get_contents($root . '/app/Controllers/ArmoryController.php');
 $armoryView = (string) file_get_contents($root . '/app/Views/armory/partials/equipment.php');
 $armoryJs = (string) file_get_contents($root . '/assets/js/armory-viewer.js');
+$siteJs = (string) file_get_contents($root . '/assets/js/site.js');
+$characterIcons = (string) file_get_contents($root . '/app/Support/CharacterIcons.php');
+$htaccess = (string) file_get_contents($root . '/.htaccess');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $onlineView = (string) file_get_contents($root . '/app/Views/online/index.php');
 $onlineJs = (string) file_get_contents($root . '/assets/js/site.js');
@@ -46,11 +49,23 @@ $checks = [
     'armory_does_not_replay_its_entire_controller_in_router' =>
         str_contains($router, 'str_starts_with($path, \'/foro\')')
         && !str_contains($router, '$path === \'/armeria\''),
-    'armory_does_not_download_three_js_until_requested' =>
-        str_contains($armoryView, 'data-armory-load-model')
+    'armory_defers_its_viewer_script_until_the_user_clicks' =>
+        str_contains($armoryView, 'data-armory-viewer-src')
+        && str_contains($siteJs, "target.closest('[data-armory-viewer-src]')")
         && str_contains($armoryJs, "loadButton.addEventListener('click'")
         && str_contains($armoryJs, "loadScript('/js/three.min.js'")
-        && str_contains($armoryController, "['/assets/js/armory-viewer.js']"),
+        && !str_contains($armoryController, "['/assets/js/armory-viewer.js']"),
+    'armory_memoizes_local_image_lookups_during_rendering' =>
+        str_contains($characterIcons, 'private static array $imageLookupCache = [];')
+        && str_contains($characterIcons, 'array_key_exists($cacheKey, self::$imageLookupCache)')
+        && str_contains($characterIcons, 'self::$imageLookupCache[$cacheKey] = $candidate'),
+    'static_assets_are_compressed_and_cached' =>
+        str_contains($htaccess, 'mod_deflate.c')
+        && str_contains($htaccess, 'mod_expires.c')
+        && str_contains($htaccess, 'max-age=604800')
+        && str_contains($layout, '$siteCssVersion')
+        && str_contains($layout, '$navIconsCssVersion')
+        && str_contains($layout, '$versionedPageAsset((string) $script)'),
     'admin_css_is_not_downloaded_on_public_pages' =>
         str_contains($layout, '$isAdminRequest')
         && str_contains($layout, '<?php if ($isAdminRequest): ?>'),

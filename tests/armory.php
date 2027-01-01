@@ -171,7 +171,7 @@ View::render('armory/index', [
     'character'=>$character,'results'=>[],'search'=>'','characterGuid'=>123,
     'tab'=>'equipo','error'=>'','pageTitle'=>'Armería',
     'pageStylesheets'=>['/assets/css/armory.css'],
-    'pageScripts'=>['/assets/js/armory-viewer.js'],
+    'pageScripts'=>[],
 ]);
 $html = (string) ob_get_clean();
 $checks['detail_view_renders_class_icon_from_class_id'] = str_contains($html, '/assets/img/calculador-talentos/class-images/hunter.png');
@@ -179,10 +179,18 @@ $checks['detail_view_renders_race_gender_avatar'] = str_contains($html, '/Img/ar
 $checks['armory_guild_name_links_to_its_guild_detail'] = str_contains($html, 'href="/hermandad?id=77"') && !str_contains($html, 'href="/ranking?tipo=nivel"');
 $checks['detail_view_renders_original_equipment_slots'] = str_contains($html, 'Test Helm') && str_contains($html, 'contenedor-3d');
 $checks['layout_loads_armory_stylesheet'] = str_contains($html, '/assets/css/armory.css');
-$checks['layout_loads_only_the_deferred_3d_viewer'] = str_contains($html, '/assets/js/armory-viewer.js') && !str_contains($html, '/js/three.min.js') && !str_contains($html, '/js/GLTFLoader.js') && !str_contains($html, '/js/OrbitControls.js');
+$checks['layout_defers_the_3d_viewer_until_the_user_clicks'] =
+    str_contains($html, 'data-armory-viewer-src="/assets/js/armory-viewer.js?v=')
+    && !str_contains($html, '<script src="/assets/js/armory-viewer.js');
 $equipmentViewSource = (string) file_get_contents(dirname(__DIR__) . '/app/Views/armory/partials/equipment.php');
 $viewerSource = (string) file_get_contents(dirname(__DIR__) . '/assets/js/armory-viewer.js');
-$checks['armory_3d_model_is_loaded_only_after_user_click'] = str_contains($equipmentViewSource, 'data-armory-load-model') && str_contains($viewerSource, "loadButton.addEventListener('click'") && str_contains($viewerSource, "loader.load(modelPath");
+$siteScriptSource = (string) file_get_contents(dirname(__DIR__) . '/assets/js/site.js');
+$checks['armory_3d_model_is_loaded_only_after_user_click'] =
+    str_contains($equipmentViewSource, 'data-armory-load-model')
+    && str_contains($equipmentViewSource, 'data-armory-viewer-src')
+    && str_contains($siteScriptSource, "target.closest('[data-armory-viewer-src]')")
+    && str_contains($viewerSource, "loadButton.addEventListener('click'")
+    && str_contains($viewerSource, "loader.load(modelPath");
 $checks['armory_has_achievements_button_filtered_to_selected_character'] =
     str_contains($html, 'href="/logros?guid=123"')
     && str_contains($html, '>Logros</a>');
