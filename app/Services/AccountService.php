@@ -37,13 +37,21 @@ final class AccountService
         }
     }
 
-
-
     public function changeEmail(int $accountId, string $email, string $currentPassword): array
     {
-        $email = trim($email);
-        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return [false, 'Introduce una dirección de correo electrónico válida.'];
+        $email = strtolower(trim($email));
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)
+            || !str_ends_with($email, '@yaniel.mail')) {
+            return [false, 'Introduce una dirección válida de Yaniel Mail.'];
+        }
+
+        try {
+            if (!(new MailService())->verifyMailbox($email)) {
+                return [false, 'No existe un buzón activo con esa dirección de Yaniel Mail.'];
+            }
+        } catch (Throwable $error) {
+            error_log('[account:email-verify] ' . $error->getMessage());
+            return [false, 'No se pudo comprobar la dirección de Yaniel Mail. Inténtalo más tarde.'];
         }
 
         $account = $this->accounts->findById($accountId);
@@ -68,7 +76,6 @@ final class AccountService
         }
 
         $this->accounts->updateEmail($accountId, $email);
-        return [true, 'La dirección de correo se ha actualizado correctamente.'];
+        return [true, 'La dirección de Yaniel Mail se ha actualizado correctamente.'];
     }
-
 }

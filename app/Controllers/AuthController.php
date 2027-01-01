@@ -9,7 +9,7 @@ use Yaniel\Core\{Auth, Captcha, Flash, Guard, Http, Translator};
 use Yaniel\Models\AccountRepository;
 use Yaniel\Models\AccountActivationRepository;
 use Yaniel\Models\AccountSecurityLogRepository;
-use Yaniel\Services\{Srp6Service, AccountMailService};
+use Yaniel\Services\{Srp6Service, AccountMailService, MailService};
 
 final class AuthController
 {
@@ -104,7 +104,7 @@ final class AuthController
         }
 
         $username = trim((string) ($_POST['username'] ?? ''));
-        $email = trim((string) ($_POST['email'] ?? ''));
+        $email = strtolower(trim((string) ($_POST['email'] ?? '')));
         $password = (string) ($_POST['password'] ?? '');
         $confirm = (string) ($_POST['password_confirm'] ?? '');
         if (!preg_match('/^[A-Za-z0-9]{3,16}$/', $username) || strlen($password) < 6
@@ -113,13 +113,19 @@ final class AuthController
             Http::redirect('/#register');
             return;
         }
-        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            Flash::set('error', 'Introduce un correo electrónico válido para proteger y recuperar tu cuenta.');
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)
+            || !str_ends_with($email, '@yaniel.mail')) {
+            Flash::set('error', 'Para registrar tu cuenta necesitas una dirección de Yaniel Mail, por ejemplo jugador@yaniel.mail.');
             Http::redirect('/#register');
             return;
         }
 
         try {
+            if (!(new MailService())->verifyMailbox($email)) {
+                Flash::set('error', 'No encontramos un buzón activo con esa dirección de Yaniel Mail. Crea primero tu correo e inténtalo de nuevo.');
+                Http::redirect('/#register');
+                return;
+            }
             if (!$this->srp->available()) {
                 throw new RuntimeException('GMP extension missing.');
             }
@@ -155,14 +161,14 @@ final class AuthController
                 error_log('[auth:register:mail] ' . $mailError->getMessage());
             }
 
-            Flash::set('success', 'Cuenta creada y pendiente de aprobación. Un GM de nivel 4 debe activarla antes de que puedas iniciar sesión en la web. Se enviará un aviso al correo si el servicio de correo está disponible.');
+            Flash::set('success', 'Cuenta creada y pendiente de aprobación. Un GM de nivel 4 debe activarla antes de que puedas iniciar sesión. Hemos enviado un aviso a tu buzón de Yaniel Mail.');
             Http::redirect('/#login');
         } catch (Throwable $error) {
             if ((string) $error->getCode() === '23000') {
                 Flash::set('error', Translator::t('register_exists'));
             } else {
                 error_log('[auth:register] ' . $error->getMessage());
-                Flash::set('error', Translator::t('error'));
+                Flash::set('error', 'No se pudo comprobar Yaniel Mail o completar el registro. Revisa la conexión de integración e inténtalo de nuevo.');
             }
             Http::redirect('/#register');
         }

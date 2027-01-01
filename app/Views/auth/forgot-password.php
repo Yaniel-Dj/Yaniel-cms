@@ -4,12 +4,12 @@
     <div><span class="eyebrow">SEGURIDAD DE LA CUENTA</span><h2>He olvidado mi contraseña</h2></div>
   </div>
   <div class="auth-form-intro">
-    <p>Escribe el correo asociado a tu cuenta. Si la cuenta está activa y el correo coincide, enviaremos un enlace de recuperación.</p>
+    <p>Escribe la dirección de Yaniel Mail asociada a tu cuenta. Si la cuenta está activa y el buzón coincide, enviaremos un enlace de recuperación.</p>
   </div>
   <form class="form auth-form" method="post" action="/recuperar">
     <?= \Yaniel\Core\Csrf::field() ?>
-    <label>Correo electrónico
-      <input type="email" name="email" maxlength="254" required autocomplete="email" placeholder="tu-correo@ejemplo.com">
+    <label>Correo de Yaniel Mail
+      <input type="email" name="email" maxlength="254" required autocomplete="email" placeholder="jugador@yaniel.mail">
     </label>
     <label class="auth-captcha-label">Verificación matemática · <?= \Yaniel\Core\Http::escape($captchaQuestion) ?>
       <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">

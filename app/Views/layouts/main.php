@@ -199,8 +199,8 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
           <label>Nombre de cuenta
             <input name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9]+" required autocomplete="username" placeholder="Elige un nombre de usuario">
           </label>
-          <label>Correo electrónico
-            <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="Tu correo de contacto">
+          <label>Correo de Yaniel Mail
+            <input name="email" type="email" maxlength="254" required autocomplete="email" placeholder="jugador@yaniel.mail">
           </label>
           <label>Contraseña
             <input name="password" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Crea una contraseña">
