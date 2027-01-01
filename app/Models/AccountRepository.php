@@ -120,7 +120,7 @@ final class AccountRepository
             return null;
         }
         $pdo = Database::connection('auth');
-        $columns = \Yaniel\\Core\\GameCoreSchema::tableColumns($pdo, 'account');
+        $columns = \Yaniel\Core\GameCoreSchema::tableColumns($pdo, 'account');
         if (!isset($columns['email'])) {
             throw new \RuntimeException('La tabla account no dispone del campo email.');
         }
