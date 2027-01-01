@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Encantamiento">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241a49"/>
+      <stop offset="1" stop-color="#090d20"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2e3ff"/>
+      <stop offset=".42" stop-color="#a879ef"/>
+      <stop offset="1" stop-color="#5837a8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="7" fill="url(#bg)" stroke="#b89be8" stroke-width="1.5"/>
+  <path d="M31 9 43 25 36 53 23 48 18 27Z" fill="url(#crystal)" stroke="#e6d5ff" stroke-width="1.2"/>
+  <path d="m31 9 1 28 11-12M31 37 23 48M32 37l4 16" fill="none" stroke="#f8efff" stroke-opacity=".8" stroke-width="1.2"/>
+  <path d="m13 14 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm35 1 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#fff0b3"/>
+  <circle cx="48" cy="43" r="2" fill="#d9bdff"/>
+</svg>

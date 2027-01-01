@@ -93,3 +93,11 @@
 .profession-profile-card .profession-progress span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8a6727,#f0d27b);box-shadow:0 0 10px rgba(231,189,84,.18)}
 .profession-profile-card .profession-card-footer{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:#9ba9bd;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
 @media(max-width:600px){.profession-detail-grid{grid-template-columns:1fr}.profession-profile-card{padding:13px}}
+
+
+/* Local WoW profession icons on each character's profession cards. */
+.profession-profile-card .profession-card-top{align-items:center;min-width:0}
+.profession-profile-card .profession-name-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.profession-profile-card .profession-icon-image{display:block;flex:0 0 36px;width:36px;height:36px;object-fit:cover;background:#0b1220;border:1px solid rgba(212,175,55,.32);border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.profession-profile-card .profession-name{min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){.profession-profile-card .profession-card-top{gap:8px}.profession-profile-card .profession-name-wrap{gap:8px}.profession-profile-card .profession-icon-image{flex-basis:32px;width:32px;height:32px}.profession-profile-card .profession-rank{font-size:12px}}

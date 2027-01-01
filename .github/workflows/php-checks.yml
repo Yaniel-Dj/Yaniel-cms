@@ -17,6 +17,8 @@ jobs:
           coverage: none
       - name: Check PHP syntax
         run: find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Verify profession directory and character profession icons
+        run: php tests/professions.php
       - name: Verify teleport safeguards
         run: php tests/teleport.php
       - name: Verify installer migrations and gift delivery tracking
@@ -173,5 +175,22 @@ jobs:
         with:
           name: yanielcms-gm4-realm-pruebas
           path: /tmp/yanielcms-gm4-realm-pruebas.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Package character profession icons for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/yanielcms-profesiones-iconos-pruebas.zip HEAD \
+            app/Views/professions/index.php \
+            assets/css/professions.css \
+            assets/img/profesiones/encantamiento.svg \
+            tests/professions.php
+      - name: Upload character profession icons ZIP for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yanielcms-profesiones-iconos-pruebas
+          path: /tmp/yanielcms-profesiones-iconos-pruebas.zip
           if-no-files-found: error
           retention-days: 7

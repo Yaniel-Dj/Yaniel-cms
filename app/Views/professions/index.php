@@ -10,6 +10,23 @@ $selectedCharacter = $selectedCharacter ?? null;
 $characterSkills = $characterSkills ?? [];
 $hordeRaces = [2, 5, 6, 8, 10];
 
+$professionIconFiles = [
+    171 => 'IMG_3899.webp', // Alquimia
+    164 => 'IMG_3900.webp', // Herrería
+    165 => 'IMG_3911.jpeg', // Peletería
+    202 => 'IMG_3902.webp', // Ingeniería
+    197 => 'IMG_3906.webp', // Sastrería
+    333 => 'encantamiento.svg', // Encantamiento
+    755 => 'IMG_3905.webp', // Joyería
+    773 => 'IMG_3901.webp', // Inscripción
+    182 => 'IMG_3903.webp', // Herboristería
+    186 => 'IMG_3904.webp', // Minería
+    393 => 'IMG_3912.jpeg', // Desuello
+    185 => 'IMG_3907.webp', // Cocina
+    356 => 'IMG_3909.webp', // Pesca
+    129 => 'IMG_3908.webp', // Primeros auxilios
+];
+
 $primarySkills = [];
 $secondarySkills = [];
 foreach ($characterSkills as $skill) {
@@ -102,8 +119,14 @@ $listQuery = array_filter([
                       $progress = min(100, (int) round(($skillValue / $skillMax) * 100));
                     ?>
                     <article class="profession-card profession-profile-card">
+                      <?php $professionIconFile = $professionIconFiles[$skillId] ?? null; ?>
                       <div class="profession-card-top">
-                        <span class="profession-name"><?= Http::escape($skill['catalog']['name']) ?></span>
+                        <div class="profession-name-wrap">
+                          <?php if ($professionIconFile !== null): ?>
+                            <img class="profession-icon-image" src="/assets/img/profesiones/<?= Http::escape($professionIconFile) ?>" alt="" width="36" height="36" loading="lazy" decoding="async">
+                          <?php endif; ?>
+                          <span class="profession-name"><?= Http::escape($skill['catalog']['name']) ?></span>
+                        </div>
                         <span class="profession-rank"><?= $skillValue ?> / <?= $skillMax ?></span>
                       </div>
                       <div class="profession-progress" role="progressbar" aria-valuenow="<?= $skillValue ?>" aria-valuemin="0" aria-valuemax="<?= $skillMax ?>" aria-label="<?= Http::escape($skill['catalog']['name']) ?> <?= $skillValue ?> / <?= $skillMax ?>"><span style="width:<?= $progress ?>%"></span></div>
