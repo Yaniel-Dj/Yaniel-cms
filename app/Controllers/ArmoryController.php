@@ -48,7 +48,7 @@ final class ArmoryController
                 $results = $this->withConnectionRetry(fn(): array => $repository->searchPublic($search, 100));
             }
             if ($guid > 0) {
-                $character = $this->withConnectionRetry(fn(): ?array => $repository->findPublicByGuid($guid));
+                $character = $this->withConnectionRetry(fn(): ?array => $repository->findPublicByGuid($guid, $tab === 'equipo', $tab === 'reputacion'));
                 if ($character === null) {
                     $error = 'No se encontró el personaje solicitado.';
                 } elseif ($tab === 'talentos') {
