@@ -69,6 +69,7 @@ jobs:
             "app/Services/MailService.php"
             "app/Services/PasswordRecoveryService.php"
             "app/Views/account/index.php"
+            "app/Views/admin/index.php"
             "app/Views/account/confirm-email.php"
             "app/Views/auth/activate.php"
             "app/Views/auth/forgot-password.php"
