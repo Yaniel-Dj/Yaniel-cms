@@ -169,6 +169,7 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
           <label><input type="checkbox" data-map-layer="boat" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/boat.png')) ?>" alt=""> Barcos <small data-map-layer-count="boat"></small></label>
           <label><input type="checkbox" data-map-layer="zepp" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/zepp.png')) ?>" alt=""> Zepelines <small data-map-layer-count="zepp"></small></label>
           <label><input type="checkbox" data-map-layer="tram" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/tram.png')) ?>" alt=""> Tranvía <small data-map-layer-count="tram"></small></label>
+          <label><input type="checkbox" data-map-layer="flight" checked><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/flight-alliance.png')) ?>" alt=""> Maestros de vuelo (Rasganorte) <small data-map-layer-count="flight"></small></label>
         </div>
         <p class="world-map-layer-note" data-map-data-status>
           Pasa el cursor por una zona para resaltarla en amarillo y pulsa para abrir su minimapa. Solo se muestran personajes conectados, capitales y los transportes seleccionados.
@@ -222,6 +223,9 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/boat.png')) ?>" alt=""> Barco</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/zepp.png')) ?>" alt=""> Zepelín</span>
         <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/tram.png')) ?>" alt=""> Tranvía</span>
+        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/flight-alliance.png')) ?>" alt=""> Vuelo Alianza</span>
+        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/flight-horde.png')) ?>" alt=""> Vuelo Horda</span>
+        <span><img src="<?= Http::escape($mapAssetUrl('assets/img/world-map/markers/flight-neutral.png')) ?>" alt=""> Vuelo neutral</span>
         <span><i class="world-map-route-swatch is-boat" aria-hidden="true"></i> Ruta de barco</span>
         <span><i class="world-map-route-swatch is-zepp" aria-hidden="true"></i> Ruta de zepelín</span>
         <span><i class="world-map-route-swatch is-tram" aria-hidden="true"></i> Ruta del tranvía</span>
