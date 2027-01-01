@@ -207,3 +207,22 @@
  .gm-ticket-location-place{grid-column:auto}
  .gm-ticket-heading-actions .button{flex:1 1 auto}
 }
+
+
+/* Administración de la ruleta integrada en el Panel GM. */
+.admin-page .roulette-admin-card{margin-top:8px}
+.admin-page .roulette-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(213,174,67,.16)}
+.admin-page .roulette-admin-heading h2{margin:0 0 6px;color:#f0d27c;font-size:18px}
+.admin-page .roulette-admin-heading p{margin:0}
+.admin-page .roulette-admin-options{display:grid;grid-template-columns:minmax(180px,.65fr) minmax(210px,1fr);gap:14px;align-items:end;margin-bottom:14px;padding:14px;border:1px solid rgba(213,174,67,.15);border-radius:10px;background:rgba(5,14,25,.36)}
+.admin-page .roulette-prize-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0}
+.admin-page .roulette-prize-card{min-width:0;margin:0;padding:14px;border:1px solid rgba(145,164,190,.2);border-radius:10px;background:linear-gradient(145deg,rgba(16,30,48,.84),rgba(7,15,26,.88))}
+.admin-page .roulette-prize-card legend{padding:0 7px;color:#efd17e;font-size:12px;font-weight:900}
+.admin-page .roulette-prize-card label{display:block;margin:0 0 10px;color:#b9c7d8;font-size:11px;font-weight:800}
+.admin-page .roulette-prize-card label:last-child{margin-bottom:0}
+.admin-page .roulette-prize-card input,.admin-page .roulette-prize-card select{width:100%;min-width:0;box-sizing:border-box;margin-top:5px}
+@media(max-width:620px){
+ .admin-page .roulette-admin-heading{align-items:stretch;flex-direction:column}
+ .admin-page .roulette-admin-heading .button{width:100%}
+ .admin-page .roulette-admin-options{grid-template-columns:1fr}
+}
