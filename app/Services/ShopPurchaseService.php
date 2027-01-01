@@ -36,7 +36,7 @@ final class ShopPurchaseService
 
             // Reserve the browser request before charging. The unique key prevents double clicks/retries.
             if (!$this->ledger->reserve($accountId, 'shop_purchase', $requestKey, 'Compra 0; personaje ' . $characterGuid . '; objeto ' . $entry . '; importe ' . $price . ' cobre.')) {
-                return [false, 'Esta solicitud ya fue procesada o caducó. Vuelve a cargar la tienda antes de comprar otra vez.'];
+                return [false, 'Ya recibimos esta compra. No vuelvas a pulsar el botón; espera y revisa el historial de compras antes de intentarlo de nuevo.'];
             }
         } catch (Throwable $error) {
             error_log('[shop:preflight] ' . $error->getMessage());
