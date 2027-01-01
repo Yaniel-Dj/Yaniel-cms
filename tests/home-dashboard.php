@@ -15,7 +15,7 @@ $pvpView=(string)file_get_contents($root.'/app/Views/pvp/index.php');
 $css=(string)file_get_contents($root.'/assets/css/home-dashboard.css');
 $checks=[
  'all_wotlk_classes_in_population_stats'=>str_contains($repository,'[1,2,3,4,5,6,7,8,9,11]'),
- 'class_population_returns_percentages'=>str_contains($repository,"'percentage'=>")&&str_contains($homeController,'classStats')===false&&str_contains($home,'home-class-track')===false,
+ 'class_population_returns_percentages'=>str_contains($repository,"'percentage'=>")&&str_contains($controller,'classStats')===false&&str_contains($home,'home-class-track')===false,
  'newest_characters_include_creation_date'=>str_contains($repository,'creation_date')&&str_contains($home,'Creado el'),
  'guilds_include_leader_and_faction_composition'=>str_contains($repository,'leader_name')&&str_contains($repository,'alliance_members')&&str_contains($home,'home-guild-card')===false,
  'all_three_arena_brackets_loaded'=>str_contains($rankingController,'topArenaBracket($slot,10)')&&str_contains($rankingController,'topArenaTeams($bracket,5)')&&str_contains($pvpView,'Mejores jugadores')&&str_contains($pvpView,'Top equipos'),
@@ -23,10 +23,10 @@ $checks=[
  'arena_teams_include_season_and_week_stats'=>str_contains($repository,'seasonGames')&&str_contains($repository,'weekGames')&&str_contains($pvpView,'Temporada:'),
  'historical_mmr_only_shown_when_core_has_column'=>str_contains($repository, " : 'NULL'") && !str_contains($repository,'personalRating AS maxMMR'),
  'pvp_kills_have_dedicated_summary_and_top'=>str_contains($repository,'SUM(totalKills)')&&str_contains($rankingController,"rankings('pvp',10)")&&str_contains($pvpView,'Más bajas JcJ')&&!str_contains($controller,"rankings('pvp'"),
- 'dedicated_pvp_page_has_route_menu_and_legacy_redirects'=>str_contains((string)file_get_contents($root.'/index.php'),"$router->get('/pvp'")&&str_contains($layout,'href="/pvp"')&&str_contains($rankingController,"['pvp','arena2','arena3','arena5']")&&str_contains($rankingController,"Http::redirect('/pvp', 302)")&&str_contains($pvpView,'PvP y JcJ'),
+ 'dedicated_pvp_page_has_route_menu_and_legacy_redirects'=>str_contains((string)file_get_contents($root.'/index.php'),"\$router->get('/pvp'")&&str_contains($layout,'href="/pvp"')&&str_contains($rankingController,"['pvp','arena2','arena3','arena5']")&&str_contains($rankingController,"Http::redirect('/pvp', 302)")&&str_contains($pvpView,'PvP y JcJ'),
  'dashboard_css_loaded_and_responsive'=>str_contains($controller,'home-dashboard.css')&&str_contains($css,'@media(max-width:760px)'),
  'homepage_news_support_local_feature_images'=>str_contains($home,'home-news-grid')&&str_contains($home,'uploads/noticias/')&&str_contains($home,'home-news-image')&&str_contains($css,'home-news-card'),
- 'homepage_no_longer_loads_secondary_rankings_guilds_or_class_stats'=>!str_contains($home,'Mayor nivel')&&!str_contains($home,'Top hermandades')&&!str_contains($home,'Clases más jugadas')&&!str_contains($homeController,'guildTop(')&&!str_contains($homeController,'classStats(')&&!str_contains($homeController,'topArenaBracket('),
+ 'homepage_no_longer_loads_secondary_rankings_guilds_or_class_stats'=>!str_contains($home,'Mayor nivel')&&!str_contains($home,'Top hermandades')&&!str_contains($home,'Clases más jugadas')&&!str_contains($controller,'guildTop(')&&!str_contains($controller,'classStats(')&&!str_contains($controller,'topArenaBracket('),
  'homepage_keeps_cinematic_hero_news_factions_and_recent_characters'=>str_contains($home,'home-hero')&&str_contains($home,'home-news-section')&&str_contains($home,'home-newest-section')&&str_contains($home,'Alianza')&&str_contains($home,'Horda')&&!str_contains($home,'home-pvp-section')&&!str_contains($home,'home-level-table')&&!str_contains($home,'home-community-grid')&&str_contains($css,'.home-news-section'),
  'homepage_primary_navigation_replaces_duplicate_shortcuts'=>str_contains($layout,'href="/armeria"')&&str_contains($layout,'href="/calculador-talentos"')&&str_contains($layout,'href="/guias"')&&str_contains($layout,'href="/mapa"')&&!str_contains($home,'Descubrir todas las guías'),
  'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($adminController,'NewsImageUploadService'),
@@ -42,8 +42,8 @@ $checks=[
  'connected_home_has_only_one_account_shortcut'=>substr_count($home,'href="/cuenta"')===1&&!str_contains($home,'Abrir mi cuenta'),
 
 ];
-'homepage_only_queries_data_that_stays_on_the_landing_page'=>str_contains($homeController,'factionCounts(')&&str_contains($homeController,'newest(')&&!str_contains($homeController,'guildTop(')&&!str_contains($homeController,'classStats(')&&!str_contains($homeController,'pvpSummary(')&&!str_contains($homeController,'topArenaBracket(')&&!str_contains($homeController,"rankings('pvp'"),
-$failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));
+$checks['homepage_only_queries_data_that_stays_on_the_landing_page']=str_contains($controller,'factionCounts(')&&str_contains($controller,'newest(')&&!str_contains($controller,'guildTop(')&&!str_contains($controller,'classStats(')&&!str_contains($controller,'pvpSummary(')&&!str_contains($controller,'topArenaBracket(')&&!str_contains($controller,"rankings('pvp'");
+$failed=array_keys(array_filter($checks,static fn(bool $passed):bool=>!$passed));,static fn(bool $passed):bool=>!$passed));
 foreach($checks as $name=>$passed)echo($passed?'[OK] ':'[FAIL] ').$name.PHP_EOL;
 if($failed!==[]){echo'Failed checks: '.implode(', ',$failed).PHP_EOL;exit(1);}
 echo"OK: homepage dashboard and PvP ranking checks passed.".PHP_EOL;
