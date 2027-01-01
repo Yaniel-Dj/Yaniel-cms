@@ -31,6 +31,33 @@ final class AccountProfileRepository
         return ['avatar' => $avatar, 'display_name' => $displayName];
     }
 
+    /**
+     * Build the one public avatar URL used by the account page, forum and friends.
+     * Uploaded GIF/WebP files are streamed by the same endpoint so animation is preserved.
+     */
+    public function avatarUrlFor(int $accountId, ?string $storedAvatar = null): string
+    {
+        $storedAvatar = $storedAvatar ?? $this->avatarFor($accountId);
+        $preset = \\Yaniel\\Services\\ProfileAvatarCatalog::filenameFromStored($storedAvatar);
+        if ($preset !== null) {
+            $presetPath = YANIEL_ROOT . '/assets/images/profiles/' . $preset;
+            if (is_file($presetPath) && is_readable($presetPath)) {
+                return '/assets/images/profiles/' . rawurlencode($preset);
+            }
+        }
+
+        if (\\Yaniel\\Services\\ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
+            $path = YANIEL_ROOT . '/uploads/perfiles/' . $storedAvatar;
+            clearstatcache(true, $path);
+            if (is_file($path) && is_readable($path)) {
+                $version = (string) ((int) filemtime($path)) . '-' . (string) ((int) filesize($path));
+                return '/foro/avatar?id=' . $accountId . '&v=' . rawurlencode($version);
+            }
+        }
+
+        return '/assets/images/profiles/' . \\Yaniel\\Services\\ProfileAvatarCatalog::DEFAULT_FILENAME;
+    }
+
     public function avatarFor(int $accountId): ?string
     {
         $stmt = Database::connection('shop')->prepare('SELECT avatar FROM web_account_profiles WHERE account_id = ? LIMIT 1');
