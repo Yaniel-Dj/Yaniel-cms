@@ -4,6 +4,7 @@ $author = $profile['author'];
 $registeredAt = is_string($profile['registered_at'] ?? null) ? strtotime($profile['registered_at']) : false;
 $relationshipStatus = (string) ($relationshipStatus ?? 'guest');
 $isOwnProfile = $relationshipStatus === 'self';
+$rankBadges = is_array($author['ranks'] ?? null) ? $author['ranks'] : (!empty($author['rank']) ? [$author['rank']] : []);
 $hasFriendship = $relationshipStatus === 'friends';
 ?>
 <section class="forum-page forum-public-profile">
@@ -19,11 +20,13 @@ $hasFriendship = $relationshipStatus === 'friends';
     <div class="forum-profile-main">
       <span class="eyebrow">PERFIL DE LA COMUNIDAD YANIEL</span>
       <h1><?= Http::escape($author['name']) ?></h1>
-      <?php if (!empty($author['rank']['image'])): ?>
-        <img class="yaniel-rank-image" src="<?= Http::escape($author['rank']['image']) ?>" alt="<?= Http::escape($author['rank']['label']) ?>" title="<?= Http::escape($author['rank']['label']) ?>" loading="eager" decoding="async">
-      <?php elseif (!empty($author['rank'])): ?>
-        <span class="<?= Http::escape($author['rank']['class']) ?>"><?= Http::escape($author['rank']['label']) ?></span>
-      <?php endif; ?>
+      <?php foreach ($rankBadges as $rankBadge): ?>
+        <?php if (!empty($rankBadge['image'])): ?>
+          <img class="yaniel-rank-image" src="<?= Http::escape($rankBadge['image']) ?>" alt="<?= Http::escape($rankBadge['label']) ?>" title="<?= Http::escape($rankBadge['label']) ?>" loading="eager" decoding="async">
+        <?php else: ?>
+          <span class="<?= Http::escape($rankBadge['class'] ?? '') ?>"><?= Http::escape($rankBadge['label'] ?? '') ?></span>
+        <?php endif; ?>
+      <?php endforeach; ?>
       <p><?= !empty($author['is_staff']) ? 'Equipo del reino' : 'Miembro de la comunidad' ?></p>
       <small><?= $registeredAt ? 'Cuenta registrada el ' . date('d/m/Y', $registeredAt) : 'Miembro de Yaniel CMS' ?></small>
     </div>
