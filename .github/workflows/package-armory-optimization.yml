@@ -1,0 +1,24 @@
+name: Package armory optimization files
+on:
+  push:
+    branches: [pruebas]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package only changed files
+        run: |
+          mkdir -p package/app/Controllers package/app/Models package/tests
+          cp app/Controllers/ArmoryController.php package/app/Controllers/
+          cp app/Models/ArmoryRepository.php package/app/Models/
+          cp tests/armory.php package/tests/
+          cd package
+          zip -r ../YanielCMS-Optimizacion-Armeria-archivos-modificados.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-Optimizacion-Armeria
+          path: YanielCMS-Optimizacion-Armeria-archivos-modificados.zip
+          if-no-files-found: error
