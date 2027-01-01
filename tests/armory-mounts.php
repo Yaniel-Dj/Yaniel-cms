@@ -33,6 +33,7 @@ $checks = [
     'catalog_contains_acherus_deathcharger' => in_array(48778, $spellIds, true),
     'world_metadata_resolver_exists' => str_contains($repository, 'ArmoryCollectionMetadata::enrichMounts'),
     'shared_world_metadata_uses_persistent_cache' => str_contains($metadata, 'CACHE_TTL_SECONDS') && str_contains($metadata, 'storage/cache') && str_contains($metadata, 'flock'),
+    'shared_world_metadata_cache_expires_after_twelve_hours' => str_contains($metadata, 'private const CACHE_TTL_SECONDS = 43200'),
     'metadata_cache_is_invalidated_when_local_catalogue_changes' => str_contains($metadata, 'catalogueFingerprint') && str_contains($metadata, 'hash_equals'),
     'metadata_cache_does_not_persist_failed_database_lookups' => str_contains($metadata, 'buildEnrichedCatalogue') && str_contains($metadata, '$result !== null'),
     'world_metadata_reads_wotlk_mount_items' => str_contains($metadata, 'FROM item_template WHERE class = 15') && str_contains($metadata, '$kind === \'mount\' ? [5]'),
