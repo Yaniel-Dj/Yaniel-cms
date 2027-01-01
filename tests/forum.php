@@ -72,9 +72,9 @@ $checks = [
     'forum_uses_csrf_and_login_guards' => str_contains($controller, 'Guard::login()') && str_contains($controller, 'Guard::post()'),
     'forum_uses_prepared_queries' => str_contains($repository, '$this->pdo->prepare('),
     'gm_and_ultravip_badges_are_independent_and_render_together' => str_contains($socialRank, 'public static function allFromResolvedData(int $gmLevel, string $storedKey)')
-        && str_contains($socialRank, "$key === 'vip' || $key === 'ultravip'")
-        && str_contains($repository, "'ranks' => $badges")
-        && str_contains($socialRepository, "'ranks'=>$badges")
+        && str_contains($socialRank, "\$key === 'vip' || \$key === 'ultravip'")
+        && str_contains($repository, "'ranks' => \$badges")
+        && str_contains($socialRepository, "'ranks'=>\$badges")
         && str_contains($profileView, 'foreach ($rankBadges as $rankBadge)')
         && str_contains($topicView, 'foreach ($topicAuthorBadges as $rankBadge)')
         && str_contains($friendsView, '$renderBadges($profile)')
