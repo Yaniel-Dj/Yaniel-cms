@@ -150,7 +150,7 @@ $passwordMaxLength = 16;
             </div>
             <?php $linkedEmail = trim((string) ($accountDetails['email'] ?? '')); ?>
             <p class="account-note">Correo actual: <strong><?= Http::escape($linkedEmail !== '' ? $linkedEmail : 'Sin correo vinculado') ?></strong></p>
-            <?php if ($linkedEmail === ''): ?><p class="account-note">Tu cuenta de juego todavía no tiene correo. Vincula un buzón de Yaniel Mail para recibir enlaces de activación, recuperación y avisos de seguridad.</p><?php endif; ?>
+            <?php if ($linkedEmail === ''): ?><p class="account-note">Tu cuenta de juego todavía no tiene correo. Primero registra en Yaniel Mail un buzón con el mismo usuario de tu cuenta de juego (<?= Http::escape((string) ($accountDetails['username'] ?? 'tu usuario')) ?>@yaniel.mail). Después podrás vincularlo aquí para recibir enlaces de recuperación y avisos de seguridad.</p><?php endif; ?>
             <form method="post" action="/cuenta/correo" class="form account-form account-form-narrow">
                 <?= Csrf::field() ?>
                 <label for="account-recovery-email"><?= $linkedEmail === '' ? 'Correo que deseas vincular' : 'Nueva dirección de correo' ?>
