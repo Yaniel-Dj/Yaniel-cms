@@ -520,7 +520,7 @@ final class ForumController
             }
 
             // El perfil público conserva los bytes originales de GIF/WebP animados.
-            $detectedMime = (new info(FILEINFO_MIME_TYPE))->file($path);
+            $detectedMime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
             if ($detectedMime !== $mime) {
                 http_response_code(404);
                 exit;
