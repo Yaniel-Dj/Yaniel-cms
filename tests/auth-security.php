@@ -53,7 +53,8 @@ expect(
     'La navegación debe reutilizar la sesión sin consultar auth en cada página.'
 );
 expect(
-    str_contains($authSource, "return self::check() && !empty(\$_SESSION['es_admin']);"),
+    str_contains($authSource, "(int) (\$_SESSION['gm_admin_policy'] ?? 0) === 4")
+        && str_contains($authSource, "\$_SESSION['gm_admin_policy'] = 4;"),
     'El acceso GM debe usar el nivel verificado al iniciar sesión.'
 );
 expect(
