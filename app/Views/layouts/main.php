@@ -41,7 +41,7 @@ if(Auth::check()){
         'avatar'=>$profile['avatar'],
         'display_name'=>$profile['display_name'],
       ];
-    }catch(\\Throwable $error){
+    }catch(\Throwable $error){
       // A brief negative cache prevents a slow unavailable DB connection on every page.
       $headerProfileCache=[
         'account_id'=>$headerAccountId,
