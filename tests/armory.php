@@ -42,6 +42,12 @@ $checks['database_does_not_treat_schema_errors_as_connection_failures'] =
     !Database::isConnectionFailure($schemaFailure);
 $armoryControllerSource = (string) file_get_contents(dirname(__DIR__) . '/app/Controllers/ArmoryController.php');
 $armoryRepositorySource = (string) file_get_contents(dirname(__DIR__) . '/app/Models/ArmoryRepository.php');
+$checks['armory_loads_only_equipment_or_reputations_for_the_matching_tab'] =
+    str_contains($armoryControllerSource, "$repository->findPublicByGuid($guid, $tab === 'equipo', $tab === 'reputacion')")
+    && str_contains($armoryRepositorySource, '$includeEquipment')
+    && str_contains($armoryRepositorySource, '$includeReputations')
+    && str_contains($armoryRepositorySource, "'equipment'] = $includeEquipment")
+    && str_contains($armoryRepositorySource, "'reputations'] = $includeReputations";
 $checks['armory_skips_directory_query_when_a_character_is_selected'] =
     str_contains($armoryControllerSource, 'if ($guid <= 0) {')
     && str_contains($armoryControllerSource, '$results = $this->withConnectionRetry(fn(): array => $repository->searchPublic($search, 100));');
