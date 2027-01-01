@@ -30,8 +30,8 @@ $checks = [
     'shop_images_are_lazy_loaded' =>
         str_contains($shopView, 'loading="lazy"') && str_contains($shopView, 'decoding="async"'),
     'armory_does_not_replay_its_entire_controller_in_router' =>
-        str_contains($router, "str_starts_with($path, '/foro')")
-        && !str_contains($router, "$path === '/armeria'"),
+        str_contains($router, 'str_starts_with($path, \'/foro\')')
+        && !str_contains($router, '$path === \'/armeria\''),
     'armory_does_not_download_three_js_until_requested' =>
         str_contains($armoryView, 'data-armory-load-model')
         && str_contains($armoryJs, "loadButton.addEventListener('click'")
