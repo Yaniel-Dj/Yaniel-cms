@@ -42,6 +42,15 @@ $checks['database_does_not_treat_schema_errors_as_connection_failures'] =
     !Database::isConnectionFailure($schemaFailure);
 $armoryControllerSource = (string) file_get_contents(dirname(__DIR__) . '/app/Controllers/ArmoryController.php');
 $armoryRepositorySource = (string) file_get_contents(dirname(__DIR__) . '/app/Models/ArmoryRepository.php');
+$checks['armory_skips_directory_query_when_a_character_is_selected'] =
+    str_contains($armoryControllerSource, 'if ($guid <= 0) {')
+    && str_contains($armoryControllerSource, '$results = $this->withConnectionRetry(fn(): array => $repository->searchPublic($search, 100));');
+$optionalRetryStart = strpos($armoryRepositorySource, 'private function withOptionalConnectionRetry');
+$optionalRetryBlock = substr($armoryRepositorySource, $optionalRetryStart, strpos($armoryRepositorySource, 'private static function titleName', $optionalRetryStart) - $optionalRetryStart);
+$checks['armory_optional_database_errors_fall_back_without_blanketing_the_character_page'] =
+    str_contains($optionalRetryBlock, 'Optional lookup failed after reconnect; using fallback')
+    && str_contains($optionalRetryBlock, 'return $fallback;')
+    && !str_contains($optionalRetryBlock, 'throw $retryException;');
 $checks['armory_retries_connection_errors_once_after_resetting_database_handles'] =
     str_contains($armoryControllerSource, 'Database::isConnectionFailure($exception)')
     && str_contains($armoryControllerSource, 'Database::closeAll();')
