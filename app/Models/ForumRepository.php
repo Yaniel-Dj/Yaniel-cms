@@ -322,7 +322,7 @@ final class ForumRepository
             } catch (\\Throwable $error) {
                 error_log('[forum:authors:profiles] ' . $error->getMessage());
             }
-            $ranks = \\Yaniel\\Services\\SocialRank::storedKeysFor($missing);
+            $ranks = \Yaniel\Services\SocialRank::storedKeysFor($missing);
 
             foreach ($missing as $id) {
                 $account = $accounts[$id] ?? [];
@@ -343,7 +343,7 @@ final class ForumRepository
                     'name' => $displayName,
                     'gm_level' => $gmLevel,
                     'is_staff' => $gmLevel > 0,
-                    'rank' => \\Yaniel\\Services\\SocialRank::fromResolvedData($gmLevel, (string) ($ranks[$id] ?? 'player')),
+                    'rank' => \Yaniel\Services\SocialRank::fromResolvedData($gmLevel, (string) ($ranks[$id] ?? 'player')),
                     'avatar_url' => $avatarUrl,
                     'avatar_frame' => $avatarFrame,
                 ];
@@ -584,7 +584,7 @@ final class ForumRepository
             'name' => 'Jugador #' . $accountId,
             'gm_level' => 0,
             'is_staff' => false,
-            'rank' => \\Yaniel\\Services\\SocialRank::fromResolvedData(0, 'player'),
+            'rank' => \Yaniel\Services\SocialRank::fromResolvedData(0, 'player'),
             'avatar_url' => '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME,
             'avatar_frame' => 'marco-legendario',
         ];
