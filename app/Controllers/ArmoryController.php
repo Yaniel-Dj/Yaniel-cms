@@ -52,34 +52,49 @@ final class ArmoryController
                         $talentBuilds = $this->withConnectionRetry(fn(): array => $repository->findTalentBuilds($guid, (int) $character['class']));
                     } catch (Throwable $talentException) {
                         error_log('[armory:talents] ' . $talentException->getMessage());
-                        $talentError = '';
+                        if (Database::isConnectionFailure($talentException)) {
+                            throw $talentException;
+                        }
+                        $talentError = 'No se pudieron cargar los talentos. Inténtalo de nuevo.';
                     }
                 } elseif ($tab === 'stats') {
                     try {
                         $characterStats = $this->withConnectionRetry(fn(): ?array => $repository->findCharacterStats($guid));
                     } catch (Throwable $statsException) {
                         error_log('[armory:stats] ' . $statsException->getMessage());
-                        $statsError = '';
+                        if (Database::isConnectionFailure($statsException)) {
+                            throw $statsException;
+                        }
+                        $statsError = 'No se pudieron cargar las estadísticas. Inténtalo de nuevo.';
                     }
                 } elseif ($tab === 'monturas') {
                     try {
                         $mountCollection = $this->withConnectionRetry(fn(): array => $repository->findMountCollection($guid));
                     } catch (Throwable $mountException) {
                         error_log('[armory:mounts] ' . $mountException->getMessage());
-                        $mountError = '';
+                        if (Database::isConnectionFailure($mountException)) {
+                            throw $mountException;
+                        }
+                        $mountError = 'No se pudieron cargar las monturas. Inténtalo de nuevo.';
                     }
                 } elseif ($tab === 'mascotas') {
                     try {
                         $petCollection = $this->withConnectionRetry(fn(): array => $repository->findPetCollection($guid));
                     } catch (Throwable $petException) {
                         error_log('[armory:pets] ' . $petException->getMessage());
-                        $petError = '';
+                        if (Database::isConnectionFailure($petException)) {
+                            throw $petException;
+                        }
+                        $petError = 'No se pudieron cargar las mascotas. Inténtalo de nuevo.';
                     }
                 }
             }
         } catch (Throwable $exception) {
             error_log('[armory] ' . $exception->getMessage());
-            $error = '';
+            if (Database::isConnectionFailure($exception)) {
+                throw $exception;
+            }
+            $error = 'No se pudieron cargar los datos de la armería. Inténtalo de nuevo.';
         }
 
         $pageScripts = [];
