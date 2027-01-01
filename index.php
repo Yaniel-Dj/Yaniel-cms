@@ -54,6 +54,7 @@ $router->get('/guias/campos-de-batalla', [$pages, 'battlegroundGuides']);
 $router->get('/guias/elegir-clase', [$pages, 'chooseClass']);
 $router->get('/facciones', [$pages, 'factions']);
 $router->get('/ranking', [$pages, 'ranking']);
+$router->get('/pvp', [$pages, 'pvp']);
 $router->get('/mapa', [$pages, 'worldMap']);
 $router->get('/mapa/datos', [$pages, 'worldMapData']);
 $router->get('/hermandades', [$pages, 'guilds']);
