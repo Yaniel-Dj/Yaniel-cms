@@ -75,3 +75,23 @@ jobs:
         run: |
           php tests/guild-directory.php
           php tests/guilds-advanced.php
+
+      - name: Package only the homepage and PvP modified files
+        run: |
+          mkdir -p /tmp/yanielcms-changed
+          cp --parents \
+            app/Controllers/HomeController.php \
+            app/Views/home/index.php \
+            app/Controllers/PublicPageController.php \
+            app/Views/pvp/index.php \
+            index.php \
+            app/Views/layouts/main.php \
+            tests/home-dashboard.php \
+            /tmp/yanielcms-changed
+          cd /tmp/yanielcms-changed
+          zip -qr "$GITHUB_WORKSPACE/YanielCMS-Inicio-PvP-archivos-modificados.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-Inicio-PvP-archivos-modificados
+          path: YanielCMS-Inicio-PvP-archivos-modificados.zip
+          if-no-files-found: error
