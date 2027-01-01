@@ -27,10 +27,10 @@ final class Router
             View::render('errors/404', ['pageTitle' => 'Página no encontrada']);
             return;
         }
-        // Only the affected public forum and armory reads are replayed.
+        // The forum still needs its route-level retry. The armory already retries
+        // its own database operations, so replaying the whole controller duplicates work.
         // Never replay other GET routes or POST handlers: some may have side effects.
-        $retryableRead = $method === 'GET'
-            && (str_starts_with($path, '/foro') || $path === '/armeria');
+        $retryableRead = $method === 'GET' && str_starts_with($path, '/foro');
         if (!$retryableRead) {
             $handler();
             return;
