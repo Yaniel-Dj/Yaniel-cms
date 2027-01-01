@@ -7,6 +7,7 @@ use Throwable;
 use Yaniel\Core\{Auth, Flash, Guard, Http, Translator, View};
 use Yaniel\Models\{AccountProfileRepository, AccountRepository, AccountSecurityLogRepository, CharacterRepository, RaffleRepository, ShopRepository};
 use Yaniel\Services\{AccountService, GiftCodeService, ProfileAvatarCatalog, ProfileImageService, RaffleService};
+use Yaniel\Models\AccountActivationRepository;
 
 /**
  * Account page controller.
@@ -211,6 +212,31 @@ final class AccountController
         Http::redirect('/cuenta?tab=perfil');
     }
 
+    public function emailAction(): void
+    {
+        Guard::login();
+        Guard::post();
+
+        $accountId = (int) Auth::id();
+        try {
+            [$ok, $message] = (new AccountService())->changeEmail(
+                $accountId,
+                trim((string) ($_POST['email'] ?? '')),
+                (string) ($_POST['current_password'] ?? '')
+            );
+            if ($ok) {
+                $this->logSecurity($accountId, 'email_change', 'success', 'Correo de recuperación actualizado.');
+            }
+        } catch (Throwable $error) {
+            error_log('[account:email-change] ' . $error->getMessage());
+            $ok = false;
+            $message = 'No se pudo actualizar el correo. Inténtalo de nuevo.';
+        }
+
+        Flash::set($ok ? 'success' : 'error', (string) $message);
+        Http::redirect('/cuenta?tab=seguridad');
+    }
+
     public function index(): void
     {
         Guard::login();
@@ -273,6 +299,14 @@ final class AccountController
             error_log('[account:details] ' . $error->getMessage());
         }
 
+        $accountActive = false;
+        try {
+            $accountActive = (int) ($accountDetails['locked'] ?? 0) === 0
+                && (new AccountActivationRepository())->statusFor($accountId) === 'active';
+        } catch (Throwable $error) {
+            error_log('[account:activation-status] ' . $error->getMessage());
+        }
+
         try {
             $characters = (new CharacterRepository())->forAccount($accountId);
         } catch (Throwable $error) {
@@ -333,6 +367,7 @@ final class AccountController
             'selectedAvatarPreset' => $selectedAvatarPreset,
             'displayName' => $displayName,
             'accountDetails' => $accountDetails,
+            'accountActive' => $accountActive,
             'securityLogs' => $securityLogs,
             'accountId' => $accountId,
             'accountJoined' => (string) ($accountDetails['joindate'] ?? ''),
