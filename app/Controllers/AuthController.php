@@ -64,7 +64,7 @@ final class AuthController
                 Flash::set(
                     'error',
                     $activationStatus === 'pending'
-                        ? 'Tu cuenta está pendiente de confirmación por un GM de nivel 4.'
+                        ? 'Debes confirmar el enlace enviado a tu buzón de Yaniel Mail.'
                         : 'Tu cuenta está desactivada. Contacta con la administración.'
                 );
                 Http::redirect('/#login');
@@ -144,24 +144,21 @@ final class AuthController
             $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
             $expansion = max(0, min(3, (int) \Yaniel\Core\Env::get('GAME_EXPANSION', '2')));
             $accountId = $this->accounts->create($username, $pair['salt'], $pair['verifier'], $ip, $expansion, $email);
+            $activation = new AccountActivationRepository();
             try {
-                (new AccountActivationRepository())->registerPending($accountId);
-            } catch (Throwable $activationError) {
-                try {
-                    $this->accounts->deleteCreatedAccount($accountId);
-                } catch (Throwable $cleanupError) {
-                    error_log('[auth:register:cleanup] ' . $cleanupError->getMessage());
+                $token = $activation->registerPending($accountId, $email);
+                (new AccountMailService())->sendActivationLink($email, $username, $token);
+            } catch (Throwable $registrationError) {
+                try { $activation->deleteRegistration($accountId); } catch (Throwable $cleanupError) {
+                    error_log('[auth:register:activation-cleanup] ' . $cleanupError->getMessage());
                 }
-                throw $activationError;
+                try { $this->accounts->deleteCreatedAccount($accountId); } catch (Throwable $cleanupError) {
+                    error_log('[auth:register:account-cleanup] ' . $cleanupError->getMessage());
+                }
+                throw $registrationError;
             }
 
-            try {
-                (new AccountMailService())->sendPendingApproval($email, $username);
-            } catch (Throwable $mailError) {
-                error_log('[auth:register:mail] ' . $mailError->getMessage());
-            }
-
-            Flash::set('success', 'Cuenta creada y pendiente de aprobación. Un GM de nivel 4 debe activarla antes de que puedas iniciar sesión. Hemos enviado un aviso a tu buzón de Yaniel Mail.');
+            Flash::set('success', 'Cuenta creada. Revisa tu buzón de Yaniel Mail y confirma el enlace para activarla automáticamente. El enlace caduca en 24 horas.');
             Http::redirect('/#login');
         } catch (Throwable $error) {
             if ((string) $error->getCode() === '23000') {
@@ -172,6 +169,23 @@ final class AuthController
             }
             Http::redirect('/#register');
         }
+    }
+
+    public function activate(): void
+    {
+        $token = trim((string) ($_GET['token'] ?? ''));
+        try {
+            $activated = (new AccountActivationRepository())->activateByToken($token);
+            if ($activated) {
+                Flash::set('success', '¡Tu cuenta está activada! Ya puedes iniciar sesión.');
+            } else {
+                Flash::set('error', 'El enlace de activación no es válido, ha caducado o ya se utilizó. Solicita ayuda a la administración.');
+            }
+        } catch (Throwable $error) {
+            error_log('[auth:activate] ' . $error->getMessage());
+            Flash::set('error', 'No se pudo activar la cuenta. Inténtalo más tarde.');
+        }
+        Http::redirect('/#login');
     }
 
     public function logout(): void
