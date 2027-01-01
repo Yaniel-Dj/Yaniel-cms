@@ -18,9 +18,34 @@ final class SocialRepository {
   if($old){if($old['status']==='pending'&&(int)$old['requester_account_id']===$to){$this->accept($from,$to);return;}throw new \RuntimeException('Ya existe una solicitud o amistad con esa cuenta.');}
   $q=$this->pdo->prepare("INSERT INTO web_account_friendships(requester_account_id,recipient_account_id,status) VALUES(?,?,'pending')");$q->execute([$from,$to]);
  }
+ public function areFriends(int $first,int $second):bool{
+  if($first<1||$second<1||$first===$second)return false;
+  $q=$this->pdo->prepare("SELECT 1 FROM web_account_friendships WHERE status='accepted' AND ((requester_account_id=? AND recipient_account_id=?) OR (requester_account_id=? AND recipient_account_id=?)) LIMIT 1");
+  $q->execute([$first,$second,$second,$first]);
+  return (bool)$q->fetchColumn();
+ }
+ public function relationshipStatus(int $viewer,int $profile):string{
+  if($viewer<1)return 'guest';
+  if($viewer===$profile)return 'self';
+  $q=$this->pdo->prepare('SELECT status,requester_account_id FROM web_account_friendships WHERE (requester_account_id=? AND recipient_account_id=?) OR (requester_account_id=? AND recipient_account_id=?) LIMIT 1');
+  $q->execute([$viewer,$profile,$profile,$viewer]);
+  $row=$q->fetch(PDO::FETCH_ASSOC);
+  if(!$row)return 'none';
+  if(($row['status']??'')==='accepted')return 'friends';
+  return (int)$row['requester_account_id']===$viewer?'request_sent':'request_received';
+ }
  public function accept(int $recipient,int $requester):void{$q=$this->pdo->prepare("UPDATE web_account_friendships SET status='accepted' WHERE requester_account_id=? AND recipient_account_id=? AND status='pending'");$q->execute([$requester,$recipient]);if($q->rowCount()!==1)throw new \RuntimeException('La solicitud ya no está disponible.');}
  public function reject(int $recipient,int $requester):void{$q=$this->pdo->prepare("DELETE FROM web_account_friendships WHERE requester_account_id=? AND recipient_account_id=? AND status='pending'");$q->execute([$requester,$recipient]);}
  public function remove(int $id,int $other):void{$q=$this->pdo->prepare("DELETE FROM web_account_friendships WHERE status='accepted' AND ((requester_account_id=? AND recipient_account_id=?) OR (requester_account_id=? AND recipient_account_id=?))");$q->execute([$id,$other,$other,$id]);}
  private function hydrate(array $ids):array{$out=[];foreach($ids as $id){$id=(int)$id;$a=$this->accounts->findById($id);if($a)$out[]=$this->hydrateOne($id,$a);}return $out;}
- private function hydrateOne(int $id,array $account):array{$stored=$this->profiles->avatarFor($id);$preset=ProfileAvatarCatalog::filenameFromStored($stored);$avatar=$preset!==null&&is_file(YANIEL_ROOT.'/assets/images/profiles/'.$preset)?'/assets/images/profiles/'.rawurlencode($preset):'/assets/images/profiles/'.ProfileAvatarCatalog::DEFAULT_FILENAME;return ['id'=>$id,'name'=>$this->profiles->displayNameFor($id)??(string)($account['username']??'Jugador'),'avatar_url'=>$avatar,'rank'=>SocialRank::forAccount($id)];}
+ private function hydrateOne(int $id,array $account):array{
+  $stored=$this->profiles->avatarFor($id);
+  return [
+   'id'=>$id,
+   'name'=>$this->profiles->displayNameFor($id)??(string)($account['username']??'Jugador'),
+   'avatar_url'=>$this->profiles->avatarUrlFor($id,$stored),
+   'avatar_frame'=>$this->profiles->frameFor($id),
+   'rank'=>SocialRank::forAccount($id)
+  ];
+ }
 }
