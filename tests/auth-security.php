@@ -13,6 +13,7 @@ $databaseSource = (string) file_get_contents(YANIEL_ROOT . '/app/Core/Database.p
 $guardSource = (string) file_get_contents(YANIEL_ROOT . '/app/Core/Guard.php');
 $authControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/AuthController.php');
 $layoutSource = (string) file_get_contents(YANIEL_ROOT . '/app/Views/layouts/main.php');
+// Header profile lookups must be combined and cached instead of being repeated on every navigation.
 $profileRepositorySource = (string) file_get_contents(YANIEL_ROOT . '/app/Models/AccountProfileRepository.php');
 $accountControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/AccountController.php');
 $shopControllerSource = (string) file_get_contents(YANIEL_ROOT . '/app/Controllers/ShopController.php');
