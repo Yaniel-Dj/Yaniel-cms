@@ -1,5 +1,5 @@
 <?php
-use Yaniel\\Core\\{Csrf, Http};
+use Yaniel\Core\{Csrf, Http};
 $author = $profile['author'];
 $registeredAt = is_string($profile['registered_at'] ?? null) ? strtotime($profile['registered_at']) : false;
 $relationshipStatus = (string) ($relationshipStatus ?? 'guest');
