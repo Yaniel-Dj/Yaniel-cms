@@ -161,18 +161,20 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Package AzerothCore administrator level mapping for pruebas
+      - name: Package GM4 realm detection fix for pruebas
         if: always() && github.ref_name == 'pruebas'
         run: |
-          git archive --format=zip --output=/tmp/yanielcms-azerothcore-admin-level-pruebas.zip HEAD \
-            app/Controllers/AuthController.php \
-            tests/auth-security.php
-      - name: Upload AzerothCore administrator level ZIP for pruebas
+          git archive --format=zip --output=/tmp/yanielcms-gm4-realm-pruebas.zip HEAD \
+            .env.example \
+            app/Models/AccountRepository.php \
+            tests/auth-security.php \
+            tests/trinitycore.php
+      - name: Upload GM4 realm detection ZIP for pruebas
         if: always() && github.ref_name == 'pruebas'
         uses: actions/upload-artifact@v4
         with:
-          name: yanielcms-azerothcore-admin-level-pruebas
-          path: /tmp/yanielcms-azerothcore-admin-level-pruebas.zip
+          name: yanielcms-gm4-realm-pruebas
+          path: /tmp/yanielcms-gm4-realm-pruebas.zip
           if-no-files-found: error
           retention-days: 7
 

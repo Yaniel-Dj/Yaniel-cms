@@ -110,14 +110,13 @@ $gmLookupSource = ($gmLookupStart !== false && $gmLookupEnd !== false)
     ? substr($accountRepositorySource, $gmLookupStart, $gmLookupEnd - $gmLookupStart)
     : '';
 expect(
-    str_contains($authControllerSource, '$gmLevel >= 3')
-        && str_contains($authControllerSource, 'SEC_ADMINISTRATOR is level 3')
+    str_contains($authControllerSource, '$gmLevel >= 4')
         && str_contains($gmLookupSource, 'FROM account_access WHERE')
         && str_contains($gmLookupSource, 'MAX(')
         && str_contains($gmLookupSource, '$accountColumn')
         && !str_contains($gmLookupSource, "['realm']")
         && !str_contains($gmLookupSource, 'activeRealmId'),
-    'AzerothCore permite el Panel GM desde SEC_ADMINISTRATOR (GM3) y consulta account_access por ID de cuenta sin excluir grants por RealmID.'
+    'El nivel GM4+ se consulta en account_access por ID de cuenta, sin excluir grants por RealmID.'
 );
 expect(
     str_contains($databaseSource, 'public static function close(string $name): void')
