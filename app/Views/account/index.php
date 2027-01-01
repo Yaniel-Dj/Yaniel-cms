@@ -37,7 +37,7 @@ $passwordMaxLength = 16;
         <div class="account-main">
             <?php if ($activeTab === 'perfil'): ?>
             <section class="account-profile-hero panel" aria-label="Perfil de jugador">
-                <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo" id="yaniel-profile-avatar-wrap">
+                <div class="account-profile-art"><div class="account-avatar-stage"><div class="account-avatar-photo<?= ($avatarFrame ?? 'marco-legendario') === 'marco-legendario' ? ' avatar-frame-royal' : '' ?>" id="yaniel-profile-avatar-wrap">
                     <img id="yaniel-profile-avatar-img" width="128" height="128" src="<?= Http::escape($avatarUrl) ?>" alt="Tu avatar de perfil">
                 </div></div><span class="account-profile-status"><i></i> Cuenta activa</span></div>
                 <div class="account-profile-copy">
