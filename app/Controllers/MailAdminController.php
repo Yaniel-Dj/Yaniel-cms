@@ -27,7 +27,7 @@ final class MailAdminController
 
         $mail = new MailService();
         View::render('admin/mailpit', [
-            'pageTitle' => 'Correo y SMTP',
+            'pageTitle' => 'Yaniel Mail',
             'pageStylesheets' => ['/assets/css/admin-panel.css'],
             'flash' => Flash::take(),
             'mailSettings' => $mail->configurationSummary(),
@@ -36,9 +36,10 @@ final class MailAdminController
 
     private function sendTest(): void
     {
-        $recipient = trim((string) ($_POST['test_recipient'] ?? ''));
-        if (!filter_var($recipient, FILTER_VALIDATE_EMAIL) || strlen($recipient) > 254) {
-            Flash::set('error', 'Escribe una dirección de correo válida para recibir la prueba.');
+        $recipient = strtolower(trim((string) ($_POST['test_recipient'] ?? '')));
+        if (!filter_var($recipient, FILTER_VALIDATE_EMAIL) || strlen($recipient) > 254
+            || !str_ends_with($recipient, '@yaniel.mail')) {
+            Flash::set('error', 'Escribe una dirección válida de Yaniel Mail.');
             Http::redirect('/admin-correo.php');
             return;
         }
@@ -53,10 +54,10 @@ final class MailAdminController
         try {
             (new MailService())->sendTest($recipient);
             $_SESSION['_yaniel_mail_test_last_at'] = time();
-            Flash::set('success', 'Correo de prueba enviado. Abre Mailpit para comprobar que llegó a la bandeja.');
+            Flash::set('success', 'Mensaje de prueba enviado al buzón de Yaniel Mail.');
         } catch (Throwable $error) {
             error_log('[mail:test] ' . $error->getMessage());
-            Flash::set('error', 'No se pudo enviar el correo. Revisa la configuración SMTP y el registro storage/logs/app.log.');
+            Flash::set('error', 'No se pudo enviar el mensaje de prueba. Revisa la configuración de Yaniel Mail y el registro storage/logs/app.log.');
         }
 
         Http::redirect('/admin-correo.php');
