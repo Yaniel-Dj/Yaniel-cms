@@ -46,6 +46,10 @@ jobs:
         run: php tests/online-players.php
       - name: Ejecutar pruebas de seguridad de autenticación
         run: php tests/auth-security.php
+      - name: Verificar activación GM4 y recuperación por correo
+        run: php tests/email-recovery.php
+      - name: Verificar seguridad del correo en Mi cuenta
+        run: php tests/account.php
       - name: Avisar resultado en Discord (solo push)
         if: always() && github.event_name == 'push'
         env:
