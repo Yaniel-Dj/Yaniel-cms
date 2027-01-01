@@ -46,7 +46,7 @@ $checks = [
     'installer_registers_and_verifies_private_messages_table' => str_contains($install, "['016', '016_private_messages.sql', ['web_account_messages']]")
         && str_contains($install, "'web_account_messages'"),
     'public_account_avatar_url_is_shared_across_pages' => str_contains($profileRepository, 'function avatarUrlFor')
-        && str_contains($forumRepository, '$this->profiles->avatarUrlFor($accountId, $storedAvatar)')
+        && str_contains($forumRepository, '$this->profiles->avatarUrlFor($id, $storedAvatar)')
         && str_contains($socialRepository, '$this->profiles->avatarUrlFor($id,$stored)')
         && str_contains($accountController, 'avatarUrlFor($accountId, $avatar)'),
     'forum_and_friends_use_the_same_public_display_name' => str_contains($forumRepository, '$this->profiles->publicProfilesFor($missing)')
