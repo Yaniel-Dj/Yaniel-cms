@@ -1,5 +1,5 @@
 <?php
-use Yaniel\\Core\\Http;
+use Yaniel\Core\Http;
 
 $totalOnline = (int) ($onlineStats['total'] ?? 0);
 $characterCount = count($onlineCharacters ?? []);
@@ -22,8 +22,8 @@ $characterCount = count($onlineCharacters ?? []);
   <?php else: ?>
     <section class="online-stats" aria-label="<?= 'Totales de jugadores conectados' ?>">
       <article class="panel online-stat online-stat-total"><span><?= 'Jugadores conectados' ?></span><strong data-online-total><?= number_format($totalOnline) ?></strong><small><?= 'En todo el reino' ?></small></article>
-      <article class="panel online-stat online-stat-alliance"><span><?= \\Yaniel\\Support\\CharacterIcons::faction(1) ?> <?= 'Alianza' ?></span><strong data-online-alliance><?= number_format((int) ($onlineStats['alliance'] ?? 0)) ?></strong><small><?= 'Personajes conectados' ?></small></article>
-      <article class="panel online-stat online-stat-horde"><span><?= \\Yaniel\\Support\\CharacterIcons::faction(2) ?> <?= 'Horda' ?></span><strong data-online-horde><?= number_format((int) ($onlineStats['horde'] ?? 0)) ?></strong><small><?= 'Personajes conectados' ?></small></article>
+      <article class="panel online-stat online-stat-alliance"><span><?= \Yaniel\Support\CharacterIcons::faction(1) ?> <?= 'Alianza' ?></span><strong data-online-alliance><?= number_format((int) ($onlineStats['alliance'] ?? 0)) ?></strong><small><?= 'Personajes conectados' ?></small></article>
+      <article class="panel online-stat online-stat-horde"><span><?= \Yaniel\Support\CharacterIcons::faction(2) ?> <?= 'Horda' ?></span><strong data-online-horde><?= number_format((int) ($onlineStats['horde'] ?? 0)) ?></strong><small><?= 'Personajes conectados' ?></small></article>
     </section>
 
     <section class="panel online-list-panel">
