@@ -121,6 +121,16 @@ $checks = [
     'forum_public_profiles_and_images_have_routes' => str_contains($router, "'/foro/usuario'") && str_contains($router, "'/foro/imagen'"),
     'forum_image_uploads_are_limited_and_mime_checked' => str_contains($imageService, 'MAX_FILES = 3')
         && str_contains($imageService, 'MAX_BYTES = 5242880') && str_contains($imageService, "'image/webp'"),
+    'forum_attachment_paths_support_legacy_upload_directories' => str_contains($imageService, "'/uploads/forum'")
+        && str_contains($imageService, "'/public/uploads/foro'")
+        && str_contains($imageService, "'/public_html/uploads/foro'")
+        && str_contains($imageService, 'is_file($candidate) && is_readable($candidate)'),
+    'forum_attachment_mime_comes_from_the_actual_image_file' => str_contains($controller, 'detectForumImageMime($path)')
+        && str_contains($controller, 'getimagesize($path)')
+        && str_contains($controller, 'Missing or unreadable attachment file'),
+    'forum_profile_uses_shared_account_name_avatar_and_frame' => str_contains($repository, '$this->profiles->displayNameFor($accountId)')
+        && str_contains($repository, '$this->profiles->avatarUrlFor($accountId, $storedAvatar)')
+        && str_contains($repository, '$this->profiles->frameFor($accountId)'),
     'forum_images_are_uploaded_as_multipart' => str_contains($newTopicView, 'enctype="multipart/form-data"')
         && str_contains($topicView, 'enctype="multipart/form-data"'),
     'forum_topic_and_reply_views_render_attachments_and_reactions' => str_contains($topicView, 'forum-attachments')
