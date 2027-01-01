@@ -1,6 +1,20 @@
 <?php
 use Yaniel\Core\{Csrf, Http};
 $selectedId = (int) ($selectedFriend['id'] ?? 0);
+$pageError = is_string($pageError ?? null) ? $pageError : null;
+$renderBadges = static function (array $profile): void {
+    $badges = is_array($profile['ranks'] ?? null)
+        ? $profile['ranks']
+        : (!empty($profile['rank']) ? [$profile['rank']] : []);
+    foreach ($badges as $badge) {
+        if (!is_array($badge)) continue;
+        if (!empty($badge['image'])): ?>
+          <img class="yaniel-rank-image" src="<?= Http::escape($badge['image']) ?>" alt="<?= Http::escape($badge['label'] ?? 'Rango') ?>" title="<?= Http::escape($badge['label'] ?? 'Rango') ?>" loading="lazy">
+        <?php else: ?>
+          <span class="<?= Http::escape($badge['class'] ?? '') ?>"><?= Http::escape($badge['label'] ?? '') ?></span>
+        <?php endif;
+    }
+};
 ?>
 <section class="page-heading messages-heading">
   <div class="eyebrow">COMUNIDAD YANIEL</div>
@@ -8,6 +22,15 @@ $selectedId = (int) ($selectedFriend['id'] ?? 0);
   <p>Conversaciones entre amigos del reino.</p>
 </section>
 
+<?php if ($pageError !== null): ?>
+  <section class="messages-error panel" role="alert">
+    <div class="eyebrow">SERVICIO TEMPORALMENTE NO DISPONIBLE · 503</div>
+    <h2>No se pudieron cargar los mensajes</h2>
+    <p><?= Http::escape($pageError) ?></p>
+    <a class="button button-gold" href="/mensajes">Reintentar</a>
+    <a class="messages-error-secondary" href="/amigos">Abrir Amigos</a>
+  </section>
+<?php else: ?>
 <section class="messages-shell">
   <aside class="messages-sidebar">
     <div class="messages-sidebar-heading">
@@ -26,6 +49,7 @@ $selectedId = (int) ($selectedFriend['id'] ?? 0);
         </span>
         <span class="messages-friend-copy">
           <strong><?= Http::escape($friend['name']) ?></strong>
+          <span class="messages-rank-badges"><?php $renderBadges($friend); ?></span>
           <small><?= Http::escape(mb_substr($preview, 0, 54, 'UTF-8')) ?></small>
         </span>
         <?php if ((int) $friend['unread_count'] > 0): ?><span class="messages-unread"><?= (int) $friend['unread_count'] ?></span><?php endif; ?>
@@ -46,6 +70,7 @@ $selectedId = (int) ($selectedFriend['id'] ?? 0);
         <span class="messages-avatar is-large"><img src="<?= Http::escape($selectedFriend['avatar_url']) ?>" alt=""></span>
         <div>
           <strong><?= Http::escape($selectedFriend['name']) ?></strong>
+          <span class="messages-rank-badges"><?php $renderBadges($selectedFriend); ?></span>
           <a href="/foro/usuario?id=<?= (int) $selectedFriend['id'] ?>">Ver perfil</a>
         </div>
       </header>
@@ -83,3 +108,4 @@ $selectedId = (int) ($selectedFriend['id'] ?? 0);
     <?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
