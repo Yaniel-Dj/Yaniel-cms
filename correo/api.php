@@ -51,7 +51,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, $domain
 }
 
 if ($action === 'verify') {
-    $stmt = db()->prepare("SELECT id FROM users WHERE email_address = ? AND status = 'active' LIMIT 1");
+    $stmt = db()->prepare("SELECT id FROM yaniel_mail_users WHERE email_address = ? AND status = 'active' LIMIT 1");
     $stmt->execute([$email]);
     api_reply(200, ['ok' => true, 'exists' => (bool) $stmt->fetchColumn()]);
 }
@@ -73,17 +73,17 @@ if ($htmlBody !== '' && trim((string)$cleanHtml) === '') {
 }
 
 try {
-    $senderQuery = db()->prepare("SELECT id FROM users WHERE email_address = ? AND status = 'active' LIMIT 1");
+    $senderQuery = db()->prepare("SELECT id FROM yaniel_mail_users WHERE email_address = ? AND status = 'active' LIMIT 1");
     $senderQuery->execute([$systemEmail]);
     $senderId = (int) $senderQuery->fetchColumn();
     if ($senderId <= 0) api_reply(503, ['ok' => false, 'error' => 'system_mailbox_missing']);
 
-    $recipientQuery = db()->prepare("SELECT id FROM users WHERE email_address = ? AND status = 'active' LIMIT 1");
+    $recipientQuery = db()->prepare("SELECT id FROM yaniel_mail_users WHERE email_address = ? AND status = 'active' LIMIT 1");
     $recipientQuery->execute([$email]);
     $recipientId = (int) $recipientQuery->fetchColumn();
     if ($recipientId <= 0) api_reply(404, ['ok' => false, 'error' => 'mailbox_not_found']);
 
-    $insert = db()->prepare('INSERT INTO messages(sender_id, recipient_id, subject, body, html_body) VALUES(?,?,?,?,?)');
+    $insert = db()->prepare('INSERT INTO yaniel_mail_messages(sender_id, recipient_id, subject, body, html_body) VALUES(?,?,?,?,?)');
     $insert->execute([$senderId, $recipientId, $subject, $body, $cleanHtml]);
     api_reply(201, ['ok' => true, 'message_id' => (int) db()->lastInsertId()]);
 } catch (Throwable $error) {
