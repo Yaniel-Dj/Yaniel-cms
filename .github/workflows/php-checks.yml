@@ -97,8 +97,8 @@ jobs:
             app/Views/online/index.php \
             app/Views/online/rows.php \
             app/Views/shop/index.php \
-            assets/css/armory.css \\
-            assets/css/online-players.css \\
+            assets/css/armory.css \
+            assets/css/online-players.css \
             assets/js/armory-viewer.js \
             assets/js/site.js \
             jugadores.php \
