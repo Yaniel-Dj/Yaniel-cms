@@ -53,8 +53,10 @@ if (!str_contains($js, 'countdown-cuenta') || !str_contains($js, 'setInterval') 
     exit(1);
 }
 
-if (substr_count($view, 'Csrf::field()') !== 4) {
-    fwrite(STDERR, "Cada formulario de Mi cuenta debe incluir protección CSRF.\n");
+if (!str_contains($view, 'action="/cuenta/correo"')
+    || !str_contains($view, 'name="current_password"')
+    || !str_contains($view, 'Csrf::field()')) {
+    fwrite(STDERR, "El formulario de cambio de correo debe incluir contraseña actual y protección CSRF.\n");
     exit(1);
 }
 
