@@ -103,8 +103,8 @@ expect(
     'El inicio de sesión debe seguir verificando la contraseña y el estado locked.'
 );
 expect(
-    str_contains($authControllerSource, '$gmLevel >= 3'),
-    'Debe conservarse el umbral GM 3 del acceso original.'
+    str_contains($authControllerSource, '$gmLevel >= 4'),
+    'Solo GM nivel 4 o superior puede abrir el Panel GM.'
 );
 expect(
     str_contains($databaseSource, 'public static function close(string $name): void')
