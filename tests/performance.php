@@ -5,6 +5,11 @@ $root = dirname(__DIR__);
 $database = (string) file_get_contents($root . '/app/Core/Database.php');
 $router = (string) file_get_contents($root . '/app/Core/Router.php');
 $shopController = (string) file_get_contents($root . '/app/Controllers/ShopController.php');
+$shopPurchaseService = (string) file_get_contents($root . '/app/Services/ShopPurchaseService.php');
+$forumRepository = (string) file_get_contents($root . '/app/Models/ForumRepository.php');
+$accountRepository = (string) file_get_contents($root . '/app/Models/AccountRepository.php');
+$accountProfileRepository = (string) file_get_contents($root . '/app/Models/AccountProfileRepository.php');
+$socialRank = (string) file_get_contents($root . '/app/Services/SocialRank.php');
 $shopRepository = (string) file_get_contents($root . '/app/Models/ShopRepository.php');
 $shopView = (string) file_get_contents($root . '/app/Views/shop/index.php');
 $chooseClassView = (string) file_get_contents($root . '/app/Views/guides/choose-class.php');
@@ -43,6 +48,22 @@ $checks = [
     'shop_skips_products_when_the_shop_connection_failed' =>
         str_contains($shopController, '$shopConnectionFailed = Database::isConnectionFailure($error)')
         && str_contains($shopController, 'if (!$shopConnectionFailed)'),
+    'shop_purchase_form_has_a_single_submit_guard_and_unique_idempotency_key' =>
+        str_contains($shopView, 'data-shop-purchase')
+        && str_contains($shopView, 'name="_operation" value="<?= bin2hex(random_bytes(24)) ?>"')
+        && str_contains($siteJs, "if (form.dataset.submitting === '1')")
+        && str_contains($siteJs, "form.dataset.submitting = '1'")
+        && str_contains($shopPurchaseService, '$this->ledger->reserve($accountId, \'shop_purchase\', $requestKey')
+        && str_contains($shopPurchaseService, 'No vuelvas a pulsar el botón'),
+    'forum_authors_are_loaded_in_bounded_bulk_queries_not_per_author' =>
+        str_contains($forumRepository, '$this->accounts->publicSummariesFor($missing)')
+        && str_contains($forumRepository, '$this->profiles->publicProfilesFor($missing)')
+        && str_contains($forumRepository, 'SocialRank::storedKeysFor($missing)')
+        && str_contains($accountRepository, 'public function publicSummariesFor(array $accountIds)')
+        && str_contains($accountProfileRepository, 'public function publicProfilesFor(array $accountIds)')
+        && str_contains($socialRank, 'public static function storedKeysFor(array $accountIds)')
+        && str_contains($socialRank, 'public static function fromResolvedData(int $gmLevel, string $storedKey)')
+        && !str_contains($forumRepository, 'SocialRank::forAccount($accountId)'),
     'shop_images_are_lazy_loaded' =>
         str_contains($shopView, 'loading="lazy"') && str_contains($shopView, 'decoding="async"'),
     'shop_shows_database_errors_instead_of_claiming_catalogue_is_empty' =>
