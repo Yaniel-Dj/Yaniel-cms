@@ -64,6 +64,9 @@ $checks = [
         && str_contains($sectionView, 'forum-topic-author-avatar'),
     'forum_uses_csrf_and_login_guards' => str_contains($controller, 'Guard::login()') && str_contains($controller, 'Guard::post()'),
     'forum_uses_prepared_queries' => str_contains($repository, '$this->pdo->prepare('),
+    'forum_account_names_survive_gm_metadata_lookup_failures' => str_contains($accountRepository, 'SELECT id, username FROM account WHERE id IN (')
+        && str_contains($accountRepository, 'FROM account_access WHERE ')
+        && str_contains($accountRepository, '[forum:authors:gm-level]'),
     'forum_shows_shared_public_display_name_with_game_username_fallback' => str_contains($repository, '$this->profiles->publicProfilesFor($missing)')
         && str_contains($repository, '$this->accounts->publicSummariesFor($missing)')
         && str_contains($repository, "\$account['username'] ?? ''"),
