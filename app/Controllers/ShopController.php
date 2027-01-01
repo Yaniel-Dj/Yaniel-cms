@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace Yaniel\\Controllers;
+namespace Yaniel\Controllers;
 
 use Throwable;
-use Yaniel\\Core\\{Auth, Database, Flash, Guard, Http, View};
-use Yaniel\\Models\\{CharacterRepository, ShopRepository};
-use Yaniel\\Services\\ShopPurchaseService;
+use Yaniel\Core\{Auth, Database, Flash, Guard, Http, View};
+use Yaniel\Models\{CharacterRepository, ShopRepository};
+use Yaniel\Services\ShopPurchaseService;
 
 final class ShopController
 {
