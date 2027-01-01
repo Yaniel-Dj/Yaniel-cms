@@ -23,6 +23,8 @@ jobs:
         run: php tests/teleport.php
       - name: Verify installer migrations and gift delivery tracking
         run: php tests/installer.php
+      - name: Verify shared profiles and private friend messaging
+        run: php tests/messaging.php
       - name: Verify automatic raffle finalization
         run: php tests/raffle-automation.php
       - name: Check account and site JavaScript syntax
