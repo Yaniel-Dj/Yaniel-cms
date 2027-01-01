@@ -79,9 +79,9 @@ $checks = [
         && str_contains($topicView, 'foreach ($topicAuthorBadges as $rankBadge)')
         && str_contains($friendsView, '$renderBadges($profile)')
         && str_contains($messagesView, '$renderBadges($friend)'),
-    'messages_and_friends_show_actionable_schema_errors_instead_of_generic_blank_output' => str_contains($messagesController, 'migration 012')
-        && str_contains($messagesController, 'migration 016')
-        && str_contains($friendsController, 'migration 012')
+    'messages_and_friends_show_actionable_schema_errors_instead_of_generic_blank_output' => str_contains($messagesController, 'migraciones 012')
+        && str_contains($messagesController, '016 (mensajes privados)')
+        && str_contains($friendsController, 'migraciones 012')
         && str_contains($messagesView, 'SERVICIO TEMPORALMENTE NO DISPONIBLE')
         && str_contains($friendsView, 'No se pudo cargar Amigos'),
     'global_exceptions_show_a_controlled_500_and_unknown_routes_remain_404' => str_contains($bootstrap, 'La página no pudo cargarse')
