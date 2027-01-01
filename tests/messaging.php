@@ -22,7 +22,7 @@ $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $checks = [
     'friend_hydration_does_not_require_optional_profile_or_auth_queries_to_succeed' => str_contains($socialRepository, 'social:account-fallback')
         && str_contains($socialRepository, 'social:profile-fallback')
-        && str_contains($socialRepository, 'Jugador #' . '$id')
+        && str_contains($socialRepository, "'Jugador #'")
         && str_contains($socialRepository, '/assets/images/profiles/default.png'),
     'messages_page_reports_actionable_mysql_codes_without_exposing_sql_secrets' => str_contains($messagesController, 'databaseDiagnostic')
         && str_contains($messagesController, 'MySQL 1146')
@@ -55,7 +55,7 @@ $checks = [
         && str_contains($install, "'web_account_messages'"),
     'public_account_avatar_url_is_shared_across_pages' => str_contains($profileRepository, 'function avatarUrlFor')
         && str_contains($forumRepository, '$this->profiles->avatarUrlFor($id, $storedAvatar)')
-        && str_contains($socialRepository, '$this->profiles->avatarUrlFor($id,$stored)')
+        && str_contains($socialRepository, '$this->profiles->avatarUrlFor($id, $stored)')
         && str_contains($accountController, 'avatarUrlFor($accountId, $avatar)'),
     'forum_and_friends_use_the_same_public_display_name' => str_contains($forumRepository, '$this->profiles->publicProfilesFor($missing)')
         && str_contains($socialRepository, '$this->profiles->displayNameFor($id)'),
