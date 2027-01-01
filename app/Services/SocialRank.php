@@ -25,6 +25,13 @@ final class SocialRank
 
     public static function forAccount(int $id): array
     {
+        $badges = self::allForAccount($id);
+        return $badges[0] ?? self::make('player', 'JUGADOR');
+    }
+
+    /** Return every applicable badge so GM status never hides VIP/UltraVIP. */
+    public static function allForAccount(int $id): array
+    {
         $gmLevel = 0;
         try {
             $gmLevel = (new AccountRepository())->gmLevel($id);
@@ -32,26 +39,48 @@ final class SocialRank
             error_log('[social-rank:gm] ' . $error->getMessage());
         }
 
-        return self::fromResolvedData($gmLevel, self::storedKey($id));
+        return self::allFromResolvedData($gmLevel, self::storedKey($id));
     }
 
     /**
-     * Resolve rank presentation from already-loaded account data.
-     * Used by forum pages to avoid querying auth/shop once per author.
+     * Resolve all badges from already-loaded account data.
+     * GM and social VIP status are independent and may both be displayed.
+     *
+     * @return list<array{key:string,label:string,class:string,image:string}>
+     */
+    public static function allFromResolvedData(int $gmLevel, string $storedKey): array
+    {
+        $badges = [];
+
+        $gmBadge = match (true) {
+            $gmLevel >= 4 => self::make('administrator', 'ADMINISTRADOR'),
+            $gmLevel === 3 => self::make('gm-3', 'GM NIVEL 3'),
+            $gmLevel === 2 => self::make('gm-2', 'GM NIVEL 2'),
+            $gmLevel === 1 => self::make('gm-1', 'GM NIVEL 1'),
+            default => null,
+        };
+        if ($gmBadge !== null) {
+            $badges[] = $gmBadge;
+        }
+
+        $key = in_array($storedKey, ['player', 'vip', 'ultravip'], true) ? $storedKey : 'player';
+        if ($key === 'vip' || $key === 'ultravip') {
+            $badges[] = self::make($key, $key === 'vip' ? 'VIP' : 'ULTRAVIP');
+        } elseif ($gmBadge === null) {
+            $badges[] = self::make('player', 'JUGADOR');
+        }
+
+        return $badges;
+    }
+
+    /**
+     * Backwards-compatible primary badge for views that have not yet migrated
+     * to the plural ranks array.
      */
     public static function fromResolvedData(int $gmLevel, string $storedKey): array
     {
-        if ($gmLevel >= 4) return self::make('administrator', 'ADMINISTRADOR');
-        if ($gmLevel === 3) return self::make('gm-3', 'GM NIVEL 3');
-        if ($gmLevel === 2) return self::make('gm-2', 'GM NIVEL 2');
-        if ($gmLevel === 1) return self::make('gm-1', 'GM NIVEL 1');
-
-        $key = in_array($storedKey, ['player', 'vip', 'ultravip'], true) ? $storedKey : 'player';
-        return self::make($key, match ($key) {
-            'vip' => 'VIP',
-            'ultravip' => 'ULTRAVIP',
-            default => 'JUGADOR',
-        });
+        $badges = self::allFromResolvedData($gmLevel, $storedKey);
+        return $badges[0] ?? self::make('player', 'JUGADOR');
     }
 
     /** Load manually assigned ranks for a set of accounts with one shop query. */
