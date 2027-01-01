@@ -224,9 +224,6 @@ final class AccountController
                 trim((string) ($_POST['email'] ?? '')),
                 (string) ($_POST['current_password'] ?? '')
             );
-            if ($ok) {
-                $this->logSecurity($accountId, 'email_change', 'success', 'Correo de recuperación actualizado.');
-            }
         } catch (Throwable $error) {
             error_log('[account:email-change] ' . $error->getMessage());
             $ok = false;
