@@ -120,7 +120,11 @@ final class AccountRepository
         return (int) $stmt->fetchColumn();
     }
     /**
-     * Load public forum author data and GM levels for a page in one auth query.
+     * Load public forum author data in bounded queries.
+     *
+     * The account name is deliberately loaded independently from account_access:
+     * a schema/permission issue while reading GM levels must never turn a real
+     * account into the fallback label "Jugador #ID".
      *
      * @return array<int, array{id:int, username:string, gm_level:int}>
      */
@@ -135,30 +139,53 @@ final class AccountRepository
         }
 
         $pdo = Database::connection('auth');
-        $access = \Yaniel\Core\GameCoreSchema::accountAccessColumns($pdo);
-        $quote = static fn(string $column): string => chr(96) . $column . chr(96);
-        $accountColumn = $quote($access['account']);
-        $levelColumn = $quote($access['level']);
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
 
-        $sql = 'SELECT a.id, a.username, COALESCE(access_summary.gm_level, 0) AS gm_level '
-            . 'FROM account a '
-            . 'LEFT JOIN (SELECT ' . $accountColumn . ' AS account_id, MAX(' . $levelColumn . ') AS gm_level '
-            . 'FROM account_access GROUP BY ' . $accountColumn . ') access_summary '
-            . 'ON access_summary.account_id = a.id '
-            . 'WHERE a.id IN (' . $placeholders . ')';
-
-        $statement = $pdo->prepare($sql);
+        // Resolve the account identity first. This query does not depend on
+        // account_access and therefore still supplies names if GM metadata fails.
+        $statement = $pdo->prepare(
+            'SELECT id, username FROM account WHERE id IN (' . $placeholders . ')'
+        );
         $statement->execute($ids);
+
         $result = [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $id = (int) $row['id'];
             $result[$id] = [
                 'id' => $id,
                 'username' => (string) ($row['username'] ?? ''),
-                'gm_level' => (int) ($row['gm_level'] ?? 0),
+                'gm_level' => 0,
             ];
         }
+
+        if ($result === []) {
+            return [];
+        }
+
+        // Load GM levels only for the authors visible on this page. If the
+        // emulator schema differs, preserve the username and log the GM issue.
+        try {
+            $access = \\Yaniel\\Core\\GameCoreSchema::accountAccessColumns($pdo);
+            $quote = static fn(string $column): string => chr(96) . $column . chr(96);
+            $accountColumn = $quote($access['account']);
+            $levelColumn = $quote($access['level']);
+            $levelQuery = $pdo->prepare(
+                'SELECT ' . $accountColumn . ' AS account_id, MAX(' . $levelColumn . ') AS gm_level '
+                . 'FROM account_access WHERE ' . $accountColumn . ' IN (' . $placeholders . ') '
+                . 'GROUP BY ' . $accountColumn
+            );
+            $levelQuery->execute($ids);
+
+            foreach ($levelQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $id = (int) $row['account_id'];
+                if (isset($result[$id])) {
+                    $result[$id]['gm_level'] = (int) ($row['gm_level'] ?? 0);
+                }
+            }
+        } catch (\\Throwable $error) {
+            error_log('[forum:authors:gm-level] ' . $error->getMessage());
+        }
+
         return $result;
     }
 
