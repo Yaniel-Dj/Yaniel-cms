@@ -338,12 +338,14 @@ final class ForumRepository
                     ? $profile['avatar_frame']
                     : 'marco-legendario';
 
+                $badges = \\Yaniel\\Services\\SocialRank::allFromResolvedData($gmLevel, (string) ($ranks[$id] ?? 'player'));
                 $this->authorCache[$id] = [
                     'id' => $id,
                     'name' => $displayName,
                     'gm_level' => $gmLevel,
                     'is_staff' => $gmLevel > 0,
-                    'rank' => \Yaniel\Services\SocialRank::fromResolvedData($gmLevel, (string) ($ranks[$id] ?? 'player')),
+                    'rank' => $badges[0] ?? null,
+                    'ranks' => $badges,
                     'avatar_url' => $avatarUrl,
                     'avatar_frame' => $avatarFrame,
                 ];
