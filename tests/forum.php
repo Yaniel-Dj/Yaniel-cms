@@ -5,6 +5,12 @@ $root = dirname(__DIR__);
 $controller = (string) file_get_contents($root . '/app/Controllers/ForumController.php');
 $repository = (string) file_get_contents($root . '/app/Models/ForumRepository.php');
 $accountRepository = (string) file_get_contents($root . '/app/Models/AccountRepository.php');
+$socialRepository = (string) file_get_contents($root . '/app/Models/SocialRepository.php');
+$messagesController = (string) file_get_contents($root . '/app/Controllers/MessagesController.php');
+$friendsController = (string) file_get_contents($root . '/app/Controllers/FriendsController.php');
+$messagesView = (string) file_get_contents($root . '/app/Views/social/messages.php');
+$friendsView = (string) file_get_contents($root . '/app/Views/social/friends.php');
+$bootstrap = (string) file_get_contents($root . '/app/bootstrap.php');
 $profileRepository = (string) file_get_contents($root . '/app/Models/AccountProfileRepository.php');
 $router = (string) file_get_contents($root . '/index.php');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
@@ -65,6 +71,22 @@ $checks = [
         && str_contains($sectionView, 'forum-topic-author-avatar'),
     'forum_uses_csrf_and_login_guards' => str_contains($controller, 'Guard::login()') && str_contains($controller, 'Guard::post()'),
     'forum_uses_prepared_queries' => str_contains($repository, '$this->pdo->prepare('),
+    'gm_and_ultravip_badges_are_independent_and_render_together' => str_contains($socialRank, 'public static function allFromResolvedData(int $gmLevel, string $storedKey)')
+        && str_contains($socialRank, "$key === 'vip' || $key === 'ultravip'")
+        && str_contains($repository, "'ranks' => $badges")
+        && str_contains($socialRepository, "'ranks'=>$badges")
+        && str_contains($profileView, 'foreach ($rankBadges as $rankBadge)')
+        && str_contains($topicView, 'foreach ($topicAuthorBadges as $rankBadge)')
+        && str_contains($friendsView, '$renderBadges($profile)')
+        && str_contains($messagesView, '$renderBadges($friend)'),
+    'messages_and_friends_show_actionable_schema_errors_instead_of_generic_blank_output' => str_contains($messagesController, 'migration 012')
+        && str_contains($messagesController, 'migration 016')
+        && str_contains($friendsController, 'migration 012')
+        && str_contains($messagesView, 'SERVICIO TEMPORALMENTE NO DISPONIBLE')
+        && str_contains($friendsView, 'No se pudo cargar Amigos'),
+    'global_exceptions_show_a_controlled_500_and_unknown_routes_remain_404' => str_contains($bootstrap, 'La página no pudo cargarse')
+        && str_contains($bootstrap, 'Referencia:')
+        && str_contains($router, 'http_response_code(404)'),
     'forum_account_names_survive_gm_metadata_lookup_failures' => str_contains($accountRepository, 'SELECT id, username FROM account WHERE id IN (')
         && str_contains($accountRepository, 'FROM account_access WHERE ')
         && str_contains($accountRepository, '[forum:authors:gm-level]'),
