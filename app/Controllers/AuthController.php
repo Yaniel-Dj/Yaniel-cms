@@ -59,7 +59,7 @@ final class AuthController
             }
 
             $gmLevel = $this->accounts->gmLevel((int) $account['id']);
-            Auth::login((int) $account['id'], (string) $account['username'], $gmLevel >= 3);
+            Auth::login((int) $account['id'], (string) $account['username'], $gmLevel >= 4);
 
             try {
                 (new AccountSecurityLogRepository())->record(
