@@ -19,7 +19,7 @@ $migration = $read('database/migrations/017_account_activation_and_recovery.sql'
 $checks = [
     [str_contains($auth, "Captcha::verify('register'") && str_contains($auth, '$email') && str_contains($auth, 'registerPending'), 'El registro debe guardar correo y crear la cuenta pendiente de revisión.'],
     [str_contains($auth, "statusFor((int) \$account['id'])") && str_contains($auth, "'pending'"), 'El inicio de sesión debe rechazar las cuentas pendientes o desactivadas.'],
-    [str_contains($recovery, "'/recuperar'") && str_contains($recovery, "'/restablecer'"), 'La recuperación debe exponer el formulario y el restablecimiento.'],
+    [str_contains($recovery, 'function forgotForm') && str_contains($recovery, 'function resetForm'), 'La recuperación debe exponer el formulario y el restablecimiento.'],
     [str_contains($recoveryService, "hash('sha256'") && str_contains($recoveryService, 'INTERVAL 30 MINUTE') && str_contains($recoveryService, 'FOR UPDATE'), 'Los enlaces deben almacenarse como hash, caducar y consumirse bajo bloqueo.'],
     [str_contains($recoveryService, "new MailService())->send") && str_contains($mail, 'stream_socket_client'), 'Los mensajes deben utilizar el transporte SMTP configurado.'],
     [str_contains($accountRepository, "isset(\$columns['reg_mail'])") && str_contains($accountRepository, 'updateEmail'), 'El cambio de correo debe mantener sincronizados email y reg_mail cuando exista el segundo campo.'],
