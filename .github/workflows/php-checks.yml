@@ -207,15 +207,19 @@ jobs:
             app/Controllers/ForumController.php \
             app/Controllers/MessagesController.php \
             app/Models/AccountProfileRepository.php \
+            app/Models/AccountRepository.php \
             app/Models/ForumRepository.php \
             app/Models/MessagesRepository.php \
             app/Models/SocialRepository.php \
             app/Services/ForumImageService.php \
+            app/Services/ShopPurchaseService.php \
+            app/Services/SocialRank.php \
             app/Views/account/index.php \
             app/Views/forum/profile.php \
             app/Views/layouts/main.php \
             app/Views/social/friends.php \
             app/Views/social/messages.php \
+            app/Views/shop/index.php \
             assets/css/account.css \
             assets/css/forum.css \
             assets/css/social-messages.css \
