@@ -22,10 +22,11 @@ $checks = [
         && str_contains($database, 'unset(self::$connections[$name]);')
         && str_contains($database, 'unset(self::$connectionFailures[$name]);')
         && str_contains($database, 'self::$connectionFailures = [];'),
-    'shop_product_query_is_bounded_and_paginated' =>
-        str_contains($shopRepository, 'LIMIT \' . $limit . \' OFFSET \' . $offset')
-        && str_contains($shopController, 'private const PAGE_SIZE = 24;')
-        && str_contains($shopController, '$hasNextPage = true;'),
+    'shop_uses_the_original_unpaginated_catalogue_query' =>
+        str_contains($shopRepository, 'SELECT * FROM web_shop_items WHERE activo = 1 ORDER BY id DESC')
+        && str_contains($shopController, '$items = $repo->items($categoryId);')
+        && !str_contains($shopController, 'PAGE_SIZE')
+        && !str_contains($shopView, '$currentPage'),
     'shop_skips_products_when_the_shop_connection_failed' =>
         str_contains($shopController, '$shopConnectionFailed = Database::isConnectionFailure($error)')
         && str_contains($shopController, 'if (!$shopConnectionFailed)'),
