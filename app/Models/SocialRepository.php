@@ -44,7 +44,7 @@ final class SocialRepository {
    if($id<=0)continue;
    try{
     $account=$this->accounts->findById($id)??[];
-   }catch(\\Throwable $error){
+   }catch(\Throwable $error){
     // Friendship rows live in the CMS database. An auth-database outage should
     // not hide existing friends or prevent their private conversations.
     error_log('[social:account-fallback] account=' . $id . ' ' . $error->getMessage());
@@ -68,7 +68,7 @@ final class SocialRepository {
    if (is_string($displayName) && trim($displayName) !== '') $name = trim($displayName);
    $avatarUrl = $this->profiles->avatarUrlFor($id, $stored);
    $avatarFrame = $this->profiles->frameFor($id);
-  } catch (\\Throwable $error) {
+  } catch (\Throwable $error) {
    error_log('[social:profile-fallback] account=' . $id . ' ' . $error->getMessage());
   }
 
