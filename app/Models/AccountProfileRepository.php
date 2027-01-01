@@ -38,7 +38,7 @@ final class AccountProfileRepository
     public function avatarUrlFor(int $accountId, ?string $storedAvatar = null): string
     {
         $storedAvatar = $storedAvatar ?? $this->avatarFor($accountId);
-        $preset = \\Yaniel\\Services\\ProfileAvatarCatalog::filenameFromStored($storedAvatar);
+        $preset = \Yaniel\Services\ProfileAvatarCatalog::filenameFromStored($storedAvatar);
         if ($preset !== null) {
             $presetPath = YANIEL_ROOT . '/assets/images/profiles/' . $preset;
             if (is_file($presetPath) && is_readable($presetPath)) {
@@ -46,7 +46,7 @@ final class AccountProfileRepository
             }
         }
 
-        if (\\Yaniel\\Services\\ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
+        if (\Yaniel\Services\ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
             $path = YANIEL_ROOT . '/uploads/perfiles/' . $storedAvatar;
             clearstatcache(true, $path);
             if (is_file($path) && is_readable($path)) {
@@ -55,7 +55,7 @@ final class AccountProfileRepository
             }
         }
 
-        return '/assets/images/profiles/' . \\Yaniel\\Services\\ProfileAvatarCatalog::DEFAULT_FILENAME;
+        return '/assets/images/profiles/' . \Yaniel\Services\ProfileAvatarCatalog::DEFAULT_FILENAME;
     }
 
     public function avatarFor(int $accountId): ?string
