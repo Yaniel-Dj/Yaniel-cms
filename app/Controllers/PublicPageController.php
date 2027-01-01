@@ -95,6 +95,37 @@ final class PublicPageController
         View::render('ranking/factions',['pageTitle'=>'Facciones','stats'=>$stats]);
     }
 
+    /** PvP/JcJ overview. Combat queries run only when this dedicated page is requested. */
+    public function pvp(): void
+    {
+        $repo=new CharacterRepository();
+        $summary=['fighters'=>0,'totalKills'=>0,'bestKills'=>0,'arenaTeams'=>0,'seasonGames'=>0,'seasonWins'=>0];
+        $topKills=[];
+        $arenaByBracket=[2=>[],3=>[],5=>[]];
+        $arenaTeamsByBracket=[2=>[],3=>[],5=>[]];
+
+        $load=static function(string $context,callable $callback,mixed $fallback): mixed {
+            try{return $callback();}
+            catch(Throwable $error){error_log('[pvp:'.$context.'] '.$error->getMessage());return $fallback;}
+        };
+
+        $summary=$load('summary',static fn()=>$repo->pvpSummary(),$summary);
+        $topKills=$load('kills',static fn()=>$repo->rankings('pvp',10),[]);
+        foreach([2=>0,3=>1,5=>2] as $bracket=>$slot){
+            $arenaByBracket[$bracket]=$load('arena-'.$bracket,static fn()=>$repo->topArenaBracket($slot,10),[]);
+            $arenaTeamsByBracket[$bracket]=$load('teams-'.$bracket,static fn()=>$repo->topArenaTeams($bracket,5),[]);
+        }
+
+        View::render('pvp/index',[
+            'pageTitle'=>'PvP y JcJ',
+            'pageStylesheets'=>['/assets/css/home-dashboard.css'],
+            'pvpSummary'=>$summary,
+            'topKills'=>$topKills,
+            'arenaByBracket'=>$arenaByBracket,
+            'arenaTeamsByBracket'=>$arenaTeamsByBracket,
+        ]);
+    }
+
     public function ranking(): void
     {
         // Migración completa de la página ranking.php original a MVC.
@@ -104,13 +135,14 @@ final class PublicPageController
             'nivel' => ['title'=>'Nivel','icon'=>'★','metric'=>'level','valueField'=>'level','format'=>fn($value): string => (string)(int)$value],
             'oro' => ['title'=>'Oro','icon'=>'◈','metric'=>'gold','valueField'=>'money','format'=>fn($value): string => number_format(intdiv(max(0,(int)$value),10000)).' oro'],
             'tiempo' => ['title'=>'Tiempo jugado','icon'=>'◷','metric'=>'time','valueField'=>'totaltime','format'=>fn($value): string => (string)intdiv(max(0,(int)$value),3600).' h'],
-            'pvp' => ['title'=>'Bajas JcJ','icon'=>'⚔','metric'=>'pvp','valueField'=>'totalKills','format'=>fn($value): string => number_format(max(0,(int)$value))],
-            'arena2' => ['title'=>'Arena 2v2','icon'=>'⚔','metric'=>'arena2','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
-            'arena3' => ['title'=>'Arena 3v3','icon'=>'⚔','metric'=>'arena3','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
-            'arena5' => ['title'=>'Arena 5v5','icon'=>'⚔','metric'=>'arena5','valueField'=>'arenaRating','format'=>fn($value): string => number_format(max(0,(int)$value)).' MMR'],
         ];
 
-        $metric = (string) ($_GET['tipo'] ?? 'nivel');
+        $requestedMetric = (string) ($_GET['tipo'] ?? 'nivel');
+        if (in_array($requestedMetric, ['pvp','arena2','arena3','arena5'], true)) {
+            \Yaniel\Core\Http::redirect('/pvp', 302);
+            return;
+        }
+        $metric = $requestedMetric;
         if (!isset($rankings[$metric])) {
             $metric = 'nivel';
         }
