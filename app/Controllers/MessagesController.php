@@ -90,7 +90,7 @@ final class MessagesController
     {
         $current = $error;
         while ($current !== null) {
-            if ($current instanceof \\PDOException) {
+            if ($current instanceof \PDOException) {
                 $sqlState = (string) $current->getCode();
                 $driverCode = (int) ($current->errorInfo[1] ?? 0);
                 return match ($driverCode) {
