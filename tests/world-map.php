@@ -589,7 +589,7 @@ $checks = [
         && str_contains($view, 'assets/img/world-map/markers/flight-neutral.png')
         && str_contains($js, "travel: ['boat','zepp','tram','flight']")
         && str_contains($js, 'const northrendFlightMarkers = [')
-        && substr_count($js, "type:'flight'") === 0
+        && substr_count($js, "type:'flight'") === 39
         && substr_count($js, "type:'flight'") === 0
         && str_contains($js, "currentView.continent === 'northrend'")
         && str_contains($js, 'northrendFlightMarkers.length')
