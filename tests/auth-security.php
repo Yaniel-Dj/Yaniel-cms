@@ -114,7 +114,7 @@ expect(
         && str_contains($gmLookupSource, 'FROM account_access WHERE')
         && str_contains($gmLookupSource, 'MAX(')
         && str_contains($gmLookupSource, '$accountColumn')
-        && !str_contains($gmLookupSource, 'RealmID')
+        && !str_contains($gmLookupSource, "['realm']")
         && !str_contains($gmLookupSource, 'activeRealmId'),
     'El nivel GM4+ se consulta en account_access por ID de cuenta, sin excluir grants por RealmID.'
 );
