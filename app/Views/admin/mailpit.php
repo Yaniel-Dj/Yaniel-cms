@@ -7,10 +7,6 @@
     <p><a class="chip" href="/admin">← Volver al Panel GM</a> <a class="chip" href="http://localhost:8025" target="_blank" rel="noopener noreferrer">Abrir bandeja Mailpit ↗</a></p>
   </section>
 
-  <?php if (!empty($flash)): ?>
-    <div class="alert <?= ($flash['type'] ?? '') === 'success' ? 'success' : 'error' ?>" role="status"><?= Http::escape((string) ($flash['message'] ?? '')) ?></div>
-  <?php endif; ?>
-
   <section class="panel admin-panel">
     <div class="section-heading">
       <div><h2>Configuración detectada</h2><p class="muted">Las credenciales se leen del archivo privado .env y nunca se muestran en esta página.</p></div>
