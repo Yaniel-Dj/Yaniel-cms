@@ -27,9 +27,11 @@ final class Router
             View::render('errors/404', ['pageTitle' => 'Página no encontrada']);
             return;
         }
-        // Read-only requests may safely recover from a stale MySQL connection.
-        // Never replay POST handlers: they may have already changed game data.
-        if ($method !== 'GET') {
+        // Only the affected public forum and armory reads are replayed.
+        // Never replay other GET routes or POST handlers: some may have side effects.
+        $retryableRead = $method === 'GET'
+            && (str_starts_with($path, '/foro') || $path === '/armeria');
+        if (!$retryableRead) {
             $handler();
             return;
         }
