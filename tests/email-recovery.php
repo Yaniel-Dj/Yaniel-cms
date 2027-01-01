@@ -13,13 +13,14 @@ $accountService = $read('app/Services/AccountService.php');
 $accountController = $read('app/Controllers/AccountController.php');
 $accountView = $read('app/Views/account/index.php');
 $confirmView = $read('app/Views/account/confirm-email.php');
+$activationView = $read('app/Views/auth/activate.php');
 $router = $read('index.php');
 $install = $read('install.php');
 $migration = $read('database/migrations/018_email_activation_and_linking.sql');
 
 $checks = [
-    [str_contains($auth, 'registerPending($accountId, $email)') && str_contains($auth, 'sendActivationLink') && str_contains($auth, 'function activate'), 'El registro debe enviar un enlace de activación de Yaniel Mail y permitir activación automática.'],
-    [str_contains($activation, 'web_account_activation_tokens') && str_contains($activation, 'activateByToken') && str_contains($activation, 'INTERVAL 24 HOUR'), 'Los tokens de activación deben ser de un solo uso y caducar en 24 horas.'],
+    [str_contains($auth, 'registerPending($accountId, $email)') && str_contains($auth, 'sendActivationLink') && str_contains($auth, 'function activateForm') && str_contains($auth, 'function activateAction'), 'El registro debe enviar un enlace de activación de Yaniel Mail y permitir activación automática.'],
+    [str_contains($activation, 'web_account_activation_tokens') && str_contains($activation, 'activateByToken') && str_contains($activation, 'isActivationTokenValid') && str_contains($activation, 'INTERVAL 24 HOUR') && str_contains($activationView, 'Activar mi cuenta'), 'Los tokens de activación deben ser de un solo uso y caducar en 24 horas.'],
     [str_contains($auth, 'Debes confirmar el enlace enviado a tu buzón de Yaniel Mail.'), 'El inicio de sesión debe indicar que falta verificar el correo, no aprobación GM4.'],
     [str_contains($recovery, 'function forgotForm') && str_contains($recovery, 'function resetForm'), 'La recuperación debe exponer el formulario y el restablecimiento.'],
     [str_contains($recoveryService, "hash('sha256'") && str_contains($recoveryService, 'INTERVAL 30 MINUTE') && str_contains($recoveryService, 'FOR UPDATE'), 'Los enlaces de recuperación deben almacenarse como hash, caducar y consumirse bajo bloqueo.'],
@@ -28,7 +29,7 @@ $checks = [
     [str_contains($accountService, 'web_account_email_tokens') && str_contains($accountService, 'confirmEmailChange') && str_contains($accountService, 'isEmailChangeTokenValid'), 'El cambio de correo debe exigir confirmación del buzón antes de modificar auth.account.'],
     [str_contains($accountController, 'emailConfirmForm') && str_contains($accountController, 'emailConfirmAction') && str_contains($confirmView, 'Confirmar y vincular correo'), 'Mi cuenta debe ofrecer el flujo de confirmación de correo.'],
     [str_contains($accountView, 'Sin correo vinculado') && str_contains($accountView, 'Enviar enlace para vincular'), 'Una cuenta sin correo debe mostrar la opción Vincular correo.'],
-    [str_contains($router, "get('/activar'") && str_contains($router, "get('/cuenta/correo/confirmar'") && str_contains($router, "post('/cuenta/correo/confirmar'"), 'Las rutas de activación y vinculación deben estar conectadas.'],
+    [str_contains($router, "get('/activar'") && str_contains($router, "post('/activar'") && str_contains($router, "get('/cuenta/correo/confirmar'") && str_contains($router, "post('/cuenta/correo/confirmar'"), 'Las rutas de activación y vinculación deben estar conectadas.'],
     [str_contains($install, "018_email_activation_and_linking.sql") && str_contains($migration, 'web_account_activation_tokens') && str_contains($migration, 'web_account_email_tokens'), 'El instalador debe aplicar la migración de los nuevos tokens.'],
 ];
 
