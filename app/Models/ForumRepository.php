@@ -537,39 +537,31 @@ final class ForumRepository
         $displayName = 'Jugador #' . $accountId;
         $gmLevel = 0;
         $avatarUrl = '/assets/images/profiles/' . ProfileAvatarCatalog::DEFAULT_FILENAME;
+        $avatarFrame = 'marco-legendario';
 
         try {
             $account = $this->accounts->findById($accountId) ?? [];
-            // El foro muestra el nombre original de la cuenta del emulador,
-            // no el alias público opcional guardado en el perfil web.
+            // The public name, avatar and frame are shared across account, forum and friends.
             $accountName = trim((string) ($account['username'] ?? ''));
-            if ($accountName !== '') {
-                $displayName = $accountName;
-            }
+            $displayName = $this->profiles->displayNameFor($accountId)
+                ?? ($accountName !== '' ? $accountName : $displayName);
             $gmLevel = $this->accounts->gmLevel($accountId);
             $storedAvatar = $this->profiles->avatarFor($accountId);
-
-            $preset = ProfileAvatarCatalog::filenameFromStored($storedAvatar);
-            if ($preset !== null && is_file(YANIEL_ROOT . '/assets/images/profiles/' . $preset)) {
-                $avatarUrl = '/assets/images/profiles/' . rawurlencode($preset);
-            } elseif (ProfileAvatarCatalog::isUploadedFilename($storedAvatar)) {
-                // Use a versioned URL so the browser does not keep a previous
-                // image (or a cached missing-image response) after an upload.
-                $avatarPath = YANIEL_ROOT . '/uploads/perfiles/' . $storedAvatar;
-                clearstatcache(true, $avatarPath);
-                if (is_file($avatarPath) && is_readable($avatarPath)) {
-                    $avatarVersion = (string) ((int) filemtime($avatarPath)) . '-' . (string) ((int) filesize($avatarPath));
-                    $avatarUrl = '/foro/avatar?id=' . $accountId . '&v=' . rawurlencode($avatarVersion);
-                }
-            }
-        } catch (\Throwable $error) {
+            $avatarUrl = $this->profiles->avatarUrlFor($accountId, $storedAvatar);
+            $avatarFrame = $this->profiles->frameFor($accountId);
+        } catch (\\Throwable $error) {
             error_log('[forum:author:' . $accountId . '] ' . $error->getMessage());
         }
 
-        $rank = \Yaniel\Services\SocialRank::forAccount($accountId);
+        $rank = \\Yaniel\\Services\\SocialRank::forAccount($accountId);
         return [
-            'id' => $accountId, 'name' => $displayName, 'gm_level' => $gmLevel,
-            'is_staff' => $gmLevel > 0, 'rank' => $rank, 'avatar_url' => $avatarUrl,
+            'id' => $accountId,
+            'name' => $displayName,
+            'gm_level' => $gmLevel,
+            'is_staff' => $gmLevel > 0,
+            'rank' => $rank,
+            'avatar_url' => $avatarUrl,
+            'avatar_frame' => $avatarFrame,
         ];
     }
 
