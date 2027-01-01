@@ -119,6 +119,49 @@ final class AccountRepository
         $stmt->execute([$accountId]);
         return (int) $stmt->fetchColumn();
     }
+    /**
+     * Load public forum author data and GM levels for a page in one auth query.
+     *
+     * @return array<int, array{id:int, username:string, gm_level:int}>
+     */
+    public function publicSummariesFor(array $accountIds): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $accountIds),
+            static fn(int $id): bool => $id > 0
+        )));
+        if ($ids === []) {
+            return [];
+        }
+
+        $pdo = Database::connection('auth');
+        $access = \\Yaniel\\Core\\GameCoreSchema::accountAccessColumns($pdo);
+        $quote = static fn(string $column): string => chr(96) . $column . chr(96);
+        $accountColumn = $quote($access['account']);
+        $levelColumn = $quote($access['level']);
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
+        $sql = 'SELECT a.id, a.username, COALESCE(access_summary.gm_level, 0) AS gm_level '
+            . 'FROM account a '
+            . 'LEFT JOIN (SELECT ' . $accountColumn . ' AS account_id, MAX(' . $levelColumn . ') AS gm_level '
+            . 'FROM account_access GROUP BY ' . $accountColumn . ') access_summary '
+            . 'ON access_summary.account_id = a.id '
+            . 'WHERE a.id IN (' . $placeholders . ')';
+
+        $statement = $pdo->prepare($sql);
+        $statement->execute($ids);
+        $result = [];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $id = (int) $row['id'];
+            $result[$id] = [
+                'id' => $id,
+                'username' => (string) ($row['username'] ?? ''),
+                'gm_level' => (int) ($row['gm_level'] ?? 0),
+            ];
+        }
+        return $result;
+    }
+
     public function listUsers(string $search = '', int $limit = 25, int $offset = 0): array
     {
         $pdo = Database::connection('auth');
