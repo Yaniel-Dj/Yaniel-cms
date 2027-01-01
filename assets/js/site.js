@@ -150,7 +150,7 @@ document.addEventListener('change', function (event) {
   });
 })();
 
-// Online players page: add a navigation shortcut and refresh the roster every 30 seconds.
+// Online players page: refresh only the public roster data without reloading the page.
 (() => {
   const nav = document.querySelector('.main-nav, .nav-menu-list');
   if (nav && !nav.querySelector('[data-online-players-nav]')) {
@@ -165,10 +165,66 @@ document.addEventListener('change', function (event) {
 
   const page = document.querySelector('[data-online-players]');
   if (!page) return;
-  const seconds = Math.max(15, Number.parseInt(page.dataset.refreshSeconds || '30', 10) || 30);
+
+  const seconds = Math.max(5, Number.parseInt(page.dataset.refreshSeconds || '10', 10) || 10);
+  const endpoint = page.dataset.refreshUrl || '/jugadores.php?format=json';
+  const updatedNode = page.querySelector('[data-online-updated]');
+  const totalNode = page.querySelector('[data-online-total]');
+  const allianceNode = page.querySelector('[data-online-alliance]');
+  const hordeNode = page.querySelector('[data-online-horde]');
+  const countNode = page.querySelector('[data-online-count]');
+  const rowsNode = page.querySelector('[data-online-rows]');
+  const tableNode = page.querySelector('[data-online-table-wrap]');
+  const emptyNode = page.querySelector('[data-online-empty]');
+  const limitNode = page.querySelector('[data-online-limit-note]');
+  const formatNumber = new Intl.NumberFormat();
+  let refreshing = false;
+
+  if (!updatedNode || !rowsNode || !tableNode || !emptyNode) return;
+
+  const refresh = async () => {
+    if (refreshing || document.hidden) return;
+    refreshing = true;
+    try {
+      const response = await fetch(endpoint, {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) throw new Error('No se pudo consultar el estado del reino.');
+      const payload = await response.json();
+      if (!payload || payload.ok !== true) throw new Error(payload?.error || 'Respuesta no válida.');
+
+      const stats = payload.stats || {};
+      const total = Math.max(0, Number(stats.total) || 0);
+      const alliance = Math.max(0, Number(stats.alliance) || 0);
+      const horde = Math.max(0, Number(stats.horde) || 0);
+      const characterCount = Math.max(0, Number(payload.totalCharacters) || 0);
+
+      rowsNode.innerHTML = typeof payload.rowsHtml === 'string' ? payload.rowsHtml : '';
+      if (totalNode) totalNode.textContent = formatNumber.format(total);
+      if (allianceNode) allianceNode.textContent = formatNumber.format(alliance);
+      if (hordeNode) hordeNode.textContent = formatNumber.format(horde);
+      if (countNode) countNode.textContent = formatNumber.format(Math.min(total, 200)) + (total > 200 ? '+' : '') + ' / ' + formatNumber.format(total);
+
+      tableNode.hidden = characterCount === 0;
+      emptyNode.hidden = characterCount !== 0;
+      if (limitNode) limitNode.hidden = total <= characterCount;
+      updatedNode.textContent = 'Última actualización: ' + String(payload.updatedAt || '') + ' · Se actualiza cada ' + seconds + ' segundos';
+    } catch (error) {
+      updatedNode.textContent = 'No se pudo actualizar la lista. Se reintentará en ' + seconds + ' segundos.';
+    } finally {
+      refreshing = false;
+    }
+  };
+
   window.setInterval(() => {
-    if (!document.hidden) window.location.reload();
+    if (!document.hidden) refresh();
   }, seconds * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
 })();
 
 
