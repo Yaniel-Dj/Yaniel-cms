@@ -23,7 +23,7 @@ final class MailService
             'host' => is_array($parts) ? (string) ($parts['host'] ?? 'URL no válida') : 'No configurado',
             'port' => is_array($parts) ? (int) ($parts['port'] ?? (($parts['scheme'] ?? '') === 'https' ? 443 : 80)) : 0,
             'encryption' => is_array($parts) ? strtoupper((string) ($parts['scheme'] ?? '')) . ' + HMAC-SHA256' : 'HMAC-SHA256',
-            'from' => 'yanielcms@' . $settings['domain'],
+            'from' => 'noreply@' . $settings['domain'],
             'from_name' => 'YanielCMS',
             'authenticated' => strlen($settings['secret']) >= 32,
             'local_host' => $this->isLocalHost(),
