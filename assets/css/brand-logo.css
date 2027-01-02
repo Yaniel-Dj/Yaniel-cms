@@ -71,7 +71,7 @@
   }
 }
 
-/* Cenefa clásica superior y filigrana inferior inspiradas en la referencia. */
+/* Cenefa Classic arriba y banda luminosa Wrath abajo, como en la referencia. */
 .site-header {
   position: sticky;
   isolation: isolate;
@@ -109,9 +109,9 @@
 
 .site-header::after {
   bottom: 0;
-  height: 7px;
-  background: url("/assets/images/brand/ornament.webp") center center / auto 7px repeat-x;
-  opacity: .9;
+  height: 17px;
+  background: url("/assets/images/brand/wrath-band.webp") center center / auto 17px repeat-x;
+  opacity: .96;
   filter: drop-shadow(0 -1px 2px rgba(0,0,0,.5));
 }
 
@@ -164,8 +164,8 @@
   }
 
   .site-header::after {
-    height: 6px;
-    background-size: auto 6px;
+    height: 14px;
+    background-size: auto 14px;
   }
 
   .site-header > .brand-logo-link {
