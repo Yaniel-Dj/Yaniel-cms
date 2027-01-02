@@ -14,6 +14,7 @@
     if (assetVersion) url.searchParams.set('v', assetVersion);
     return url.href;
   };
+  const playMapSound = name => document.dispatchEvent(new CustomEvent('yaniel:ui-sound', {detail:{name}}));
   const MAP_WIDTH = 1002;
   const MAP_HEIGHT = 668;
   let players = [];
@@ -1652,6 +1653,7 @@
     const imagePointY = previousZoom > 0 ? (focusLocalY + viewport.scrollTop - oldOriginY) / previousZoom : baseHeight/2;
 
     zoom = Math.min(8,Math.max(fitZoom*0.28,next));
+    if (Math.abs(zoom - previousZoom) > 0.001) playMapSound('map-zoom');
     const isZoomed = zoom > fitZoom + 0.001;
     viewport.classList.toggle('is-map-zoomed',isZoomed);
 
@@ -2412,11 +2414,12 @@
   function captureMapCamera(){const p=getViewportCenterMapPoint();return{x:p.x,y:p.y,zoom};}
   function pushCurrentView(){viewHistory.push({view:{...currentView},camera:captureMapCamera(),map:activeMap});}
   function openContinent(continent,camera=null){
-    if(!continentData[continent])return;directoryRegion=continent;pushCurrentView();
+    if(!continentData[continent])return;playMapSound('map-open');directoryRegion=continent;pushCurrentView();
     currentView={level:'continent',continent,zone:null};renderCurrentView(camera);
   }
   function openZone(continent,zone,mapBounds=null,camera=null){
     if (!continentData[continent] || !zone) return;
+    playMapSound('map-select');
     directoryRegion = continent;
     activeMap = continent === 'outland' ? 'outland'
       : continent === 'northrend' ? 'northrend' : 'azeroth';
@@ -2437,13 +2440,14 @@
     currentView={level:'zone',continent,zone:selectedZone};renderCurrentView(camera);
   }
   function goBack(){
-    if(!viewHistory.length)return;const previous=viewHistory.pop();
+    if(!viewHistory.length)return;playMapSound('map-back');const previous=viewHistory.pop();
     if(previous.map&&mapConfig[previous.map])activeMap=previous.map;
     currentView=previous.view||previous;renderCurrentView(previous.camera||null);
   }
 
   function switchMap(map) {
     if (!mapConfig[map]) return;
+    playMapSound('map-tab');
     if (map === 'outland' || map === 'northrend') directoryRegion = map;
     cancelMapFlight();
     activeMap=map;try{localStorage.setItem(mapPreferenceKey,map);}catch(_){}
@@ -2549,6 +2553,11 @@
     if (!card) return;
     const collapsed = card.classList.toggle('is-collapsed');
     button.setAttribute('aria-expanded', String(!collapsed));
+  });
+  markersLayer?.addEventListener('click', event => {
+    const target = event.target;
+    const marker = target instanceof Element ? target.closest('.world-map-marker') : null;
+    if (marker && markersLayer.contains(marker)) playMapSound('map-marker');
   });
   const refreshButton = root.querySelector('[data-map-refresh]');
   root.querySelector('[data-map-zoom-in]')?.addEventListener('click',()=>setZoom(zoom+0.2,null,null,true));
