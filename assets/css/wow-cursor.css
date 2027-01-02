@@ -4,53 +4,77 @@
  * para compatibilidad amplia con cursores CSS.
  */
 
-html,
-body,
-body * {
+html:not([data-wow-cursor="off"]),
+html:not([data-wow-cursor="off"]) body,
+html:not([data-wow-cursor="off"]) body * {
   cursor: url('/Img/cursor/cursordefault.png?v=20270102') 4 5, auto !important;
 }
 
 /* Enlaces, botones y controles interactivos: cursor azul */
-body a,
-body a *,
-body button,
-body button *,
-body summary,
-body summary *,
-body select,
-body select *,
-body [role="button"],
-body [role="button"] *,
-body [role="link"],
-body [role="link"] *,
-body input[type="button"],
-body input[type="submit"],
-body input[type="reset"],
-body input[type="checkbox"],
-body input[type="radio"],
-body label[for],
-body .button,
-body .button *,
-body .btn,
-body .btn * {
+html:not([data-wow-cursor="off"]) body a,
+html:not([data-wow-cursor="off"]) body a *,
+html:not([data-wow-cursor="off"]) body button,
+html:not([data-wow-cursor="off"]) body button *,
+html:not([data-wow-cursor="off"]) body summary,
+html:not([data-wow-cursor="off"]) body summary *,
+html:not([data-wow-cursor="off"]) body select,
+html:not([data-wow-cursor="off"]) body select *,
+html:not([data-wow-cursor="off"]) body [role="button"],
+html:not([data-wow-cursor="off"]) body [role="button"] *,
+html:not([data-wow-cursor="off"]) body [role="link"],
+html:not([data-wow-cursor="off"]) body [role="link"] *,
+html:not([data-wow-cursor="off"]) body input[type="button"],
+html:not([data-wow-cursor="off"]) body input[type="submit"],
+html:not([data-wow-cursor="off"]) body input[type="reset"],
+html:not([data-wow-cursor="off"]) body input[type="checkbox"],
+html:not([data-wow-cursor="off"]) body input[type="radio"],
+html:not([data-wow-cursor="off"]) body label[for],
+html:not([data-wow-cursor="off"]) body .button,
+html:not([data-wow-cursor="off"]) body .button *,
+html:not([data-wow-cursor="off"]) body .btn,
+html:not([data-wow-cursor="off"]) body .btn * {
   cursor: url('/Img/cursor/cursorpointer.png?v=20270102') 4 5, pointer !important;
 }
 
 /* Mantener el cursor de escritura en los campos de texto */
-body input[type="text"],
-body input[type="password"],
-body input[type="email"],
-body input[type="search"],
-body input[type="url"],
-body input[type="number"],
-body input:not([type]),
-body textarea,
-body [contenteditable="true"] {
+html:not([data-wow-cursor="off"]) body input[type="text"],
+html:not([data-wow-cursor="off"]) body input[type="password"],
+html:not([data-wow-cursor="off"]) body input[type="email"],
+html:not([data-wow-cursor="off"]) body input[type="search"],
+html:not([data-wow-cursor="off"]) body input[type="url"],
+html:not([data-wow-cursor="off"]) body input[type="number"],
+html:not([data-wow-cursor="off"]) body input:not([type]),
+html:not([data-wow-cursor="off"]) body textarea,
+html:not([data-wow-cursor="off"]) body [contenteditable="true"] {
   cursor: text !important;
 }
 
 /* Estados deshabilitados */
-body [disabled],
-body [aria-disabled="true"] {
+html:not([data-wow-cursor="off"]) body [disabled],
+html:not([data-wow-cursor="off"]) body [aria-disabled="true"] {
   cursor: not-allowed !important;
+}
+
+
+/* Control visible para activar o desactivar el cursor WoW. */
+.wow-cursor-toggle {
+  border: 1px solid rgba(201, 164, 92, .55);
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: rgba(18, 24, 34, .88);
+  color: #e8d5a8;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wow-cursor-toggle:hover,
+.wow-cursor-toggle:focus-visible {
+  border-color: #e8c879;
+  background: rgba(54, 43, 26, .95);
+  outline: none;
+}
+@media (max-width: 640px) {
+  .wow-cursor-toggle { padding: 6px 8px; font-size: .7rem; }
 }
