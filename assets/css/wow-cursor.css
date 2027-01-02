@@ -56,275 +56,48 @@ html:not([data-wow-cursor="off"]) body [aria-disabled="true"] {
 }
 
 
-/* Menú de opciones de interfaz, inspirado en los paneles de opciones de WoW. */
-.interface-options {
+/* Botón compacto de opciones, junto al acceso de perfil. */
+.wow-cursor-toggle {
   position: relative;
-  z-index: 120;
   display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-}
-
-.interface-options-trigger {
-  display: inline-flex;
-  width: 42px;
-  height: 42px;
   align-items: center;
   justify-content: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
   padding: 0;
-  list-style: none;
-  border: 1px solid rgba(213,174,67,.32);
+  border: 1px solid rgba(213,174,67,.28);
   border-radius: 50%;
-  background: rgba(13,25,41,.9);
+  background: rgba(13,25,41,.88);
   color: #e7c66c;
   cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-
-.interface-options-trigger::-webkit-details-marker {
-  display: none;
-}
-
-.interface-options-trigger::marker {
-  content: "";
-}
-
-.interface-options-trigger .nav-icon {
+.wow-cursor-toggle .nav-icon {
   width: 19px;
   height: 19px;
   stroke-width: 1.9;
 }
-
-.interface-options-trigger:hover,
-.interface-options-trigger:focus-visible,
-.interface-options[open] > .interface-options-trigger {
-  color: #fff3cf;
-  background: rgba(31,45,63,.98);
-  border-color: rgba(231,189,84,.8);
-  box-shadow: 0 0 0 3px rgba(231,189,84,.09), 0 7px 20px rgba(0,0,0,.24);
+.wow-cursor-toggle:hover,
+.wow-cursor-toggle:focus-visible {
+  color: #fff;
+  background: rgba(25,39,58,.98);
+  border-color: rgba(231,189,84,.72);
+  box-shadow: 0 0 0 3px rgba(231,189,84,.08), 0 7px 20px rgba(0,0,0,.2);
   outline: none;
 }
-
-.interface-options-panel {
+.wow-cursor-toggle[aria-pressed="false"] {
+  color: #aab8ca;
+  border-color: rgba(160,180,210,.3);
+}
+.wow-cursor-toggle-status {
   position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  z-index: 1000;
-  width: min(360px, calc(100vw - 24px));
-  padding: 21px;
-  border: 1px solid rgba(202,169,100,.42);
-  border-radius: 13px;
-  background:
-    linear-gradient(145deg, rgba(28,39,54,.98), rgba(11,19,30,.99));
-  color: #e8edf4;
-  box-shadow: 0 18px 48px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.045);
-  backdrop-filter: blur(14px);
-  animation: interface-options-appear .16s ease-out both;
-}
-
-@keyframes interface-options-appear {
-  from { opacity: 0; transform: translateY(-5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.interface-options-heading {
-  padding: 0 0 16px;
-  border-bottom: 1px solid rgba(178,195,216,.14);
-}
-
-.interface-options-eyebrow {
-  display: block;
-  margin-bottom: 5px;
-  color: #c9a45b;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .16em;
-}
-
-.interface-options-heading h2 {
-  margin: 0;
-  color: #f4e6c6;
-  font-size: 17px;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.interface-options-heading p {
-  margin: 6px 0 0;
-  color: #a9b5c5;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.interface-options-list {
-  display: grid;
-}
-
-.interface-option-row {
-  display: flex;
-  min-height: 75px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 13px 0;
-  border-bottom: 1px solid rgba(178,195,216,.12);
-  cursor: pointer;
-}
-
-.interface-option-copy {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-
-.interface-option-copy strong {
-  color: #ecedf0;
-  font-size: 13px;
-  font-weight: 750;
-  line-height: 1.35;
-}
-
-.interface-option-copy small {
-  color: #9eacbd;
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.interface-switch {
-  position: relative;
-  display: inline-flex;
-  width: 46px;
-  height: 25px;
-  flex: 0 0 46px;
-  align-items: center;
-}
-
-.interface-switch input {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.interface-switch-track {
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(157,175,196,.36);
-  border-radius: 999px;
-  background: rgba(84,98,115,.55);
-  transition: background .18s ease, border-color .18s ease;
-}
-
-.interface-switch-track::after {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #d3dbe5;
-  box-shadow: 0 1px 4px rgba(0,0,0,.28);
-  content: "";
-  transition: transform .18s ease, background .18s ease;
-}
-
-.interface-switch input:checked + .interface-switch-track {
-  border-color: rgba(220,184,105,.9);
-  background: linear-gradient(135deg, #b68b43, #80602d);
-}
-
-.interface-switch input:checked + .interface-switch-track::after {
-  background: #fff1cd;
-  transform: translateX(21px);
-}
-
-.interface-switch input:focus-visible + .interface-switch-track {
-  outline: 2px solid #f1d28c;
-  outline-offset: 3px;
-}
-
-.interface-option-row-disabled {
-  cursor: not-allowed;
-  opacity: .63;
-}
-
-.interface-switch-disabled {
-  width: 38px;
-  height: 21px;
-  flex-basis: 38px;
-}
-
-.interface-switch-disabled .interface-switch-track::after {
-  top: 2px;
-  left: 2px;
-  width: 15px;
-  height: 15px;
-}
-
-.interface-option-upcoming {
-  display: grid;
-  flex: 0 0 auto;
-  justify-items: center;
-  gap: 5px;
-  color: #a7b0be;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .03em;
-}
-
-.interface-option-upcoming .interface-switch-track {
-  border-color: rgba(141,157,178,.2);
-  background: rgba(71,83,98,.32);
-}
-
-.interface-options-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 15px;
-}
-
-.interface-options-footer [data-wow-cursor-status] {
-  color: #c3ad7a;
-  font-size: 11px;
-}
-
-.interface-options-footer button {
-  min-height: 31px;
-  padding: 0 13px;
-  border: 1px solid rgba(205,171,102,.4);
-  border-radius: 6px;
-  background: rgba(161,123,54,.16);
-  color: #f1dfb8;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: background .18s ease, border-color .18s ease;
-}
-
-.interface-options-footer button:hover,
-.interface-options-footer button:focus-visible {
-  border-color: rgba(231,189,84,.8);
-  background: rgba(161,123,54,.3);
-  outline: none;
-}
-
-@media (max-width: 560px) {
-  .interface-options-panel {
-    right: -54px;
-    width: min(350px, calc(100vw - 20px));
-    padding: 17px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .interface-options-panel {
-    animation: none;
-  }
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
 }
