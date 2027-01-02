@@ -2023,13 +2023,12 @@
   function renderZoneDirectory() {
     if (!zoneDirectory || !zoneDirectoryTabs || !zoneDirectoryList) return;
 
-    if (currentView.level !== 'world') {
-      directoryRegion = currentView.continent;
-    } else if (activeMap === 'outland' || activeMap === 'northrend') {
-      directoryRegion = activeMap;
-    }
     const keys = ['eastern-kingdoms','kalimdor','outland','northrend'];
-    if (!continentData[directoryRegion]) directoryRegion = 'eastern-kingdoms';
+    if (!continentData[directoryRegion]) {
+      directoryRegion = currentView.level !== 'world'
+        ? currentView.continent
+        : (activeMap === 'outland' || activeMap === 'northrend' ? activeMap : 'eastern-kingdoms');
+    }
 
     zoneDirectoryTabs.querySelectorAll('[data-map-zone-directory-region]').forEach(button => {
       const active = button.dataset.mapZoneDirectoryRegion === directoryRegion;
@@ -2145,6 +2144,7 @@
 
   function openContinent(continent) {
     if (!continentData[continent]) return;
+    directoryRegion = continent;
     viewHistory.push({...currentView});
     currentView = {level:'continent',continent,zone:null};
     renderCurrentView();
@@ -2152,6 +2152,7 @@
 
   function openZone(continent, zone, mapBounds=null) {
     if (!continentData[continent] || !zone) return;
+    directoryRegion = continent;
     activeMap = continent === 'outland' ? 'outland'
       : continent === 'northrend' ? 'northrend' : 'azeroth';
     const selectedZone = {...zone};
