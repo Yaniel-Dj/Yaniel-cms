@@ -296,3 +296,30 @@
 .world-map-focus-summary .is-offline{color:#e4b77c}
 @media(max-width:760px){.world-map-focus-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.world-map-focus-summary .button{grid-column:1/-1;text-align:center}}
 @media(max-width:460px){.world-map-focus-summary{grid-template-columns:minmax(0,1fr)}.world-map-focus-summary .button{grid-column:auto}}
+
+
+/* Zona seleccionada: contorno suavizado y etiqueta de nombre + nivel. */
+.world-map-zone-hover-label{opacity:0;pointer-events:none;transition:opacity .14s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,.8))}
+.world-map-zone-shape:hover .world-map-zone-hover-label,
+.world-map-zone-shape:focus-visible .world-map-zone-hover-label{opacity:1}
+.world-map-zone-hover-label rect{fill:rgba(7,13,22,.94);stroke:rgba(255,215,125,.9);stroke-width:1;vector-effect:non-scaling-stroke}
+.world-map-zone-hover-label text{font-family:Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(5,10,17,.95);stroke-width:2px;stroke-linejoin:round;font-weight:800}
+.world-map-zone-hover-label .zone-name{fill:#fff4d6;font-size:10px}
+.world-map-zone-hover-label .zone-level{fill:#f4d27c;font-size:8px;letter-spacing:.25px}
+
+/* Índice de zonas, con el rango de nivel siempre visible como en el atlas de referencia. */
+.world-map-zone-directory{margin-top:14px;padding:16px;border:1px solid rgba(225,190,105,.18);border-radius:12px;background:linear-gradient(145deg,rgba(17,29,44,.96),rgba(7,13,22,.96))}
+.world-map-zone-directory-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.world-map-zone-directory-heading h2{margin:4px 0 0;color:#f1d17b;font-size:19px}
+.world-map-zone-directory-heading p{margin:0;color:var(--muted);font-size:11px;text-align:right}
+.world-map-zone-directory-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.world-map-zone-directory-tabs button{padding:8px 12px;border:1px solid rgba(160,184,213,.2);border-radius:8px;background:#0d1826;color:#bac9d9;font-size:11px;font-weight:800;cursor:pointer}
+.world-map-zone-directory-tabs button.is-active{border-color:rgba(229,193,111,.65);background:linear-gradient(135deg,rgba(126,91,33,.35),rgba(35,31,23,.8));color:#f3d58e;box-shadow:inset 0 0 0 1px rgba(229,193,111,.12)}
+.world-map-zone-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.world-map-zone-directory-item{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;padding:9px 10px;border:1px solid rgba(160,184,213,.13);border-radius:8px;background:rgba(5,11,19,.58);color:#eaf0f7;text-align:left;cursor:pointer;transition:border-color .12s ease,background .12s ease,transform .12s ease}
+.world-map-zone-directory-item:hover,.world-map-zone-directory-item:focus-visible{border-color:rgba(241,209,123,.65);background:rgba(126,91,33,.18);transform:translateY(-1px);outline:none}
+.world-map-zone-directory-item>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:750}
+.world-map-zone-directory-level{flex:0 0 auto;padding:4px 6px;border:1px solid rgba(225,190,105,.2);border-radius:6px;background:rgba(225,190,105,.1);color:#f1d17b;font-size:9px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.world-map-zone-directory-empty{grid-column:1/-1;color:var(--muted);font-size:12px}
+@media(max-width:850px){.world-map-zone-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.world-map-zone-directory{padding:12px}.world-map-zone-directory-heading{align-items:flex-start;flex-direction:column}.world-map-zone-directory-heading p{text-align:left}.world-map-zone-directory-grid{grid-template-columns:1fr}}
