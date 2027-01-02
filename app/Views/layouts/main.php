@@ -179,10 +179,52 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
         <?php endif; ?>
       </div>
     </details>
-    <button class="wow-cursor-toggle" type="button" data-wow-cursor-toggle aria-pressed="true" aria-label="Desactivar cursor de World of Warcraft" title="Desactivar cursor de World of Warcraft">
-      <?= $navIcon('settings') ?>
-      <span class="wow-cursor-toggle-status" data-wow-cursor-label>Activado</span>
-    </button>
+    <details class="interface-options" data-interface-options>
+      <summary class="interface-options-trigger" aria-label="Abrir opciones de interfaz" title="Opciones de interfaz">
+        <?= $navIcon('settings') ?>
+      </summary>
+      <section class="interface-options-panel" aria-labelledby="interface-options-title">
+        <header class="interface-options-heading">
+          <div>
+            <span class="interface-options-eyebrow">PERSONALIZACIÓN</span>
+            <h2 id="interface-options-title">Opciones de interfaz</h2>
+            <p>Ajusta los detalles de tu experiencia en YanielCMS.</p>
+          </div>
+        </header>
+
+        <div class="interface-options-list">
+          <label class="interface-option-row" for="wow-cursor-setting">
+            <span class="interface-option-copy">
+              <strong>Cursor de World of Warcraft</strong>
+              <small>Activar o desactivar los cursores personalizados.</small>
+            </span>
+            <span class="interface-switch">
+              <input id="wow-cursor-setting" type="checkbox" data-wow-cursor-toggle checked>
+              <span class="interface-switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+
+          <div class="interface-option-row interface-option-row-disabled" aria-disabled="true">
+            <span class="interface-option-copy">
+              <strong>Sonido de la página</strong>
+              <small>Controla los sonidos de la web cuando estén disponibles.</small>
+            </span>
+            <span class="interface-option-upcoming">
+              <span class="interface-switch interface-switch-disabled" aria-hidden="true">
+                <input type="checkbox" disabled>
+                <span class="interface-switch-track"></span>
+              </span>
+              <span>Próximamente</span>
+            </span>
+          </div>
+        </div>
+
+        <footer class="interface-options-footer">
+          <span data-wow-cursor-status aria-live="polite">Cursor activado</span>
+          <button type="button" data-interface-options-close>Cerrar</button>
+        </footer>
+      </section>
+    </details>
   </div>
 </header>
 <?php if(!Auth::check()): ?>
