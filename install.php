@@ -293,9 +293,16 @@ function yanielMailTablesInstalled(array $cfg): bool
     $apiParts = $apiUrl !== '' ? parse_url($apiUrl) : false;
     $apiSecret = trim((string) ($cfg['YANIEL_MAIL_API_SECRET'] ?? ''));
     $mailDomain = strtolower(trim((string) ($cfg['YANIEL_MAIL_DOMAIN'] ?? '')));
+    $apiHost = is_array($apiParts) ? strtolower(trim((string) ($apiParts['host'] ?? ''), '[]')) : '';
+    $requestHostParts = parse_url('http://' . (string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $requestHost = is_array($requestHostParts) ? strtolower(trim((string) ($requestHostParts['host'] ?? ''), '[]')) : '';
+    $apiUsesLocalPlaceholder = in_array($apiHost, ['localhost', '127.0.0.1', '::1'], true)
+        && $requestHost !== ''
+        && $requestHost !== $apiHost;
     if (!is_array($apiParts)
         || !in_array(strtolower((string) ($apiParts['scheme'] ?? '')), ['http', 'https'], true)
         || empty($apiParts['host'])
+        || $apiUsesLocalPlaceholder
         || strlen($apiSecret) < 32
         || stripos($apiSecret, 'CAMBIAR') !== false
         || !preg_match('/^[a-z0-9.-]+$/', $mailDomain)
