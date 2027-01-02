@@ -47,7 +47,9 @@ jobs:
           php tests/online-players.php
           php tests/gm-tickets.php
       - name: Verify CMS performance safeguards
-        run: php tests/performance.php
+        run: |
+          php tests/performance.php
+          php tests/homepage-cache.php
       - name: Verify Global chat and owner-only server announcements
         run: |
           php tests/global-chat.php
