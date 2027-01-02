@@ -15,6 +15,8 @@ $operationLedger = file_get_contents($root . '/app/Services/OperationLedger.php'
 $shopPurchaseService = file_get_contents($root . '/app/Services/ShopPurchaseService.php');
 $adminController = file_get_contents($root . '/app/Controllers/AdminController.php');
 $adminView = file_get_contents($root . '/app/Views/admin/index.php');
+$detector = file_get_contents($root . '/app/Support/InstallationDetector.php');
+$frontController = file_get_contents($root . '/index.php');
 
 $checks = [
     'creates_only_shop_database' => str_contains($installer, "CREATE DATABASE `"),
@@ -48,6 +50,9 @@ $checks = [
     'account_points_migration_is_additive' => str_contains((string)$pointsMigration, 'CREATE TABLE IF NOT EXISTS web_account_points'),
     'checks_game_databases_without_shop_before_install' => str_contains($installer, 'testDatabaseConnections($values, false)'),
     'uses_four_step_installer_wizard' => str_contains($installer, 'yaniel_install_step') && str_contains($installer, "wizard_action") && str_contains($installer, "wizard_step"),
+    'first_visit_redirects_to_installer' => str_contains($frontController, 'InstallationDetector::isInstalled') && str_contains($frontController, "header('Location: /install.php'"),
+    'installation_detection_checks_real_schema_not_env_only' => str_contains((string) $detector, 'web_schema_migrations') && str_contains((string) $detector, "version IN ('001', '018')") && str_contains((string) $detector, 'if (!is_file($envFile)'),
+    'preconfigured_env_does_not_block_incomplete_first_install' => str_contains($installer, '$defaults = array_replace($defaults, array_intersect_key($preconfigured, $defaults));') && str_contains($installer, 'array_replace(is_file($envFile) ? readEnvFile($envFile) : [], $values)'),
     'keeps_wizard_values_in_session_until_final_install' => str_contains($installer, "yaniel_install_values") && str_contains($installer, 'if ($action === \'install\' && $postedStep === 4)'),
     'requests_mysql_username_and_password' => str_contains($installer, 'name="DB_USERNAME"') && str_contains($installer, 'name="DB_PASSWORD"'),
     'requests_all_four_database_names' => str_contains($installer, 'name="DB_AUTH_DATABASE"') && str_contains($installer, 'name="DB_CHARACTERS_DATABASE"') && str_contains($installer, 'name="DB_WORLD_DATABASE"') && str_contains($installer, 'name="DB_SHOP_DATABASE"'),
