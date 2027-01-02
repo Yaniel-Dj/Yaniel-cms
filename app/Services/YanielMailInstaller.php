@@ -33,9 +33,23 @@ final class YanielMailInstaller
         );
         $record->execute(['019', '019_yaniel_mail.sql']);
 
+        // Add per-user permanent-delete markers without removing the other person's copy.
+        self::ensureTrashColumns($pdo);
+        $record->execute(['020', '020_yaniel_mail_trash.sql']);
+
         $legacyImported = self::importLegacyDatabase($pdo);
 
         $required = ['yaniel_mail_users', 'yaniel_mail_messages'];
+        foreach (['sender_purged_at', 'recipient_purged_at'] as $column) {
+            $columnCheck = $pdo->prepare(
+                'SELECT COUNT(*) FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+            );
+            $columnCheck->execute(['yaniel_mail_messages', $column]);
+            if ((int) $columnCheck->fetchColumn() !== 1) {
+                throw new RuntimeException('Falta la columna de papelera personal ' . $column . '.');
+            }
+        }
         $marks = implode(',', array_fill(0, count($required), '?'));
         $verify = $pdo->prepare(
             "SELECT COUNT(*) FROM information_schema.TABLES
@@ -49,6 +63,20 @@ final class YanielMailInstaller
         }
 
         return ['tables_verified' => $found, 'legacy_imported' => $legacyImported];
+    }
+
+    private static function ensureTrashColumns(PDO $pdo): void
+    {
+        foreach (['sender_purged_at', 'recipient_purged_at'] as $column) {
+            $check = $pdo->prepare(
+                'SELECT COUNT(*) FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+            );
+            $check->execute(['yaniel_mail_messages', $column]);
+            if ((int) $check->fetchColumn() === 0) {
+                $pdo->exec('ALTER TABLE yaniel_mail_messages ADD COLUMN ' . $column . ' TIMESTAMP NULL DEFAULT NULL');
+            }
+        }
     }
 
     private static function tableExists(PDO $pdo, string $table): bool
