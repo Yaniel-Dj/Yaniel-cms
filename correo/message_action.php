@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/storage/yaniel-mail/app/bootstrap.php';
 $user = require_auth();
+ensure_mail_trash_schema();
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     http_response_code(405);
     header('Allow: POST');
