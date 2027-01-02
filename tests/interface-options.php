@@ -59,6 +59,12 @@ $checks = [
         && !str_contains($layout, 'YANIEL <span>CMS</span>')
         && str_contains($brandCss, '.brand-logo')
         && is_file($root . '/assets/images/brand/wow-wrath-logo.webp'),
+    'header_uses_uploaded_classic_band_and_ornament_assets' => str_contains($brandCss, 'classic-band.webp')
+        && str_contains($brandCss, 'ornament.webp')
+        && str_contains($brandCss, '.site-header::before')
+        && str_contains($brandCss, '.site-header::after')
+        && is_file($root . '/assets/images/brand/classic-band.webp')
+        && is_file($root . '/assets/images/brand/ornament.webp'),
 ];
 
 foreach ($backgroundAssets as $asset) {
