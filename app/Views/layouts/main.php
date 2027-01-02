@@ -24,54 +24,76 @@ $avatarUrl=null;
 $displayName=(string)(Auth::username() ?? '');
 if(Auth::check()){
   $headerAccountId=(int)Auth::id();
-  $profileRepository = new AccountProfileRepository();
-  $headerProfileCache=$_SESSION['_yaniel_header_profile_cache']??null;
-  $headerCacheValid=is_array($headerProfileCache)
-    && (int)($headerProfileCache['account_id']??0)===$headerAccountId
-    && (int)($headerProfileCache['expires_at']??0)>time();
+  $profileRepository=null;
+  try{
+    if(class_exists(AccountProfileRepository::class)){
+      $profileRepository=new AccountProfileRepository();
+      $headerProfileCache=$_SESSION['_yaniel_header_profile_cache']??null;
+      $headerCacheValid=is_array($headerProfileCache)
+        && (int)($headerProfileCache['account_id']??0)===$headerAccountId
+        && (int)($headerProfileCache['expires_at']??0)>time();
 
-  // Cache profile details in the session; ordinary navigation must not query
-  // the shop database repeatedly just to render the global header.
-  if(!$headerCacheValid){
-    try{
-      $profile=$profileRepository->headerProfileFor($headerAccountId);
-      $headerProfileCache=[
-        'account_id'=>$headerAccountId,
-        'expires_at'=>time()+600,
-        'avatar'=>$profile['avatar'],
-        'display_name'=>$profile['display_name'],
-      ];
-    }catch(\Throwable $error){
-      // A brief negative cache prevents a slow unavailable DB connection on every page.
-      $headerProfileCache=[
-        'account_id'=>$headerAccountId,
-        'expires_at'=>time()+60,
-        'avatar'=>null,
-        'display_name'=>null,
-      ];
-      error_log('[layout:avatar] '.$error->getMessage());
-    }
-    $_SESSION['_yaniel_header_profile_cache']=$headerProfileCache;
-  }
+      // Cache profile details in the session; gracefully fall back on older installs.
+      if(!$headerCacheValid){
+        try{
+          if(method_exists($profileRepository,'headerProfileFor')){
+            $profile=$profileRepository->headerProfileFor($headerAccountId);
+          }else{
+            $profile=[
+              'avatar'=>method_exists($profileRepository,'avatarFor')?$profileRepository->avatarFor($headerAccountId):null,
+              'display_name'=>method_exists($profileRepository,'displayNameFor')?$profileRepository->displayNameFor($headerAccountId):null,
+            ];
+          }
+          $headerProfileCache=[
+            'account_id'=>$headerAccountId,
+            'expires_at'=>time()+600,
+            'avatar'=>$profile['avatar']??null,
+            'display_name'=>$profile['display_name']??null,
+          ];
+        }catch(\Throwable $error){
+          $headerProfileCache=[
+            'account_id'=>$headerAccountId,
+            'expires_at'=>time()+60,
+            'avatar'=>null,
+            'display_name'=>null,
+          ];
+          error_log('[layout:avatar] '.$error->getMessage());
+        }
+        $_SESSION['_yaniel_header_profile_cache']=$headerProfileCache;
+      }
 
-  $avatar=is_string($headerProfileCache['avatar']??null)?$headerProfileCache['avatar']:null;
-  $displayName=is_string($headerProfileCache['display_name']??null)
-    ?$headerProfileCache['display_name']
-    :$displayName;
-  $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
-  if($preset !== null){
-    $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
-    if(is_file($presetPath) && is_readable($presetPath)){
-      $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
+      $avatar=is_string($headerProfileCache['avatar']??null)?$headerProfileCache['avatar']:null;
+      $displayName=is_string($headerProfileCache['display_name']??null)
+        ?$headerProfileCache['display_name']
+        :$displayName;
+
+      $preset=null;
+      if(class_exists(ProfileAvatarCatalog::class) && method_exists(ProfileAvatarCatalog::class,'filenameFromStored')){
+        $preset=ProfileAvatarCatalog::filenameFromStored($avatar);
+      }
+      if($preset!==null){
+        $presetPath=YANIEL_ROOT.'/assets/images/profiles/'.$preset;
+        if(is_file($presetPath) && is_readable($presetPath)){
+          $avatarUrl='/assets/images/profiles/'.rawurlencode($preset);
+        }
+      }elseif(
+        $profileRepository!==null
+        && method_exists($profileRepository,'avatarUrlFor')
+        && class_exists(ProfileAvatarCatalog::class)
+        && method_exists(ProfileAvatarCatalog::class,'isUploadedFilename')
+        && ProfileAvatarCatalog::isUploadedFilename($avatar)
+      ){
+        $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
+        if(is_file($avatarPath) && is_readable($avatarPath)){
+          $avatarUrl=$profileRepository->avatarUrlFor($headerAccountId,$avatar);
+        }
+      }
     }
-  }elseif(Auth::isAdmin() && ProfileAvatarCatalog::isUploadedFilename($avatar)){
-    $avatarPath=YANIEL_ROOT.'/uploads/perfiles/'.$avatar;
-    if(is_file($avatarPath) && is_readable($avatarPath)){
-      $avatarUrl=$profileRepository->avatarUrlFor($headerAccountId, $avatar);
-    }
+  }catch(\Throwable $error){
+    error_log('[layout:avatar] '.$error->getMessage());
   }
-  if($avatarUrl === null){
-    $avatarUrl='/assets/images/profiles/'.ProfileAvatarCatalog::DEFAULT_FILENAME;
+  if($avatarUrl===null){
+    $avatarUrl='/assets/images/profiles/default.png';
   }
 }
 $navIconsFile=dirname(__DIR__,3).'/assets/icons/nav.svg';
@@ -190,10 +212,12 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
           </label>
           <p class="auth-form-footer"><a href="/recuperar">¿Has olvidado tu contraseña?</a></p>
           
+          <?php if (class_exists(Captcha::class) && method_exists(Captcha::class,'question') && method_exists(Captcha::class,'tokenField')): ?>
           <label class="auth-captcha-label">Verificación matemática · <?= Http::escape(Captcha::question('login')) ?>
             <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">
           </label>
           <?= Captcha::tokenField('login') ?>
+          <?php endif; ?>
           <button class="button auth-submit" type="submit">Entrar al reino</button>
           <p class="auth-form-footer">¿Todavía no tienes cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="register">Registrarse</button></p>
         </form>
@@ -215,10 +239,12 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
             <input name="password_confirm" type="password" minlength="6" maxlength="16" required autocomplete="new-password" placeholder="Repite tu contraseña">
           </label>
           
+          <?php if (class_exists(Captcha::class) && method_exists(Captcha::class,'question') && method_exists(Captcha::class,'tokenField')): ?>
           <label class="auth-captcha-label">Verificación matemática · <?= Http::escape(Captcha::question('register')) ?>
             <input name="captcha_answer" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="2" required autocomplete="off" placeholder="Resultado">
           </label>
           <?= Captcha::tokenField('register') ?>
+          <?php endif; ?>
           <button class="button auth-submit" type="submit">Crear mi cuenta</button>
           <p class="auth-form-footer">¿Ya tienes una cuenta? <button class="auth-form-footer-switch" type="button" data-switch-auth="login">Iniciar sesión</button></p>
         </form>
