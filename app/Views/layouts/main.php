@@ -154,6 +154,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
           </div>
           <button class="user-menu-item user-menu-auth-button" type="button" data-open-auth="login"><?= $navIcon('user') ?><span>Iniciar sesión</span></button>
           <button class="user-menu-item user-menu-auth-button" type="button" data-open-auth="register"><?= $navIcon('user-plus') ?><span>Registrarse</span></button>
+          <a class="user-menu-item user-menu-mail-link" href="/correo/" aria-label="Abrir Yaniel Mail"><?= $navIcon('message-circle') ?><span>Correo</span></a>
         <?php endif; ?>
       </div>
     </details>
