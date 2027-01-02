@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/storage/yaniel-mail/app/bootstrap.php';
 $user = require_auth();
+ensure_mail_trash_schema();
 $folder = strtolower(trim((string) ($_GET['folder'] ?? 'inbox')));
 if (!in_array($folder, ['inbox', 'sent', 'trash'], true)) $folder = 'inbox';
 $userId = (int) $user['id'];
