@@ -84,6 +84,7 @@ function ensure_mail_trash_schema(): void
 function e(?string $v): string { return htmlspecialchars($v??'',ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 function sanitize_message_html(string $html): string {
  $html=preg_replace('~<!--.*?-->~s','',$html)??'';
+ $html=preg_replace('~<![^>]*>~','',$html)??'';
  // Style blocks and active content remain prohibited. Presentation is accepted only
  // through a strict inline-property allow-list suitable for email layouts.
  $html=preg_replace('~<(script|style|iframe|object|embed|svg|math|form|textarea|select|option|button|video|audio|noscript)\b[^>]*>.*?</\1\s*>~is','',$html)??'';
