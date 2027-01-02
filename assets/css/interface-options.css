@@ -260,3 +260,121 @@
 @media (prefers-reduced-motion: reduce) {
   .interface-options-panel { animation: none; }
 }
+
+/* Ajustes del panel: controles estables, accesibles y sin desbordarse en móvil. */
+.interface-options-panel {
+  max-height: min(560px, calc(100dvh - 92px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(205,171,102,.55) rgba(7,13,24,.25);
+}
+
+.interface-options-list {
+  gap: 0;
+}
+
+.interface-option-row {
+  min-height: 72px;
+  padding: 14px 0;
+}
+
+.interface-option-copy {
+  flex: 1 1 auto;
+}
+
+.interface-switch {
+  width: 48px;
+  height: 26px;
+  flex-basis: 48px;
+}
+
+.interface-switch input {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.interface-switch input:checked + .interface-switch-track::after {
+  transform: translateX(22px);
+}
+
+.interface-options-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.interface-options-footer-status {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: #c3ad7a;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.interface-options-footer-status [data-page-background-status] {
+  color: #9eacbd;
+}
+
+.interface-options-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.interface-options-footer-actions button {
+  min-height: 36px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.interface-options-footer-actions .interface-options-next-background {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-color: rgba(220,184,105,.65);
+  background: linear-gradient(135deg, rgba(161,123,54,.36), rgba(91,67,31,.32));
+  color: #ffe7b0;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.interface-options-footer-actions .interface-options-next-background:hover,
+.interface-options-footer-actions .interface-options-next-background:focus-visible {
+  border-color: rgba(241,210,140,.95);
+  background: linear-gradient(135deg, rgba(185,141,56,.5), rgba(112,82,35,.48));
+}
+
+.interface-options-footer-actions [data-interface-options-close] {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 560px) {
+  .interface-options-panel {
+    right: 0;
+    width: min(360px, calc(100vw - 20px));
+    max-height: calc(100dvh - 82px);
+    padding: 16px;
+  }
+
+  .interface-option-row {
+    min-height: 68px;
+    gap: 10px;
+  }
+
+  .interface-option-copy strong {
+    font-size: 12px;
+  }
+
+  .interface-option-copy small {
+    font-size: 10px;
+  }
+}
