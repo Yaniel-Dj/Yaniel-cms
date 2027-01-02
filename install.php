@@ -424,11 +424,12 @@ function testDatabaseConnections(array $cfg, bool $includeShop = true): array
 }
 
 $root = __DIR__;
+require_once $root . '/app/Support/InstallationDetector.php';
 require_once $root . '/app/Services/ContentSeedService.php';
 \Yaniel\Services\ContentSeedService::ensure($root);
 $lockFile = $root . '/storage/.installed';
 $envFile = $root . '/.env';
-$alreadyInstalled = is_file($lockFile) || is_file($envFile);
+$alreadyInstalled = \\Yaniel\\Support\\InstallationDetector::isInstalled($root);
 
 // El instalador no queda disponible públicamente después de la instalación.
 // Para mantenimiento, el propietario debe crear storage/.allow-installer y eliminarlo al terminar.
@@ -497,6 +498,16 @@ $defaults = [
     'SOAP_PASSWORD' => '',
     'SERVER_NAME' => 'Yaniel CMS',
 ];
+
+// Reuse preconfigured values on an incomplete first install instead of treating .env as an install lock.
+if (is_file($envFile)) {
+    try {
+        $preconfigured = readEnvFile($envFile);
+        $defaults = array_replace($defaults, array_intersect_key($preconfigured, $defaults));
+    } catch (Throwable $configError) {
+        error_log('[Yaniel installer][prefill] ' . $configError->getMessage());
+    }
+}
 if (!isset($_SESSION['yaniel_install_step'])) {
     $_SESSION['yaniel_install_step'] = 1;
 }
@@ -677,10 +688,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
                 if (in_array(false, $requirements, true)) {
                     throw new RuntimeException('El servidor no tiene todos los requisitos PHP y permisos obligatorios.');
                 }
-                if (is_file($envFile)) {
-                    throw new RuntimeException('Ya existe .env. No se sobrescribió para proteger la configuración anterior.');
-                }
-
                 foreach ([$root . '/storage', $root . '/storage/logs', $root . '/storage/cache', $root . '/storage/content', $root . '/uploads/tienda'] as $writableDirectory) {
                     if (!is_dir($writableDirectory) || !is_writable($writableDirectory)) {
                         throw new RuntimeException('La carpeta ' . basename($writableDirectory) . ' debe existir y tener permisos de escritura para PHP.');
@@ -699,11 +706,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
                 $shopInstallResult = runShopMigrations($values, $root);
                 $schemaMigrated = true;
 
+                $envValues = array_replace(is_file($envFile) ? readEnvFile($envFile) : [], $values);
+                $envValues['SESSION_COOKIE_PATH'] = '/';
+                $envValues['SESSION_COOKIE_DOMAIN'] = '';
                 $env = "# Generado por el instalador de Yaniel CMS MVC\n";
-                foreach ($values as $key => $value) {
+                foreach ($envValues as $key => $value) {
                     $env .= $key . '=' . envValue((string) $value) . "\n";
                 }
-                $env .= "SESSION_COOKIE_PATH=/\nSESSION_COOKIE_DOMAIN=\n";
                 $temporary = $envFile . '.tmp.' . bin2hex(random_bytes(4));
                 if (file_put_contents($temporary, $env, LOCK_EX) === false || !rename($temporary, $envFile)) {
                     @unlink($temporary);
