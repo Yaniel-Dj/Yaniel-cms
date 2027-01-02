@@ -67,22 +67,10 @@ final class AccountMailService
 
     private function template(string $title, string $content, ?string $actionUrl = null, string $actionLabel = 'Abrir YanielCMS', string $footer = 'Mensaje automático. No respondas.'): string
     {
-        $safeTitle = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $action = '';
-        if ($actionUrl !== null) {
-            $safeUrl = htmlspecialchars($actionUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            $safeLabel = htmlspecialchars($actionLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            $action = '<p style="margin:28px 0;text-align:center"><a href="' . $safeUrl . '" style="display:inline-block;padding:14px 24px;border-radius:9px;background:#d8b46f;color:#171b22;text-decoration:none;font-weight:bold">' . $safeLabel . '</a></p>'
-                . '<p style="font-size:12px;line-height:1.6;color:#91a4ba;word-break:break-all">Si el botón no funciona, copia este enlace:<br><a href="' . $safeUrl . '" style="color:#9db9ff">' . $safeUrl . '</a></p>';
-        }
-        $safeFooter = htmlspecialchars($footer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        return '<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px;background:#eef2f7;color:#172033;font-family:Arial,sans-serif">'
-            . '<div style="max-width:580px;margin:0 auto;padding:30px;border:1px solid #dbe3ed;border-radius:16px;background:#fff">'
-            . '<div style="color:#9a7535;font-size:12px;font-weight:bold;letter-spacing:2px">YANIEL CMS</div>'
-            . '<h1 style="margin:18px 0 12px;color:#172033;font-size:26px;line-height:1.25">' . $safeTitle . '</h1>'
-            . '<div style="font-size:15px;line-height:1.75;color:#435166">' . $content . '</div>'
-            . $action
-            . '<p style="margin-top:28px;color:#8491a3;font-size:12px;line-height:1.6">' . $safeFooter . '</p>'
-            . '</div></body></html>';
+        $notice = $actionUrl !== null
+            ? 'Por seguridad, este enlace es personal y solo puede utilizarse una vez dentro del plazo indicado.'
+            : '';
+        return EmailTemplateService::render($title, $content, $actionUrl, $actionLabel, $notice, $footer);
+
     }
 }
