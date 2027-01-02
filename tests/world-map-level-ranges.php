@@ -48,7 +48,11 @@ foreach ([
     'button.dataset.mapZoneDirectoryOpen = \'true\';',
     'renderZoneDirectory();',
     'function buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt)',
-    'const boundaryPath = buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt);',
+    'const cacheKey = region + \':\' + areaId;',
+    'zoneBoundaryPathCache.set(cacheKey, boundaryPath);',
+    'const clipId = \'world-map-zone-clip-\' + region.replace(/[^a-z0-9-]/gi, \'-\') + \'-\' + areaId;',
+    'glow.setAttribute(\'clip-path\', \'url(#\' + clipId + \')\');',
+    'shape.append(fill, glow, outline);',
     'labelLevel.textContent = rangeLabel;',
     'const bounds = fill.getBBox();',
 ] as $required) {
@@ -71,6 +75,8 @@ foreach ([
     '.world-map-zone-directory-level',
     '.world-map-zone-hover-label',
     '.world-map-zone-shape:hover .world-map-zone-hover-label',
+    '.world-map-zone-shape:hover .world-map-zone-glow',
+    '.world-map-zone-glow',
 ] as $required) {
     if (!str_contains($css, $required)) $failed[] = 'missing_zone_directory_or_hover_style_' . $required;
 }

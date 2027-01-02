@@ -20,6 +20,8 @@
   let mapAreas = [];
   let zmpZoneGrids = null;
   let zmpZoneGridPromise = null;
+  // The WotLK ZMP grid and DBC projection are static; reuse SVG paths across redraws.
+  const zoneBoundaryPathCache = new Map();
   try { players = JSON.parse(root.dataset.players || '[]'); } catch (_) { players = []; }
   try { mapAreas = JSON.parse(root.dataset.mapAreas || '[]'); } catch (_) { mapAreas = []; }
 
@@ -1851,11 +1853,41 @@
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-label', 'Zonas seleccionables de ' + continent.label);
 
+    // Soft local highlight; clipping keeps the glow strictly inside each zone.
+    const defs = document.createElementNS(svgNs, 'defs');
+    const glowGradient = document.createElementNS(svgNs, 'radialGradient');
+    glowGradient.setAttribute('id', 'world-map-zone-glow-gradient');
+    glowGradient.setAttribute('cx', '50%');
+    glowGradient.setAttribute('cy', '45%');
+    glowGradient.setAttribute('r', '70%');
+    [['0%','rgba(255,244,176,.62)'],['58%','rgba(255,197,58,.38)'],['100%','rgba(255,168,24,.10)']].forEach(([offset,color]) => {
+      const stop = document.createElementNS(svgNs, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      glowGradient.appendChild(stop);
+    });
+    const glowFilter = document.createElementNS(svgNs, 'filter');
+    glowFilter.setAttribute('id', 'world-map-zone-glow-blur');
+    glowFilter.setAttribute('x', '-18%');
+    glowFilter.setAttribute('y', '-18%');
+    glowFilter.setAttribute('width', '136%');
+    glowFilter.setAttribute('height', '136%');
+    const blur = document.createElementNS(svgNs, 'feGaussianBlur');
+    blur.setAttribute('stdDeviation', '2.2');
+    glowFilter.appendChild(blur);
+    defs.append(glowGradient, glowFilter);
+    svg.appendChild(defs);
+
     // No se escala cada zona por separado: las celdas ZMP ya están en el
     // mismo espacio geográfico del continente. Mantenerlas en ese plano evita
     // que las áreas aproximadas se desplacen unas sobre otras y se roben el hover.
     groups.forEach(({item, cells}, areaId) => {
-      const boundaryPath = buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt);
+      const cacheKey = region + ':' + areaId;
+      let boundaryPath = zoneBoundaryPathCache.get(cacheKey);
+      if (!boundaryPath) {
+        boundaryPath = buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt);
+        if (boundaryPath) zoneBoundaryPathCache.set(cacheKey, boundaryPath);
+      }
       if (!boundaryPath) return;
       const shape = document.createElementNS(svgNs, 'g');
       shape.setAttribute('class', 'world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
@@ -1871,10 +1903,29 @@
       fill.setAttribute('fill', 'rgba(255,255,255,.001)');
       fill.setAttribute('fill-rule', 'evenodd');
       fill.setAttribute('pointer-events', 'all');
+
+      const clipId = 'world-map-zone-clip-' + region.replace(/[^a-z0-9-]/gi, '-') + '-' + areaId;
+      const clipPath = document.createElementNS(svgNs, 'clipPath');
+      clipPath.setAttribute('id', clipId);
+      clipPath.setAttribute('clipPathUnits', 'userSpaceOnUse');
+      const clipShape = document.createElementNS(svgNs, 'path');
+      clipShape.setAttribute('d', boundaryPath);
+      clipShape.setAttribute('fill-rule', 'evenodd');
+      clipPath.appendChild(clipShape);
+      defs.appendChild(clipPath);
+
+      const glow = document.createElementNS(svgNs, 'path');
+      glow.setAttribute('class', 'world-map-zone-glow');
+      glow.setAttribute('d', boundaryPath);
+      glow.setAttribute('fill', 'url(#world-map-zone-glow-gradient)');
+      glow.setAttribute('filter', 'url(#world-map-zone-glow-blur)');
+      glow.setAttribute('clip-path', 'url(#' + clipId + ')');
+      glow.setAttribute('pointer-events', 'none');
+
       const outline = document.createElementNS(svgNs, 'path');
       outline.setAttribute('class', 'world-map-zone-outline');
       outline.setAttribute('d', boundaryPath);
-      shape.append(fill, outline);
+      shape.append(fill, glow, outline);
 
       const center = cells.reduce((sum, cell) => ({
         x:sum.x + Number(cell.column) + .5,

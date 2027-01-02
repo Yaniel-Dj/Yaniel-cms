@@ -127,19 +127,24 @@
 .world-map-zone-shape{pointer-events:all;cursor:zoom-in;outline:none}
 .world-map-zone-fill{
   fill:rgba(255,255,255,.001);stroke:none;pointer-events:all;
-  transition:fill .12s ease
+  transition:fill .16s ease
 }
+.world-map-zone-glow{opacity:0;pointer-events:none;transition:opacity .18s ease;mix-blend-mode:screen}
 .world-map-zone-outline{
-  fill:none;stroke:rgba(255,214,113,.08);stroke-width:.65;
+  fill:none;stroke:rgba(255,214,113,.12);stroke-width:.7;
   vector-effect:non-scaling-stroke;pointer-events:none;
-  transition:stroke .12s ease,stroke-width .12s ease
+  transition:stroke .16s ease,stroke-width .16s ease,filter .16s ease
 }
 .world-map-zone-shape:hover .world-map-zone-fill,
-.world-map-zone-shape:focus-visible .world-map-zone-fill{fill:rgba(255,205,69,.38)}
+.world-map-zone-shape:focus-visible .world-map-zone-fill{fill:rgba(255,205,69,.20)}
+.world-map-zone-shape:hover .world-map-zone-glow,
+.world-map-zone-shape:focus-visible .world-map-zone-glow{opacity:1}
 .world-map-zone-shape:hover .world-map-zone-outline,
 .world-map-zone-shape:focus-visible .world-map-zone-outline{
-  stroke:rgba(255,224,127,.98);stroke-width:1.6
+  stroke:rgba(255,232,153,1);stroke-width:1.8;
+  filter:drop-shadow(0 0 3px rgba(255,190,54,.85))
 }
+@media(prefers-reduced-motion:reduce){.world-map-zone-fill,.world-map-zone-glow,.world-map-zone-outline{transition:none}}
 .world-map-zone-shape:focus-visible .world-map-zone-outline{stroke-dasharray:5 2}
 .world-map-hotspot{
   position:absolute;display:block;padding:0;border:1px solid transparent;
