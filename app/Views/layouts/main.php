@@ -180,7 +180,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
       </div>
     </details>
     <details class="interface-options" data-interface-options>
-      <summary class="interface-options-trigger" aria-label="Abrir opciones de interfaz" title="Opciones de interfaz">
+      <summary class="interface-options-trigger" aria-label="Abrir opciones de interfaz" aria-expanded="false" title="Opciones de interfaz">
         <?= $navIcon('settings') ?>
       </summary>
       <section class="interface-options-panel" aria-labelledby="interface-options-title">
