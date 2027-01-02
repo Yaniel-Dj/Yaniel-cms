@@ -7,6 +7,8 @@ $directoryView = (string) file_get_contents($root . '/app/Views/world-map/online
 $css = (string) file_get_contents($root . '/assets/css/world-map.css');
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
 $interfaceOptionsJs = (string) file_get_contents($root . '/assets/js/interface-options.js');
+$interfaceOptionsCss = (string) file_get_contents($root . '/assets/css/interface-options.css');
+$pageBackgroundCss = (string) file_get_contents($root . '/assets/css/page-background.css');
 $uiSoundsJs = (string) file_get_contents($root . '/assets/js/ui-sounds.js');
 $index = (string) file_get_contents($root . '/index.php');
 $mapDataService = (string) file_get_contents($root . '/app/Services/WorldMapDataService.php');
@@ -654,6 +656,22 @@ $checks = [
         && str_contains($js, "playMapSound('map-back')")
         && str_contains($js, "playMapSound('map-tab')")
         && str_contains($js, "playMapSound('map-zoom')"),
+    'cursor_and_sound_toggles_are_independent_and_styled' => str_contains($layout, 'data-wow-cursor-setting')
+        && str_contains($layout, 'data-page-sound-setting')
+        && str_contains($interfaceOptionsJs, 'cursorToggle?.addEventListener')
+        && str_contains($interfaceOptionsJs, 'soundToggle?.addEventListener')
+        && !str_contains($interfaceOptionsJs, 'if (!options || !cursorToggle) return;')
+        && str_contains($interfaceOptionsCss, '.interface-options-footer-actions'),
+    'site_background_covers_the_page_and_can_be_changed_or_rotated' => str_contains($layout, 'page-background.css')
+        && str_contains($layout, 'data-page-background-next')
+        && str_contains($layout, 'data-page-background-auto-setting')
+        && str_contains($interfaceOptionsJs, 'yaniel_page_background_index_v1')
+        && str_contains($interfaceOptionsJs, 'yaniel_page_background_auto_v1')
+        && str_contains($interfaceOptionsJs, '60000')
+        && str_contains($pageBackgroundCss, 'position: fixed')
+        && str_contains($pageBackgroundCss, 'background-size: cover')
+        && is_file($root . '/Img/fondo.jpeg')
+        && is_file($root . '/assets/images/wintergrasp.webp'),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
