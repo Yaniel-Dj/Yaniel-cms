@@ -5,7 +5,7 @@ $required=['correo/index.php','correo/register.php','correo/login.php','correo/l
 $fail=[];
 foreach($required as $p)if(!is_file($root.'/'.$p))$fail[]='Falta archivo: '.$p;
 $layout=(string)@file_get_contents($root.'/app/Views/layouts/main.php');
-if(!str_contains($layout,'href="/correo/"')||!str_contains($layout,'href="/correo/register.php"'))$fail[]='Faltan enlaces de Mail en el menú.';
+if(substr_count($layout,'href="/correo/"')!==1||str_contains($layout,'href="/correo/register.php"'))$fail[]='El menú de visitantes debe ofrecer un único acceso a Yaniel Mail sin duplicar el registro.';
 $messageViewer=(string)@file_get_contents($root.'/correo/message.php');
 $mailbox=(string)@file_get_contents($root.'/correo/mailbox.php');
 $compose=(string)@file_get_contents($root.'/correo/compose.php');
