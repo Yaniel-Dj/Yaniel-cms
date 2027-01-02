@@ -44,6 +44,7 @@ final class MailService
     public function sendTest(string $recipient): void
     {
         $siteName = Env::get('SERVER_NAME', 'YanielCMS') ?? 'YanielCMS';
+        $plain = "Correo de prueba correcto\\n\\nEl servicio interno de Yaniel Mail recibió este mensaje de {$siteName}.";
         $html = EmailTemplateService::render(
             'Correo de prueba correcto',
             '<p style="margin:0">El servicio interno de <strong>' . htmlspecialchars($siteName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong> recibió correctamente este mensaje de prueba.</p>',
