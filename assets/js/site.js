@@ -402,3 +402,33 @@ document.addEventListener('change', function (event) {
   });
   reopen?.addEventListener('click', () => show(true));
 })();
+
+
+// WoW cursor preference: enabled by default, with a persistent user toggle.
+(() => {
+  const button = document.querySelector('[data-wow-cursor-toggle]');
+  if (!button) return;
+
+  const label = button.querySelector('[data-wow-cursor-label]');
+  const storageKey = 'yaniel_wow_cursor_enabled_v1';
+  let enabled = true;
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved === '0') enabled = false;
+    else if (saved === '1') enabled = true;
+  } catch (_) {}
+
+  const render = () => {
+    document.documentElement.dataset.wowCursor = enabled ? 'on' : 'off';
+    button.setAttribute('aria-pressed', String(enabled));
+    if (label) label.textContent = enabled ? 'Activado' : 'Desactivado';
+    button.title = enabled ? 'Desactivar el cursor de World of Warcraft' : 'Activar el cursor de World of Warcraft';
+  };
+
+  render();
+  button.addEventListener('click', () => {
+    enabled = !enabled;
+    try { window.localStorage.setItem(storageKey, enabled ? '1' : '0'); } catch (_) {}
+    render();
+  });
+})();
