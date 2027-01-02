@@ -423,6 +423,15 @@ if ($alreadyInstalled && !is_file($root . '/storage/.allow-installer')) {
     exit('Instalador bloqueado. Para mantenimiento, crea storage/.allow-installer en el servidor y bórralo al terminar.');
 }
 $requirements = phpChecks();
+// Crea las carpetas de trabajo que pueden faltar en una instalación local nueva.
+// Los permisos del sistema operativo siguen siendo respetados: si PHP no puede
+// crearlas o escribir en ellas, el diagnóstico inferior las marcará como pendientes.
+foreach (['storage', 'storage/logs', 'storage/cache', 'storage/content', 'uploads/tienda', 'uploads/foro'] as $relativeDirectory) {
+    $directoryPath = $root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativeDirectory);
+    if (!is_dir($directoryPath)) {
+        @mkdir($directoryPath, 0770, true);
+    }
+}
 $directoryRequirements = [
     'Permisos de storage/' => $root . '/storage',
     'Permisos de storage/logs/' => $root . '/storage/logs',
