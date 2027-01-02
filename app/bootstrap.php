@@ -100,4 +100,8 @@ small{display:block;margin-top:24px;color:#77889d;font-size:11px;overflow-wrap:a
 </html>';
 });
 
-Session::start();
+// Yaniel Mail reutiliza el autoload y .env, pero inicia exclusivamente su propia sesión.
+if (!defined('YANIEL_MAIL_SKIP_CMS_SESSION')) {
+    Session::start();
+}
+
