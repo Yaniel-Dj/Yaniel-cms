@@ -127,6 +127,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
   <?php endforeach; ?>
   <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/wow-cursor.css')) ?>">
   <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/interface-options.css')) ?>">
+  <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/page-background.css')) ?>">
 </head>
 <body>
 <header class="site-header">
@@ -197,29 +198,48 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
           <label class="interface-option-row" for="wow-cursor-setting">
             <span class="interface-option-copy">
               <strong>Cursor de World of Warcraft</strong>
-              <small>Activar o desactivar los cursores personalizados.</small>
+              <small>Usar el cursor clásico de WoW en toda la página.</small>
             </span>
             <span class="interface-switch">
-              <input id="wow-cursor-setting" type="checkbox" data-wow-cursor-setting checked>
+              <input id="wow-cursor-setting" type="checkbox" role="switch" data-wow-cursor-setting checked>
               <span class="interface-switch-track" aria-hidden="true"></span>
             </span>
           </label>
 
           <label class="interface-option-row" for="page-sound-setting">
             <span class="interface-option-copy">
-              <strong>Sonido de la página</strong>
-              <small>Efectos del mapa al abrir zonas, seleccionar puntos, cambiar de mapa y usar el zoom.</small>
+              <strong>Sonidos de la página</strong>
+              <small>Activar o desactivar los efectos de sonido de la interfaz y del mapa.</small>
             </span>
             <span class="interface-switch">
-              <input id="page-sound-setting" type="checkbox" data-page-sound-setting checked>
+              <input id="page-sound-setting" type="checkbox" role="switch" data-page-sound-setting checked>
+              <span class="interface-switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+
+          <label class="interface-option-row" for="page-background-auto-setting">
+            <span class="interface-option-copy">
+              <strong>Cambiar el fondo automáticamente</strong>
+              <small>Mostrar otra ilustración de WoW cada minuto.</small>
+            </span>
+            <span class="interface-switch">
+              <input id="page-background-auto-setting" type="checkbox" role="switch" data-page-background-auto-setting>
               <span class="interface-switch-track" aria-hidden="true"></span>
             </span>
           </label>
         </div>
 
         <footer class="interface-options-footer">
-          <span data-wow-cursor-status aria-live="polite">Cursor activado</span>
-          <button type="button" data-interface-options-close>Cerrar</button>
+          <div class="interface-options-footer-status">
+            <span data-wow-cursor-status aria-live="polite">Cursor activado · sonidos activados</span>
+            <span data-page-background-status aria-live="polite">Fondo 1 de 6</span>
+          </div>
+          <div class="interface-options-footer-actions">
+            <button type="button" class="interface-options-next-background" data-page-background-next>
+              <span aria-hidden="true">◈</span> Cambiar fondo
+            </button>
+            <button type="button" data-interface-options-close>Cerrar</button>
+          </div>
         </footer>
       </section>
     </details>
