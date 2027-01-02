@@ -130,7 +130,7 @@ function renderMailInstallPage(bool $success, string $message, int $tables = 0):
 main{width:min(100%,650px);padding:clamp(24px,5vw,42px);border:1px solid rgba(213,174,67,.3);border-radius:19px;background:linear-gradient(145deg,#101d2e,#080f19);box-shadow:0 24px 70px #0008}
 .mark{color:#e8c76f;font-size:11px;font-weight:900;letter-spacing:2px}h1{margin:12px 0;color:#f5f7fb;font-size:clamp(23px,4vw,32px)}p{color:#aab9cd;font-size:14px;line-height:1.7}.status{margin:20px 0;padding:14px;border:1px solid '
         . ($success ? 'rgba(84,195,139,.35);background:rgba(38,120,82,.13);color:#b5f1d0' : 'rgba(212,91,96,.4);background:rgba(130,32,42,.2);color:#ffd1d4')
-        . ';border-radius:11px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid rgba(231,189,84,.42);border-radius:9px;color:#f1dfb5;text-decoration:none;font-size:13px;font-weight:800}a.primary{background:linear-gradient(135deg,#f0d17b,#b48732);color:#151006;border-color:transparent}small{display:block;margin-top:20px;color:#77889d;line-height:1.6}
+        . ';border-radius:11px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.actions form{margin:0}button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid rgba(231,189,84,.42);border-radius:9px;color:#151006;font-size:13px;font-weight:800;cursor:pointer}a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid rgba(231,189,84,.42);border-radius:9px;color:#f1dfb5;text-decoration:none;font-size:13px;font-weight:800}a.primary{background:linear-gradient(135deg,#f0d17b,#b48732);color:#151006;border-color:transparent}small{display:block;margin-top:20px;color:#77889d;line-height:1.6}
 </style></head><body><main><div class="mark">YANIEL CMS · SEGUNDO PASO</div><h1>' . mailInstallEscape($status) . '</h1><div class="status">' . $safeMessage . '</div>';
 
     if ($success) {
@@ -139,7 +139,7 @@ main{width:min(100%,650px);padding:clamp(24px,5vw,42px);border:1px solid rgba(21
         echo '<div class="actions"><a class="primary" href="/">Iniciar Yaniel CMS</a><a href="/correo/">Abrir Yaniel Mail</a></div>';
     } else {
         echo '<p>YanielCMS y los datos que ya tenía no se han eliminado. Corrige la configuración indicada y vuelve a pulsar «Instalar Yaniel Mail» desde el instalador.</p>';
-        echo '<div class="actions"><a class="primary" href="/install.php">Volver al instalador</a><a href="/">Volver al CMS</a></div>';
+        echo '<div class="actions"><form method="post" action="/install-mail.php"><input type="hidden" name="csrf" value="' . mailInstallEscape((string) ($_SESSION['yaniel_install_csrf'] ?? '')) . '"><button class="primary" type="submit">Reintentar instalación de correo</button></form><a href="/">Volver al CMS</a></div>';
         echo '<small>Comprueba que .env contiene DB_HOST, DB_USERNAME y DB_SHOP_DATABASE, y que el usuario MySQL puede crear tablas en acore_shop.</small>';
     }
     echo '</main></body></html>';
