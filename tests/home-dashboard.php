@@ -10,6 +10,10 @@ $contentList=(string)file_get_contents($root.'/app/Views/content/list.php');
 $siteCss=(string)file_get_contents($root.'/assets/css/site.css');
 $siteJs=(string)file_get_contents($root.'/assets/js/site.js');
 $layout=(string)file_get_contents($root.'/app/Views/layouts/main.php');
+$userMenuStart=strpos($layout,'<div class="user-menu-dropdown">');
+$userMenuGuestStart=$userMenuStart===false?false:strpos($layout,'<?php else: ?>',$userMenuStart);
+$userMenuGuestEnd=$userMenuGuestStart===false?false:strpos($layout,'<?php endif; ?>',$userMenuGuestStart);
+$yanielMailLinkPosition=strpos($layout,'href="/correo/"');
 $ranking=(string)file_get_contents($root.'/app/Views/ranking/index.php');
 $pvpView=(string)file_get_contents($root.'/app/Views/pvp/index.php');
 $css=(string)file_get_contents($root.'/assets/css/home-dashboard.css');
@@ -29,7 +33,7 @@ $checks=[
  'homepage_no_longer_loads_secondary_rankings_guilds_or_class_stats'=>!str_contains($home,'Mayor nivel')&&!str_contains($home,'Top hermandades')&&!str_contains($home,'Clases más jugadas')&&!str_contains($controller,'guildTop(')&&!str_contains($controller,'classStats(')&&!str_contains($controller,'topArenaBracket('),
  'homepage_keeps_cinematic_hero_news_factions_and_recent_characters'=>str_contains($home,'home-hero')&&str_contains($home,'home-news-section')&&str_contains($home,'home-newest-section')&&str_contains($home,'Alianza')&&str_contains($home,'Horda')&&!str_contains($home,'home-pvp-section')&&!str_contains($home,'home-level-table')&&!str_contains($home,'home-community-grid')&&str_contains($css,'.home-news-section'),
  'homepage_primary_navigation_replaces_duplicate_shortcuts'=>str_contains($layout,'href="/armeria"')&&str_contains($layout,'href="/calculador-talentos"')&&str_contains($layout,'href="/guias"')&&str_contains($layout,'href="/mapa"')&&!str_contains($home,'Descubrir todas las guías'),
- 'yaniel_mail_is_one_guest_profile_menu_button_only'=>substr_count($layout,'href="/correo/"')===1&&strpos($layout,'href="/correo/"')>strpos($layout,'data-open-auth="register"')&&strpos($layout,'href="/correo/"')>strpos($layout,'<?php else: ?>')&&!str_contains($home,'href="/correo/"')&&!str_contains($layout,'href="/correo/register.php"'),
+ 'yaniel_mail_is_one_guest_profile_menu_button_only'=>substr_count($layout,'href="/correo/"')===1&&$userMenuGuestStart!==false&&$userMenuGuestEnd!==false&&$yanielMailLinkPosition!==false&&$yanielMailLinkPosition>$userMenuGuestStart&&$yanielMailLinkPosition<$userMenuGuestEnd&&$yanielMailLinkPosition>strpos($layout,'data-open-auth="register"')&&!str_contains($home,'href="/correo/"')&&!str_contains($layout,'href="/correo/register.php"'),
  'news_image_upload_is_managed_by_admin'=>str_contains($home,'newsImageExists')&&str_contains($adminController,'NewsImageUploadService'),
  'homepage_news_uses_compact_blizzcms_style_horizontal_thumbnails'=>str_contains($css,'grid-template-columns:minmax(210px,30%) minmax(0,1fr)')&&str_contains($css,'aspect-ratio:2/1')&&str_contains($css,'.home-news-card.is-featured{grid-column:auto}'),
  'public_news_uses_compact_left_thumbnails'=>str_contains($contentList,'has-feature-image')&&str_contains($siteCss,'.public-content-card.has-feature-image')&&str_contains($siteCss,'max-height:190px'),
