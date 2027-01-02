@@ -1,0 +1,42 @@
+name: Package Yaniel Mail features and first-install detection
+
+on:
+  push:
+    branches: [pruebas]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pruebas
+        uses: actions/checkout@v4
+      - name: Build focused update ZIP
+        run: |
+          set -euo pipefail
+          git archive --format=zip --output=YanielCMS-YanielMail-Funciones-Instalador.zip HEAD \
+            index.php \
+            install.php \
+            app/Support/InstallationDetector.php \
+            app/Services/YanielMailInstaller.php \
+            storage/yaniel-mail/app/bootstrap.php \
+            correo/index.php \
+            correo/mailbox.php \
+            correo/compose.php \
+            correo/message.php \
+            correo/message_action.php \
+            correo/assets/css/app.css \
+            correo/assets/js/app.js \
+            database/migrations/020_yaniel_mail_trash.sql \
+            tests/installer.php \
+            tests/yaniel-mail-integration.php
+      - name: Upload focused update
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-YanielMail-Funciones-Instalador
+          path: YanielCMS-YanielMail-Funciones-Instalador.zip
+          if-no-files-found: error
+          retention-days: 14
