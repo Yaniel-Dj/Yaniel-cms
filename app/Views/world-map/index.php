@@ -136,7 +136,12 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
         <span class="world-map-visible-count" data-map-visible-count><?= $total ?> visibles</span>
       </div>
 
-      <section class="world-map-layer-panel" aria-label="Filtros y capas del mapa">
+      <section class="world-map-layer-panel" data-map-layer-panel aria-label="Filtros y capas del mapa">
+        <div class="world-map-layer-panel-heading">
+          <strong>Controles de capas</strong>
+          <button type="button" data-map-panel-toggle aria-expanded="true">Ocultar filtros</button>
+        </div>
+        <div class="world-map-layer-panel-body" data-map-layer-panel-content>
         <div class="world-map-layer-topline">
           <div class="world-map-faction-buttons" role="group" aria-label="Filtrar por facción">
             <button type="button" class="is-active" data-map-faction-preset="all">Todos</button>
@@ -174,6 +179,7 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
         <p class="world-map-layer-note" data-map-data-status>
           Pasa el cursor por una zona para resaltarla en amarillo y pulsa para abrir su minimapa. Solo se muestran personajes conectados, capitales y los transportes seleccionados.
         </p>
+        </div>
       </section>
 
       <section class="world-map-map-fullscreen" data-map-fullscreen-target aria-label="Mapa interactivo del reino">

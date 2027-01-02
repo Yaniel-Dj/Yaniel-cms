@@ -45,8 +45,27 @@
   const factionFilter = root.querySelector('[data-map-faction]');
   const classFilter = root.querySelector('[data-map-class]');
   const placeSearch = root.querySelector('[data-map-place-search]');
-  const layerInputs = [...root.querySelectorAll('[data-map-layer]')];
-  const activeLayers = new Set(layerInputs.filter(input => input.checked).map(input => input.dataset.mapLayer));
+  const layerInputs=[...root.querySelectorAll('[data-map-layer]')];
+  const layerPanel=root.querySelector('[data-map-layer-panel]'),layerPanelBody=root.querySelector('[data-map-layer-panel-content]');
+  const layerPanelToggle=root.querySelector('[data-map-panel-toggle]');
+  const layerPanelPreferenceKey='yaniel-world-map-layer-panel-folded';
+  let layerPanelCollapsed=false;
+  try{const saved=localStorage.getItem(layerPanelPreferenceKey);layerPanelCollapsed=saved==='1'||(saved===null&&innerWidth<760);}
+  catch(_){layerPanelCollapsed=innerWidth<760;}
+  const setLayerPanelCollapsed=collapsed=>{
+    layerPanelCollapsed=Boolean(collapsed);layerPanel?.classList.toggle('is-collapsed',layerPanelCollapsed);
+    if(layerPanelBody)layerPanelBody.hidden=layerPanelCollapsed;
+    if(layerPanelToggle){layerPanelToggle.textContent=layerPanelCollapsed?'Mostrar filtros':'Ocultar filtros';layerPanelToggle.setAttribute('aria-expanded',String(!layerPanelCollapsed));}
+    try{localStorage.setItem(layerPanelPreferenceKey,layerPanelCollapsed?'1':'0');}catch(_){}
+  };
+  setLayerPanelCollapsed(layerPanelCollapsed);
+  layerPanelToggle?.addEventListener('click',()=>setLayerPanelCollapsed(!layerPanelCollapsed));
+  const layerPreferenceKey='yaniel-world-map-layers-wotlk',mapPreferenceKey='yaniel-world-map-map-wotlk';
+  const validLayerNames=new Set(layerInputs.map(input=>input.dataset.mapLayer));
+  let savedLayerNames=null;
+  try{const stored=JSON.parse(localStorage.getItem(layerPreferenceKey)||'null');if(Array.isArray(stored))savedLayerNames=stored.filter(name=>validLayerNames.has(name));}catch(_){}
+  const activeLayers=new Set(savedLayerNames===null?layerInputs.filter(input=>input.checked).map(input=>input.dataset.mapLayer):savedLayerNames);
+  layerInputs.forEach(input=>{input.checked=activeLayers.has(input.dataset.mapLayer);});
   const visibleCount = root.querySelector('[data-map-visible-count]');
   const zoomLabel = root.querySelector('[data-map-zoom-reset]');
   const mapConfig = {
@@ -87,7 +106,8 @@
         'outland'
       )
       : 'azeroth';
-  let zoom = 1;
+  try{const savedMap=localStorage.getItem(mapPreferenceKey);if(['azeroth','outland','northrend'].includes(savedMap))activeMap=savedMap;}catch(_){}
+  let zoom=1;
   let fitZoom = 1;
   let baseWidth = MAP_WIDTH;
   let baseHeight = MAP_HEIGHT;
@@ -245,7 +265,23 @@
       player.zone || player.map_name || ''
     ].filter(Boolean).join(' · ');
   }
-
+  const mapTooltip=document.createElement('div');mapTooltip.className='world-map-tooltip';mapTooltip.hidden=true;
+  mapTooltip.setAttribute('role','tooltip');document.body.appendChild(mapTooltip);
+  function placeMapTooltip(event,anchor){
+    let x=10,y=10;
+    if(event&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)){x=event.clientX+14;y=event.clientY+14;}
+    else if(anchor?.getBoundingClientRect){const r=anchor.getBoundingClientRect();x=r.left+r.width/2+12;y=r.top+r.height/2+12;}
+    const r=mapTooltip.getBoundingClientRect();
+    if(x+r.width>innerWidth-8)x=(event?.clientX??x)-r.width-14;
+    if(y+r.height>innerHeight-8)y=(event?.clientY??y)-r.height-14;
+    mapTooltip.style.left=Math.max(8,x)+'px';mapTooltip.style.top=Math.max(8,y)+'px';
+  }
+  function showMapTooltip(value,event=null,anchor=null){
+    const label=String(value||'').trim();if(!label)return;mapTooltip.textContent=label;mapTooltip.hidden=false;
+    requestAnimationFrame(()=>placeMapTooltip(event,anchor));
+  }
+  function moveMapTooltip(event){if(!mapTooltip.hidden)requestAnimationFrame(()=>placeMapTooltip(event,null));}
+  function hideMapTooltip(){mapTooltip.hidden=true;}
 
   const factionIcon = faction => faction === 'horde' ? 'horde.gif' : 'allia.gif';
 
@@ -617,13 +653,19 @@
     return recordMatchesCurrentMap(player);
   }
 
-  function regionTargetBounds(region) {
-    const bounds = {
-      kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},
-      'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},
-      northrend:{left:0.355,top:0.025,width:0.32,height:0.36}
-    };
-    return bounds[region] || null;
+  const overviewContinentShapes=[
+    {key:'kalimdor',label:'Kalimdor',shortLabel:'KALIMDOR',x:23.5,y:58.5,width:30,height:67,points:[[35,0],[68,2],[84,10],[91,22],[84,35],[91,48],[83,63],[88,77],[72,90],[56,100],[35,95],[17,98],[5,86],[0,65],[8,43],[6,23],[20,7]]},
+    {key:'eastern-kingdoms',label:'Reinos del Este',shortLabel:'REINOS DEL ESTE',x:82.5,y:57,width:27,height:72,points:[[36,0],[65,4],[83,17],[96,32],[88,49],[96,64],[84,80],[76,95],[48,100],[24,93],[5,76],[0,55],[12,34],[18,16]]},
+    {key:'northrend',label:'Rasganorte',shortLabel:'RASGANORTE',x:51.5,y:20.8,width:33,height:36,points:[[12,22],[28,4],[49,0],[69,7],[87,20],[100,41],[90,67],[76,88],[55,100],[36,92],[14,78],[0,56]]}
+  ];
+  function regionTargetBounds(region){
+    const bounds={kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},northrend:{left:0.355,top:0.025,width:0.32,height:0.36}};
+    return bounds[region]||null;
+  }
+  function pointInPolygon(x,y,points){
+    let inside=false;
+    for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;}
+    return inside;
   }
 
   // One shared transform for every feature positioned relative to a zone anchor.
@@ -1038,8 +1080,12 @@
     button.className = 'world-map-marker ' + extraClass;
     button.style.left = (x / MAP_WIDTH * 100) + '%';
     button.style.top = (y / MAP_HEIGHT * 100) + '%';
-    button.setAttribute('aria-label', label);
-    button.title = label;
+    button.setAttribute('aria-label',label);
+    button.addEventListener('pointerenter',event=>showMapTooltip(label,event,button));
+    button.addEventListener('pointermove',moveMapTooltip);
+    button.addEventListener('pointerleave',hideMapTooltip);
+    button.addEventListener('focus',()=>showMapTooltip(label,null,button));
+    button.addEventListener('blur',hideMapTooltip);
     const img = document.createElement('img');
     img.src = /\.(?:png|svg)$/i.test(icon) ? localAssetUrl(markerImageBase, icon) : localAssetUrl(imageBase, icon);
     img.alt = '';
@@ -1182,9 +1228,9 @@
   }
 
   function setActiveLayers(layers) {
-    activeLayers.clear();
-    layers.forEach(layer => activeLayers.add(layer));
-    layerInputs.forEach(input => { input.checked = activeLayers.has(input.dataset.mapLayer); });
+    activeLayers.clear();layers.forEach(layer=>activeLayers.add(layer));
+    layerInputs.forEach(input=>{input.checked=activeLayers.has(input.dataset.mapLayer);});
+    try{localStorage.setItem(layerPreferenceKey,JSON.stringify([...activeLayers]));}catch(_){};
     root.querySelectorAll('[data-map-preset]').forEach(button => {
       button.classList.toggle('is-active', (layerPresets[button.dataset.mapPreset] || []).every(layer => activeLayers.has(layer))
         && (layerPresets[button.dataset.mapPreset] || []).length === activeLayers.size);
@@ -1500,7 +1546,78 @@
     return Math.max(0.1, Math.min(maximumScale, calculated));
   }
 
-  function setZoom(next, focalX=null, focalY=null) {
+  function getViewportCenterMapPoint(){
+    if(!viewport)return{x:MAP_WIDTH/2,y:MAP_HEIGHT/2};
+    const ox=zoom<=fitZoom+0.001?Math.max(0,(viewport.clientWidth-baseWidth*zoom)/2):0;
+    const oy=zoom<=fitZoom+0.001?Math.max(0,(viewport.clientHeight-baseHeight*zoom)/2):0;
+    return{x:Math.max(0,Math.min(baseWidth,(viewport.scrollLeft+viewport.clientWidth/2-ox)/zoom)),
+      y:Math.max(0,Math.min(baseHeight,(viewport.scrollTop+viewport.clientHeight/2-oy)/zoom))};
+  }
+  function getRegionAtOverviewPoint(point){
+    if(!point)return'';
+    const x=point.x/MAP_WIDTH*100,y=point.y/MAP_HEIGHT*100;
+    for(const shape of overviewContinentShapes){
+      const left=shape.x-shape.width/2,top=shape.y-shape.height/2,lx=(x-left)/shape.width*100,ly=(y-top)/shape.height*100;
+      if(lx>=0&&lx<=100&&ly>=0&&ly<=100&&pointInPolygon(lx,ly,shape.points))return shape.key;
+    }
+    return'';
+  }
+  function getZoneAtMapPoint(region,point){
+    if(!zmpZoneGrids||!point||!continentData[region])return null;
+    const grid=zmpZoneGrids.regions[region],size=zmpZoneGrids.width,mapId=zmpRegionMapIds[region];
+    const continentArea=mapAreas.find(area=>Number(area.map_id)===mapId&&Number(area.area_id)===0);
+    if(!grid||!continentArea||!size)return null;
+    const left=Number(continentArea.loc_left),right=Number(continentArea.loc_right),top=Number(continentArea.loc_top),bottom=Number(continentArea.loc_bottom);
+    const hs=left-right,vs=top-bottom;
+    if(![left,right,top,bottom,hs,vs].every(Number.isFinite)||hs<=0||vs<=0)return null;
+    const cell=1600/3,col=Math.floor(2*(32-(left-point.x/MAP_WIDTH*hs)/cell)),row=Math.floor(2*(32-(top-point.y/MAP_HEIGHT*vs)/cell));
+    if(row<0||row>=size||col<0||col>=size)return null;
+    const areaId=Number(grid[row*size+col]||0);if(!areaId)return null;
+    const item=continentData[region].zones.concat(continentData[region].cities).find(candidate=>candidate.slug!=='dalaran'&&Number(getAreaForZoneSlug(candidate.slug,region)?.area_id)===areaId);
+    if(!item)return null;const area=getAreaForZoneSlug(item.slug,region);return area?{item,area,row,column:col}:null;
+  }
+  let automaticLevelFrame=0;
+  function scheduleAutomaticLevelTransition(){
+    if(automaticLevelFrame)cancelAnimationFrame(automaticLevelFrame);
+    automaticLevelFrame=requestAnimationFrame(()=>{
+      automaticLevelFrame=0;
+      const point=getViewportCenterMapPoint(),ratio=zoom/Math.max(fitZoom,0.1);
+      if((currentView.level==='zone'&&ratio<=0.72)||(currentView.level==='continent'&&ratio<=0.66)){if(viewHistory.length)goBack();return;}
+      if(currentView.level==='world'&&activeMap==='azeroth'){
+        const region=getRegionAtOverviewPoint(point),bounds=region&&regionTargetBounds(region),shape=region&&overviewContinentShapes.find(s=>s.key===region);
+        if(region&&bounds&&shape){
+          const coverage=Math.max(shape.width/100*MAP_WIDTH*zoom/Math.max(1,viewport.clientWidth),shape.height/100*MAP_HEIGHT*zoom/Math.max(1,viewport.clientHeight));
+          if(coverage>=0.85){
+            preloadMapImage('continents/'+region+'.webp');
+            const x=Math.max(0,Math.min(1,(point.x/MAP_WIDTH-bounds.left)/bounds.width)),y=Math.max(0,Math.min(1,(point.y/MAP_HEIGHT-bounds.top)/bounds.height));
+            openContinent(region,{x:x*MAP_WIDTH,y:y*MAP_HEIGHT,zoom:zoom*Math.sqrt(bounds.width*bounds.height)});
+          }
+        }
+        return;
+      }
+      const region=currentView.level==='continent'?currentView.continent:(currentView.level==='world'&&['outland','northrend'].includes(activeMap)?activeMap:'');
+      if(!region||(currentView.level!=='continent'&&currentView.level!=='world'))return;
+      if(!zmpZoneGrids){loadZmpZoneGrids().then(data=>{if(data)scheduleAutomaticLevelTransition();});return;}
+      const hit=getZoneAtMapPoint(region,point);if(!hit)return;
+      const shape=hotspotsLayer?.querySelector('.world-map-zone-shape[data-zone-slug="'+hit.item.slug+'"]'),path=shape?.querySelector('.world-map-zone-fill');
+      let bounds=null;try{const box=path?.getBBox();if(box&&box.width>0&&box.height>0)bounds={x:box.x,y:box.y,width:box.width,height:box.height};}catch(_){}
+      if(!bounds)bounds=getZoneBoundsOnContinent(hit.area,region,hit.item);if(!bounds)return;
+      const coverage=Math.max(bounds.width*zoom/Math.max(1,viewport.clientWidth),bounds.height*zoom/Math.max(1,viewport.clientHeight));
+      if(coverage>=0.28)preloadMapImage(hit.item.imagePath||('areas/'+region+'/'+(hit.item.city?'cities/':'')+hit.item.slug+'.webp'));
+      if(coverage<0.48)return;
+      const lx=Math.max(0,Math.min(1,(point.x-bounds.x)/bounds.width)),ly=Math.max(0,Math.min(1,(point.y-bounds.y)/bounds.height));
+      const scale=Math.sqrt((bounds.width/MAP_WIDTH)*(bounds.height/MAP_HEIGHT));
+      openZone(region,hit.item,bounds,{x:lx*MAP_WIDTH,y:ly*MAP_HEIGHT,zoom:zoom*scale});
+    });
+  }
+  function syncMapOverlayScale(){
+    if(markersLayer)markersLayer.style.setProperty('--map-marker-inverse-scale',String(1/Math.max(zoom,0.1)));
+    hotspotsLayer?.querySelectorAll('.world-map-zone-hover-label').forEach(label=>{
+      const x=Number(label.dataset.centerX),y=Number(label.dataset.centerY);if(!Number.isFinite(x)||!Number.isFinite(y))return;
+      const inv=1/Math.max(zoom,0.1);label.setAttribute('transform','translate('+x+' '+y+') scale('+inv+') translate('+(-x)+' '+(-y)+')');
+    });
+  }
+  function setZoom(next, focalX=null, focalY=null, allowAutomaticLevelTransition=false) {
     const previousZoom = zoom;
     const viewportRect = viewport.getBoundingClientRect();
     const focusLocalX = (Number.isFinite(focalX) ? focalX : viewportRect.left + viewport.clientWidth / 2) - viewportRect.left;
@@ -1511,7 +1628,7 @@
     const imagePointX = previousZoom > 0 ? (focusLocalX + viewport.scrollLeft - oldOriginX) / previousZoom : baseWidth/2;
     const imagePointY = previousZoom > 0 ? (focusLocalY + viewport.scrollTop - oldOriginY) / previousZoom : baseHeight/2;
 
-    zoom = Math.min(8, Math.max(fitZoom, next));
+    zoom = Math.min(8,Math.max(fitZoom*0.28,next));
     const isZoomed = zoom > fitZoom + 0.001;
     viewport.classList.toggle('is-map-zoomed',isZoomed);
 
@@ -1535,6 +1652,8 @@
       viewport.scrollTop = 0;
     }
     if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+    syncMapOverlayScale();
+    if(allowAutomaticLevelTransition&&Math.abs(zoom-previousZoom)>0.001)scheduleAutomaticLevelTransition();
   }
 
   function fitMapToViewport() {
@@ -1591,11 +1710,21 @@
     );
   }
 
-  let mapImageRequest = 0;
-
-  function setMapImage(src, label, zoneBounds=null, fallbackSrc=null, applyBoundsToImage=false) {
-    const request = ++mapImageRequest;
-    let sizeSynced = false;
+  const preloadedMapImages=new Map();
+  function preloadMapImage(src){
+    if(!src)return;const url=localAssetUrl(imageBase,src);if(preloadedMapImages.has(url))return;
+    const pre=new Image();preloadedMapImages.set(url,pre);pre.decoding='async';
+    pre.onload=()=>{if(pre.decode)pre.decode().catch(()=>{});};pre.onerror=()=>preloadedMapImages.delete(url);pre.src=url;
+  }
+  let mapImageRequest=0,mapTransitionGhost=null;
+  function setMapImage(src,label,zoneBounds=null,fallbackSrc=null,applyBoundsToImage=false,camera=null){
+    const request=++mapImageRequest;let sizeSynced=false;
+    const nextUrl=localAssetUrl(imageBase,src),currentUrl=image.getAttribute('src')||'';let ghost=null;
+    if(currentUrl&&currentUrl!==nextUrl&&image.complete&&image.naturalWidth>0&&mapContent){
+      if(mapTransitionGhost?.parentNode)mapTransitionGhost.remove();
+      ghost=image.cloneNode(false);ghost.removeAttribute('data-map-image');ghost.setAttribute('aria-hidden','true');
+      ghost.classList.add('world-map-transition-ghost');ghost.style.opacity='1';mapContent.insertBefore(ghost,image);mapTransitionGhost=ghost;
+    }
     const syncSize = () => {
       if (request !== mapImageRequest || sizeSynced) return;
       sizeSynced = true;
@@ -1607,6 +1736,18 @@
         baseHeight = MAP_HEIGHT;
       }
       fitMapToViewport();
+      if(camera&&Number.isFinite(Number(camera.x))&&Number.isFinite(Number(camera.y))){
+        const cameraZoom=Math.min(8,Math.max(fitZoom,Number(camera.zoom)||fitZoom));
+        if(cameraZoom>fitZoom+0.001){
+          setZoom(cameraZoom);
+          const cx=Number(camera.x)*(baseWidth/MAP_WIDTH),cy=Number(camera.y)*(baseHeight/MAP_HEIGHT);
+          viewport.scrollLeft=Math.max(0,cx*zoom-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,cy*zoom-viewport.clientHeight/2);
+        }
+      }
+      if(ghost)requestAnimationFrame(()=>{
+        if(request!==mapImageRequest)return;image.style.opacity='1';ghost.style.opacity='0';
+        setTimeout(()=>{if(ghost.parentNode)ghost.remove();if(mapTransitionGhost===ghost)mapTransitionGhost=null;},240);
+      });
       // Los límites del ZMP pertenecen al mapa del continente, nunca a la
       // imagen propia de la zona. Solo se usan cuando falla el minimapa local.
       if (applyBoundsToImage && zoneBounds) {
@@ -1622,13 +1763,13 @@
         // Keep the selected area explicit when its dedicated local minimap is
         // unavailable; the continent image is only a visible fallback.
         root.querySelector('[data-map-label]').textContent = label + ' · Vista alternativa';
-        setMapImage(fallbackSrc, label, zoneBounds, null, true);
-      } else {
-        root.querySelector('[data-map-label]').textContent = label + ' · No se pudo cargar el mapa';
+        setMapImage(fallbackSrc,label,zoneBounds,null,true,camera);
+      }else{
+        image.style.opacity='1';if(ghost?.parentNode)ghost.remove();
+        root.querySelector('[data-map-label]').textContent=label+' · No se pudo cargar el mapa';
       }
     }, {once:true});
-    image.src = localAssetUrl(imageBase, src);
-    image.alt = 'Mapa de ' + label;
+    image.style.opacity=ghost?'0':'1';image.src=nextUrl;image.alt='Mapa de '+label;
     if (image.complete && image.naturalWidth > 0) syncSize();
   }
 
@@ -1735,9 +1876,8 @@
 
     return loops.map(loop => {
       let smooth = loop;
-      // Two Chaikin passes soften the 128x128 ZMP grid without losing the
-      // underlying zone shape or allowing neighbouring zones to overlap.
-      for (let pass = 0; pass < 2; pass++) {
+      // One Chaikin pass preserves more of the native 128x128 zone silhouette.
+      for(let pass=0;pass<1;pass++){
         const next = [];
         for (let i = 0; i < smooth.length; i++) {
           const a = smooth[i];
@@ -1927,17 +2067,18 @@
       outline.setAttribute('d', boundaryPath);
       shape.append(fill, glow, outline);
 
-      const center = cells.reduce((sum, cell) => ({
-        x:sum.x + Number(cell.column) + .5,
-        y:sum.y + Number(cell.row) + .5
-      }), {x:0,y:0});
-      const centerX = fmt(cellX(center.x / cells.length));
-      const centerY = fmt(cellY(center.y / cells.length));
+      const center=cells.reduce((sum,cell)=>({x:sum.x+Number(cell.column)+.5,y:sum.y+Number(cell.row)+.5}),{x:0,y:0});
+      const centroid={x:center.x/cells.length,y:center.y/cells.length};
+      const labelCell=cells.reduce((best,cell)=>{
+        const distance=Math.hypot(Number(cell.column)+.5-centroid.x,Number(cell.row)+.5-centroid.y);
+        return !best||distance<best.distance?{cell,distance}:best;
+      },null).cell;
+      const centerX=fmt(cellX(Number(labelCell.column)+.5)),centerY=fmt(cellY(Number(labelCell.row)+.5));
       const rangeLabel = item.levelRange ? 'Niveles ' + item.levelRange : 'Ciudad';
       const labelWidth = Math.min(230, Math.max(item.label.length * 5.2, rangeLabel.length * 4.6) + 18);
       const label = document.createElementNS(svgNs, 'g');
-      label.setAttribute('class', 'world-map-zone-hover-label');
-      label.setAttribute('aria-hidden', 'true');
+      label.setAttribute('class','world-map-zone-hover-label');
+      label.setAttribute('aria-hidden','true');label.dataset.centerX=String(centerX);label.dataset.centerY=String(centerY);
       const labelBackground = document.createElementNS(svgNs, 'rect');
       labelBackground.setAttribute('x', String(centerX - labelWidth / 2));
       labelBackground.setAttribute('y', String(centerY - 17));
@@ -1972,10 +2113,15 @@
         } catch (_) {
           // openZone calcula los límites equivalentes desde WorldMapArea.dbc.
         }
-        openZone(region, item, mapBounds);
+        flyToZone(region,item,mapBounds);
       };
-      shape.addEventListener('click', openSelectedZone);
-      shape.addEventListener('keydown', event => {
+      shape.addEventListener('pointerenter',event=>showMapTooltip(zoneDisplayLabel(item),event,shape));
+      shape.addEventListener('pointermove',moveMapTooltip);
+      shape.addEventListener('pointerleave',hideMapTooltip);
+      shape.addEventListener('focus',()=>showMapTooltip(zoneDisplayLabel(item),null,shape));
+      shape.addEventListener('blur',hideMapTooltip);
+      shape.addEventListener('click',openSelectedZone);
+      shape.addEventListener('keydown',event=>{
         if (event.key !== 'Enter' && event.key !== ' ') return;
         openSelectedZone(event);
       });
@@ -1983,6 +2129,7 @@
     });
 
     hotspotsLayer.appendChild(svg);
+    syncMapOverlayScale();
     return groups.size;
   }
 
@@ -2005,25 +2152,9 @@
     if (currentView.level !== 'world' || activeMap !== 'azeroth') return;
 
     hotspotsLayer.hidden = false;
-    const continents = [
-      {
-        key:'kalimdor', label:'Kalimdor', shortLabel:'KALIMDOR',
-        x:23.5, y:58.5, width:30, height:67,
-        clipPath:'polygon(35% 0%, 68% 2%, 84% 10%, 91% 22%, 84% 35%, 91% 48%, 83% 63%, 88% 77%, 72% 90%, 56% 100%, 35% 95%, 17% 98%, 5% 86%, 0% 65%, 8% 43%, 6% 23%, 20% 7%)'
-      },
-      {
-        key:'eastern-kingdoms', label:'Reinos del Este', shortLabel:'REINOS DEL ESTE',
-        x:82.5, y:57, width:27, height:72,
-        clipPath:'polygon(36% 0%, 65% 4%, 83% 17%, 96% 32%, 88% 49%, 96% 64%, 84% 80%, 76% 95%, 48% 100%, 24% 93%, 5% 76%, 0% 55%, 12% 34%, 18% 16%)'
-      },
-      {
-        key:'northrend', label:'Rasganorte', shortLabel:'RASGANORTE',
-        x:51.5, y:20.8, width:33, height:36,
-        clipPath:'polygon(12% 22%, 28% 4%, 49% 0%, 69% 7%, 87% 20%, 100% 41%, 90% 67%, 76% 88%, 55% 100%, 36% 92%, 14% 78%, 0% 56%)'
-      }
-    ];
-    continents.forEach(continent => {
-      addHotspot(continent,() => openContinent(continent.key),'continent');
+    overviewContinentShapes.forEach(continent=>{
+      const hotspot={...continent,clipPath:'polygon('+continent.points.map(([x,y])=>x+'% '+y+'%').join(',')+')'};
+      addHotspot(hotspot,()=>openContinent(continent.key),'continent');
     });
   }
 
@@ -2064,11 +2195,37 @@
       addCrumb(continentData[currentView.continent].label, null, true);
     } else {
       addCrumb(continentData[currentView.continent].label, () => {
-        currentView = {level:'continent',continent:currentView.continent,zone:null};
-        renderCurrentView();
+        if(viewHistory.length)goBack();
+        else{currentView={level:'continent',continent:currentView.continent,zone:null};renderCurrentView();}
       }, false);
       addCrumb(zoneDisplayLabel(currentView.zone), null, true);
     }
+  }
+
+  function syncMapHash(){
+    const hash=String(location.hash||'');if(hash&&!hash.startsWith('#map=wrath/'))return;
+    const parts=['wrath',activeMap];
+    if(currentView.level!=='world'&&currentView.continent)parts.push(currentView.continent);
+    if(currentView.level==='zone'&&currentView.zone?.slug)parts.push(currentView.zone.slug);
+    const next='#map='+parts.join('/');
+    if(location.hash!==next)history.replaceState(null,'',location.pathname+location.search+next);
+  }
+  function restoreMapHash(){
+    const raw=String(location.hash||'').slice(1);if(!raw.startsWith('map=wrath/'))return false;
+    const parts=raw.slice('map=wrath/'.length).split('/').filter(Boolean),map=parts[0];if(!mapConfig[map])return false;
+    activeMap=map;viewHistory.length=0;currentView={level:'world',continent:'',zone:null};
+    if(parts[1]&&continentData[parts[1]]){
+      const region=parts[1];directoryRegion=region;
+      viewHistory.push({view:{level:'world',continent:'',zone:null},camera:null,map});
+      currentView={level:'continent',continent:region,zone:null};
+      if(parts[2]){
+        const zone=continentData[region].zones.concat(continentData[region].cities).find(item=>item.slug===parts[2]);
+        if(zone){const area=getAreaForZoneSlug(zone.slug,region),bounds=getZoneBoundsOnContinent(area,region,zone);
+          viewHistory.push({view:{level:'continent',continent:region,zone:null},camera:null,map});
+          currentView={level:'zone',continent:region,zone:{...zone,mapBounds:bounds||null}};}
+      }
+    }
+    return true;
   }
 
   function renderZoneDirectory() {
@@ -2153,7 +2310,7 @@
     zoneSelect.value = '';
   }
 
-    function renderCurrentView() {
+    function renderCurrentView(camera=null) {
     let src = mapConfig[activeMap].src;
     let label = mapConfig[activeMap].label;
     if (currentView.level === 'continent') {
@@ -2183,8 +2340,11 @@
       src,
       label,
       currentView.level === 'zone' ? currentView.zone.mapBounds || null : null,
-      currentView.level === 'zone' ? 'continents/' + currentView.continent + '.webp' : null
+      currentView.level === 'zone' ? 'continents/' + currentView.continent + '.webp' : null,
+      false,
+      camera
     );
+    syncMapHash();
     renderMarkers();
     renderHotspots();
 
@@ -2192,15 +2352,31 @@
     viewport.scrollTo({left:0,top:0,behavior:'auto'});
   }
 
-  function openContinent(continent) {
-    if (!continentData[continent]) return;
-    directoryRegion = continent;
-    viewHistory.push({...currentView});
-    currentView = {level:'continent',continent,zone:null};
-    renderCurrentView();
+  let mapFlightFrame=0;
+  function cancelMapFlight(){if(mapFlightFrame)cancelAnimationFrame(mapFlightFrame);mapFlightFrame=0;}
+  function flyToZone(continent,zone,mapBounds=null){
+    const same=(currentView.level==='continent'&&currentView.continent===continent)||(currentView.level==='world'&&activeMap===continent&&['outland','northrend'].includes(continent));
+    if(!mapBounds||!same){openZone(continent,zone,mapBounds);return;}
+    cancelMapFlight();
+    const tx=mapBounds.x+mapBounds.width/2,ty=mapBounds.y+mapBounds.height/2,from=getViewportCenterMapPoint(),fz=zoom,r=viewport.getBoundingClientRect();
+    const tz=Math.min(8,Math.max(fz,Math.min(viewport.clientWidth/(mapBounds.width*1.12),viewport.clientHeight/(mapBounds.height*1.12))));
+    const start=performance.now(),duration=Math.min(760,Math.max(360,420+160*Math.abs(Math.log(tz/Math.max(fz,0.01)))));
+    const cx=r.left+viewport.clientWidth/2,cy=r.top+viewport.clientHeight/2,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const step=now=>{
+      const t=Math.min(1,(now-start)/duration),e=ease(t);setZoom(fz+(tz-fz)*e,cx,cy,false);
+      const x=from.x+(tx-from.x)*e,y=from.y+(ty-from.y)*e;
+      viewport.scrollLeft=Math.max(0,x*zoom-viewport.clientWidth/2);viewport.scrollTop=Math.max(0,y*zoom-viewport.clientHeight/2);
+      if(t<1)mapFlightFrame=requestAnimationFrame(step);else{mapFlightFrame=0;openZone(continent,zone,mapBounds);}
+    };
+    mapFlightFrame=requestAnimationFrame(step);
   }
-
-  function openZone(continent, zone, mapBounds=null) {
+  function captureMapCamera(){const p=getViewportCenterMapPoint();return{x:p.x,y:p.y,zoom};}
+  function pushCurrentView(){viewHistory.push({view:{...currentView},camera:captureMapCamera(),map:activeMap});}
+  function openContinent(continent,camera=null){
+    if(!continentData[continent])return;directoryRegion=continent;pushCurrentView();
+    currentView={level:'continent',continent,zone:null};renderCurrentView(camera);
+  }
+  function openZone(continent,zone,mapBounds=null,camera=null){
     if (!continentData[continent] || !zone) return;
     directoryRegion = continent;
     activeMap = continent === 'outland' ? 'outland'
@@ -2215,21 +2391,24 @@
       const bounds = getZoneBoundsOnContinent(area,continent,zone);
       if (bounds) selectedZone.mapBounds = bounds;
     }
-    viewHistory.push({...currentView});
-    currentView = {level:'zone',continent,zone:selectedZone};
-    renderCurrentView();
+    if(currentView.level==='world'&&activeMap==='azeroth'&&['eastern-kingdoms','kalimdor','northrend'].includes(continent)){
+      viewHistory.push({view:{...currentView},camera:captureMapCamera(),map:activeMap});
+      viewHistory.push({view:{level:'continent',continent,zone:null},camera:null,map:activeMap});
+    }else pushCurrentView();
+    currentView={level:'zone',continent,zone:selectedZone};renderCurrentView(camera);
   }
-  function goBack() {
-    if (!viewHistory.length) return;
-    currentView = viewHistory.pop();
-    renderCurrentView();
+  function goBack(){
+    if(!viewHistory.length)return;const previous=viewHistory.pop();
+    if(previous.map&&mapConfig[previous.map])activeMap=previous.map;
+    currentView=previous.view||previous;renderCurrentView(previous.camera||null);
   }
 
   function switchMap(map) {
     if (!mapConfig[map]) return;
     if (map === 'outland' || map === 'northrend') directoryRegion = map;
-    activeMap = map;
-    viewHistory.length = 0;
+    cancelMapFlight();
+    activeMap=map;try{localStorage.setItem(mapPreferenceKey,map);}catch(_){}
+    viewHistory.length=0;
     currentView = {level:'world',continent:'',zone:null};
     renderCurrentView();
   }
@@ -2243,7 +2422,7 @@
     const zone = continent?.zones.concat(continent.cities).find(item =>
       item.slug === slug && Boolean(item.city) === isCity
     );
-    if (zone) openZone(continentKey,zone);
+    if(zone){const area=getAreaForZoneSlug(zone.slug,continentKey),bounds=getZoneBoundsOnContinent(area,continentKey,zone);flyToZone(continentKey,zone,bounds);}
   });
 
   root.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => switchMap(button.dataset.mapTab)));
@@ -2258,8 +2437,8 @@
 
   });
   layerInputs.forEach(input => input.addEventListener('change', () => {
-    if (input.checked) activeLayers.add(input.dataset.mapLayer);
-    else activeLayers.delete(input.dataset.mapLayer);
+    if(input.checked)activeLayers.add(input.dataset.mapLayer);else activeLayers.delete(input.dataset.mapLayer);
+    try{localStorage.setItem(layerPreferenceKey,JSON.stringify([...activeLayers]));}catch(_){}
     renderMarkers();
     renderHotspots();
 
@@ -2321,7 +2500,7 @@
       const slug = directoryZone.dataset.zoneSlug || '';
       const continent = continentData[region];
       const zone = continent ? continent.zones.concat(continent.cities).find(item => item.slug === slug) : null;
-      if (zone) openZone(region, zone);
+      if(zone){const area=getAreaForZoneSlug(zone.slug,region),bounds=getZoneBoundsOnContinent(area,region,zone);flyToZone(region,zone,bounds);}
       return;
     }
 
@@ -2333,16 +2512,16 @@
     button.setAttribute('aria-expanded', String(!collapsed));
   });
   const refreshButton = root.querySelector('[data-map-refresh]');
-  root.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => setZoom(zoom + 0.2));
-  root.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => setZoom(zoom - 0.2));
+  root.querySelector('[data-map-zoom-in]')?.addEventListener('click',()=>setZoom(zoom+0.2,null,null,true));
+  root.querySelector('[data-map-zoom-out]')?.addEventListener('click',()=>setZoom(zoom-0.2,null,null,true));
   root.querySelector('[data-map-zoom-reset]')?.addEventListener('click', () => fitMapToViewport());
 
   let pendingWheelZoom = 0;
   let pendingWheelFocus = null;
   let wheelZoomFrame = 0;
   window.addEventListener('resize', () => fitMapToViewport(), {passive:true});
-  viewport?.addEventListener('wheel', event => {
-    event.preventDefault();
+  viewport?.addEventListener('wheel',event=>{
+    cancelMapFlight();event.preventDefault();
     pendingWheelZoom += event.deltaY < 0 ? 0.12 : -0.12;
     pendingWheelFocus = {x:event.clientX,y:event.clientY};
     // Collapse a burst of wheel events into one layout/paint per animation frame.
@@ -2353,14 +2532,14 @@
         pendingWheelZoom = 0;
         pendingWheelFocus = null;
         wheelZoomFrame = 0;
-        if (focus && delta) setZoom(zoom + delta,focus.x,focus.y);
+        if(focus&&delta)setZoom(zoom+delta,focus.x,focus.y,true);
       });
     }
   }, {passive:false});
   viewport?.addEventListener('dblclick', event => {
     if (event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape')) return;
     event.preventDefault();
-    setZoom(zoom + 0.28,event.clientX,event.clientY);
+    setZoom(zoom+0.28,event.clientX,event.clientY,true);
   });
   viewport?.addEventListener('contextmenu', event => {
     if (currentView.level === 'world') return;
@@ -2368,8 +2547,9 @@
     goBack();
   });
 
-  viewport?.addEventListener('pointerdown', event => {
-    if (event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape')) return;
+  viewport?.addEventListener('pointerdown',event=>{
+    if(event.target.closest('.world-map-marker,.world-map-hotspot,.world-map-zone-shape'))return;
+    cancelMapFlight();
     activePointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if (activePointers.size === 2) {
       const points=[...activePointers.values()];
@@ -2404,7 +2584,7 @@
           const pending=pendingPinchZoom;
           pendingPinchZoom=null;
           pinchZoomFrame=0;
-          if (pending) setZoom(pending.value,pending.x,pending.y);
+          if(pending)setZoom(pending.value,pending.x,pending.y,true);
         });
       }
       return;
@@ -2420,8 +2600,8 @@
         const position = pendingDragPosition;
         pendingDragPosition = null;
         if (!position) return;
-        viewport.scrollLeft = position.left;
-        viewport.scrollTop = position.top;
+        viewport.scrollLeft=position.left;viewport.scrollTop=position.top;
+        scheduleAutomaticLevelTransition();
       });
     }
   });
@@ -2452,17 +2632,21 @@
     if (search) search.value = focusedPlayer.name || '';
   }
 
-  switchMap(activeMap);
+  const hasInitialMapHash=focusedPlayer?false:restoreMapHash();
+  if(focusedPlayer)switchMap(activeMap);
+  else if(hasInitialMapHash)renderCurrentView();
+  else switchMap(activeMap);
+  window.addEventListener('hashchange',()=>{if(!restoreMapHash())return;hideMapTooltip();renderCurrentView();});
   if (focusedPlayer) {
     const focusArea = getAreaForRecord(focusedPlayer);
     const focusRegion = focusArea
       ? areaRegion(focusArea)
       : mapRegionFor(focusedPlayer.map_id, focusedPlayer.position_x, focusedPlayer.position_y, focusedPlayer.zone_id);
-    if (focusRegion && continentData[focusRegion]) {
-      const focusAnchor = areaAnchor(focusArea, focusRegion);
-      currentView = focusAnchor
-        ? {level:'zone',continent:focusRegion,zone:focusAnchor}
-        : {level:'continent',continent:focusRegion,zone:null};
+    if(focusRegion&&continentData[focusRegion]){
+      viewHistory.push({view:{level:'world',continent:'',zone:null},camera:null,map:activeMap});
+      const focusAnchor=areaAnchor(focusArea,focusRegion);
+      if(focusAnchor){viewHistory.push({view:{level:'continent',continent:focusRegion,zone:null},camera:null,map:activeMap});currentView={level:'zone',continent:focusRegion,zone:focusAnchor};}
+      else currentView={level:'continent',continent:focusRegion,zone:null};
       renderCurrentView();
     }
     setActiveLayers(['players']);
