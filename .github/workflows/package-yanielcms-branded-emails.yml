@@ -1,0 +1,34 @@
+name: Package branded YanielCMS email templates
+
+on:
+  push:
+    branches: [pruebas]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pruebas
+        uses: actions/checkout@v4
+      - name: Build focused email template ZIP
+        run: |
+          set -euo pipefail
+          git archive --format=zip --output=YanielCMS-Correos-HTML-Diseno.zip HEAD \
+            app/Services/EmailTemplateService.php \
+            app/Services/AccountMailService.php \
+            app/Services/PasswordRecoveryService.php \
+            app/Services/MailService.php \
+            storage/yaniel-mail/app/bootstrap.php \
+            tests/email-template.php \
+            tests/email-recovery.php
+      - name: Upload focused email template ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-Correos-HTML-Diseno
+          path: YanielCMS-Correos-HTML-Diseno.zip
+          if-no-files-found: error
+          retention-days: 14
