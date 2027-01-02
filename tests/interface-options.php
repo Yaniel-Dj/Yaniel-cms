@@ -6,15 +6,16 @@ $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $js = (string) file_get_contents($root . '/assets/js/interface-options.js');
 $optionsCss = (string) file_get_contents($root . '/assets/css/interface-options.css');
 $backgroundCss = (string) file_get_contents($root . '/assets/css/page-background.css');
+$homeCss = (string) file_get_contents($root . '/assets/css/home-dashboard.css');
 $cursorCss = (string) file_get_contents($root . '/assets/css/wow-cursor.css');
 
 $backgroundAssets = [
     'Img/fondo.jpeg',
     'assets/img/guias/pvp/IMG_3924.jpeg',
     'assets/images/wintergrasp.webp',
-    'assets/img/calculador-talentos/shared/global/talents/warrior/images/arms/background.jpg',
-    'assets/img/calculador-talentos/shared/global/talents/druid/images/balance/background.jpg',
-    'assets/img/calculador-talentos/shared/global/talents/warlock/images/destruction/background.jpg',
+    'assets/img/guias/pvp/IMG_3927.jpeg',
+    'assets/img/guias/pvp/IMG_3929.jpeg',
+    'assets/img/guias/pvp/IMG_3923.webp',
 ];
 
 $checks = [
@@ -31,10 +32,21 @@ $checks = [
         && str_contains($layout, 'data-page-background-auto-setting')
         && str_contains($js, 'yaniel_page_background_index_v1')
         && str_contains($js, 'yaniel_page_background_auto_v1')
-        && str_contains($js, '60000'),
+        && str_contains($js, '60000')
+        && !str_contains($js, 'calculador-talentos/shared/global/talents/'),
+    'home_hero_no_longer_covers_the_global_background' => str_contains($homeCss, '.home-page .home-hero{')
+        && str_contains($homeCss, 'url("/Img/fondo.jpeg")')
+        && str_contains($backgroundCss, '.home-page .home-hero {')
+        && str_contains($backgroundCss, 'background: none !important')
+        && str_contains($backgroundCss, 'rgba(5,12,22,.58)'),
+    'gear_icon_and_toggle_switches_have_full_clickable_bounds' => str_contains($layout, 'interface-options-gear')
+        && str_contains($optionsCss, 'min-width: 44px')
+        && str_contains($optionsCss, 'width: 52px')
+        && str_contains($optionsCss, 'z-index: 3')
+        && str_contains($optionsCss, 'translateX(24px)'),
     'global_wallpaper_is_fixed_and_covers_the_viewport' => str_contains($layout, 'page-background.css')
         && str_contains($backgroundCss, 'position: fixed')
-        && str_contains($backgroundCss, 'background-size: cover')
+        && str_contains($backgroundCss, 'background-size: cover, min(92vw, 1440px) auto')
         && str_contains($backgroundCss, 'var(--yaniel-page-background-image'),
     'interface_panel_keeps_its_visual_layout' => str_contains($optionsCss, '.interface-options-footer-actions')
         && str_contains($optionsCss, '.interface-options-next-background')
