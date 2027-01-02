@@ -53,6 +53,27 @@ function take_flash(): ?array { $f=$_SESSION['_flash']??null;unset($_SESSION['_f
 function current_user(): ?array { return isset($_SESSION['user'])&&is_array($_SESSION['user'])?$_SESSION['user']:null; }
 function require_auth(): array { $u=current_user();if(!$u)redirect('login.php');return $u; }
 function require_guest(): void { if(current_user())redirect('mailbox.php'); }
-function layout_start(string $title,?array $user=null): void { $name=(string)app_config('app.name','Yaniel Mail'); ?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title><?=e($title)?> · <?=e($name)?></title><link rel="stylesheet" href="assets/css/app.css"></head><body><div class="app-shell"><header class="topbar"><a class="brand" href="<?=e(url('index.php'))?>"><span class="brand-mark">Y</span><?=e($name)?></a><?php if($user):?><nav class="top-nav"><span><?=e($user['email_address'])?></span><form method="post" action="logout.php"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><button class="link-button" type="submit">Salir</button></form></nav><?php else:?><nav class="top-nav"><a href="login.php">Iniciar sesión</a><a href="register.php">Crear cuenta</a></nav><?php endif;?></header><?php $f=take_flash();if($f):?><div class="notice <?=e($f['type'])?>"><?=e($f['message'])?></div><?php endif;
+function layout_start(string $title,?array $user=null): void {
+ $name=(string)app_config('app.name','Yaniel Mail');
+ ?>
+ <!doctype html><html lang="es"><head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#111827"><title><?=e($title)?> · <?=e($name)?></title>
+ <link rel="stylesheet" href="assets/css/app.css">
+ </head><body><div class="app-shell">
+ <header class="topbar">
+  <a class="brand" href="<?=e(url('mailbox.php'))?>"><span class="brand-mark">Y</span><?=e($name)?></a>
+  <nav class="top-nav" aria-label="Navegación principal">
+   <?php if($user): ?><span class="mail-user-address"><?=e($user['email_address'])?></span><?php endif; ?>
+   <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema" title="Cambiar tema"><span data-theme-icon aria-hidden="true">☾</span></button>
+   <a class="cms-home-link" href="/" title="Volver a Yaniel CMS"><span aria-hidden="true">⌂</span> Yaniel CMS</a>
+   <?php if($user): ?>
+    <form method="post" action="logout.php"><input type="hidden" name="_csrf" value="<?=e(csrf_token())?>"><button class="link-button" type="submit">Salir</button></form>
+   <?php else: ?>
+    <a href="login.php">Iniciar sesión</a><a href="register.php">Crear cuenta</a>
+   <?php endif; ?>
+  </nav>
+ </header>
+ <?php $f=take_flash();if($f): ?><div class="notice <?=e($f['type'])?>"><?=e($f['message'])?></div><?php endif;
 }
-function layout_end(): void { ?></div><footer class="site-footer">Yaniel Mail · Mensajería privada interna</footer></body></html><?php }
+function layout_end(): void { ?></div><footer class="site-footer">Yaniel Mail · Mensajería privada interna · <a href="/">Volver a Yaniel CMS</a></footer><script src="assets/js/app.js" defer></script></body></html><?php }
