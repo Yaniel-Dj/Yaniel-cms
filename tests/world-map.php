@@ -473,6 +473,32 @@ $checks = [
         && str_contains($js, "['blades-edge-mountains','Montañas Filospada'")
         && str_contains($js, "['silithus','Silithus'")
         && str_contains($js, "['alterac-mountains','Montañas de Alterac'"),
+    'all_wotlk_zone_level_ranges_are_present_and_displayed' => (function () use ($js): bool {
+        preg_match_all("/\\['([^']+)','[^']*',\\d+,\\d+,'([0-9]{1,2}–[0-9]{1,2})'\\]/u", $js, $matches, PREG_SET_ORDER);
+        $ranges = [];
+        foreach ($matches as $match) {
+            $ranges[$match[1]] = $match[2];
+        }
+        $expected = [
+            'elwynn-forest' => '3–10',
+            'stranglethorn-vale' => '32–44',
+            'the-barrens' => '12–22',
+            'azuremyst-isle' => '3–9',
+            'hellfire-peninsula' => '58–69',
+            'nagrand' => '64–68',
+            'borean-tundra' => '68–71',
+            'icecrown' => '80–80',
+            'wintergrasp' => '80–80',
+        ];
+        foreach ($expected as $slug => $range) {
+            if (($ranges[$slug] ?? null) !== $range) return false;
+        }
+        return count($ranges) === 63
+            && str_contains($js, 'option.textContent = zoneDisplayLabel(zone);')
+            && str_contains($js, 'label = zoneDisplayLabel(zone);')
+            && str_contains($js, "shape.setAttribute('aria-label', 'Abrir minimapa de ' + zoneDisplayLabel(item));")
+            && str_contains($js, 'addCrumb(zoneDisplayLabel(currentView.zone), null, true);');
+    })(),
     'all_five_continent_maps_are_full_resolution_and_fit_viewport' => $mapImagesAreFullSize
         && str_contains($js, 'const MAP_WIDTH = 1002;')
         && str_contains($js, 'const MAP_HEIGHT = 668;')
