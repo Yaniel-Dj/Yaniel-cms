@@ -245,3 +245,22 @@ jobs:
           path: /tmp/yanielcms-perfil-mensajes-foro-pruebas.zip
           if-no-files-found: error
           retention-days: 7
+
+      - name: Package two-step installer patch for pruebas
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/YanielCMS-Instalacion-Dos-Pasos.zip HEAD \
+            install.php \
+            install-mail.php \
+            app/Services/YanielMailInstaller.php \
+            correo/install.php \
+            tests/yaniel-mail-integration.php \
+            YANIEL-MAIL-INTEGRATION.md
+      - name: Upload two-step installer patch
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-Instalacion-Dos-Pasos
+          path: /tmp/YanielCMS-Instalacion-Dos-Pasos.zip
+          if-no-files-found: error
+          retention-days: 14
