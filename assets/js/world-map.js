@@ -1914,7 +1914,7 @@
         event.stopPropagation();
         let mapBounds = null;
         try {
-          const bounds = shape.getBBox();
+          const bounds = fill.getBBox();
           if (bounds && bounds.width > 0 && bounds.height > 0) {
             mapBounds = {x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height};
           }
@@ -2023,7 +2023,6 @@
   function renderZoneDirectory() {
     if (!zoneDirectory || !zoneDirectoryTabs || !zoneDirectoryList) return;
 
-    const keys = ['eastern-kingdoms','kalimdor','outland','northrend'];
     if (!continentData[directoryRegion]) {
       directoryRegion = currentView.level !== 'world'
         ? currentView.continent
@@ -2177,6 +2176,7 @@
 
   function switchMap(map) {
     if (!mapConfig[map]) return;
+    if (map === 'outland' || map === 'northrend') directoryRegion = map;
     activeMap = map;
     viewHistory.length = 0;
     currentView = {level:'world',continent:'',zone:null};
