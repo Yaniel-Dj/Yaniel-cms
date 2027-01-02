@@ -5,6 +5,7 @@ $root = dirname(__DIR__);
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
 $js = (string) file_get_contents($root . '/assets/js/interface-options.js');
 $optionsCss = (string) file_get_contents($root . '/assets/css/interface-options.css');
+$brandCss = (string) file_get_contents($root . '/assets/css/brand-logo.css');
 $backgroundCss = (string) file_get_contents($root . '/assets/css/page-background.css');
 $homeCss = (string) file_get_contents($root . '/assets/css/home-dashboard.css');
 $cursorCss = (string) file_get_contents($root . '/assets/css/wow-cursor.css');
@@ -51,6 +52,13 @@ $checks = [
     'interface_panel_keeps_its_visual_layout' => str_contains($optionsCss, '.interface-options-footer-actions')
         && str_contains($optionsCss, '.interface-options-next-background')
         && str_contains($optionsCss, 'max-height: min(560px'),
+    'header_replaces_yaniel_cms_text_with_the_uploaded_wow_logo' => str_contains($layout, 'brand-logo-link')
+        && str_contains($layout, 'assets/css/brand-logo.css')
+        && str_contains($layout, 'assets/images/brand/wow-wrath-logo.webp')
+        && str_contains($layout, 'alt="World of Warcraft: Wrath of the Lich King"')
+        && !str_contains($layout, 'YANIEL <span>CMS</span>')
+        && str_contains($brandCss, '.brand-logo')
+        && is_file($root . '/assets/images/brand/wow-wrath-logo.webp'),
 ];
 
 foreach ($backgroundAssets as $asset) {
