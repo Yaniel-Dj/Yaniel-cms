@@ -269,6 +269,7 @@ function runShopMigrations(array $cfg, string $root): array
         $legacyTables->execute([$legacyDb]);
         if ((int) $legacyTables->fetchColumn() === 2) {
             $importState = $pdo->prepare("SELECT state FROM web_install_state WHERE install_key = 'yaniel_mail_legacy_import' LIMIT 1");
+            $importState->execute();
             $alreadyImported = $importState->fetchColumn() === 'imported';
             if (!$alreadyImported) {
                 $pdo->beginTransaction();
