@@ -4,8 +4,6 @@ declare(strict_types=1);
 define('YANIEL_ROOT', dirname(__DIR__));
 require YANIEL_ROOT . '/app/Core/JsonCache.php';
 
-use Yaniel\Core\JsonCache;
-
 $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'yaniel-json-cache-' . bin2hex(random_bytes(6));
 if (!mkdir($directory, 0770, true) && !is_dir($directory)) {
     fwrite(STDERR, "No se pudo crear el directorio temporal de prueba." . PHP_EOL);
@@ -15,11 +13,11 @@ if (!mkdir($directory, 0770, true) && !is_dir($directory)) {
 $checks = [];
 try {
     $calls = 0;
-    $first = \\Yaniel\\Core\\JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
+    $first = \Yaniel\Core\JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
         $calls++;
         return ['count' => 3, 'name' => 'primero'];
     }, $directory);
-    $second = JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
+    $second = \Yaniel\Core\JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
         $calls++;
         return ['count' => 99, 'name' => 'no debe ejecutarse'];
     }, $directory);
@@ -32,7 +30,7 @@ try {
     $payload['expires_at'] = time() - 1;
     file_put_contents($cachePath, json_encode($payload));
 
-    $third = JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
+    $third = \Yaniel\Core\JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
         $calls++;
         return ['count' => 4, 'name' => 'renovado'];
     }, $directory);
@@ -40,12 +38,12 @@ try {
 
     $blockedPath = $directory . DIRECTORY_SEPARATOR . 'not-a-directory';
     file_put_contents($blockedPath, 'x');
-    $fallback = JsonCache::remember('fallback', 30, static fn(): string => 'sin-cache', $blockedPath);
+    $fallback = \Yaniel\Core\JsonCache::remember('fallback', 30, static fn(): string => 'sin-cache', $blockedPath);
     $checks['cache_storage_failure_falls_back_to_loader'] = $fallback === 'sin-cache';
 
     $invalidKeyRejected = false;
     try {
-        JsonCache::remember('../escape', 30, static fn(): string => 'no', $directory);
+        \Yaniel\Core\JsonCache::remember('../escape', 30, static fn(): string => 'no', $directory);
     } catch (InvalidArgumentException) {
         $invalidKeyRejected = true;
     }
