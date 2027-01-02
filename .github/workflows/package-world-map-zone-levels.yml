@@ -9,6 +9,8 @@ on:
       - 'assets/js/ui-sounds.js'
       - 'assets/css/interface-options.css'
       - 'assets/css/page-background.css'
+      - 'assets/css/brand-logo.css'
+      - 'assets/images/brand/wow-wrath-logo.webp'
       - 'assets/css/wow-cursor.css'
       - 'tests/interface-options.php'
       - 'Img/cursor/cursordefault.png'
@@ -47,6 +49,8 @@ jobs:
             assets/js/ui-sounds.js \
             assets/css/interface-options.css \
             assets/css/page-background.css \
+            assets/css/brand-logo.css \
+            assets/images/brand/wow-wrath-logo.webp \
             assets/css/wow-cursor.css \
             Img/cursor/cursordefault.png \
             Img/cursor/cursorpointer.png \
