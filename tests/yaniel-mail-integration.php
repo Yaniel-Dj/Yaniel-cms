@@ -20,7 +20,7 @@ if(str_contains($compose,'http_response_code(404)')||!str_contains($compose,'INS
 if(!str_contains($messageAction,"['trash', 'restore', 'purge']")||!str_contains($messageAction,'La otra cuenta conserva su copia'))$fail[]='Las acciones de papelera deben ser independientes por participante.';
 $boot=(string)@file_get_contents($root.'/storage/yaniel-mail/app/bootstrap.php');
 if(!str_contains($boot,'data-theme-toggle')||!str_contains($boot,'href="/"')||!str_contains($mailCss,':root[data-theme="light"]')||!str_contains($mailJs,'localStorage.setItem'))$fail[]='Falta el selector de tema claro/oscuro o el acceso a YanielCMS.';
-if(!str_contains($boot,'ensure_mail_trash_schema();')||!str_contains($boot,'ALTER TABLE yaniel_mail_messages ADD COLUMN'))$fail[]='Yaniel Mail no actualiza automáticamente la estructura de papelera en buzones existentes.';
+if(!str_contains($boot,'function ensure_mail_trash_schema(): void')||!str_contains($boot,'ALTER TABLE yaniel_mail_messages ADD COLUMN')||!str_contains($mailbox,'ensure_mail_trash_schema();')||!str_contains($messageViewer,'ensure_mail_trash_schema();')||!str_contains($messageAction,'ensure_mail_trash_schema();'))$fail[]='Yaniel Mail no actualiza automáticamente la estructura de papelera en operaciones autenticadas.';
 foreach(["Database::connection('shop')","session_name('yaniel_mail_session')","YANIEL_MAIL_API_SECRET","YANIEL_MAIL_SKIP_CMS_SESSION"] as $s)if(!str_contains($boot,$s))$fail[]='Bootstrap incompleto: '.$s;
 $cmsBootstrap=(string)@file_get_contents($root.'/app/bootstrap.php');
 if(!str_contains($cmsBootstrap,'if (!defined(\'YANIEL_MAIL_SKIP_CMS_SESSION\'))'))$fail[]='El bootstrap del CMS no permite omitir la sesión principal al cargar Mail.';
