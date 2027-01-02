@@ -102,20 +102,20 @@
     'eastern-kingdoms': {
       label:'Reinos del Este',
       zones:[
-        ['alterac-mountains','Montañas de Alterac',40,47],['arathi-highlands','Tierras Altas de Arathi',57,49],
-        ['badlands','Tierras Inhóspitas',55,66],['blasted-lands','Tierras Devastadas',50,89],
-        ['burning-steppes','Estepas Ardientes',52,71],['deadwind-pass-detail','Paso de la Muerte',55,78],
-        ['dun-morogh','Dun Morogh',42,63],['duskwood','Bosque del Ocaso',45,81],
-        ['eastern-plaguelands','Tierras de la Peste del Este',59,37],['elwynn-forest','Bosque de Elwynn',48,76],
-        ['eversong-woods','Bosque Canción Eterna',54,20],['ghostlands','Tierras Fantasma',50,29],
-        ['hillsbrad-foothills','Laderas de Trabalomas',43,52],['isle-of-quel-danas','Isla de Quel’Danas',56,8],
-        ['loch-modan','Loch Modan',58,60],['redridge-mountains','Montañas Crestagrana',59,73],
-        ['searing-gorge','Garganta de Fuego',48,66],['silverpine-forest','Bosque de Argénteos',37,40],
-        ['stranglethorn-vale','Vega de Tuercespina',41,88],['swamp-of-sorrows','Pantano de las Penas',58,83],
-        ['the-hinterlands','Tierras del Interior',61,45],['tirisfal-glades','Claros de Tirisfal',42,36],
-        ['western-plaguelands','Tierras de la Peste del Oeste',47,39],['westfall','Páramos de Poniente',39,76],
-        ['wetlands','Los Humedales',51,55]
-      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+        ['alterac-mountains','Montañas de Alterac',40,47,'30–38'],['arathi-highlands','Tierras Altas de Arathi',57,49,'30–38'],
+        ['badlands','Tierras Inhóspitas',55,66,'36–43'],['blasted-lands','Tierras Devastadas',50,89,'46–61'],
+        ['burning-steppes','Estepas Ardientes',52,71,'51–56'],['deadwind-pass-detail','Paso de la Muerte',55,78,'56–70'],
+        ['dun-morogh','Dun Morogh',42,63,'2–10'],['duskwood','Bosque del Ocaso',45,81,'20–30'],
+        ['eastern-plaguelands','Tierras de la Peste del Este',59,37,'54–58'],['elwynn-forest','Bosque de Elwynn',48,76,'3–10'],
+        ['eversong-woods','Bosque Canción Eterna',54,20,'2–10'],['ghostlands','Tierras Fantasma',50,29,'10–18'],
+        ['hillsbrad-foothills','Laderas de Trabalomas',43,52,'20–32'],['isle-of-quel-danas','Isla de Quel’Danas',56,8,'60–70'],
+        ['loch-modan','Loch Modan',58,60,'10–36'],['redridge-mountains','Montañas Crestagrana',59,73,'16–24'],
+        ['searing-gorge','Garganta de Fuego',48,66,'44–48'],['silverpine-forest','Bosque de Argénteos',37,40,'12–18'],
+        ['stranglethorn-vale','Vega de Tuercespina',41,88,'32–44'],['swamp-of-sorrows','Pantano de las Penas',58,83,'36–44'],
+        ['the-hinterlands','Tierras del Interior',61,45,'42–50'],['tirisfal-glades','Claros de Tirisfal',42,36,'2–10'],
+        ['western-plaguelands','Tierras de la Peste del Oeste',47,39,'51–56'],['westfall','Páramos de Poniente',39,76,'12–18'],
+        ['wetlands','Los Humedales',51,55,'22–29']
+      ].map(([slug,label,x,y,levelRange])=>({slug,label,x,y,levelRange})),
       cities:[
         {slug:'ironforge',label:'Forjaz',x:43,y:63,city:true},
         {slug:'silvermoon-city',label:'Ciudad de Lunargenta',x:54,y:20,city:true},
@@ -126,15 +126,15 @@
     kalimdor: {
       label:'Kalimdor',
       zones:[
-        ['ashenvale','Vallefresno',49,43],['azshara','Azshara',61,35],['azuremyst-isle','Isla Bruma Azur',34,27],
-        ['bloodmyst-isle','Isla Bruma de Sangre',31,17],['darkshore','Costa Oscura',43,36],
-        ['desolace','Desolace',39,64],['durotar','Durotar',62,52],['dustwallow-marsh','Marjal Revolcafango',61,64],
-        ['felwood','Frondavil',47,31],['feralas','Feralas',40,75],['moonglade','Claro de la Luna',62,27],
-        ['mulgore','Mulgore',46,65],['silithus','Silithus',42,82],['stonetalon-mountains','Sierra Espolón',41,50],
-        ['tanaris','Tanaris',58,82],['teldrassil','Teldrassil',43,11],['the-barrens','Los Baldíos',53,53],
-        ['thousand-needles','Las Mil Agujas',57,74],['ungoro-crater','Cráter de Un’Goro',50,86],
-        ['winterspring','Cuna del Invierno',58,22]
-      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+        ['ashenvale','Vallefresno',49,43,'20–28'],['azshara','Azshara',61,35,'48–54'],['azuremyst-isle','Isla Bruma Azur',34,27,'3–9'],
+        ['bloodmyst-isle','Isla Bruma de Sangre',31,17,'10–18'],['darkshore','Costa Oscura',43,36,'10–20'],
+        ['desolace','Desolace',39,64,'31–38'],['durotar','Durotar',62,52,'4–10'],['dustwallow-marsh','Marjal Revolcafango',61,64,'36–40'],
+        ['felwood','Frondavil',47,31,'48–54'],['feralas','Feralas',40,75,'40–53'],['moonglade','Claro de la Luna',62,27,'54–70'],
+        ['mulgore','Mulgore',46,65,'3–10'],['silithus','Silithus',42,82,'56–60'],['stonetalon-mountains','Sierra Espolón',41,50,'16–25'],
+        ['tanaris','Tanaris',58,82,'42–50'],['teldrassil','Teldrassil',43,11,'2–10'],['the-barrens','Los Baldíos',53,53,'12–22'],
+        ['thousand-needles','Las Mil Agujas',57,74,'26–34'],['ungoro-crater','Cráter de Un’Goro',50,86,'49–54'],
+        ['winterspring','Cuna del Invierno',58,22,'54–60']
+      ].map(([slug,label,x,y,levelRange])=>({slug,label,x,y,levelRange})),
       cities:[
         {slug:'darnassus',label:'Darnassus',x:43,y:14,city:true},
         {slug:'exodar',label:'El Exodar',x:34,y:27,city:true},
@@ -145,14 +145,14 @@
     outland: {
       label:'Terrallende',
       zones:[
-        ['blades-edge-mountains','Montañas Filospada',43,22],
-        ['hellfire-peninsula','Península del Fuego Infernal',65,46],
-        ['nagrand','Nagrand',37,71],
-        ['netherstorm','Tormenta Abisal',62,18],
-        ['shadowmoon-valley','Valle Sombraluna',63,80],
-        ['terokkar-forest','Bosque de Terokkar',52,64],
-        ['zangarmarsh','Marisma de Zangar',35,45]
-      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+        ['blades-edge-mountains','Montañas Filospada',43,22,'66–72'],
+        ['hellfire-peninsula','Península del Fuego Infernal',65,46,'58–69'],
+        ['nagrand','Nagrand',37,71,'64–68'],
+        ['netherstorm','Tormenta Abisal',62,18,'68–70'],
+        ['shadowmoon-valley','Valle Sombraluna',63,80,'68–70'],
+        ['terokkar-forest','Bosque de Terokkar',52,64,'62–70'],
+        ['zangarmarsh','Marisma de Zangar',35,45,'60–64']
+      ].map(([slug,label,x,y,levelRange])=>({slug,label,x,y,levelRange})),
       cities:[
         {slug:'shattrath-city',label:'Ciudad de Shattrath',x:51,y:63,city:true}
       ]
@@ -160,23 +160,29 @@
     northrend: {
       label:'Rasganorte',
       zones:[
-        ['borean-tundra','Tundra Boreal',26,63],
-        ['crystalsong-forest','Bosque Canto de Cristal',49,46],
-        ['dragonblight','Cementerio de Dragones',47,62],
-        ['grizzly-hills','Colinas Pardas',62,60],
-        ['howling-fjord','Fiordo Aquilonal',74,78],
-        ['hrothgars-landing','Desembarco de Hrothgar',11,52],
-        ['icecrown','Corona de Hielo',40,26],
-        ['sholazar-basin','Cuenca de Sholazar',22,35],
-        ['the-storm-peaks','Las Cumbres Tormentosas',61,25],
-        ['wintergrasp','Conquista del Invierno',40,49],
-        ['zuldrak','Zul’Drak',63,42]
-      ].map(([slug,label,x,y])=>({slug,label,x,y})),
+        ['borean-tundra','Tundra Boreal',26,63,'68–71'],
+        ['crystalsong-forest','Bosque Canto de Cristal',49,46,'76–80'],
+        ['dragonblight','Cementerio de Dragones',47,62,'70–74'],
+        ['grizzly-hills','Colinas Pardas',62,60,'72–74'],
+        ['howling-fjord','Fiordo Aquilonal',74,78,'68–70'],
+        ['hrothgars-landing','Desembarco de Hrothgar',11,52,'79–80'],
+        ['icecrown','Corona de Hielo',40,26,'80–80'],
+        ['sholazar-basin','Cuenca de Sholazar',22,35,'76–78'],
+        ['the-storm-peaks','Las Cumbres Tormentosas',61,25,'78–80'],
+        ['wintergrasp','Conquista del Invierno',40,49,'80–80'],
+        ['zuldrak','Zul’Drak',63,42,'74–76']
+      ].map(([slug,label,x,y,levelRange])=>({slug,label,x,y,levelRange})),
       cities:[
         {slug:'dalaran',imagePath:'areas/northrend/crystalsong-forest.webp',label:'Dalaran',x:49,y:46,city:true}
       ]
     }
   };
+
+  // Rango de niveles recomendado para cada zona de Wrath of the Lich King 3.3.5a.
+  // Las ciudades no tienen rango propio y se muestran sin etiqueta de nivel.
+  const zoneDisplayLabel = item => item && item.levelRange
+    ? item.label + ' · Niveles ' + item.levelRange
+    : (item?.label || 'Zona');
 
   // WotLK 3.3.5a world-coordinate projection for the local Wowcalc map artwork.
   function project(x, y, mapId, areaId=0) {
@@ -1765,7 +1771,7 @@
       shape.setAttribute('class', 'world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
       shape.setAttribute('tabindex', '0');
       shape.setAttribute('role', 'button');
-      shape.setAttribute('aria-label', 'Abrir minimapa de ' + item.label);
+      shape.setAttribute('aria-label', 'Abrir minimapa de ' + zoneDisplayLabel(item));
       shape.setAttribute('data-zone-slug', item.slug);
       shape.setAttribute('data-label', item.label);
 
@@ -1780,7 +1786,7 @@
       shape.append(fill, outline);
 
       const title = document.createElementNS(svgNs, 'title');
-      title.textContent = 'Abrir minimapa de ' + item.label;
+      title.textContent = 'Abrir minimapa de ' + zoneDisplayLabel(item);
       shape.appendChild(title);
       const openSelectedZone = event => {
         event.preventDefault();
@@ -1889,7 +1895,7 @@
         currentView = {level:'continent',continent:currentView.continent,zone:null};
         renderCurrentView();
       }, false);
-      addCrumb(currentView.zone.label, null, true);
+      addCrumb(zoneDisplayLabel(currentView.zone), null, true);
     }
   }
 
@@ -1918,7 +1924,7 @@
       continent.zones.concat(continent.cities).forEach(zone => {
         const option = document.createElement('option');
         option.value = regionKey + '|' + (zone.city ? 'city' : 'zone') + '|' + zone.slug;
-        option.textContent = zone.label;
+        option.textContent = zoneDisplayLabel(zone);
         group.appendChild(option);
       });
       zoneSelect.appendChild(group);
@@ -1940,7 +1946,7 @@
       // missing that image, fall back to the continent map and zoom to the
       // selected zone's exact ZMP/DBC bounds.
       src = zone.imagePath || ('areas/' + currentView.continent + '/' + (zone.city ? 'cities/' : '') + zone.slug + '.webp');
-      label = zone.label;
+      label = zoneDisplayLabel(zone);
     }
     root.querySelector('[data-map-label]').textContent = label;
     root.querySelectorAll('[data-map-tab],[data-map-open-continent]').forEach(button => {
