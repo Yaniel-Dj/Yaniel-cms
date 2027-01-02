@@ -20,6 +20,7 @@ jobs:
       - name: Validate cache and homepage behavior
         run: |
           php -l app/Core/JsonCache.php
+          php -l app/Core/GameCoreSchema.php
           php -l app/Controllers/HomeController.php
           php -l tests/homepage-cache.php
           php -l tests/home-dashboard.php
@@ -30,6 +31,7 @@ jobs:
         run: |
           git archive --format=zip --output=/tmp/YanielCMS-Optimizacion-Portada.zip HEAD \
             app/Core/JsonCache.php \
+            app/Core/GameCoreSchema.php \
             app/Controllers/HomeController.php
       - name: Upload patch ZIP
         uses: actions/upload-artifact@v4
