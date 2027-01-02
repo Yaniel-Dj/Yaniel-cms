@@ -30,6 +30,57 @@ function app_config(string $key,mixed $default=null): mixed {
  $v=$settings;foreach(explode('.',$key) as $s){if(!is_array($v)||!array_key_exists($s,$v))return $default;$v=$v[$s];}return $v;
 }
 function db(): PDO { return Database::connection('shop'); }
+
+/**
+ * Safe additive runtime upgrade for existing Yaniel Mail installations.
+ * It only adds the two per-account purge markers; it never deletes messages.
+ */
+function ensure_mail_trash_schema(): void
+{
+ static $ready = false;
+ if ($ready) return;
+
+ $pdo = db();
+ $tableCheck = $pdo->prepare(
+  "SELECT COUNT(*) FROM information_schema.TABLES
+   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'yaniel_mail_messages'
+   AND TABLE_TYPE = 'BASE TABLE'"
+ );
+ $tableCheck->execute();
+ if ((int) $tableCheck->fetchColumn() !== 1) return;
+
+ foreach (['sender_purged_at', 'recipient_purged_at'] as $column) {
+  $columnCheck = $pdo->prepare(
+   'SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
+  );
+  $columnCheck->execute(['yaniel_mail_messages', $column]);
+  if ((int) $columnCheck->fetchColumn() === 0) {
+   try {
+    // Column names come only from the fixed allow-list above.
+    $pdo->exec('ALTER TABLE yaniel_mail_messages ADD COLUMN ' . $column . ' TIMESTAMP NULL DEFAULT NULL');
+   } catch (\\Throwable $error) {
+    // A concurrent first request may have added the same column; re-check before failing.
+    $columnCheck->execute(['yaniel_mail_messages', $column]);
+    if ((int) $columnCheck->fetchColumn() === 0) throw $error;
+   }
+  }
+ }
+
+ $migrationTable = $pdo->prepare(
+  "SELECT COUNT(*) FROM information_schema.TABLES
+   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'web_schema_migrations'
+   AND TABLE_TYPE = 'BASE TABLE'"
+ );
+ $migrationTable->execute();
+ if ((int) $migrationTable->fetchColumn() === 1) {
+  $record = $pdo->prepare(
+   'INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)'
+  );
+  $record->execute(['020', '020_yaniel_mail_trash.sql']);
+ }
+ $ready = true;
+}
 function e(?string $v): string { return htmlspecialchars($v??'',ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 function sanitize_message_html(string $html): string {
  $html=preg_replace('~<!--.*?-->~s','',$html)??'';
@@ -59,7 +110,7 @@ function layout_start(string $title,?array $user=null): void {
  <!doctype html><html lang="es"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="theme-color" content="#111827"><title><?=e($title)?> · <?=e($name)?></title>
- <link rel="stylesheet" href="assets/css/app.css">
+ <link rel="stylesheet" href="assets/css/app.css?v=yaniel-mail-2">
  </head><body><div class="app-shell">
  <header class="topbar">
   <a class="brand" href="<?=e(url('mailbox.php'))?>"><span class="brand-mark">Y</span><?=e($name)?></a>
@@ -76,4 +127,5 @@ function layout_start(string $title,?array $user=null): void {
  </header>
  <?php $f=take_flash();if($f): ?><div class="notice <?=e($f['type'])?>"><?=e($f['message'])?></div><?php endif;
 }
-function layout_end(): void { ?></div><footer class="site-footer">Yaniel Mail · Mensajería privada interna · <a href="/">Volver a Yaniel CMS</a></footer><script src="assets/js/app.js" defer></script></body></html><?php }
+ensure_mail_trash_schema();
+function layout_end(): void { ?></div><footer class="site-footer">Yaniel Mail · Mensajería privada interna · <a href="/">Volver a Yaniel CMS</a></footer><script src="assets/js/app.js?v=yaniel-mail-2" defer></script></body></html><?php }
