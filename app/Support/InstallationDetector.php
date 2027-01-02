@@ -28,10 +28,26 @@ final class InstallationDetector
 
         try {
             $config = self::readEnv($envFile);
-            foreach (['DB_HOST', 'DB_USERNAME', 'DB_SHOP_DATABASE'] as $key) {
-                if (!isset($config[$key]) || trim($config[$key]) === '') {
+            $requiredValues = [
+                'DB_HOST', 'DB_PORT', 'DB_USERNAME', 'DB_PASSWORD',
+                'DB_AUTH_DATABASE', 'DB_CHARACTERS_DATABASE', 'DB_WORLD_DATABASE', 'DB_SHOP_DATABASE',
+                'GAME_CORE', 'GAME_HOST', 'GAME_PORT', 'GAME_TIMEOUT', 'GAME_EXPANSION',
+                'SOAP_HOST', 'SOAP_PORT', 'SOAP_URI', 'SOAP_USERNAME', 'SOAP_PASSWORD',
+                'SERVER_NAME', 'APP_TIMEZONE',
+            ];
+            foreach ($requiredValues as $key) {
+                if (!array_key_exists($key, $config)) {
                     return false;
                 }
+                if ($key !== 'DB_PASSWORD' && trim($config[$key]) === '') {
+                    return false;
+                }
+            }
+            if (!in_array($config['GAME_CORE'], ['azerothcore', 'trinitycore'], true)) {
+                return false;
+            }
+            if (!in_array($config['APP_TIMEZONE'], timezone_identifiers_list(), true)) {
+                return false;
             }
 
             $database = (string) $config['DB_SHOP_DATABASE'];
