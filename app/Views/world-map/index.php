@@ -57,6 +57,7 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
          data-image-base="<?= Http::escape($mapImageBase) ?>"
          data-marker-base="<?= Http::escape($mapMarkerBase) ?>"
          data-map-data-base="<?= Http::escape($mapDataBase) ?>"
+         data-ocean-texture="<?= Http::escape($mapAssetUrl('assets/images/world-map/map-sea.webp')) ?>"
          data-asset-version="<?= (int) $mapAssetVersion ?>"
          data-refresh-url="<?= Http::escape($mapDataUrl) ?>"
          data-focus-player-guid="<?= $focusPlayerGuid ?>"

@@ -1,0 +1,39 @@
+name: Package YanielCMS WotLK full world map
+
+on:
+  push:
+    branches: [pruebas]
+    paths:
+      - 'app/Views/world-map/index.php'
+      - 'assets/css/world-map.css'
+      - 'assets/js/world-map.js'
+      - 'assets/images/world-map/map-sea.webp'
+      - '.github/workflows/package-world-map-ocean-overview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate map JavaScript and PHP
+        run: |
+          node --check assets/js/world-map.js
+          php -l app/Views/world-map/index.php
+      - name: Create focused map patch ZIP
+        run: |
+          git archive --format=zip --output=/tmp/YanielCMS-Mapa-Mundo-Completo.zip HEAD \
+            app/Views/world-map/index.php \
+            assets/css/world-map.css \
+            assets/js/world-map.js \
+            assets/images/world-map/map-sea.webp
+      - name: Upload map patch
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-Mapa-Mundo-Completo
+          path: /tmp/YanielCMS-Mapa-Mundo-Completo.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -34,6 +34,11 @@
   const image = root.querySelector('[data-map-image]');
   const markersLayer = root.querySelector('[data-map-markers]');
   const hotspotsLayer = root.querySelector('[data-map-hotspots]');
+  let overviewOutlandImage = null;
+  const oceanTexture = root.dataset.oceanTexture || '';
+  if (viewport && oceanTexture) {
+    viewport.style.setProperty('--world-map-ocean-texture', 'url(' + JSON.stringify(oceanTexture) + ')');
+  }
   const breadcrumbs = root.querySelector('[data-map-breadcrumbs]');
   const zonePicker = root.querySelector('[data-map-zone-picker]');
   const zoneSelect = root.querySelector('[data-map-zone-select]');
@@ -70,7 +75,7 @@
   const visibleCount = root.querySelector('[data-map-visible-count]');
   const zoomLabel = root.querySelector('[data-map-zoom-reset]');
   const mapConfig = {
-    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor y Rasganorte', ids: [0, 1, 530, 609] },
+    azeroth: { src: 'continents/azeroth.webp', label: 'Azeroth · Reinos del Este, Kalimdor, Rasganorte y Terrallende', ids: [0, 1, 530, 609] },
     outland: { src: 'continents/outland.webp', label: 'Terrallende', ids: [530] },
     northrend: { src: 'continents/northrend.webp', label: 'Rasganorte', ids: [571] }
   };
@@ -617,7 +622,7 @@
 
   function getActiveRegionKeys() {
     if (currentView.level === 'continent' || currentView.level === 'zone') return [currentView.continent];
-    if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms','northrend'];
+    if (activeMap === 'azeroth') return ['kalimdor','eastern-kingdoms','northrend','outland'];
     if (activeMap === 'outland' || activeMap === 'northrend') return [activeMap];
     return [];
   }
@@ -648,7 +653,7 @@
     if (currentView.level === 'world') {
       const playerLayer = getMapKey(player);
       const belongsToOverview = playerLayer === activeMap
-        || (activeMap === 'azeroth' && playerLayer === 'northrend');
+        || (activeMap === 'azeroth' && ['northrend','outland'].includes(playerLayer));
       return belongsToOverview && recordMatchesCurrentMap(player);
     }
     return recordMatchesCurrentMap(player);
@@ -657,10 +662,11 @@
   const overviewContinentShapes=[
     {key:'kalimdor',label:'Kalimdor',shortLabel:'KALIMDOR',x:23.5,y:58.5,width:30,height:67,points:[[35,0],[68,2],[84,10],[91,22],[84,35],[91,48],[83,63],[88,77],[72,90],[56,100],[35,95],[17,98],[5,86],[0,65],[8,43],[6,23],[20,7]]},
     {key:'eastern-kingdoms',label:'Reinos del Este',shortLabel:'REINOS DEL ESTE',x:82.5,y:57,width:27,height:72,points:[[36,0],[65,4],[83,17],[96,32],[88,49],[96,64],[84,80],[76,95],[48,100],[24,93],[5,76],[0,55],[12,34],[18,16]]},
-    {key:'northrend',label:'Rasganorte',shortLabel:'RASGANORTE',x:51.5,y:20.8,width:33,height:36,points:[[12,22],[28,4],[49,0],[69,7],[87,20],[100,41],[90,67],[76,88],[55,100],[36,92],[14,78],[0,56]]}
+    {key:'northrend',label:'Rasganorte',shortLabel:'RASGANORTE',x:51.5,y:20.8,width:33,height:36,points:[[12,22],[28,4],[49,0],[69,7],[87,20],[100,41],[90,67],[76,88],[55,100],[36,92],[14,78],[0,56]]},
+    {key:'outland',label:'Terrallende',shortLabel:'TERRALLENDE',x:16.85,y:16.15,width:23.5,height:30.3,points:[[23,10],[41,6],[56,0],[80,2],[96,15],[100,31],[99,52],[90,67],[88,81],[75,91],[61,100],[49,94],[35,91],[28,97],[17,90],[7,82],[3,71],[0,55],[3,42],[9,29],[10,19]]}
   ];
   function regionTargetBounds(region){
-    const bounds={kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},northrend:{left:0.355,top:0.025,width:0.32,height:0.36}};
+    const bounds={kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},northrend:{left:0.355,top:0.025,width:0.32,height:0.36},outland:{left:0,top:0,width:0.34,height:0.34}};
     return bounds[region]||null;
   }
   function pointInPolygon(x,y,points){
@@ -920,8 +926,8 @@
       // The Azeroth overview also contains Northrend. Its coordinates belong to
       // the standalone Northrend map, so project them through the Northrend zone
       // anchors into the Northrend area of the combined artwork.
-      if (activeMap === 'azeroth' && area && areaRegion(area) === 'northrend') {
-        return areaPositionInContinent(area,normalized,'northrend');
+      if (activeMap === 'azeroth' && area && ['northrend','outland'].includes(areaRegion(area))) {
+        return areaPositionInContinent(area,normalized,areaRegion(area));
       }
       const legacy = project(Number(x),Number(y),Number(mapId),areaId);
       if (!Number.isFinite(legacy.x) || !Number.isFinite(legacy.y)) return null;
@@ -1041,7 +1047,7 @@
     if (currentView.level==='continent' && region!==currentView.continent) return null;
     if (currentView.level==='world') {
       const allowed=activeMap==='azeroth'
-        ? ['kalimdor','eastern-kingdoms','northrend'].includes(region)
+        ? ['kalimdor','eastern-kingdoms','northrend','outland'].includes(region)
         : region===activeMap;
       if (!allowed) return null;
     }
@@ -1148,22 +1154,25 @@
   }
 
   function renderZoneAndCityButtons() {
-    const region = currentView.level === 'continent'
-      ? currentView.continent
-      : (currentView.level === 'world' && ['outland','northrend'].includes(activeMap) ? activeMap : '');
-    const continent = continentData[region];
-    if (!continent || !activeLayers.has('cities')) return 0;
+    const regions = currentView.level === 'continent'
+      ? [currentView.continent]
+      : (currentView.level === 'world' && activeMap === 'azeroth'
+        ? getActiveRegionKeys()
+        : (currentView.level === 'world' && ['outland','northrend'].includes(activeMap) ? [activeMap] : []));
+    if (!regions.length || !activeLayers.has('cities')) return 0;
 
     let visibleCapitals = 0;
-    continent.cities.forEach(city => {
-      const area = getAreaForZoneSlug(city.slug,region);
-      const point = area
-        ? projectAreaCenter(area)
-        : {x:Number(city.x)/100*MAP_WIDTH,y:Number(city.y)/100*MAP_HEIGHT};
-      if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
-      makeMarker([],point.x,point.y,'capital.svg',city.label,
-        () => openZone(region,city),'is-capital');
-      visibleCapitals++;
+    regions.forEach(region => {
+      const continent = continentData[region];
+      if (!continent) return;
+      continent.cities.forEach(city => {
+        const area = getAreaForZoneSlug(city.slug,region);
+        const point = area ? projectAreaCenter(area) : mapPointForRegion(region,city);
+        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+        makeMarker([],point.x,point.y,'capital.svg',city.label,
+          () => openZone(region,city),'is-capital');
+        visibleCapitals++;
+      });
     });
     return visibleCapitals;
   }
@@ -2352,6 +2361,24 @@
     zoneSelect.value = '';
   }
 
+  function syncOverviewOutlandLayer() {
+    const shouldShow = currentView.level === 'world' && activeMap === 'azeroth' && mapContent;
+    if (!shouldShow) {
+      overviewOutlandImage?.remove();
+      overviewOutlandImage = null;
+      return;
+    }
+    if (overviewOutlandImage?.parentNode === mapContent) return;
+    overviewOutlandImage?.remove();
+    overviewOutlandImage = document.createElement('img');
+    overviewOutlandImage.className = 'world-map-overview-outland';
+    overviewOutlandImage.src = localAssetUrl(imageBase,'continents/outland.webp');
+    overviewOutlandImage.alt = '';
+    overviewOutlandImage.setAttribute('aria-hidden','true');
+    overviewOutlandImage.draggable = false;
+    mapContent.insertBefore(overviewOutlandImage,routesLayer || hotspotsLayer || markersLayer || null);
+  }
+
     function renderCurrentView(camera=null) {
     let src = mapConfig[activeMap].src;
     let label = mapConfig[activeMap].label;
@@ -2378,6 +2405,7 @@
     renderZonePicker();
     renderZoneDirectory();
     resetMapViewport();
+    syncOverviewOutlandLayer();
     setMapImage(
       src,
       label,
