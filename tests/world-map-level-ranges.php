@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__);
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
+$view = (string) file_get_contents($root . '/app/Views/world-map/index.php');
+$css = (string) file_get_contents($root . '/assets/css/world-map.css');
 
 preg_match_all(
     "/\\['([^']+)','[^']*',\\d+,\\d+,'([0-9]{1,2}–[0-9]{1,2})'\\]/u",
@@ -42,10 +44,34 @@ foreach ([
     'label = zoneDisplayLabel(zone);',
     "shape.setAttribute('aria-label', 'Abrir minimapa de ' + zoneDisplayLabel(item));",
     'addCrumb(zoneDisplayLabel(currentView.zone), null, true);',
+    'function renderZoneDirectory()',
+    'button.dataset.mapZoneDirectoryOpen = \'true\';',
+    'renderZoneDirectory();',
+    'function buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt)',
+    'const boundaryPath = buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt);',
+    'labelLevel.textContent = rangeLabel;',
 ] as $required) {
     if (!str_contains($js, $required)) {
         $failed[] = 'missing_display_use_' . $required;
     }
+}
+
+foreach ([
+    'data-map-zone-directory',
+    'data-map-zone-directory-region="eastern-kingdoms"',
+    'data-map-zone-directory-region="kalimdor"',
+    'data-map-zone-directory-region="outland"',
+    'data-map-zone-directory-region="northrend"',
+] as $required) {
+    if (!str_contains($view, $required)) $failed[] = 'missing_zone_directory_markup_' . $required;
+}
+foreach ([
+    '.world-map-zone-directory-item',
+    '.world-map-zone-directory-level',
+    '.world-map-zone-hover-label',
+    '.world-map-zone-shape:hover .world-map-zone-hover-label',
+] as $required) {
+    if (!str_contains($css, $required)) $failed[] = 'missing_zone_directory_or_hover_style_' . $required;
 }
 
 if ($failed !== []) {
@@ -54,4 +80,5 @@ if ($failed !== []) {
 }
 
 echo '[OK] 63 rangos de nivel WotLK 3.3.5a verificados.' . PHP_EOL;
-echo '[OK] Los niveles se muestran en el selector, título de zona, ruta y ayuda del mapa.' . PHP_EOL;
+echo '[OK] Los niveles se muestran en selector, títulos, ruta, directorio visible y etiqueta al pasar el cursor.' . PHP_EOL;
+echo '[OK] Los contornos de las zonas usan trayectorias suavizadas en lugar de cuadrados por celda.' . PHP_EOL;
