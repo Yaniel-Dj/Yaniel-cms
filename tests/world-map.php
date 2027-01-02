@@ -261,6 +261,13 @@ $checks = [
         && str_contains($js, '(points[0].x+points[1].x)/2')
         && !str_contains($js, 'stage.style.zoom = String(zoom)')
         && str_contains($view, 'data-map-content'),
+    'automatic_zone_zoom_follows_the_point_under_the_pointer_and_hides_other_zone_shapes' => str_contains($js, 'let pendingAutomaticLevelPoint=null;')
+        && str_contains($js, 'function scheduleAutomaticLevelTransition(mapPoint=null)')
+        && str_contains($js, 'scheduleAutomaticLevelTransition(automaticPoint);')
+        && str_contains($js, 'scheduleAutomaticLevelTransition(point);')
+        && str_contains($js, "if (currentView.level !== 'world' || activeMap !== 'azeroth') return;")
+        && str_contains($js, "src = zone.imagePath || ('areas/' + currentView.continent")
+        && str_contains($js, 'hotspotsLayer.replaceChildren();'),
     'characters_and_transports_use_zone_area_anchors' => str_contains($js, 'function findMapArea(record, mapIdOverride)')
         && str_contains($js, 'function areaAnchor(area')
         && str_contains($js, 'function projectForCurrentView(x, y, mapId, record={})')
