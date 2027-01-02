@@ -1,0 +1,34 @@
+name: Package public Yaniel Mail button patch
+
+on:
+  push:
+    branches: [pruebas]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate changed PHP files and homepage checks
+        run: |
+          php -l app/Views/layouts/main.php
+          php -l app/Views/home/index.php
+          php -l tests/home-dashboard.php
+          php tests/home-dashboard.php
+      - name: Create focused patch ZIP
+        run: |
+          git archive --format=zip --output=/tmp/YanielCMS-Boton-Correo-Pruebas.zip HEAD \
+            app/Views/layouts/main.php \
+            app/Views/home/index.php \
+            tests/home-dashboard.php
+      - name: Upload patch ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielCMS-Boton-Correo-Pruebas
+          path: /tmp/YanielCMS-Boton-Correo-Pruebas.zip
+          if-no-files-found: error
+          retention-days: 14
