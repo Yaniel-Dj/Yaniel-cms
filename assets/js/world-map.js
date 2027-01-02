@@ -1578,14 +1578,23 @@
   }
   let automaticLevelFrame=0;
   let automaticLevelTimer=0;
-  function scheduleAutomaticLevelTransition(){
+  let pendingAutomaticLevelPoint=null;
+  function scheduleAutomaticLevelTransition(mapPoint=null){
+    // Use the point under the wheel/pinch/click, not the unrelated viewport center.
+    if(mapPoint&&Number.isFinite(Number(mapPoint.x))&&Number.isFinite(Number(mapPoint.y))){
+      pendingAutomaticLevelPoint={x:Number(mapPoint.x),y:Number(mapPoint.y)};
+    }else if(!pendingAutomaticLevelPoint){
+      pendingAutomaticLevelPoint=getViewportCenterMapPoint();
+    }
     if(automaticLevelTimer)window.clearTimeout(automaticLevelTimer);
     if(automaticLevelFrame)cancelAnimationFrame(automaticLevelFrame);
     automaticLevelTimer=window.setTimeout(()=>{
       automaticLevelTimer=0;
       automaticLevelFrame=requestAnimationFrame(()=>{
         automaticLevelFrame=0;
-      const point=getViewportCenterMapPoint(),ratio=zoom/Math.max(fitZoom,0.1);
+      const point=pendingAutomaticLevelPoint||getViewportCenterMapPoint();
+      pendingAutomaticLevelPoint=null;
+      const ratio=zoom/Math.max(fitZoom,0.1);
       if((currentView.level==='zone'&&ratio<=0.72)||(currentView.level==='continent'&&ratio<=0.66)){if(viewHistory.length)goBack();return;}
       if(currentView.level==='world'&&activeMap==='azeroth'){
         const region=getRegionAtOverviewPoint(point),bounds=region&&regionTargetBounds(region),shape=region&&overviewContinentShapes.find(s=>s.key===region);
@@ -1601,7 +1610,7 @@
       }
       const region=currentView.level==='continent'?currentView.continent:(currentView.level==='world'&&['outland','northrend'].includes(activeMap)?activeMap:'');
       if(!region||(currentView.level!=='continent'&&currentView.level!=='world'))return;
-      if(!zmpZoneGrids){loadZmpZoneGrids().then(data=>{if(data)scheduleAutomaticLevelTransition();});return;}
+      if(!zmpZoneGrids){loadZmpZoneGrids().then(data=>{if(data)scheduleAutomaticLevelTransition(point);});return;}
       const hit=getZoneAtMapPoint(region,point);if(!hit)return;
       const shape=hotspotsLayer?.querySelector('.world-map-zone-shape[data-zone-slug="'+hit.item.slug+'"]'),path=shape?.querySelector('.world-map-zone-fill');
       let bounds=null;try{const box=path?.getBBox();if(box&&box.width>0&&box.height>0)bounds={x:box.x,y:box.y,width:box.width,height:box.height};}catch(_){}
@@ -1666,7 +1675,13 @@
     }
     if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
     syncMapOverlayScale();
-    if(allowAutomaticLevelTransition&&Math.abs(zoom-previousZoom)>0.001)scheduleAutomaticLevelTransition();
+    if(allowAutomaticLevelTransition&&Math.abs(zoom-previousZoom)>0.001){
+      const automaticPoint={
+        x:Math.max(0,Math.min(MAP_WIDTH,imagePointX/Math.max(1,baseWidth)*MAP_WIDTH)),
+        y:Math.max(0,Math.min(MAP_HEIGHT,imagePointY/Math.max(1,baseHeight)*MAP_HEIGHT))
+      };
+      scheduleAutomaticLevelTransition(automaticPoint);
+    }
   }
 
   function syncMapStageSize() {
