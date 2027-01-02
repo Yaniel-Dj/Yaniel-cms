@@ -10,7 +10,7 @@ Yaniel Mail se publica en `/correo/`, mantiene su propia sesión y sus buzones, 
 - API HMAC: `https://localhost/correo/api.php`
 
 ## Base de datos
-La migración `database/migrations/019_yaniel_mail.sql` crea en `acore_shop` las tablas `yaniel_mail_users` y `yaniel_mail_messages`. Los nombres propios evitan colisiones con las tablas de YanielCMS. El instalador de mantenimiento del CMS aplica y verifica esta migración.
+La migración `database/migrations/019_yaniel_mail.sql` crea en `acore_shop` las tablas `yaniel_mail_users` y `yaniel_mail_messages`. Los nombres propios evitan colisiones con las tablas de YanielCMS. Esta migración se aplica en el segundo paso, cuando se pulsa «Instalar Yaniel Mail» después de terminar el asistente principal.
 
 La sesión de correo es independiente (`yaniel_mail_session`), pero las credenciales MySQL se leen del `.env` principal mediante `Database::connection('shop')`.
 
