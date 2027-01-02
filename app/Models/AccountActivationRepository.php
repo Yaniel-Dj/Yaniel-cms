@@ -41,6 +41,15 @@ final class AccountActivationRepository
         return $pdo;
     }
 
+    /**
+     * Prepare lazy-created activation tables before another service opens a transaction.
+     * MySQL DDL implicitly commits active transactions.
+     */
+    public function ensureSchema(): void
+    {
+        $this->db();
+    }
+
     public function registerPending(int $accountId, string $email): string
     {
         if ($accountId <= 0 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
