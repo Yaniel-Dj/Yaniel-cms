@@ -24,9 +24,9 @@
     { label: 'Rey Exánime', url: '/Img/fondo.jpeg' },
     { label: 'Alianza y Horda', url: '/assets/img/guias/pvp/IMG_3924.jpeg' },
     { label: 'Conquista del Invierno', url: '/assets/images/wintergrasp.webp' },
-    { label: 'Campos de batalla', url: '/assets/img/calculador-talentos/shared/global/talents/warrior/images/arms/background.jpg' },
-    { label: 'Bosque esmeralda', url: '/assets/img/calculador-talentos/shared/global/talents/druid/images/balance/background.jpg' },
-    { label: 'Lluvia infernal', url: '/assets/img/calculador-talentos/shared/global/talents/warlock/images/destruction/background.jpg' }
+    { label: 'Ciudad de Azeroth', url: '/assets/img/guias/pvp/IMG_3927.jpeg' },
+    { label: 'Puerto de los goblins', url: '/assets/img/guias/pvp/IMG_3929.jpeg' },
+    { label: 'Campos de batalla', url: '/assets/img/guias/pvp/IMG_3923.webp' }
   ];
 
   const readPreference = key => {
