@@ -59,7 +59,7 @@ function ensure_mail_trash_schema(): void
    try {
     // Column names come only from the fixed allow-list above.
     $pdo->exec('ALTER TABLE yaniel_mail_messages ADD COLUMN ' . $column . ' TIMESTAMP NULL DEFAULT NULL');
-   } catch (\\Throwable $error) {
+   } catch (\Throwable $error) {
     // A concurrent first request may have added the same column; re-check before failing.
     $columnCheck->execute(['yaniel_mail_messages', $column]);
     if ((int) $columnCheck->fetchColumn() === 0) throw $error;
