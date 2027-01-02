@@ -905,8 +905,13 @@ code{color:#f0d27c}
         <section class="card">
           <div class="eyebrow">YANIEL MAIL</div>
           <h3>Correo instalado</h3>
-          <p>Yaniel Mail ya comparte la conexión acore_shop con YanielCMS y mantiene separadas sus tablas y su sesión.</p>
+          <p>Yaniel Mail ya comparte la conexión acore_shop con YanielCMS y mantiene separadas sus tablas y su sesión. Ejecuta esta actualización después de instalar una versión que añada funciones nuevas al correo; no borra mensajes ni buzones.</p>
           <div class="actions"><a class="btn btn-secondary" href="/correo/">Abrir Yaniel Mail</a></div>
+          <form method="post" action="install-mail.php" class="actions">
+            <input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>">
+            <span class="muted">Verifica y aplica las mejoras pendientes de Yaniel Mail.</span>
+            <button class="btn" type="submit">↻ Actualizar tablas de Yaniel Mail</button>
+          </form>
         </section>
         <?php endif; ?>
 
