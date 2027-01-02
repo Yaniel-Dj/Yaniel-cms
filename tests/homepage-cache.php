@@ -15,7 +15,7 @@ if (!mkdir($directory, 0770, true) && !is_dir($directory)) {
 $checks = [];
 try {
     $calls = 0;
-    $first = JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
+    $first = \\Yaniel\\Core\\JsonCache::remember('homepage-test', 60, static function () use (&$calls): array {
         $calls++;
         return ['count' => 3, 'name' => 'primero'];
     }, $directory);
