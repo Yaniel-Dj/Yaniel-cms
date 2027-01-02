@@ -1,8 +1,15 @@
-name: Package WotLK world map zone levels
+name: Package WotLK world map sounds
 
 on:
   push:
     branches: [pruebas]
+    paths:
+      - 'app/Views/layouts/main.php'
+      - 'assets/js/interface-options.js'
+      - 'assets/js/ui-sounds.js'
+      - 'assets/js/world-map.js'
+      - 'tests/world-map.php'
+      - '.github/workflows/package-world-map-zone-levels.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,22 +20,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Validate JavaScript and world map zone ranges
+      - name: Validate JavaScript and PHP syntax
         run: |
+          node --check assets/js/interface-options.js
+          node --check assets/js/ui-sounds.js
           node --check assets/js/world-map.js
-          php -l app/Views/world-map/index.php
-          php -l tests/world-map-level-ranges.php
-          php tests/world-map-level-ranges.php
+          php -l app/Views/layouts/main.php
+          php -l tests/world-map.php
       - name: Create focused patch ZIP
         run: |
-          git archive --format=zip --output=/tmp/YanielCMS-Niveles-Zonas-Mapa.zip HEAD \
-            app/Views/world-map/index.php \
-            assets/css/world-map.css \
-            assets/js/world-map.js
+          git archive --format=zip --output=/tmp/YanielCMS-Sonidos-Mapa.zip HEAD \
+            app/Views/layouts/main.php \
+            assets/js/interface-options.js \
+            assets/js/ui-sounds.js \
+            assets/js/world-map.js \
+            tests/world-map.php
       - name: Upload patch ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: YanielCMS-Niveles-Zonas-Mapa
-          path: /tmp/YanielCMS-Niveles-Zonas-Mapa.zip
+          name: YanielCMS-Sonidos-Mapa
+          path: /tmp/YanielCMS-Sonidos-Mapa.zip
           if-no-files-found: error
           retention-days: 14
