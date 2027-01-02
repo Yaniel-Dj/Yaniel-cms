@@ -1,13 +1,26 @@
 <?php
 declare(strict_types=1);
+if (!defined('YANIEL_MAIL_SKIP_CMS_SESSION')) {
+ define('YANIEL_MAIL_SKIP_CMS_SESSION', true);
+}
 require_once dirname(__DIR__, 3) . '/app/bootstrap.php';
 use Yaniel\Core\Database;
 use Yaniel\Core\Env;
-if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 if (session_status() !== PHP_SESSION_ACTIVE) {
+ ini_set('session.use_strict_mode', '1');
+ ini_set('session.use_only_cookies', '1');
+ ini_set('session.use_trans_sid', '0');
  session_name('yaniel_mail_session');
- session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>'/']);
- session_start();
+ session_set_cookie_params([
+  'lifetime' => 0,
+  'httponly' => true,
+  'secure' => !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off',
+  'samesite' => 'Lax',
+  'path' => '/',
+ ]);
+ if (!session_start()) {
+  throw new RuntimeException('No se pudo iniciar la sesión de Yaniel Mail.');
+ }
 }
 date_default_timezone_set(Env::get('APP_TIMEZONE','America/Havana')??'America/Havana');
 function app_config(string $key,mixed $default=null): mixed {
