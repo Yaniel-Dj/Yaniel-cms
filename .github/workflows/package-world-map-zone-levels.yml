@@ -10,7 +10,7 @@ on:
       - 'assets/css/interface-options.css'
       - 'assets/css/page-background.css'
       - 'assets/css/wow-cursor.css'
-      - 'tests/world-map.php'
+      - 'tests/interface-options.php'
       - 'Img/cursor/cursordefault.png'
       - 'Img/cursor/cursorpointer.png'
       - 'Img/fondo.jpeg'
@@ -35,8 +35,8 @@ jobs:
           node --check assets/js/interface-options.js
           node --check assets/js/ui-sounds.js
           php -l app/Views/layouts/main.php
-          php -l tests/world-map.php
-          php tests/world-map.php
+          php -l tests/interface-options.php
+          php tests/interface-options.php
           test -f Img/cursor/cursordefault.png
           test -f Img/cursor/cursorpointer.png
       - name: Create focused patch ZIP
@@ -56,7 +56,7 @@ jobs:
             assets/img/calculador-talentos/shared/global/talents/warrior/images/arms/background.jpg \
             assets/img/calculador-talentos/shared/global/talents/druid/images/balance/background.jpg \
             assets/img/calculador-talentos/shared/global/talents/warlock/images/destruction/background.jpg \
-            tests/world-map.php
+            tests/interface-options.php
       - name: Upload patch ZIP
         uses: actions/upload-artifact@v4
         with:
