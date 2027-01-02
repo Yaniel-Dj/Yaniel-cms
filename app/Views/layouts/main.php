@@ -126,6 +126,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
     <link rel="stylesheet" href="<?= Http::escape($stylesheetUrl) ?>">
   <?php endforeach; ?>
   <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/wow-cursor.css')) ?>">
+  <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/interface-options.css')) ?>">
 </head>
 <body>
 <header class="site-header">
@@ -199,7 +200,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
               <small>Activar o desactivar los cursores personalizados.</small>
             </span>
             <span class="interface-switch">
-              <input id="wow-cursor-setting" type="checkbox" data-wow-cursor-toggle checked>
+              <input id="wow-cursor-setting" type="checkbox" data-wow-cursor-setting checked>
               <span class="interface-switch-track" aria-hidden="true"></span>
             </span>
           </label>
@@ -326,5 +327,6 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
 <?php $scriptUrl = $versionedPageAsset((string) $script); ?>
 <script src="<?= Http::escape($scriptUrl) ?>" defer></script>
 <?php endforeach; ?>
+<script src="<?= Http::escape($versionedPageAsset('/assets/js/interface-options.js')) ?>" defer></script>
 <script src="/assets/js/site.js?v=<?= Http::escape($siteJsVersion) ?>" defer></script>
 </body></html>
