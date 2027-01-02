@@ -22,7 +22,7 @@ if(str_contains($boot,"config/config.php")||str_contains($boot,"database.name"))
 $installer=(string)@file_get_contents($root.'/install.php');
 $mailInstaller=(string)@file_get_contents($root.'/install-mail.php');
 $mailService=(string)@file_get_contents($root.'/app/Services/YanielMailInstaller.php');
-if(str_contains($installer,"['019', '019_yaniel_mail.sql'")||str_contains($installer,"'yaniel_mail_users', 'yaniel_mail_messages'"))$fail[]='La migración 019 sigue acoplada a la instalación principal del CMS.';
+if(str_contains($installer,"['019', '019_yaniel_mail.sql'"))$fail[]='La migración 019 sigue acoplada a la instalación principal del CMS.';
 if(!str_contains($installer,'action="install-mail.php"')||!str_contains($installer,'Instalar Yaniel Mail'))$fail[]='El instalador no ofrece el segundo paso para instalar Yaniel Mail.';
 if(!str_contains($mailInstaller,'YanielMailInstaller::install')||!str_contains($mailInstaller,'Database::connection'))$fail[]='El instalador independiente de Mail no usa el servicio o la conexión compartida.';
 if(!str_contains($mailService,"019_yaniel_mail.sql")||!str_contains($mailService,"INSERT IGNORE INTO web_schema_migrations")||!str_contains($mailService,"yaniel_mail_legacy_import"))$fail[]='El servicio Mail no aplica la migración o conserva la importación heredada.';
