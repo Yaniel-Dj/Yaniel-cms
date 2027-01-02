@@ -17,6 +17,8 @@ jobs:
           coverage: none
       - name: Check PHP syntax
         run: find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+      - name: Verify Yaniel Mail uses the shared acore_shop database
+        run: php tests/yaniel-mail-integration.php
       - name: Verify profession directory and character profession icons
         run: php tests/professions.php
       - name: Verify teleport safeguards
