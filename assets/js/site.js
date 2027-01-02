@@ -422,7 +422,9 @@ document.addEventListener('change', function (event) {
     document.documentElement.dataset.wowCursor = enabled ? 'on' : 'off';
     button.setAttribute('aria-pressed', String(enabled));
     if (label) label.textContent = enabled ? 'Activado' : 'Desactivado';
-    button.title = enabled ? 'Desactivar el cursor de World of Warcraft' : 'Activar el cursor de World of Warcraft';
+    const actionLabel = enabled ? 'Desactivar el cursor de World of Warcraft' : 'Activar el cursor de World of Warcraft';
+    button.title = actionLabel;
+    button.setAttribute('aria-label', actionLabel);
   };
 
   render();
