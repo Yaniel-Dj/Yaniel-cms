@@ -44,14 +44,14 @@ final class MailService
     public function sendTest(string $recipient): void
     {
         $siteName = Env::get('SERVER_NAME', 'YanielCMS') ?? 'YanielCMS';
-        $safeName = htmlspecialchars($siteName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $plain = "Correo de prueba correcto\n\nEl servicio interno de Yaniel Mail recibió este mensaje de {$siteName}.";
-        $html = '<!doctype html><html lang="es"><body style="margin:0;padding:28px;background:#eef2f7;font-family:Arial,sans-serif;color:#172033">'
-            . '<div style="max-width:560px;margin:auto;padding:28px;border-radius:16px;background:#fff;border:1px solid #dbe3ef">'
-            . '<div style="font-size:12px;font-weight:bold;letter-spacing:2px;color:#64748b">YANIEL CMS</div>'
-            . '<h1 style="font-size:25px">Correo de prueba correcto</h1>'
-            . '<p>El servicio interno de <strong>' . $safeName . '</strong> recibió este mensaje de prueba.</p>'
-            . '</div></body></html>';
+        $html = EmailTemplateService::render(
+            'Correo de prueba correcto',
+            '<p style="margin:0">El servicio interno de <strong>' . htmlspecialchars($siteName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong> recibió correctamente este mensaje de prueba.</p>',
+            null,
+            'Abrir YanielCMS',
+            'La integración entre YanielCMS y Yaniel Mail está respondiendo correctamente.',
+            'Mensaje de prueba automático de YanielCMS.'
+        );
         $this->send($recipient, 'Prueba de correo · ' . $siteName, $html, $plain);
     }
 
