@@ -84,16 +84,44 @@ function ensure_mail_trash_schema(): void
 function e(?string $v): string { return htmlspecialchars($v??'',ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 function sanitize_message_html(string $html): string {
  $html=preg_replace('~<!--.*?-->~s','',$html)??'';
+ // Style blocks and active content remain prohibited. Presentation is accepted only
+ // through a strict inline-property allow-list suitable for email layouts.
  $html=preg_replace('~<(script|style|iframe|object|embed|svg|math|form|textarea|select|option|button|video|audio|noscript)\b[^>]*>.*?</\1\s*>~is','',$html)??'';
  $html=preg_replace('~<(script|style|iframe|object|embed|svg|math|form|textarea|select|option|button|video|audio|noscript)\b[^>]*/?>~is','',$html)??'';
  $tags=['a','p','br','strong','b','em','i','u','ul','ol','li','h1','h2','h3','h4','blockquote','hr','div','span','table','thead','tbody','tr','td','th','small'];
- $clean=preg_replace_callback('~</?([a-z][a-z0-9]*)\b([^>]*)>~i',static function($m)use($tags){
-  $tag=strtolower($m[1]);if(!in_array($tag,$tags,true))return '';if(str_starts_with($m[0],'</'))return '</'.$tag.'>';
-  $attrs='';if($tag==='a'&&preg_match('~\bhref\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))~i',$m[2],$h)){
-   $href=html_entity_decode((string)($h[1]?:($h[2]?:($h[3]??''))),ENT_QUOTES|ENT_HTML5,'UTF-8');$p=parse_url($href);
-   if(is_array($p)&&in_array(strtolower((string)($p['scheme']??'')),['http','https'],true)&&!empty($p['host']))$attrs.=' href="'.htmlspecialchars($href,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'" target="_blank" rel="noopener noreferrer nofollow"';
-  }return '<'.$tag.$attrs.'>';
- },$html);return trim($clean??'');
+ $allowedStyles=['color','background-color','font-family','font-size','font-weight','font-style','line-height','text-align','padding','padding-top','padding-right','padding-bottom','padding-left','margin','margin-top','margin-right','margin-bottom','margin-left','border','border-color','border-width','border-style','border-left','border-right','border-top','border-bottom','border-radius','text-decoration','max-width','min-width','width','height','box-sizing','word-break','overflow-wrap','border-collapse','vertical-align','letter-spacing','display'];
+ $clean=preg_replace_callback('~</?([a-z][a-z0-9]*)\b([^>]*)>~i',static function($m)use($tags,$allowedStyles){
+  $tag=strtolower($m[1]);
+  if(!in_array($tag,$tags,true))return '';
+  if(str_starts_with($m[0],'</'))return '</'.$tag.'>';
+  $attrs='';
+  if($tag==='a'&&preg_match('~\bhref\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))~i',$m[2],$h)){
+   $href=html_entity_decode((string)($h[1]?:($h[2]?:($h[3]??''))),ENT_QUOTES|ENT_HTML5,'UTF-8');
+   $parts=parse_url($href);
+   if(is_array($parts)&&in_array(strtolower((string)($parts['scheme']??'')),['http','https'],true)&&!empty($parts['host'])&&!isset($parts['user'])&&!isset($parts['pass'])){
+    $attrs.=' href="'.htmlspecialchars($href,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'" target="_blank" rel="noopener noreferrer nofollow"';
+   }
+  }
+  if(preg_match('~\bstyle\s*=\s*(?:"([^"]*)"|\'([^\']*)\')~i',$m[2],$styleMatch)){
+   $style=(string)($styleMatch[1]??$styleMatch[2]??'');
+   $safeDeclarations=[];
+   foreach(explode(';',$style) as $declaration){
+    if(!str_contains($declaration,':'))continue;
+    [$property,$value]=array_map('trim',explode(':',$declaration,2));
+    $property=strtolower($property);
+    $value=preg_replace('/\s+/',' ',trim($value))??trim($value);
+    if(!in_array($property,$allowedStyles,true)||$value===''||strlen($value)>160)continue;
+    if(preg_match('~url\s*\(|expression|javascript|behavior|@import|var\s*\(|!important|[<>\\\\]~i',$value))continue;
+    if(!preg_match('~^[a-zA-Z0-9#(),.%\s_-]+$~',$value))continue;
+    if($property==='display'&&!in_array(strtolower($value),['inline','inline-block','block','table','table-cell'],true))continue;
+    if($property==='text-align'&&!in_array(strtolower($value),['left','right','center','justify'],true))continue;
+    $safeDeclarations[]=$property.':'.$value;
+   }
+   if($safeDeclarations)$attrs.=' style="'.htmlspecialchars(implode(';',$safeDeclarations),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8').'"';
+  }
+  return '<'.$tag.$attrs.'>';
+ },$html);
+ return trim($clean??'');
 }
 function url(string $path=''): string { return '/correo/'.ltrim($path,'/'); }
 function redirect(string $path): never { header('Location: '.url($path));exit; }
