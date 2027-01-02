@@ -21,6 +21,7 @@ $serverUptimeRemainder=$serverUptimeSeconds%60;
         <div class="home-hero-actions">
           <a class="button button-gold" href="/armeria">Explorar personajes</a>
           <a class="home-hero-secondary" href="/guias">Consultar guías <span aria-hidden="true">→</span></a>
+          <a class="button home-mail-button" href="/correo/" aria-label="Abrir Yaniel Mail"><span aria-hidden="true">✉</span> Correo</a>
         </div>
         <div class="auth-highlights home-hero-highlights" aria-label="Características del reino">
           <div><span aria-hidden="true">⚔</span><strong>Un mundo por explorar</strong></div>
