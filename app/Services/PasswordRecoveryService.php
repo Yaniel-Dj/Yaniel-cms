@@ -92,7 +92,6 @@ final class PasswordRecoveryService
 
         $url = $this->absoluteUrl('/restablecer?token=' . rawurlencode($token));
         $safeName = htmlspecialchars((string) $account['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $safeUrl = htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $html = EmailTemplateService::render(
             'Restablecer contraseña',
             '<p style="margin:0 0 16px">Hola <strong style="color:#172338">' . $safeName . '</strong>.</p>'
