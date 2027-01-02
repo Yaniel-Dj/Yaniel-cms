@@ -287,13 +287,13 @@ View::render('armory/index', [
 ]);
 $statsHtml = (string) ob_get_clean();
 $checks['armory_character_stats_renders_all_six_groups'] =
-    str_contains($statsHtml,'Character stats')
-    && str_contains($statsHtml,'Attributes')
-    && str_contains($statsHtml,'Defense')
-    && str_contains($statsHtml,'Resistances')
-    && str_contains($statsHtml,'Melee')
-    && str_contains($statsHtml,'Ranged')
-    && str_contains($statsHtml,'Spell');
+    str_contains($statsHtml,'Estadísticas del personaje')
+    && str_contains($statsHtml,'Atributos')
+    && str_contains($statsHtml,'Defensa')
+    && str_contains($statsHtml,'Resistencias')
+    && str_contains($statsHtml,'Cuerpo a cuerpo')
+    && str_contains($statsHtml,'A distancia')
+    && str_contains($statsHtml,'Hechizos');
 $checks['armory_character_stats_formats_real_values_and_percentages'] =
     str_contains($statsHtml,'1,589,201,912')
     && str_contains($statsHtml,'1,716,668,793')
