@@ -259,6 +259,46 @@ function runShopMigrations(array $cfg, string $root): array
         $migrationInsert->execute([$version, $migration]);
     }
 
+    // Migra los buzones y mensajes de la antigua base yaniel_mail, si existe.
+    // La importación es idempotente y no elimina ni modifica la base antigua.
+    $legacyDb = 'yaniel_mail';
+    $legacyExists = $pdo->prepare('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?');
+    $legacyExists->execute([$legacyDb]);
+    if ((int) $legacyExists->fetchColumn() > 0) {
+        $legacyTables = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ('users','messages')");
+        $legacyTables->execute([$legacyDb]);
+        if ((int) $legacyTables->fetchColumn() === 2) {
+            $importState = $pdo->prepare("SELECT state FROM web_install_state WHERE install_key = 'yaniel_mail_legacy_import' LIMIT 1");
+            $alreadyImported = $importState->fetchColumn() === 'imported';
+            if (!$alreadyImported) {
+                $pdo->beginTransaction();
+                try {
+                    $pdo->exec("INSERT IGNORE INTO yaniel_mail_users
+                        (id,username,email_address,password_hash,display_name,role,status,created_at,updated_at)
+                        SELECT id,username,email_address,password_hash,display_name,role,status,created_at,updated_at
+                        FROM yaniel_mail.users");
+                    $hasHtmlBody = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'messages' AND COLUMN_NAME = 'html_body'");
+                    $hasHtmlBody->execute([$legacyDb]);
+                    $htmlColumn = (int) $hasHtmlBody->fetchColumn() > 0 ? 'm.html_body' : 'NULL';
+                    $pdo->exec("INSERT IGNORE INTO yaniel_mail_messages
+                        (id,sender_id,recipient_id,subject,body,html_body,sent_at,read_at,sender_deleted_at,recipient_deleted_at)
+                        SELECT m.id,new_sender.id,new_recipient.id,m.subject,m.body,{$htmlColumn},m.sent_at,m.read_at,m.sender_deleted_at,m.recipient_deleted_at
+                        FROM yaniel_mail.messages m
+                        INNER JOIN yaniel_mail.users old_sender ON old_sender.id = m.sender_id
+                        INNER JOIN yaniel_mail.users old_recipient ON old_recipient.id = m.recipient_id
+                        INNER JOIN yaniel_mail_users new_sender ON new_sender.email_address = old_sender.email_address
+                        INNER JOIN yaniel_mail_users new_recipient ON new_recipient.email_address = old_recipient.email_address");
+                    $pdo->exec("INSERT INTO web_install_state (install_key,state) VALUES ('yaniel_mail_legacy_import','imported')
+                        ON DUPLICATE KEY UPDATE state = 'imported'");
+                    $pdo->commit();
+                } catch (Throwable $mailImportError) {
+                    if ($pdo->inTransaction()) $pdo->rollBack();
+                    throw new RuntimeException('No se pudieron importar los buzones antiguos desde yaniel_mail: ' . $mailImportError->getMessage(), 0, $mailImportError);
+                }
+            }
+        }
+    }
+
     $requiredTables = [
         'web_account_points', 'web_gift_codes', 'web_gift_redemptions',
         'web_rifas', 'web_rifas_boletos', 'web_shop_categories',
