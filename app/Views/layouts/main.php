@@ -106,6 +106,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
     <link rel="stylesheet" href="<?= Http::escape($stylesheetUrl) ?>">
   <?php endforeach; ?>
   <?php endforeach; ?>
+  <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/wow-cursor.css')) ?>">
 </head>
 <body>
 <header class="site-header">

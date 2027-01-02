@@ -1,0 +1,56 @@
+/*
+ * Cursores de World of Warcraft para todo YanielCMS.
+ * Usa las imágenes originales aportadas por el usuario, convertidas a PNG
+ * para compatibilidad amplia con cursores CSS.
+ */
+
+html,
+body,
+body * {
+  cursor: url('/Img/cursor/cursordefault.png?v=20270102') 4 5, auto !important;
+}
+
+/* Enlaces, botones y controles interactivos: cursor azul */
+body a,
+body a *,
+body button,
+body button *,
+body summary,
+body summary *,
+body select,
+body select *,
+body [role="button"],
+body [role="button"] *,
+body [role="link"],
+body [role="link"] *,
+body input[type="button"],
+body input[type="submit"],
+body input[type="reset"],
+body input[type="checkbox"],
+body input[type="radio"],
+body label[for],
+body .button,
+body .button *,
+body .btn,
+body .btn * {
+  cursor: url('/Img/cursor/cursorpointer.png?v=20270102') 4 5, pointer !important;
+}
+
+/* Mantener el cursor de escritura en los campos de texto */
+body input[type="text"],
+body input[type="password"],
+body input[type="email"],
+body input[type="search"],
+body input[type="url"],
+body input[type="number"],
+body input:not([type]),
+body textarea,
+body [contenteditable="true"] {
+  cursor: text !important;
+}
+
+/* Estados deshabilitados */
+body [disabled],
+body [aria-disabled="true"] {
+  cursor: not-allowed !important;
+}
