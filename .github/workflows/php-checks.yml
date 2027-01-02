@@ -264,3 +264,19 @@ jobs:
           path: /tmp/YanielCMS-Instalacion-Dos-Pasos.zip
           if-no-files-found: error
           retention-days: 14
+
+      - name: Package Yaniel Mail login session fix
+        if: always() && github.ref_name == 'pruebas'
+        run: |
+          git archive --format=zip --output=/tmp/YanielMail-Correccion-Inicio-Sesion.zip HEAD \
+            app/bootstrap.php \
+            storage/yaniel-mail/app/bootstrap.php \
+            tests/yaniel-mail-integration.php
+      - name: Upload Yaniel Mail login session fix
+        if: always() && github.ref_name == 'pruebas'
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielMail-Correccion-Inicio-Sesion
+          path: /tmp/YanielMail-Correccion-Inicio-Sesion.zip
+          if-no-files-found: error
+          retention-days: 14
