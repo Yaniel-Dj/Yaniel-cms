@@ -122,6 +122,7 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
     <?php endif; ?>
       </nav>
     </details>
+    <button class="wow-cursor-toggle" type="button" data-wow-cursor-toggle aria-pressed="true" title="Activar o desactivar el cursor de World of Warcraft">Cursor WoW: <span data-wow-cursor-label>Activado</span></button>
     <details class="user-menu" data-user-menu>
       <summary class="user-menu-trigger" aria-label="<?= Auth::check() ? 'Abrir menú de usuario' : 'Abrir menú de perfil' ?>">
         <span class="header-avatar-round">
