@@ -429,7 +429,7 @@ require_once $root . '/app/Services/ContentSeedService.php';
 \Yaniel\Services\ContentSeedService::ensure($root);
 $lockFile = $root . '/storage/.installed';
 $envFile = $root . '/.env';
-$alreadyInstalled = \\Yaniel\\Support\\InstallationDetector::isInstalled($root);
+$alreadyInstalled = \Yaniel\Support\InstallationDetector::isInstalled($root);
 
 // El instalador no queda disponible públicamente después de la instalación.
 // Para mantenimiento, el propietario debe crear storage/.allow-installer y eliminarlo al terminar.
