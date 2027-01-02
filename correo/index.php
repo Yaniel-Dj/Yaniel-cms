@@ -13,7 +13,7 @@ if (current_user()) redirect('mailbox.php');
 <title><?= e($appName) ?></title><link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body><main class="shell">
-<header class="topbar"><a class="brand" href="./"><span class="brand-mark">Y</span><?= e($appName) ?></a><span class="local-label">Buzón de notificaciones</span></header>
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">Y</span><?= e($appName) ?></a><nav class="top-nav"><span class="local-label">Mensajería privada</span><button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema" title="Cambiar tema"><span data-theme-icon aria-hidden="true">☾</span></button><a class="cms-home-link" href="/" title="Volver a Yaniel CMS">⌂ Yaniel CMS</a></nav></header>
 <section class="hero">
 <div class="hero-copy">
 <p class="eyebrow">MENSAJERÍA DE YANIELCMS</p>
@@ -28,4 +28,4 @@ if (current_user()) redirect('mailbox.php');
 <div class="preview-footer"><span class="dot"></span> Solo recepción de mensajes automáticos</div></aside>
 </section>
 <footer>Yaniel Mail · Buzones internos para notificaciones de YanielCMS</footer>
-</main></body></html>
+</main><script src="assets/js/app.js" defer></script></body></html>
