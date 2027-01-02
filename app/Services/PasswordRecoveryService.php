@@ -93,17 +93,15 @@ final class PasswordRecoveryService
         $url = $this->absoluteUrl('/restablecer?token=' . rawurlencode($token));
         $safeName = htmlspecialchars((string) $account['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $safeUrl = htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $html = '<!doctype html><html lang="es"><head><meta charset="utf-8"></head>'
-            . '<body style="margin:0;padding:32px;background:#0b1420;color:#edf2f7;font-family:Arial,sans-serif">'
-            . '<div style="max-width:560px;margin:auto;padding:28px;border:1px solid #34465d;border-radius:14px;background:#142337">'
-            . '<div style="color:#d8b46f;font-size:12px;font-weight:bold;letter-spacing:2px">YANIEL CMS</div>'
-            . '<h1 style="margin:18px 0 10px;color:#fff">Restablecer contraseña</h1>'
-            . '<p style="line-height:1.7;color:#c5d0dd">Hola <strong>' . $safeName . '</strong>. Recibimos una solicitud para cambiar la contraseña de tu cuenta.</p>'
-            . '<p style="margin:26px 0"><a href="' . $safeUrl . '" style="display:inline-block;padding:13px 20px;border-radius:8px;background:#d6b36d;color:#171b22;text-decoration:none;font-weight:bold">Crear nueva contraseña</a></p>'
-            . '<p style="line-height:1.7;color:#c5d0dd">El enlace caduca en 30 minutos y solo puede utilizarse una vez.</p>'
-            . '<p style="color:#91a4ba;font-size:12px;word-break:break-all">Si el botón no funciona, copia este enlace:<br>' . $safeUrl . '</p>'
-            . '<p style="color:#91a4ba;font-size:12px">Si no solicitaste este cambio, ignora el mensaje. Tu contraseña no cambiará.</p>'
-            . '</div></body></html>';
+        $html = EmailTemplateService::render(
+            'Restablecer contraseña',
+            '<p style="margin:0 0 16px">Hola <strong style="color:#172338">' . $safeName . '</strong>.</p>'
+                . '<p style="margin:0">Recibimos una solicitud para cambiar la contraseña de tu cuenta de YanielCMS. Usa el botón para crear una contraseña nueva.</p>',
+            $url,
+            'Crear nueva contraseña',
+            'El enlace caduca en 30 minutos y solo puede utilizarse una vez. Si no solicitaste este cambio, ignora este mensaje; tu contraseña no cambiará.',
+            'Aviso de seguridad automático de YanielCMS. Nunca compartas este enlace con otras personas.'
+        );
         $plain = "Hola {$account['username']}.\n\nRecibimos una solicitud para cambiar la contraseña de tu cuenta.\nAbre este enlace antes de 30 minutos: {$url}\n\nEl enlace solo puede utilizarse una vez. Si no solicitaste este cambio, ignora el mensaje.";
 
         try {
