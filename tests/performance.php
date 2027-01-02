@@ -22,6 +22,8 @@ $siteJs = (string) file_get_contents($root . '/assets/js/site.js');
 $characterIcons = (string) file_get_contents($root . '/app/Support/CharacterIcons.php');
 $htaccess = (string) file_get_contents($root . '/.htaccess');
 $layout = (string) file_get_contents($root . '/app/Views/layouts/main.php');
+$gameCoreSchema = (string) file_get_contents($root . '/app/Core/GameCoreSchema.php');
+$homepageCache = (string) file_get_contents($root . '/app/Core/JsonCache.php');
 $onlineView = (string) file_get_contents($root . '/app/Views/online/index.php');
 $onlineJs = (string) file_get_contents($root . '/assets/js/site.js');
 
@@ -90,6 +92,15 @@ $checks = [
         str_contains($characterIcons, 'private static array $imageLookupCache = [];')
         && str_contains($characterIcons, 'array_key_exists($cacheKey, self::$imageLookupCache)')
         && str_contains($characterIcons, 'self::$imageLookupCache[$cacheKey] = $candidate'),
+    'game_core_schema_metadata_is_cached_per_database_connection' =>
+        str_contains($gameCoreSchema, 'private static ?\\WeakMap $tableCache = null;')
+        && str_contains($gameCoreSchema, 'private static ?\\WeakMap $columnCache = null;')
+        && str_contains($gameCoreSchema, 'array_key_exists($cacheKey, $connectionColumns)')
+        && str_contains($gameCoreSchema, 'array_key_exists($cacheKey, $connectionTables)'),
+    'homepage_public_data_uses_ten_second_atomic_json_cache' =>
+        str_contains($homepageCache, 'LOCK_EX')
+        && str_contains($homepageCache, 'tempnam')
+        && str_contains($homepageCache, 'rename($temporaryPath, $path)'),
     'static_assets_are_compressed_and_cached' =>
         str_contains($htaccess, 'mod_deflate.c')
         && str_contains($htaccess, 'mod_expires.c')
