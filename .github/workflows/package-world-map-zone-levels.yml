@@ -12,7 +12,7 @@ on:
       - 'assets/css/brand-logo.css'
       - 'assets/images/brand/wow-wrath-logo.webp'
       - 'assets/images/brand/classic-band.webp'
-      - 'assets/images/brand/ornament.webp'
+      - 'assets/images/brand/wrath-band.webp'
       - 'assets/css/wow-cursor.css'
       - 'tests/interface-options.php'
       - 'Img/cursor/cursordefault.png'
@@ -54,7 +54,7 @@ jobs:
             assets/css/brand-logo.css \
             assets/images/brand/wow-wrath-logo.webp \
             assets/images/brand/classic-band.webp \
-            assets/images/brand/ornament.webp \
+            assets/images/brand/wrath-band.webp \
             assets/css/wow-cursor.css \
             Img/cursor/cursordefault.png \
             Img/cursor/cursorpointer.png \
