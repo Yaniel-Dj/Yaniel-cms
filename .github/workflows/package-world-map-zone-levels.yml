@@ -16,9 +16,9 @@ on:
       - 'Img/fondo.jpeg'
       - 'assets/img/guias/pvp/IMG_3924.jpeg'
       - 'assets/images/wintergrasp.webp'
-      - 'assets/img/calculador-talentos/shared/global/talents/warrior/images/arms/background.jpg'
-      - 'assets/img/calculador-talentos/shared/global/talents/druid/images/balance/background.jpg'
-      - 'assets/img/calculador-talentos/shared/global/talents/warlock/images/destruction/background.jpg'
+      - 'assets/img/guias/pvp/IMG_3927.jpeg'
+      - 'assets/img/guias/pvp/IMG_3929.jpeg'
+      - 'assets/img/guias/pvp/IMG_3923.webp'
       - '.github/workflows/package-world-map-zone-levels.yml'
   workflow_dispatch:
 
@@ -53,9 +53,9 @@ jobs:
             Img/fondo.jpeg \
             assets/img/guias/pvp/IMG_3924.jpeg \
             assets/images/wintergrasp.webp \
-            assets/img/calculador-talentos/shared/global/talents/warrior/images/arms/background.jpg \
-            assets/img/calculador-talentos/shared/global/talents/druid/images/balance/background.jpg \
-            assets/img/calculador-talentos/shared/global/talents/warlock/images/destruction/background.jpg \
+            assets/img/guias/pvp/IMG_3927.jpeg \
+            assets/img/guias/pvp/IMG_3929.jpeg \
+            assets/img/guias/pvp/IMG_3923.webp \
             tests/interface-options.php
       - name: Upload patch ZIP
         uses: actions/upload-artifact@v4
