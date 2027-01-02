@@ -1646,15 +1646,15 @@
     const isZoomed = zoom > fitZoom + 0.001;
     viewport.classList.toggle('is-map-zoomed',isZoomed);
 
-    // Keep layout dimensions stable; only the GPU-composited plane changes during zoom.
-    // The spacer remains at the fit size, while the transformed child provides scroll overflow.
-    const centeredOffsetX = isZoomed ? 0 : Math.max(0,(baseWidth*(fitZoom-zoom))/2);
-    const centeredOffsetY = isZoomed ? 0 : Math.max(0,(baseHeight*(fitZoom-zoom))/2);
+    // Maintain a correctly sized scroll area for the current zoom. Only the
+    // map plane is transformed; the inner images, SVGs and markers stay laid out once.
+    if(stage){
+      stage.style.width=(baseWidth*zoom)+'px';
+      stage.style.height=(baseHeight*zoom)+'px';
+      stage.style.transform='';
+    }
     if (mapContent) {
-      mapContent.style.transform = 'translate3d(' + centeredOffsetX + 'px,' + centeredOffsetY + 'px,0) scale(' + zoom + ')';
-    } else if (stage) {
-      stage.style.transformOrigin = '0 0';
-      stage.style.transform = 'translate3d(' + centeredOffsetX + 'px,' + centeredOffsetY + 'px,0) scale(' + (zoom/Math.max(fitZoom,0.01)) + ')';
+      mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')';
     }
 
     if (isZoomed) {
@@ -1673,7 +1673,11 @@
     const width=Math.max(1,baseWidth*Math.max(fitZoom,0.01));
     const height=Math.max(1,baseHeight*Math.max(fitZoom,0.01));
     if(stage){stage.style.width=width+'px';stage.style.height=height+'px';stage.style.transform='';}
-    if(mapContent){mapContent.style.width=baseWidth+'px';mapContent.style.height=baseHeight+'px';}
+    if(mapContent){
+      mapContent.style.width=baseWidth+'px';
+      mapContent.style.height=baseHeight+'px';
+      mapContent.style.transform='translate3d(0,0,0) scale('+fitZoom+')';
+    }
   }
 
   function fitMapToViewport() {
@@ -2370,7 +2374,6 @@
     renderHotspots();
 
     refreshLayerCounts();
-    viewport.scrollTo({left:0,top:0,behavior:'auto'});
   }
 
   let mapFlightFrame=0;
