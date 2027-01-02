@@ -40,7 +40,7 @@ layout_start((string) $message['subject'], $user);
 <h1><?= e((string) $message['subject']) ?></h1>
 <div class="message-meta"><strong>YanielCMS</strong><span><?= e((string) $message['sender_email']) ?></span><span>Para: <?= e((string) $message['recipient_email']) ?></span><time><?= e(date('d/m/Y H:i', strtotime($message['sent_at']))) ?></time></div>
 <section class="message-html-view" aria-label="Contenido del mensaje">
-<iframe title="Contenido seguro del mensaje" sandbox="allow-popups" referrerpolicy="no-referrer" loading="lazy" srcdoc="<?= e($document) ?>"></iframe>
+<iframe title="Contenido seguro del mensaje" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" loading="lazy" srcdoc="<?= e($document) ?>"></iframe>
 </section>
 </main>
 <style>
