@@ -205,19 +205,16 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
             </span>
           </label>
 
-          <div class="interface-option-row interface-option-row-disabled" aria-disabled="true">
+          <label class="interface-option-row" for="page-sound-setting">
             <span class="interface-option-copy">
               <strong>Sonido de la página</strong>
-              <small>Controla los sonidos de la web cuando estén disponibles.</small>
+              <small>Efectos del mapa al abrir zonas, seleccionar puntos, cambiar de mapa y usar el zoom.</small>
             </span>
-            <span class="interface-option-upcoming">
-              <span class="interface-switch interface-switch-disabled" aria-hidden="true">
-                <input type="checkbox" disabled>
-                <span class="interface-switch-track"></span>
-              </span>
-              <span>Próximamente</span>
+            <span class="interface-switch">
+              <input id="page-sound-setting" type="checkbox" data-page-sound-setting checked>
+              <span class="interface-switch-track" aria-hidden="true"></span>
             </span>
-          </div>
+          </label>
         </div>
 
         <footer class="interface-options-footer">
@@ -328,5 +325,6 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
 <script src="<?= Http::escape($scriptUrl) ?>" defer></script>
 <?php endforeach; ?>
 <script src="<?= Http::escape($versionedPageAsset('/assets/js/interface-options.js')) ?>" defer></script>
+<script src="<?= Http::escape($versionedPageAsset('/assets/js/ui-sounds.js')) ?>" defer></script>
 <script src="/assets/js/site.js?v=<?= Http::escape($siteJsVersion) ?>" defer></script>
 </body></html>
