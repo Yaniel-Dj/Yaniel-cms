@@ -77,12 +77,14 @@
   isolation: isolate;
   border-bottom: 0;
   background-color: rgba(5,11,19,.94);
-  background-image:
-    linear-gradient(180deg, rgba(5,11,19,.32), rgba(5,11,19,.92) 28px),
-    url("/assets/images/brand/classic-band.webp");
-  background-position: center top, center top;
-  background-repeat: no-repeat, repeat-x;
-  background-size: 100% 100%, auto 17px;
+  background-image: linear-gradient(
+    180deg,
+    rgba(5,11,19,.32),
+    rgba(5,11,19,.92) 28px
+  );
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   padding-top: 16px;
   padding-bottom: 13px;
 }
