@@ -8,9 +8,9 @@ if (!$id) { http_response_code(404); exit('Mensaje no encontrado.'); }
 $q = db()->prepare(
     "SELECT m.*, s.username AS sender_username, s.display_name AS sender_name,
             s.email_address AS sender_email, r.email_address AS recipient_email
-     FROM messages m
-     JOIN users s ON s.id = m.sender_id
-     JOIN users r ON r.id = m.recipient_id
+     FROM yaniel_mail_messages m
+     JOIN yaniel_mail_users s ON s.id = m.sender_id
+     JOIN yaniel_mail_users r ON r.id = m.recipient_id
      WHERE m.id = ? AND m.recipient_id = ? AND m.recipient_deleted_at IS NULL
        AND s.email_address = ?"
 );
@@ -18,7 +18,7 @@ $q->execute([$id, $user['id'], $systemEmail]);
 $message = $q->fetch();
 if (!$message) { http_response_code(404); exit('Mensaje no encontrado.'); }
 if ($message['read_at'] === null) {
-    db()->prepare('UPDATE messages SET read_at = NOW() WHERE id = ? AND recipient_id = ?')->execute([$id, $user['id']]);
+    db()->prepare('UPDATE yaniel_mail_messages SET read_at = NOW() WHERE id = ? AND recipient_id = ?')->execute([$id, $user['id']]);
     $message['read_at'] = date('Y-m-d H:i:s');
 }
 
