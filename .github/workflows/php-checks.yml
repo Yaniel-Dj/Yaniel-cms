@@ -19,6 +19,10 @@ jobs:
         run: find . -type f -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
       - name: Verify Yaniel Mail uses the shared acore_shop database
         run: php tests/yaniel-mail-integration.php
+      - name: Verify branded email HTML and safe inline CSS
+        run: php tests/email-template.php
+      - name: Verify account activation and recovery email templates
+        run: php tests/email-recovery.php
       - name: Verify profession directory and character profession icons
         run: php tests/professions.php
       - name: Verify teleport safeguards
