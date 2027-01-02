@@ -231,6 +231,23 @@ $mapDataBase = ($webRoot !== '' ? $webRoot : '') . '/assets/data/world-map/';
         <span><i class="world-map-route-swatch is-tram" aria-hidden="true"></i> Ruta del tranvía</span>
       </div>
       </section>
+      <section class="world-map-zone-directory" data-map-zone-directory aria-labelledby="world-map-zone-directory-title">
+        <div class="world-map-zone-directory-heading">
+          <div>
+            <span class="eyebrow">ATLAS DE ZONAS · WRATH OF THE LICH KING</span>
+            <h2 id="world-map-zone-directory-title">Zonas y niveles recomendados</h2>
+          </div>
+          <p data-map-zone-directory-caption>Elige una región para consultar sus zonas y niveles.</p>
+        </div>
+        <nav class="world-map-zone-directory-tabs" data-map-zone-directory-tabs aria-label="Regiones del atlas">
+          <button type="button" data-map-zone-directory-region="eastern-kingdoms">Reinos del Este</button>
+          <button type="button" data-map-zone-directory-region="kalimdor">Kalimdor</button>
+          <button type="button" data-map-zone-directory-region="outland">Terrallende</button>
+          <button type="button" data-map-zone-directory-region="northrend">Rasganorte</button>
+        </nav>
+        <div class="world-map-zone-directory-grid" data-map-zone-directory-list></div>
+      </section>
+
       <p class="world-map-map-note" data-map-note>En Mundo, pasa el cursor sobre Kalimdor o Reinos del Este y pulsa para abrir el continente. Dentro del continente, pasa el cursor sobre cualquier zona: se iluminará en amarillo; al pulsarla se abrirá su minimapa ampliado. Las capitales conservan su marcador propio. Los personajes conectados, barcos, zepelines y el tranvía se muestran en capas independientes. Usa la rueda o los botones para acercar, arrastra para moverte y haz clic derecho para volver al mapa anterior. Todos los mapas e iconos se cargan desde archivos locales del CMS, sin depender de Internet.</p>
 
       <aside class="world-map-selection" data-map-selection aria-live="polite">
