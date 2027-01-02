@@ -50,6 +50,7 @@ foreach ([
     'function buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt)',
     'const boundaryPath = buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt);',
     'labelLevel.textContent = rangeLabel;',
+    'const bounds = fill.getBBox();',
 ] as $required) {
     if (!str_contains($js, $required)) {
         $failed[] = 'missing_display_use_' . $required;
@@ -72,6 +73,10 @@ foreach ([
     '.world-map-zone-shape:hover .world-map-zone-hover-label',
 ] as $required) {
     if (!str_contains($css, $required)) $failed[] = 'missing_zone_directory_or_hover_style_' . $required;
+}
+
+if (str_contains($js, 'const bounds = shape.getBBox();')) {
+    $failed[] = 'hover_label_must_not_expand_zone_zoom_bounds';
 }
 
 if ($failed !== []) {
