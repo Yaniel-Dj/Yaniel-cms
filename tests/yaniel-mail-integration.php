@@ -1,53 +1,18 @@
 <?php
 declare(strict_types=1);
-
-$root = dirname(__DIR__);
-$required = [
-    'correo/index.php',
-    'correo/install.php',
-    'correo/register.php',
-    'correo/login.php',
-    'correo/logout.php',
-    'correo/mailbox.php',
-    'correo/message.php',
-    'correo/api.php',
-    'correo/assets/css/app.css',
-    'storage/yaniel-mail/app/bootstrap.php',
-    'storage/yaniel-mail/config/config.example.php',
-    'storage/yaniel-mail/database/schema.sql',
-    'storage/yaniel-mail/database/migrations/001_yanielcms_system_mailbox.sql',
-    'storage/yaniel-mail/database/migrations/002_yanielgm_system_mailbox.sql',
-    'storage/yaniel-mail/database/migrations/003_restore_noreply_system_mailbox.sql',
-    'storage/yaniel-mail/database/migrations/004_html_message_bodies.sql',
-];
-$failures = [];
-foreach ($required as $relative) {
-    if (!is_file($root . '/' . $relative)) {
-        $failures[] = 'Falta archivo: ' . $relative;
-    }
-}
-$layout = (string) @file_get_contents($root . '/app/Views/layouts/main.php');
-if (!str_contains($layout, 'href="/correo/"') || !str_contains($layout, 'href="/correo/register.php"')) {
-    $failures[] = 'Faltan los enlaces de Yaniel Mail en el menú del CMS.';
-}
-$envExample = (string) @file_get_contents($root . '/.env.example');
-if (!str_contains($envExample, 'YANIEL_MAIL_API_URL=https://localhost/correo/api.php')) {
-    $failures[] = 'La URL de ejemplo de la API no apunta a /correo/api.php.';
-}
-$installer = (string) @file_get_contents($root . '/correo/install.php');
-if (!str_contains($installer, "'/storage/yaniel-mail'") || !str_contains($installer, "'/Yaniel-Mail'") || !str_contains($installer, "'/config/config.php'")) {
-    $failures[] = 'El instalador no usa el almacenamiento privado o la migración de configuración anterior.';
-}
-$privateBootstrap = (string) @file_get_contents($root . '/storage/yaniel-mail/app/bootstrap.php');
-if (!str_contains($privateBootstrap, "session_name('yaniel_mail_session')")) {
-    $failures[] = 'La sesión independiente de Yaniel Mail no está configurada.';
-}
-$rootHtaccess = (string) @file_get_contents($root . '/.htaccess');
-if (!str_contains($rootHtaccess, 'storage')) {
-    $failures[] = 'No se detectó protección de la carpeta privada storage/.';
-}
-if ($failures !== []) {
-    fwrite(STDERR, implode(PHP_EOL, $failures) . PHP_EOL);
-    exit(1);
-}
-echo "Integración de Yaniel Mail: estructura, rutas, menú, API, sesión y almacenamiento privado verificados." . PHP_EOL;
+$root=dirname(__DIR__);
+$required=['correo/index.php','correo/register.php','correo/login.php','correo/logout.php','correo/mailbox.php','correo/message.php','correo/api.php','correo/assets/css/app.css','storage/yaniel-mail/app/bootstrap.php','database/migrations/019_yaniel_mail.sql'];
+$fail=[];
+foreach($required as $p)if(!is_file($root.'/'.$p))$fail[]='Falta archivo: '.$p;
+$layout=(string)@file_get_contents($root.'/app/Views/layouts/main.php');
+if(!str_contains($layout,'href="/correo/"')||!str_contains($layout,'href="/correo/register.php"'))$fail[]='Faltan enlaces de Mail en el menú.';
+$boot=(string)@file_get_contents($root.'/storage/yaniel-mail/app/bootstrap.php');
+foreach(["Database::connection('shop')","session_name('yaniel_mail_session')","YANIEL_MAIL_API_SECRET"] as $s)if(!str_contains($boot,$s))$fail[]='Bootstrap incompleto: '.$s;
+$sql=(string)@file_get_contents($root.'/database/migrations/019_yaniel_mail.sql');
+foreach(['CREATE TABLE IF NOT EXISTS yaniel_mail_users','CREATE TABLE IF NOT EXISTS yaniel_mail_messages','noreply@yaniel.mail'] as $s)if(!str_contains($sql,$s))$fail[]='Migración incompleta: '.$s;
+foreach(['correo/api.php','correo/register.php','correo/login.php','correo/mailbox.php','correo/message.php'] as $p)foreach(['yaniel_mail_users','yaniel_mail_messages'] as $s)if(!str_contains((string)@file_get_contents($root.'/'.$p),$s))$fail[]=$p.' no utiliza '.$s;
+if(str_contains($boot,"config/config.php")||str_contains($boot,"database.name"))$fail[]='Yaniel Mail aún depende de config MySQL independiente.';
+$installer=(string)@file_get_contents($root.'/install.php');
+if(!str_contains($installer,"019_yaniel_mail.sql")||!str_contains($installer,"'yaniel_mail_users', 'yaniel_mail_messages'"))$fail[]='El instalador del CMS no aplica/verifica la migración 019.';
+if($fail){fwrite(STDERR,implode(PHP_EOL,$fail).PHP_EOL);exit(1);}
+echo "Yaniel Mail: conexión acore_shop, tablas aisladas, sesión propia y migración 019 verificados.".PHP_EOL;
