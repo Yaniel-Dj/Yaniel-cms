@@ -1,0 +1,30 @@
+name: Package Yaniel Mail login session fix
+
+on:
+  push:
+    branches: [pruebas]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pruebas
+        uses: actions/checkout@v4
+      - name: Build patch ZIP
+        run: |
+          set -euo pipefail
+          git archive --format=zip --output=YanielMail-Correccion-Inicio-Sesion.zip HEAD \
+            app/bootstrap.php \
+            storage/yaniel-mail/app/bootstrap.php \
+            tests/yaniel-mail-integration.php
+      - name: Upload patch ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielMail-Correccion-Inicio-Sesion
+          path: YanielMail-Correccion-Inicio-Sesion.zip
+          if-no-files-found: error
+          retention-days: 14
