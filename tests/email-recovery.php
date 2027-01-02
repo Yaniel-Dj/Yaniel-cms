@@ -17,6 +17,10 @@ $activationView = $read('app/Views/auth/activate.php');
 $router = $read('index.php');
 $install = $read('install.php');
 $migration = $read('database/migrations/018_email_activation_and_linking.sql');
+$resetMethodStart = strpos($recoveryService, 'public function resetPassword');
+$resetMethod = $resetMethodStart === false ? '' : substr($recoveryService, $resetMethodStart);
+$schemaPreparePosition = strpos($resetMethod, '$this->activation->ensureSchema();');
+$transactionStartPosition = strpos($resetMethod, '$pdo->beginTransaction();');
 
 $checks = [
     [str_contains($auth, 'registerPending($accountId, $email)') && str_contains($auth, 'sendActivationLink') && str_contains($auth, 'function activateForm') && str_contains($auth, 'function activateAction'), 'El registro debe enviar un enlace de activación de Yaniel Mail y permitir activación automática.'],
@@ -24,6 +28,7 @@ $checks = [
     [str_contains($auth, 'Debes confirmar el enlace enviado a tu buzón de Yaniel Mail.'), 'El inicio de sesión debe indicar que falta verificar el correo, no aprobación GM4.'],
     [str_contains($recovery, 'function forgotForm') && str_contains($recovery, 'function resetForm'), 'La recuperación debe exponer el formulario y el restablecimiento.'],
     [str_contains($recoveryService, "hash('sha256'") && str_contains($recoveryService, 'INTERVAL 30 MINUTE') && str_contains($recoveryService, 'FOR UPDATE'), 'Los enlaces de recuperación deben almacenarse como hash, caducar y consumirse bajo bloqueo.'],
+    [$resetMethod !== '' && $schemaPreparePosition !== false && $transactionStartPosition !== false && $schemaPreparePosition < $transactionStartPosition && str_contains($resetMethod, '$this->rollbackIfActive($pdo);') && str_contains($recoveryService, 'private function rollbackIfActive(PDO $pdo)'), 'El esquema de activación debe prepararse antes de la transacción y las reversiones deben comprobar que siga activa.'],
     [str_contains($recoveryService, "new MailService())->send") && str_contains($mail, 'hash_hmac') && str_contains($mail, 'YANIEL_MAIL_API_URL') && str_contains($mail, "'html_body' => trim(\$html)"), 'Los mensajes deben enviar HTML y texto plano por la API HMAC de Yaniel Mail.'],
     [str_contains($mail, "'from' => 'noreply@'"), 'El remitente técnico debe ser noreply@yaniel.mail.'],
     [str_contains($accountService, 'web_account_email_tokens') && str_contains($accountService, 'confirmEmailChange') && str_contains($accountService, 'isEmailChangeTokenValid') && str_contains($accountService, 'sendEmailChangeConfirmation'), 'El cambio de correo debe enviar un mensaje HTML con botón de confirmación.'],
