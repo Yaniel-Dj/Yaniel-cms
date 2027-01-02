@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 $root=dirname(__DIR__);
-$required=['correo/index.php','correo/register.php','correo/login.php','correo/logout.php','correo/mailbox.php','correo/message.php','correo/api.php','correo/assets/css/app.css','storage/yaniel-mail/app/bootstrap.php','database/migrations/019_yaniel_mail.sql'];
+$required=['correo/index.php','correo/register.php','correo/login.php','correo/logout.php','correo/mailbox.php','correo/message.php','correo/api.php','correo/assets/css/app.css','storage/yaniel-mail/app/bootstrap.php','database/migrations/019_yaniel_mail.sql','app/Services/YanielMailInstaller.php','install-mail.php'];
 $fail=[];
 foreach($required as $p)if(!is_file($root.'/'.$p))$fail[]='Falta archivo: '.$p;
 $layout=(string)@file_get_contents($root.'/app/Views/layouts/main.php');
@@ -20,6 +20,12 @@ $tableExpectations=[
 foreach($tableExpectations as $p=>$tables)foreach($tables as $table)if(!str_contains((string)@file_get_contents($root.'/'.$p),$table))$fail[]=$p.' no utiliza '.$table;
 if(str_contains($boot,"config/config.php")||str_contains($boot,"database.name"))$fail[]='Yaniel Mail aún depende de config MySQL independiente.';
 $installer=(string)@file_get_contents($root.'/install.php');
-if(!str_contains($installer,"019_yaniel_mail.sql")||!str_contains($installer,"'yaniel_mail_users', 'yaniel_mail_messages'"))$fail[]='El instalador del CMS no aplica/verifica la migración 019.';
+$mailInstaller=(string)@file_get_contents($root.'/install-mail.php');
+$mailService=(string)@file_get_contents($root.'/app/Services/YanielMailInstaller.php');
+if(str_contains($installer,"['019', '019_yaniel_mail.sql'")||str_contains($installer,"'yaniel_mail_users', 'yaniel_mail_messages'"))$fail[]='La migración 019 sigue acoplada a la instalación principal del CMS.';
+if(!str_contains($installer,'action="install-mail.php"')||!str_contains($installer,'Instalar Yaniel Mail'))$fail[]='El instalador no ofrece el segundo paso para instalar Yaniel Mail.';
+if(!str_contains($mailInstaller,'YanielMailInstaller::install')||!str_contains($mailInstaller,'Database::connection'))$fail[]='El instalador independiente de Mail no usa el servicio o la conexión compartida.';
+if(!str_contains($mailService,"019_yaniel_mail.sql")||!str_contains($mailService,"INSERT IGNORE INTO web_schema_migrations")||!str_contains($mailService,"yaniel_mail_legacy_import"))$fail[]='El servicio Mail no aplica la migración o conserva la importación heredada.';
+if(!str_contains($mailInstaller,'YANIEL_MAIL_API_SECRET')||!str_contains($mailInstaller,'YANIEL_MAIL_API_URL'))$fail[]='El segundo paso no prepara la configuración de integración de Yaniel Mail.';
 if($fail){fwrite(STDERR,implode(PHP_EOL,$fail).PHP_EOL);exit(1);}
 echo "Yaniel Mail: conexión acore_shop, tablas aisladas, sesión propia y migración 019 verificados.".PHP_EOL;
