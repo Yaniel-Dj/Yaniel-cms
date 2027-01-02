@@ -6,6 +6,8 @@ $fail=[];
 foreach($required as $p)if(!is_file($root.'/'.$p))$fail[]='Falta archivo: '.$p;
 $layout=(string)@file_get_contents($root.'/app/Views/layouts/main.php');
 if(!str_contains($layout,'href="/correo/"')||!str_contains($layout,'href="/correo/register.php"'))$fail[]='Faltan enlaces de Mail en el menú.';
+$messageViewer=(string)@file_get_contents($root.'/correo/message.php');
+if(!str_contains($messageViewer,'sandbox="allow-popups allow-popups-to-escape-sandbox"'))$fail[]='Los enlaces del buzón siguen abriendo páginas dentro de un popup sandbox que bloquea formularios.';
 $boot=(string)@file_get_contents($root.'/storage/yaniel-mail/app/bootstrap.php');
 foreach(["Database::connection('shop')","session_name('yaniel_mail_session')","YANIEL_MAIL_API_SECRET","YANIEL_MAIL_SKIP_CMS_SESSION"] as $s)if(!str_contains($boot,$s))$fail[]='Bootstrap incompleto: '.$s;
 $cmsBootstrap=(string)@file_get_contents($root.'/app/bootstrap.php');
