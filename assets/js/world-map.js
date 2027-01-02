@@ -1577,10 +1577,14 @@
     if(!item)return null;const area=getAreaForZoneSlug(item.slug,region);return area?{item,area,row,column:col}:null;
   }
   let automaticLevelFrame=0;
+  let automaticLevelTimer=0;
   function scheduleAutomaticLevelTransition(){
+    if(automaticLevelTimer)window.clearTimeout(automaticLevelTimer);
     if(automaticLevelFrame)cancelAnimationFrame(automaticLevelFrame);
-    automaticLevelFrame=requestAnimationFrame(()=>{
-      automaticLevelFrame=0;
+    automaticLevelTimer=window.setTimeout(()=>{
+      automaticLevelTimer=0;
+      automaticLevelFrame=requestAnimationFrame(()=>{
+        automaticLevelFrame=0;
       const point=getViewportCenterMapPoint(),ratio=zoom/Math.max(fitZoom,0.1);
       if((currentView.level==='zone'&&ratio<=0.72)||(currentView.level==='continent'&&ratio<=0.66)){if(viewHistory.length)goBack();return;}
       if(currentView.level==='world'&&activeMap==='azeroth'){
@@ -1608,14 +1612,24 @@
       const lx=Math.max(0,Math.min(1,(point.x-bounds.x)/bounds.width)),ly=Math.max(0,Math.min(1,(point.y-bounds.y)/bounds.height));
       const scale=Math.sqrt((bounds.width/MAP_WIDTH)*(bounds.height/MAP_HEIGHT));
       openZone(region,hit.item,bounds,{x:lx*MAP_WIDTH,y:ly*MAP_HEIGHT,zoom:zoom*scale});
-    });
+
+      });
+    },130);
   }
   function syncMapOverlayScale(){
-    if(markersLayer)markersLayer.style.setProperty('--map-marker-inverse-scale',String(1/Math.max(zoom,0.1)));
-    hotspotsLayer?.querySelectorAll('.world-map-zone-hover-label').forEach(label=>{
-      const x=Number(label.dataset.centerX),y=Number(label.dataset.centerY);if(!Number.isFinite(x)||!Number.isFinite(y))return;
-      const inv=1/Math.max(zoom,0.1);label.setAttribute('transform','translate('+x+' '+y+') scale('+inv+') translate('+(-x)+' '+(-y)+')');
-    });
+    const inverseScale=String(1/Math.max(zoom,0.1));
+    if(markersLayer&&markersLayer.style.getPropertyValue('--map-marker-inverse-scale')!==inverseScale){
+      markersLayer.style.setProperty('--map-marker-inverse-scale',inverseScale);
+    }
+    const label=hotspotsLayer?.querySelector(
+      '.world-map-zone-shape:hover .world-map-zone-hover-label, .world-map-zone-shape:focus-visible .world-map-zone-hover-label'
+    );
+    if(!label)return;
+    const x=Number(label.dataset.centerX),y=Number(label.dataset.centerY);
+    if(!Number.isFinite(x)||!Number.isFinite(y))return;
+    const inv=1/Math.max(zoom,0.1);
+    const transform='translate('+x+' '+y+') scale('+inv+') translate('+(-x)+' '+(-y)+')';
+    if(label.getAttribute('transform')!==transform)label.setAttribute('transform',transform);
   }
   function setZoom(next, focalX=null, focalY=null, allowAutomaticLevelTransition=false) {
     const previousZoom = zoom;
@@ -1632,16 +1646,15 @@
     const isZoomed = zoom > fitZoom + 0.001;
     viewport.classList.toggle('is-map-zoomed',isZoomed);
 
-    // Scale one composited plane. The outer stage is only a scroll-size spacer;
-    // child images, SVGs and player markers are not re-laid out on every wheel tick.
-    stage.style.width = (baseWidth * zoom) + 'px';
-    stage.style.height = (baseHeight * zoom) + 'px';
+    // Keep layout dimensions stable; only the GPU-composited plane changes during zoom.
+    // The spacer remains at the fit size, while the transformed child provides scroll overflow.
+    const centeredOffsetX = isZoomed ? 0 : Math.max(0,(baseWidth*(fitZoom-zoom))/2);
+    const centeredOffsetY = isZoomed ? 0 : Math.max(0,(baseHeight*(fitZoom-zoom))/2);
     if (mapContent) {
-      mapContent.style.width = baseWidth + 'px';
-      mapContent.style.height = baseHeight + 'px';
-      mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')';
-    } else {
-      stage.style.transform = 'scale(' + zoom + ')';
+      mapContent.style.transform = 'translate3d(' + centeredOffsetX + 'px,' + centeredOffsetY + 'px,0) scale(' + zoom + ')';
+    } else if (stage) {
+      stage.style.transformOrigin = '0 0';
+      stage.style.transform = 'translate3d(' + centeredOffsetX + 'px,' + centeredOffsetY + 'px,0) scale(' + (zoom/Math.max(fitZoom,0.01)) + ')';
     }
 
     if (isZoomed) {
@@ -1656,8 +1669,16 @@
     if(allowAutomaticLevelTransition&&Math.abs(zoom-previousZoom)>0.001)scheduleAutomaticLevelTransition();
   }
 
+  function syncMapStageSize() {
+    const width=Math.max(1,baseWidth*Math.max(fitZoom,0.01));
+    const height=Math.max(1,baseHeight*Math.max(fitZoom,0.01));
+    if(stage){stage.style.width=width+'px';stage.style.height=height+'px';stage.style.transform='';}
+    if(mapContent){mapContent.style.width=baseWidth+'px';mapContent.style.height=baseHeight+'px';}
+  }
+
   function fitMapToViewport() {
     fitZoom = calculateFitZoom();
+    syncMapStageSize();
     setZoom(fitZoom);
     viewport?.scrollTo({left:0,top:0,behavior:'auto'});
   }
@@ -2115,10 +2136,10 @@
         }
         flyToZone(region,item,mapBounds);
       };
-      shape.addEventListener('pointerenter',event=>showMapTooltip(zoneDisplayLabel(item),event,shape));
+      shape.addEventListener('pointerenter',event=>{syncMapOverlayScale();showMapTooltip(zoneDisplayLabel(item),event,shape);});
       shape.addEventListener('pointermove',moveMapTooltip);
       shape.addEventListener('pointerleave',hideMapTooltip);
-      shape.addEventListener('focus',()=>showMapTooltip(zoneDisplayLabel(item),null,shape));
+      shape.addEventListener('focus',()=>{syncMapOverlayScale();showMapTooltip(zoneDisplayLabel(item),null,shape);});
       shape.addEventListener('blur',hideMapTooltip);
       shape.addEventListener('click',openSelectedZone);
       shape.addEventListener('keydown',event=>{
