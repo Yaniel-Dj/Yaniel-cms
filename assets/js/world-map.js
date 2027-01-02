@@ -34,8 +34,9 @@
   const image = root.querySelector('[data-map-image]');
   const markersLayer = root.querySelector('[data-map-markers]');
   const hotspotsLayer = root.querySelector('[data-map-hotspots]');
-  let overviewOutlandImage = null;
+  let overviewLandmassSvg = null;
   const oceanTexture = root.dataset.oceanTexture || '';
+  const svgNs = 'http://www.w3.org/2000/svg';
   if (viewport && oceanTexture) {
     viewport.style.setProperty('--world-map-ocean-texture', 'url(' + JSON.stringify(oceanTexture) + ')');
   }
@@ -2364,19 +2365,83 @@
   function syncOverviewOutlandLayer() {
     const shouldShow = currentView.level === 'world' && activeMap === 'azeroth' && mapContent;
     if (!shouldShow) {
-      overviewOutlandImage?.remove();
-      overviewOutlandImage = null;
+      overviewLandmassSvg?.remove();
+      overviewLandmassSvg = null;
+      mapContent?.classList.remove('is-world-overview-art');
+      if (mapContent) {
+        mapContent.style.removeProperty('--world-map-ocean-texture');
+        mapContent.style.removeProperty('background-image');
+      }
       return;
     }
-    if (overviewOutlandImage?.parentNode === mapContent) return;
-    overviewOutlandImage?.remove();
-    overviewOutlandImage = document.createElement('img');
-    overviewOutlandImage.className = 'world-map-overview-outland';
-    overviewOutlandImage.src = localAssetUrl(imageBase,'continents/outland.webp');
-    overviewOutlandImage.alt = '';
-    overviewOutlandImage.setAttribute('aria-hidden','true');
-    overviewOutlandImage.draggable = false;
-    mapContent.insertBefore(overviewOutlandImage,routesLayer || hotspotsLayer || markersLayer || null);
+    if (overviewLandmassSvg?.parentNode === mapContent) return;
+
+    overviewLandmassSvg?.remove();
+    mapContent.classList.add('is-world-overview-art');
+    if (oceanTexture) {
+      mapContent.style.setProperty('--world-map-ocean-texture', 'url(' + JSON.stringify(oceanTexture) + ')');
+      mapContent.style.backgroundImage = 'var(--world-map-ocean-texture)';
+    }
+
+    const svg = document.createElementNS(svgNs,'svg');
+    svg.setAttribute('class','world-map-overview-art');
+    svg.setAttribute('viewBox','0 0 '+MAP_WIDTH+' '+MAP_HEIGHT);
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+
+    const defs = document.createElementNS(svgNs,'defs');
+    const azerothClip = document.createElementNS(svgNs,'clipPath');
+    azerothClip.setAttribute('id','yaniel-world-overview-azeroth-land');
+    azerothClip.setAttribute('clipPathUnits','userSpaceOnUse');
+    overviewContinentShapes.filter(shape=>shape.key!=='outland').forEach(shape=>{
+      const left=(shape.x-shape.width/2)/100*MAP_WIDTH;
+      const top=(shape.y-shape.height/2)/100*MAP_HEIGHT;
+      const width=shape.width/100*MAP_WIDTH;
+      const height=shape.height/100*MAP_HEIGHT;
+      const polygon=document.createElementNS(svgNs,'polygon');
+      polygon.setAttribute('points',shape.points.map(([x,y])=>
+        (left+x/100*width)+','+(top+y/100*height)
+      ).join(' '));
+      azerothClip.appendChild(polygon);
+    });
+    defs.appendChild(azerothClip);
+
+    const outlandClip=document.createElementNS(svgNs,'clipPath');
+    outlandClip.setAttribute('id','yaniel-world-overview-outland-land');
+    outlandClip.setAttribute('clipPathUnits','userSpaceOnUse');
+    const outlandPolygon=document.createElementNS(svgNs,'polygon');
+    outlandPolygon.setAttribute('points',[
+      [22,10],[38,6],[52,2],[68,4],[80,11],[87,23],[91,37],[89,54],
+      [84,69],[78,80],[68,91],[59,98],[49,94],[42,90],[34,94],[26,86],
+      [18,82],[12,70],[10,56],[12,44],[16,31],[17,19]
+    ].map(([x,y])=>(x/100*MAP_WIDTH*.34)+','+(y/100*MAP_HEIGHT*.34)).join(' '));
+    outlandClip.appendChild(outlandPolygon);
+    defs.appendChild(outlandClip);
+    svg.appendChild(defs);
+
+    const azerothImage=document.createElementNS(svgNs,'image');
+    azerothImage.setAttribute('x','0');
+    azerothImage.setAttribute('y','0');
+    azerothImage.setAttribute('width',String(MAP_WIDTH));
+    azerothImage.setAttribute('height',String(MAP_HEIGHT));
+    azerothImage.setAttribute('preserveAspectRatio','none');
+    azerothImage.setAttribute('href',localAssetUrl(imageBase,'continents/azeroth.webp'));
+    azerothImage.setAttribute('clip-path','url(#yaniel-world-overview-azeroth-land)');
+    svg.appendChild(azerothImage);
+
+    const outlandImage=document.createElementNS(svgNs,'image');
+    outlandImage.setAttribute('x','0');
+    outlandImage.setAttribute('y','0');
+    outlandImage.setAttribute('width',String(MAP_WIDTH*.34));
+    outlandImage.setAttribute('height',String(MAP_HEIGHT*.34));
+    outlandImage.setAttribute('preserveAspectRatio','none');
+    outlandImage.setAttribute('href',localAssetUrl(imageBase,'continents/outland.webp'));
+    outlandImage.setAttribute('clip-path','url(#yaniel-world-overview-outland-land)');
+    svg.appendChild(outlandImage);
+
+    overviewLandmassSvg=svg;
+    mapContent.insertBefore(svg,routesLayer || hotspotsLayer || markersLayer || null);
   }
 
     function renderCurrentView(camera=null) {
