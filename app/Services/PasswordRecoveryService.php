@@ -85,7 +85,7 @@ final class PasswordRecoveryService
             $pdo->commit();
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                $this->rollbackIfActive($pdo);
             }
             throw $error;
         }
@@ -149,6 +149,9 @@ final class PasswordRecoveryService
         }
 
         $pdo = $this->db();
+        // AccountActivationRepository lazily creates its tables with DDL.
+        // MySQL implicitly commits DDL, so prepare them before opening this transaction.
+        $this->activation->ensureSchema();
         $tokenHash = hash('sha256', $token);
         $pdo->beginTransaction();
         try {
@@ -160,7 +163,7 @@ final class PasswordRecoveryService
             $stmt->execute([$tokenHash]);
             $accountId = (int) $stmt->fetchColumn();
             if ($accountId <= 0) {
-                $pdo->rollBack();
+                $this->rollbackIfActive($pdo);
                 return false;
             }
 
@@ -168,7 +171,7 @@ final class PasswordRecoveryService
             if (!$account
                 || (int) ($account['locked'] ?? 0) === 1
                 || $this->activation->statusFor($accountId) !== 'active') {
-                $pdo->rollBack();
+                $this->rollbackIfActive($pdo);
                 return false;
             }
 
@@ -195,9 +198,16 @@ final class PasswordRecoveryService
             return true;
         } catch (Throwable $error) {
             if ($pdo->inTransaction()) {
-                $pdo->rollBack();
+                $this->rollbackIfActive($pdo);
             }
             throw $error;
+        }
+    }
+
+    private function rollbackIfActive(PDO $pdo): void
+    {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
         }
     }
 
