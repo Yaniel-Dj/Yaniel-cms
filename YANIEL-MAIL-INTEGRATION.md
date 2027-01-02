@@ -27,4 +27,4 @@ No crees `storage/yaniel-mail/config/config.php` ni ejecutes un instalador de ba
 2. Actualiza los archivos de la rama `pruebas`.
 3. Crea temporalmente `storage/.allow-installer` y ejecuta el instalador de YanielCMS para aplicar la migración 019.
 4. Comprueba registro, acceso, recepción de mensajes automáticos y recuperación de contraseña.
-5. Conserva la antigua base `yaniel_mail` hasta verificar los datos históricos. La migración 019 prepara la nueva estructura en `acore_shop`; no elimina ni modifica la base antigua.
+5. Conserva la antigua base `yaniel_mail` hasta verificar los datos históricos. La migración 019 prepara la nueva estructura en `acore_shop`. Si detecta la base antigua `yaniel_mail` y sus tablas `users` y `messages`, el instalador copia las cuentas y mensajes una sola vez, conserva sus identificadores y deja intacta la base antigua como respaldo.
