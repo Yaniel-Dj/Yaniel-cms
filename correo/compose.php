@@ -10,8 +10,8 @@ $body = trim((string) ($_POST['body'] ?? ''));
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     verify_csrf();
-    if (!filter_var($recipient, FILTER_VALIDATE_EMAIL) || !str_ends_with($recipient, '@' . $domain)) {
-        $errors[] = 'Escribe una dirección válida de Yaniel Mail (@' . $domain . ').';
+    if (!filter_var($recipient, FILTER_VALIDATE_EMAIL) || !str_ends_with($recipient, '@' . $domain) || $recipient === strtolower((string) app_config('integration.system_email', 'noreply@' . $domain))) {
+        $errors[] = 'Escribe una dirección válida de otra cuenta de Yaniel Mail (@' . $domain . ').';
     }
     if ($subject === '' || mb_strlen($subject) > 200) {
         $errors[] = 'El asunto es obligatorio y no puede superar 200 caracteres.';
