@@ -55,6 +55,14 @@ foreach ([
     'shape.append(fill, glow, outline);',
     'labelLevel.textContent = rangeLabel;',
     'const bounds = fill.getBBox();',
+    'let pendingAutomaticLevelPoint=null;',
+    'function scheduleAutomaticLevelTransition(mapPoint=null)',
+    'pendingAutomaticLevelPoint={x:Number(mapPoint.x),y:Number(mapPoint.y)};',
+    'const point=pendingAutomaticLevelPoint||getViewportCenterMapPoint();',
+    'scheduleAutomaticLevelTransition(automaticPoint);',
+    'scheduleAutomaticLevelTransition(point);',
+    "if (currentView.level !== 'world' || activeMap !== 'azeroth') return;",
+    'hotspotsLayer.replaceChildren();',
 ] as $required) {
     if (!str_contains($js, $required)) {
         $failed[] = 'missing_display_use_' . $required;
