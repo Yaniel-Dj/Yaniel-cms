@@ -11,6 +11,8 @@ on:
       - 'assets/css/page-background.css'
       - 'assets/css/brand-logo.css'
       - 'assets/images/brand/wow-wrath-logo.webp'
+      - 'assets/images/brand/classic-band.webp'
+      - 'assets/images/brand/ornament.webp'
       - 'assets/css/wow-cursor.css'
       - 'tests/interface-options.php'
       - 'Img/cursor/cursordefault.png'
@@ -43,7 +45,7 @@ jobs:
           test -f Img/cursor/cursorpointer.png
       - name: Create focused patch ZIP
         run: |
-          git archive --format=zip --output=/tmp/YanielCMS-Fondos-Interfaz.zip HEAD \
+          git archive --format=zip --output=/tmp/YanielCMS-Logo-Bandas.zip HEAD \
             app/Views/layouts/main.php \
             assets/js/interface-options.js \
             assets/js/ui-sounds.js \
@@ -51,6 +53,8 @@ jobs:
             assets/css/page-background.css \
             assets/css/brand-logo.css \
             assets/images/brand/wow-wrath-logo.webp \
+            assets/images/brand/classic-band.webp \
+            assets/images/brand/ornament.webp \
             assets/css/wow-cursor.css \
             Img/cursor/cursordefault.png \
             Img/cursor/cursorpointer.png \
@@ -64,7 +68,7 @@ jobs:
       - name: Upload patch ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: YanielCMS-Fondos-Interfaz
-          path: /tmp/YanielCMS-Fondos-Interfaz.zip
+          name: YanielCMS-Logo-Bandas
+          path: /tmp/YanielCMS-Logo-Bandas.zip
           if-no-files-found: error
           retention-days: 14
