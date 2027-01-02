@@ -39,10 +39,8 @@ if(Auth::check()){
           if(method_exists($profileRepository,'headerProfileFor')){
             $profile=$profileRepository->headerProfileFor($headerAccountId);
           }else{
-            $profile=[
-              'avatar'=>method_exists($profileRepository,'avatarFor')?$profileRepository->avatarFor($headerAccountId):null,
-              'display_name'=>method_exists($profileRepository,'displayNameFor')?$profileRepository->displayNameFor($headerAccountId):null,
-            ];
+            // Older installations without the combined method must not trigger extra queries.
+            $profile=['avatar'=>null,'display_name'=>null];
           }
           $headerProfileCache=[
             'account_id'=>$headerAccountId,
