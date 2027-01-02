@@ -1,0 +1,29 @@
+name: Package Yaniel Mail recovery viewer fix
+
+on:
+  push:
+    branches: [pruebas]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pruebas
+        uses: actions/checkout@v4
+      - name: Build patch ZIP
+        run: |
+          set -euo pipefail
+          git archive --format=zip --output=YanielMail-Correccion-Recuperacion.zip HEAD \
+            correo/message.php \
+            tests/yaniel-mail-integration.php
+      - name: Upload patch ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: YanielMail-Correccion-Recuperacion
+          path: YanielMail-Correccion-Recuperacion.zip
+          if-no-files-found: error
+          retention-days: 14
