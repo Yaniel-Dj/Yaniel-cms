@@ -35,6 +35,10 @@
   const zonePicker = root.querySelector('[data-map-zone-picker]');
   const zoneSelect = root.querySelector('[data-map-zone-select]');
   const selection = root.querySelector('[data-map-selection]');
+  const zoneDirectory = root.querySelector('[data-map-zone-directory]');
+  const zoneDirectoryTabs = root.querySelector('[data-map-zone-directory-tabs]');
+  const zoneDirectoryList = root.querySelector('[data-map-zone-directory-list]');
+  let directoryRegion = 'eastern-kingdoms';
   const search = root.querySelector('[data-map-search]');
   const factionFilter = root.querySelector('[data-map-faction]');
   const classFilter = root.querySelector('[data-map-class]');
@@ -1660,6 +1664,109 @@
     return '';
   }
 
+  // Trace the actual ZMP cell boundary, then smooth the path. This avoids
+  // drawing hundreds of tiny rectangles around each zone, which looked jagged.
+  function buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt) {
+    const edges = [];
+    const addEdge = (x, y, direction) => edges.push({x, y, direction});
+    cells.forEach(({row, column}) => {
+      if (areaAt(row - 1, column) !== areaId) addEdge(column, row, 0);       // top
+      if (areaAt(row, column + 1) !== areaId) addEdge(column + 1, row, 1);   // right
+      if (areaAt(row + 1, column) !== areaId) addEdge(column + 1, row + 1, 2); // bottom
+      if (areaAt(row, column - 1) !== areaId) addEdge(column, row + 1, 3);   // left
+    });
+    if (!edges.length) return '';
+
+    const key = (x, y) => x + ',' + y;
+    const outgoing = new Map();
+    edges.forEach((edge, index) => {
+      const startKey = key(edge.x, edge.y);
+      if (!outgoing.has(startKey)) outgoing.set(startKey, []);
+      outgoing.get(startKey).push(index);
+    });
+    const used = new Uint8Array(edges.length);
+    const loops = [];
+    const endPoint = edge => {
+      if (edge.direction === 0) return {x:edge.x + 1,y:edge.y};
+      if (edge.direction === 1) return {x:edge.x,y:edge.y + 1};
+      if (edge.direction === 2) return {x:edge.x - 1,y:edge.y};
+      return {x:edge.x,y:edge.y - 1};
+    };
+    const turnPriority = delta => ({1:0,0:1,3:2,2:3})[delta] ?? 4;
+
+    for (let first = 0; first < edges.length; first++) {
+      if (used[first]) continue;
+      const start = {x:edges[first].x,y:edges[first].y};
+      const points = [];
+      let current = first;
+      let closed = false;
+
+      for (let guard = 0; guard <= edges.length; guard++) {
+        const edge = edges[current];
+        if (used[current]) break;
+        used[current] = 1;
+        if (points.length === 0) points.push(start);
+        const end = endPoint(edge);
+        points.push(end);
+
+        if (end.x === start.x && end.y === start.y) {
+          closed = true;
+          break;
+        }
+
+        const candidates = (outgoing.get(key(end.x, end.y)) || [])
+          .filter(index => !used[index]);
+        if (!candidates.length) break;
+        candidates.sort((a, b) => {
+          const deltaA = (edges[a].direction - edge.direction + 4) % 4;
+          const deltaB = (edges[b].direction - edge.direction + 4) % 4;
+          return turnPriority(deltaA) - turnPriority(deltaB);
+        });
+        current = candidates[0];
+      }
+
+      if (closed && points.length >= 5) {
+        points.pop(); // The final point repeats the start.
+        loops.push(points);
+      }
+    }
+
+    return loops.map(loop => {
+      let smooth = loop;
+      // Two Chaikin passes soften the 128x128 ZMP grid without losing the
+      // underlying zone shape or allowing neighbouring zones to overlap.
+      for (let pass = 0; pass < 2; pass++) {
+        const next = [];
+        for (let i = 0; i < smooth.length; i++) {
+          const a = smooth[i];
+          const b = smooth[(i + 1) % smooth.length];
+          next.push(
+            {x:a.x * .75 + b.x * .25,y:a.y * .75 + b.y * .25},
+            {x:a.x * .25 + b.x * .75,y:a.y * .25 + b.y * .75}
+          );
+        }
+        smooth = next;
+      }
+
+      const projected = smooth.map(point => ({
+        x:fmt(cellX(point.x)),
+        y:fmt(cellY(point.y))
+      }));
+      const midpoint = (a, b) => ({
+        x:fmt((a.x + b.x) / 2),
+        y:fmt((a.y + b.y) / 2)
+      });
+      const firstMid = midpoint(projected[projected.length - 1], projected[0]);
+      let path = 'M' + firstMid.x + ' ' + firstMid.y;
+      for (let i = 0; i < projected.length; i++) {
+        const point = projected[i];
+        const nextMid = midpoint(point, projected[(i + 1) % projected.length]);
+        path += 'Q' + point.x + ' ' + point.y + ' ' + nextMid.x + ' ' + nextMid.y;
+      }
+      return path + 'Z';
+    }).join(' ');
+  }
+
   function renderZoneAreaHotspots(region) {
     const continent = continentData[region];
     if (!continent || !hotspotsLayer
@@ -1748,25 +1855,8 @@
     // mismo espacio geográfico del continente. Mantenerlas en ese plano evita
     // que las áreas aproximadas se desplacen unas sobre otras y se roben el hover.
     groups.forEach(({item, cells}, areaId) => {
-      const fillParts = [];
-      const edgeParts = [];
-
-      cells.forEach(({row, column}) => {
-        const x1 = fmt(Math.min(cellX(column), cellX(column + 1)));
-        const x2 = fmt(Math.max(cellX(column), cellX(column + 1)));
-        const y1 = fmt(Math.min(cellY(row), cellY(row + 1)));
-        const y2 = fmt(Math.max(cellY(row), cellY(row + 1)));
-        const width = fmt(x2 - x1);
-        const height = fmt(y2 - y1);
-        fillParts.push('M' + x1 + ' ' + y1 + 'h' + width + 'v' + height + 'h-' + width + 'Z');
-
-        if (areaAt(row - 1, column) !== areaId) edgeParts.push('M' + x1 + ' ' + y1 + 'H' + x2);
-        if (areaAt(row, column + 1) !== areaId) edgeParts.push('M' + x2 + ' ' + y1 + 'V' + y2);
-        if (areaAt(row + 1, column) !== areaId) edgeParts.push('M' + x1 + ' ' + y2 + 'H' + x2);
-        if (areaAt(row, column - 1) !== areaId) edgeParts.push('M' + x1 + ' ' + y1 + 'V' + y2);
-      });
-
-      if (!fillParts.length) return;
+      const boundaryPath = buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt);
+      if (!boundaryPath) return;
       const shape = document.createElementNS(svgNs, 'g');
       shape.setAttribute('class', 'world-map-zone-shape' + (item.city ? ' is-capital-area' : ''));
       shape.setAttribute('tabindex', '0');
@@ -1777,13 +1867,44 @@
 
       const fill = document.createElementNS(svgNs, 'path');
       fill.setAttribute('class', 'world-map-zone-fill');
-      fill.setAttribute('d', fillParts.join(' '));
+      fill.setAttribute('d', boundaryPath);
       fill.setAttribute('fill', 'rgba(255,255,255,.001)');
+      fill.setAttribute('fill-rule', 'evenodd');
       fill.setAttribute('pointer-events', 'all');
       const outline = document.createElementNS(svgNs, 'path');
       outline.setAttribute('class', 'world-map-zone-outline');
-      outline.setAttribute('d', edgeParts.join(' '));
+      outline.setAttribute('d', boundaryPath);
       shape.append(fill, outline);
+
+      const center = cells.reduce((sum, cell) => ({
+        x:sum.x + Number(cell.column) + .5,
+        y:sum.y + Number(cell.row) + .5
+      }), {x:0,y:0});
+      const centerX = fmt(cellX(center.x / cells.length));
+      const centerY = fmt(cellY(center.y / cells.length));
+      const rangeLabel = item.levelRange ? 'Niveles ' + item.levelRange : 'Ciudad';
+      const labelWidth = Math.min(230, Math.max(item.label.length * 5.2, rangeLabel.length * 4.6) + 18);
+      const label = document.createElementNS(svgNs, 'g');
+      label.setAttribute('class', 'world-map-zone-hover-label');
+      label.setAttribute('aria-hidden', 'true');
+      const labelBackground = document.createElementNS(svgNs, 'rect');
+      labelBackground.setAttribute('x', String(centerX - labelWidth / 2));
+      labelBackground.setAttribute('y', String(centerY - 17));
+      labelBackground.setAttribute('width', String(labelWidth));
+      labelBackground.setAttribute('height', '29');
+      labelBackground.setAttribute('rx', '5');
+      const labelName = document.createElementNS(svgNs, 'text');
+      labelName.setAttribute('class', 'zone-name');
+      labelName.setAttribute('x', String(centerX));
+      labelName.setAttribute('y', String(centerY - 4));
+      labelName.textContent = item.label;
+      const labelLevel = document.createElementNS(svgNs, 'text');
+      labelLevel.setAttribute('class', 'zone-level');
+      labelLevel.setAttribute('x', String(centerX));
+      labelLevel.setAttribute('y', String(centerY + 7));
+      labelLevel.textContent = rangeLabel;
+      label.append(labelBackground, labelName, labelLevel);
+      shape.appendChild(label);
 
       const title = document.createElementNS(svgNs, 'title');
       title.textContent = 'Abrir minimapa de ' + zoneDisplayLabel(item);
@@ -1899,6 +2020,55 @@
     }
   }
 
+  function renderZoneDirectory() {
+    if (!zoneDirectory || !zoneDirectoryTabs || !zoneDirectoryList) return;
+
+    if (currentView.level !== 'world') {
+      directoryRegion = currentView.continent;
+    } else if (activeMap === 'outland' || activeMap === 'northrend') {
+      directoryRegion = activeMap;
+    }
+    const keys = ['eastern-kingdoms','kalimdor','outland','northrend'];
+    if (!continentData[directoryRegion]) directoryRegion = 'eastern-kingdoms';
+
+    zoneDirectoryTabs.querySelectorAll('[data-map-zone-directory-region]').forEach(button => {
+      const active = button.dataset.mapZoneDirectoryRegion === directoryRegion;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+
+    const continent = continentData[directoryRegion];
+    const zones = continent.zones || [];
+    const cities = continent.cities || [];
+    const caption = zoneDirectory.querySelector('[data-map-zone-directory-caption]');
+    if (caption) {
+      caption.textContent = zones.length + ' zonas · ' + cities.length
+        + (cities.length === 1 ? ' ciudad' : ' ciudades')
+        + '. Pulsa una para abrir su mapa y consultar su rango de nivel.';
+    }
+
+    zoneDirectoryList.replaceChildren();
+    zones.concat(cities).forEach(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'world-map-zone-directory-item';
+      button.dataset.mapZoneDirectoryOpen = 'true';
+      button.dataset.region = directoryRegion;
+      button.dataset.zoneSlug = item.slug;
+
+      const name = document.createElement('span');
+      name.textContent = item.label;
+      const level = document.createElement('span');
+      level.className = 'world-map-zone-directory-level';
+      level.textContent = item.levelRange ? item.levelRange : 'Ciudad';
+      button.append(name, level);
+      button.setAttribute('aria-label', item.levelRange
+        ? 'Abrir ' + item.label + ', niveles ' + item.levelRange
+        : 'Abrir ' + item.label);
+      zoneDirectoryList.appendChild(button);
+    });
+  }
+
   function renderZonePicker() {
     if (!zonePicker || !zoneSelect) return;
     let regionKeys = [];
@@ -1958,6 +2128,7 @@
     });
     renderBreadcrumbs();
     renderZonePicker();
+    renderZoneDirectory();
     resetMapViewport();
     setMapImage(
       src,
@@ -1981,6 +2152,8 @@
 
   function openZone(continent, zone, mapBounds=null) {
     if (!continentData[continent] || !zone) return;
+    activeMap = continent === 'outland' ? 'outland'
+      : continent === 'northrend' ? 'northrend' : 'azeroth';
     const selectedZone = {...zone};
     if (mapBounds) {
       selectedZone.mapBounds = mapBounds;
@@ -2080,6 +2253,26 @@
   });
   // Delegation keeps zone cards interactive after each live directory refresh.
   root.addEventListener('click', event => {
+    const directoryTab = event.target.closest('[data-map-zone-directory-region]');
+    if (directoryTab && zoneDirectory?.contains(directoryTab)) {
+      const region = directoryTab.dataset.mapZoneDirectoryRegion;
+      if (continentData[region]) {
+        directoryRegion = region;
+        renderZoneDirectory();
+      }
+      return;
+    }
+
+    const directoryZone = event.target.closest('[data-map-zone-directory-open]');
+    if (directoryZone && zoneDirectory?.contains(directoryZone)) {
+      const region = directoryZone.dataset.region || '';
+      const slug = directoryZone.dataset.zoneSlug || '';
+      const continent = continentData[region];
+      const zone = continent ? continent.zones.concat(continent.cities).find(item => item.slug === slug) : null;
+      if (zone) openZone(region, zone);
+      return;
+    }
+
     const button = event.target.closest('.world-zone-toggle');
     if (!button || !root.contains(button)) return;
     const card = button.closest('[data-zone-card]');
