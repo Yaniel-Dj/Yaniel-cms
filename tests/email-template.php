@@ -6,7 +6,7 @@ require_once $root . '/storage/yaniel-mail/app/bootstrap.php';
 
 use Yaniel\Services\EmailTemplateService;
 
-$html = EmailTemplateService::render(
+$html = \\Yaniel\\Services\\EmailTemplateService::render(
     'Restablecer contraseña',
     '<p>Hola <strong>Yaniel</strong>. Recibimos una solicitud para cambiar tu contraseña.</p>',
     'https://example.test/restablecer?token=abc123',
