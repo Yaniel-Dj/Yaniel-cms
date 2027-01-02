@@ -289,6 +289,20 @@ function yanielMailTablesInstalled(array $cfg): bool
             return false;
         }
     }
+    $apiUrl = trim((string) ($cfg['YANIEL_MAIL_API_URL'] ?? ''));
+    $apiParts = $apiUrl !== '' ? parse_url($apiUrl) : false;
+    $apiSecret = trim((string) ($cfg['YANIEL_MAIL_API_SECRET'] ?? ''));
+    $mailDomain = strtolower(trim((string) ($cfg['YANIEL_MAIL_DOMAIN'] ?? '')));
+    if (!is_array($apiParts)
+        || !in_array(strtolower((string) ($apiParts['scheme'] ?? '')), ['http', 'https'], true)
+        || empty($apiParts['host'])
+        || strlen($apiSecret) < 32
+        || stripos($apiSecret, 'CAMBIAR') !== false
+        || !preg_match('/^[a-z0-9.-]+$/', $mailDomain)
+        || str_contains($mailDomain, '..')) {
+        return false;
+    }
+
     $database = (string) $cfg['DB_SHOP_DATABASE'];
     if (!validIdentifier($database)) {
         return false;
