@@ -537,10 +537,15 @@ $checks = [
         && str_contains($js, 'selectedZone.mapBounds = mapBounds')
         && str_contains($js, 'function getZoneBoundsOnContinent(area,region,anchor)')
         && str_contains($js, 'getZoneBoundsOnContinent(area,continent,zone)'),
-    'zone_overlays_keep_the_full_zmp_geographic_silhouette_without_per_zone_overlap' => str_contains($js, 'const x1 = fmt(Math.min(cellX(column), cellX(column + 1)));')
-        && str_contains($js, 'const y1 = fmt(Math.min(cellY(row), cellY(row + 1)));')
+    'zone_overlays_use_smoothed_contours_from_full_zmp_zone_cells' => str_contains($js, 'function buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt)')
+        && str_contains($js, 'const boundaryPath = buildSmoothedZonePath(cells, areaId, areaAt, cellX, cellY, fmt);')
+        && str_contains($js, 'fill.setAttribute(\'d\', boundaryPath);')
+        && str_contains($js, 'outline.setAttribute(\'d\', boundaryPath);')
+        && str_contains($js, 'Two Chaikin passes soften the 128x128 ZMP grid')
         && str_contains($js, 'function renderZoneAreaHotspots(region)')
         && str_contains($js, "shape.addEventListener('click', openSelectedZone)")
+        && !str_contains($js, 'fillParts.push(')
+        && !str_contains($js, 'edgeParts.push(')
         && !str_contains($js, 'const anchor = mapPointForRegion(region, item, true)')
         && !str_contains($js, 'const scale = areaImageScale(area, region)'),
     'fallback_zone_zoom_centers_selected_area_and_accounts_for_fit_scale' => str_contains($js, 'function zoomToZoneBounds(bounds)')
