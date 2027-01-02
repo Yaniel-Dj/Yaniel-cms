@@ -128,10 +128,13 @@ $isAdminRequest = $requestPath === '/admin' || str_starts_with($requestPath, '/a
   <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/wow-cursor.css')) ?>">
   <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/interface-options.css')) ?>">
   <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/page-background.css')) ?>">
+  <link rel="stylesheet" href="<?= Http::escape($versionedPageAsset('/assets/css/brand-logo.css')) ?>">
 </head>
 <body>
 <header class="site-header">
-  <a class="brand" href="/">YANIEL <span>CMS</span></a>
+  <a class="brand brand-logo-link" href="/" aria-label="Ir al inicio de YanielCMS" title="YanielCMS">
+    <img class="brand-logo" src="<?= Http::escape($versionedPageAsset('/assets/images/brand/wow-wrath-logo.webp')) ?>" alt="World of Warcraft: Wrath of the Lich King">
+  </a>
   <div class="header-actions">
     <details class="nav-menu">
       <summary aria-label="Abrir menú de navegación"><span></span><span></span><span></span></summary>
