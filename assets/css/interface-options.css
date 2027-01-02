@@ -378,3 +378,145 @@
     font-size: 10px;
   }
 }
+
+/* Corrección final de cabecera: botón de engranaje completo y nunca comprimido. */
+details.interface-options {
+  width: 44px;
+  min-width: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  overflow: visible;
+}
+
+details.interface-options > summary.interface-options-trigger {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+}
+
+.interface-options-gear {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  overflow: visible;
+  color: currentColor;
+  font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1;
+  transform: translateY(-.5px);
+}
+
+.header-actions {
+  flex: 0 0 auto;
+  align-items: center;
+  overflow: visible;
+}
+
+.interface-options-panel {
+  right: 0;
+  transform-origin: top right;
+}
+
+.interface-option-row {
+  padding-right: 5px;
+  gap: 16px;
+}
+
+.interface-option-copy {
+  flex: 1 1 auto;
+  padding-right: 4px;
+}
+
+.interface-switch {
+  position: relative;
+  display: inline-flex;
+  width: 52px;
+  min-width: 52px;
+  height: 28px;
+  flex: 0 0 52px;
+  margin-right: 2px;
+  align-items: center;
+  overflow: visible;
+}
+
+.interface-switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 52px;
+  height: 28px;
+  min-width: 52px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.interface-switch-track {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.interface-switch-track::after {
+  width: 18px;
+  height: 18px;
+}
+
+.interface-switch input:checked + .interface-switch-track::after {
+  transform: translateX(24px);
+}
+
+@media (max-width: 620px) {
+  .header-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .user-menu-trigger .signed-user {
+    max-width: clamp(52px, 16vw, 104px);
+  }
+
+  details.interface-options {
+    width: 42px;
+    min-width: 42px;
+    flex-basis: 42px;
+  }
+
+  details.interface-options > summary.interface-options-trigger {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  .interface-options-panel {
+    right: 0;
+    width: min(370px, calc(100vw - 20px));
+  }
+}
+
+@media (max-width: 380px) {
+  .user-menu-trigger .signed-user {
+    max-width: 48px;
+  }
+
+  .interface-options-panel {
+    width: calc(100vw - 16px);
+    padding: 14px;
+  }
+}
