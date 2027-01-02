@@ -241,7 +241,6 @@ function runShopMigrations(array $cfg, string $root): array
         ['016', '016_private_messages.sql', ['web_account_messages']],
         ['017', '017_account_activation_and_recovery.sql', ['web_account_activation', 'web_password_reset_tokens']],
         ['018', '018_email_activation_and_linking.sql', ['web_account_activation_tokens', 'web_account_email_tokens']],
-        ['019', '019_yaniel_mail.sql', ['yaniel_mail_users', 'yaniel_mail_messages']],
     ];
     $migrationCheck = $pdo->prepare('SELECT 1 FROM web_schema_migrations WHERE version = ? LIMIT 1');
     $migrationInsert = $pdo->prepare('INSERT IGNORE INTO web_schema_migrations (version, migration_name) VALUES (?, ?)');
@@ -259,52 +258,11 @@ function runShopMigrations(array $cfg, string $root): array
         $migrationInsert->execute([$version, $migration]);
     }
 
-    // Migra los buzones y mensajes de la antigua base yaniel_mail, si existe.
-    // La importación es idempotente y no elimina ni modifica la base antigua.
-    $legacyDb = 'yaniel_mail';
-    $legacyExists = $pdo->prepare('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?');
-    $legacyExists->execute([$legacyDb]);
-    if ((int) $legacyExists->fetchColumn() > 0) {
-        $legacyTables = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ('users','messages')");
-        $legacyTables->execute([$legacyDb]);
-        if ((int) $legacyTables->fetchColumn() === 2) {
-            $importState = $pdo->prepare("SELECT state FROM web_install_state WHERE install_key = 'yaniel_mail_legacy_import' LIMIT 1");
-            $importState->execute();
-            $alreadyImported = $importState->fetchColumn() === 'imported';
-            if (!$alreadyImported) {
-                $pdo->beginTransaction();
-                try {
-                    $pdo->exec("INSERT IGNORE INTO yaniel_mail_users
-                        (id,username,email_address,password_hash,display_name,role,status,created_at,updated_at)
-                        SELECT id,username,email_address,password_hash,display_name,role,status,created_at,updated_at
-                        FROM yaniel_mail.users");
-                    $hasHtmlBody = $pdo->prepare("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'messages' AND COLUMN_NAME = 'html_body'");
-                    $hasHtmlBody->execute([$legacyDb]);
-                    $htmlColumn = (int) $hasHtmlBody->fetchColumn() > 0 ? 'm.html_body' : 'NULL';
-                    $pdo->exec("INSERT IGNORE INTO yaniel_mail_messages
-                        (id,sender_id,recipient_id,subject,body,html_body,sent_at,read_at,sender_deleted_at,recipient_deleted_at)
-                        SELECT m.id,new_sender.id,new_recipient.id,m.subject,m.body,{$htmlColumn},m.sent_at,m.read_at,m.sender_deleted_at,m.recipient_deleted_at
-                        FROM yaniel_mail.messages m
-                        INNER JOIN yaniel_mail.users old_sender ON old_sender.id = m.sender_id
-                        INNER JOIN yaniel_mail.users old_recipient ON old_recipient.id = m.recipient_id
-                        INNER JOIN yaniel_mail_users new_sender ON new_sender.email_address = old_sender.email_address
-                        INNER JOIN yaniel_mail_users new_recipient ON new_recipient.email_address = old_recipient.email_address");
-                    $pdo->exec("INSERT INTO web_install_state (install_key,state) VALUES ('yaniel_mail_legacy_import','imported')
-                        ON DUPLICATE KEY UPDATE state = 'imported'");
-                    $pdo->commit();
-                } catch (Throwable $mailImportError) {
-                    if ($pdo->inTransaction()) $pdo->rollBack();
-                    throw new RuntimeException('No se pudieron importar los buzones antiguos desde yaniel_mail: ' . $mailImportError->getMessage(), 0, $mailImportError);
-                }
-            }
-        }
-    }
-
     $requiredTables = [
         'web_account_points', 'web_gift_codes', 'web_gift_redemptions',
         'web_rifas', 'web_rifas_boletos', 'web_shop_categories',
         'web_shop_items', 'web_shop_purchases', 'web_operation_requests',
-        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles', 'web_account_security_logs', 'web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies', 'web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications', 'web_account_social_profiles', 'web_account_friendships', 'web_account_messages', 'web_account_activation', 'web_password_reset_tokens', 'web_account_activation_tokens', 'web_account_email_tokens', 'yaniel_mail_users', 'yaniel_mail_messages',
+        'web_schema_migrations', 'web_install_state', 'web_teleport_destinations', 'web_teleport_orders', 'web_account_profiles', 'web_account_security_logs', 'web_forum_categories', 'web_forums', 'web_forum_topics', 'web_forum_replies', 'web_forum_attachments', 'web_forum_reactions', 'web_forum_notifications', 'web_account_social_profiles', 'web_account_friendships', 'web_account_messages', 'web_account_activation', 'web_password_reset_tokens', 'web_account_activation_tokens', 'web_account_email_tokens',
     ];
     $placeholders = implode(',', array_fill(0, count($requiredTables), '?'));
     $verify = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ($placeholders)");
@@ -321,6 +279,42 @@ function runShopMigrations(array $cfg, string $root): array
         'existing_database' => !$createdDatabase,
         'tables_verified' => count($foundTables),
     ];
+}
+
+
+function yanielMailTablesInstalled(array $cfg): bool
+{
+    foreach (['DB_HOST', 'DB_USERNAME', 'DB_SHOP_DATABASE'] as $key) {
+        if (!isset($cfg[$key]) || trim((string) $cfg[$key]) === '') {
+            return false;
+        }
+    }
+    $database = (string) $cfg['DB_SHOP_DATABASE'];
+    if (!validIdentifier($database)) {
+        return false;
+    }
+    $host = (string) $cfg['DB_HOST'];
+    $port = (int) ($cfg['DB_PORT'] ?? 3306);
+    if ($port < 1 || $port > 65535) {
+        return false;
+    }
+    $pdo = new PDO(
+        sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $host, $port, $database),
+        (string) $cfg['DB_USERNAME'],
+        (string) ($cfg['DB_PASSWORD'] ?? ''),
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_TIMEOUT => 5,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]
+    );
+    $query = $pdo->prepare(
+        "SELECT COUNT(*) FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ('yaniel_mail_users', 'yaniel_mail_messages')
+         AND TABLE_TYPE = 'BASE TABLE'"
+    );
+    $query->execute([$database]);
+    return (int) $query->fetchColumn() === 2;
 }
 
 function iniBytes(string $value): int
@@ -709,6 +703,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
                 $updateMessage = 'Instalación completada. Se verificaron auth, characters y world; las tablas propias del CMS quedaron instaladas y migradas.';
                 $dbTestResults = array_merge($dbResults, ['Tienda' => true]);
                 unset($_SESSION['yaniel_install_values'], $_SESSION['yaniel_install_step']);
+                $_SESSION['yaniel_install_mail_pending'] = true;
                 $_SESSION['yaniel_install_csrf'] = bin2hex(random_bytes(32));
             } else {
                 if (!in_array($action, ['next','install'], true)) {
@@ -723,6 +718,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !$alreadyInstalled) {
                 $_SESSION['yaniel_install_step'] = $wizardStep;
             }
         }
+    }
+}
+
+
+$mailInstalled = false;
+if ($alreadyInstalled && is_file($envFile)) {
+    try {
+        $mailInstalled = yanielMailTablesInstalled(readEnvFile($envFile));
+    } catch (Throwable $mailCheckError) {
+        error_log('[Yaniel installer][mail status] ' . $mailCheckError->getMessage());
     }
 }
 
@@ -855,6 +860,26 @@ code{color:#f0d27c}
           <div class="info-box"><strong>Protección de datos:</strong> esta herramienta no modifica las bases auth, characters ni world. Las migraciones se ejecutan únicamente en la base propia del CMS. El volcado histórico no se vuelve a importar sobre una base existente.</div>
         <?php endif; ?>
 
+        <?php if (!$mailInstalled): ?>
+        <section class="card">
+          <div class="eyebrow">SEGUNDO PASO · CORREO</div>
+          <h3>Instalar Yaniel Mail</h3>
+          <p>YanielCMS ya está instalado. Ahora instala el servicio de correo por separado. Yaniel Mail reutilizará este mismo archivo .env y la conexión a acore_shop; tendrá sus propias tablas y su propia sesión. No se modificarán las bases auth, characters ni world.</p>
+          <form method="post" action="install-mail.php" class="actions">
+            <input type="hidden" name="csrf" value="<?= h($_SESSION['yaniel_install_csrf']) ?>">
+            <span class="muted">Este paso no vuelve a instalar YanielCMS.</span>
+            <button class="btn" type="submit">✉ Instalar Yaniel Mail</button>
+          </form>
+        </section>
+        <?php else: ?>
+        <section class="card">
+          <div class="eyebrow">YANIEL MAIL</div>
+          <h3>Correo instalado</h3>
+          <p>Yaniel Mail ya comparte la conexión acore_shop con YanielCMS y mantiene separadas sus tablas y su sesión.</p>
+          <div class="actions"><a class="btn btn-secondary" href="/correo/">Abrir Yaniel Mail</a></div>
+        </section>
+        <?php endif; ?>
+
         <section class="card">
           <div class="eyebrow">ACTUALIZACIONES</div>
           <h3>Actualizar tablas del CMS</h3>
@@ -886,7 +911,15 @@ code{color:#f0d27c}
           </div>
           <p>SOAP debe estar habilitado en el worldserver, permitir la IP del hosting y utilizar una cuenta GM de servicio con permisos suficientes.</p>
         </section>
-        <div class="actions"><a class="btn btn-secondary" href="/">Ir a Yaniel CMS</a><span class="tag">PHP <?= h(PHP_VERSION) ?></span></div>
+        <div class="actions">
+          <?php if ($mailInstalled): ?>
+            <a class="btn" href="/">Iniciar Yaniel CMS</a>
+            <a class="btn btn-secondary" href="/correo/">Abrir Yaniel Mail</a>
+          <?php else: ?>
+            <span class="muted">Instala Yaniel Mail para terminar el asistente.</span>
+          <?php endif; ?>
+          <span class="tag">PHP <?= h(PHP_VERSION) ?></span>
+        </div>
       </div>
 
     <?php else: ?>
