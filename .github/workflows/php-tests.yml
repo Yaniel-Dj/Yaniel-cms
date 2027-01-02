@@ -50,6 +50,8 @@ jobs:
         run: php tests/email-recovery.php
       - name: Verificar integración de Yaniel Mail dentro del CMS
         run: php tests/yaniel-mail-integration.php
+      - name: Verificar plantillas HTML y CSS seguro de los correos
+        run: php tests/email-template.php
       - name: Empaquetar archivos de activación, correo y recuperación
         run: |
           set -euo pipefail
