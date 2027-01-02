@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Front controller for shared hosting (public_html / document root).
 // Keep app/, storage/, database/ and tests/ blocked by .htaccess.
 require_once __DIR__ . '/app/Support/InstallationDetector.php';
-if (PHP_SAPI !== 'cli' && !\\Yaniel\\Support\\InstallationDetector::isInstalled(__DIR__)) {
+if (PHP_SAPI !== 'cli' && !\Yaniel\Support\InstallationDetector::isInstalled(__DIR__)) {
     header('Location: /install.php', true, 302);
     exit;
 }
