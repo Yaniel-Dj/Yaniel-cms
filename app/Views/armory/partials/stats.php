@@ -17,7 +17,7 @@ $statPercent = static fn(string $key): string => number_format((float) ($combatS
       <span class="armory-stats-eyebrow">PERFIL DEL PERSONAJE</span>
       <h3>Estadísticas del personaje</h3>
     </div>
-    <span class="armory-stats-level" >Nivel <?= (int) ($character['level'] ?? 0) ?></span>
+    <span class="armory-stats-level">Nivel <?= (int) ($character['level'] ?? 0) ?></span>
   </div>
 
   <?php if (!empty($statsError)): ?>
@@ -27,7 +27,7 @@ $statPercent = static fn(string $key): string => number_format((float) ($combatS
   <?php else: ?>
     <div class="armory-stats-groups">
       <section class="armory-stat-group armory-stat-attributes">
-        <h4><span class="armory-stat-group-icon">✦</span> Attributes</h4>
+        <h4><span class="armory-stat-group-icon">✦</span> Atributos</h4>
         <dl>
           <div><dt>Salud</dt><dd><?= $statNumber('maxhealth') ?></dd></div>
           <div><dt>Maná</dt><dd><?= $statNumber('maxpower1') ?></dd></div>
@@ -40,7 +40,7 @@ $statPercent = static fn(string $key): string => number_format((float) ($combatS
       </section>
 
       <section class="armory-stat-group">
-        <h4><span class="armory-stat-group-icon">⬟</span> Defense</h4>
+        <h4><span class="armory-stat-group-icon">⬟</span> Defensa</h4>
         <dl>
           <div><dt>Armadura</dt><dd><?= $statNumber('armor') ?></dd></div>
           <div><dt>Esquiva</dt><dd><?= $statPercent('dodgePct') ?></dd></div>
@@ -51,7 +51,7 @@ $statPercent = static fn(string $key): string => number_format((float) ($combatS
       </section>
 
       <section class="armory-stat-group">
-        <h4><span class="armory-stat-group-icon">◈</span> Resistances</h4>
+        <h4><span class="armory-stat-group-icon">◈</span> Resistencias</h4>
         <dl>
           <div><dt>Arcano</dt><dd><?= $statNumber('resArcane') ?></dd></div>
           <div><dt>Fuego</dt><dd><?= $statNumber('resFire') ?></dd></div>
@@ -62,7 +62,7 @@ $statPercent = static fn(string $key): string => number_format((float) ($combatS
       </section>
 
       <section class="armory-stat-group">
-        <h4><span class="armory-stat-group-icon">⚔</span> Melee</h4>
+        <h4><span class="armory-stat-group-icon">⚔</span> Cuerpo a cuerpo</h4>
         <dl>
           <div><dt>Poder de ataque</dt><dd><?= $statNumber('attackPower') ?></dd></div>
           <div><dt>Golpe crítico</dt><dd><?= $statPercent('critPct') ?></dd></div>
@@ -70,18 +70,18 @@ $statPercent = static fn(string $key): string => number_format((float) ($combatS
       </section>
 
       <section class="armory-stat-group">
-        <h4><span class="armory-stat-group-icon">➶</span> Ranged</h4>
+        <h4><span class="armory-stat-group-icon">➶</span> A distancia</h4>
         <dl>
-          <div><dt>Power</dt><dd><?= $statNumber('rangedAttackPower') ?></dd></div>
-          <div><dt>Critical</dt><dd><?= $statPercent('rangedCritPct') ?></dd></div>
+          <div><dt>Poder de ataque</dt><dd><?= $statNumber('rangedAttackPower') ?></dd></div>
+          <div><dt>Golpe crítico</dt><dd><?= $statPercent('rangedCritPct') ?></dd></div>
         </dl>
       </section>
 
       <section class="armory-stat-group">
-        <h4><span class="armory-stat-group-icon">✧</span> Spell</h4>
+        <h4><span class="armory-stat-group-icon">✧</span> Hechizos</h4>
         <dl>
-          <div><dt>Power</dt><dd><?= $statNumber('spellPower') ?></dd></div>
-          <div><dt>Critical</dt><dd><?= $statPercent('spellCritPct') ?></dd></div>
+          <div><dt>Poder con hechizos</dt><dd><?= $statNumber('spellPower') ?></dd></div>
+          <div><dt>Golpe crítico</dt><dd><?= $statPercent('spellCritPct') ?></dd></div>
         </dl>
       </section>
     </div>
