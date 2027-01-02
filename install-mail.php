@@ -66,7 +66,13 @@ function ensureYanielMailEnvironment(string $envFile): void
     $apiUrlIsValid = is_array($apiParts)
         && in_array(strtolower((string) ($apiParts['scheme'] ?? '')), ['http', 'https'], true)
         && !empty($apiParts['host']);
-    if (!$apiUrlIsValid || stripos($apiUrl, 'CAMBIAR') !== false) {
+    $apiHost = is_array($apiParts) ? strtolower(trim((string) ($apiParts['host'] ?? ''), '[]')) : '';
+    $requestHostParts = parse_url($scheme . '://' . $host);
+    $requestHost = is_array($requestHostParts) ? strtolower(trim((string) ($requestHostParts['host'] ?? ''), '[]')) : '';
+    $apiUsesLocalPlaceholder = in_array($apiHost, ['localhost', '127.0.0.1', '::1'], true)
+        && $requestHost !== ''
+        && $requestHost !== $apiHost;
+    if (!$apiUrlIsValid || stripos($apiUrl, 'CAMBIAR') !== false || $apiUsesLocalPlaceholder) {
         $apiUrl = $derivedApiUrl;
     }
 
