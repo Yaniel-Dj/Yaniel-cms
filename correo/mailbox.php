@@ -6,8 +6,8 @@ $systemEmail = 'noreply@' . strtolower((string) app_config('app.mail_domain', 'y
 $sql = "SELECT m.id, m.subject, m.sent_at, m.read_at,
                u.username AS sender_username, u.display_name AS sender_name,
                u.email_address AS sender_email
-        FROM messages m
-        JOIN users u ON u.id = m.sender_id
+        FROM yaniel_mail_messages m
+        JOIN yaniel_mail_users u ON u.id = m.sender_id
         WHERE m.recipient_id = ?
           AND m.recipient_deleted_at IS NULL
           AND u.email_address = ?
@@ -17,8 +17,8 @@ $q = db()->prepare($sql);
 $q->execute([$user['id'], $systemEmail]);
 $messages = $q->fetchAll();
 $unread = db()->prepare(
-    "SELECT COUNT(*) FROM messages m
-     JOIN users u ON u.id = m.sender_id
+    "SELECT COUNT(*) FROM yaniel_mail_messages m
+     JOIN yaniel_mail_users u ON u.id = m.sender_id
      WHERE m.recipient_id = ? AND m.recipient_deleted_at IS NULL
        AND m.read_at IS NULL AND u.email_address = ?"
 );
