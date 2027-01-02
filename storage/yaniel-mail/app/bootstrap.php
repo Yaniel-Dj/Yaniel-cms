@@ -127,5 +127,4 @@ function layout_start(string $title,?array $user=null): void {
  </header>
  <?php $f=take_flash();if($f): ?><div class="notice <?=e($f['type'])?>"><?=e($f['message'])?></div><?php endif;
 }
-ensure_mail_trash_schema();
 function layout_end(): void { ?></div><footer class="site-footer">Yaniel Mail · Mensajería privada interna · <a href="/">Volver a Yaniel CMS</a></footer><script src="assets/js/app.js?v=yaniel-mail-2" defer></script></body></html><?php }
