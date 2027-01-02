@@ -6,6 +6,8 @@ $view = (string) file_get_contents($root . '/app/Views/world-map/index.php');
 $directoryView = (string) file_get_contents($root . '/app/Views/world-map/online-directory.php');
 $css = (string) file_get_contents($root . '/assets/css/world-map.css');
 $js = (string) file_get_contents($root . '/assets/js/world-map.js');
+$interfaceOptionsJs = (string) file_get_contents($root . '/assets/js/interface-options.js');
+$uiSoundsJs = (string) file_get_contents($root . '/assets/js/ui-sounds.js');
 $index = (string) file_get_contents($root . '/index.php');
 $mapDataService = (string) file_get_contents($root . '/app/Services/WorldMapDataService.php');
 $characterLocation = (string) file_get_contents($root . '/app/Support/CharacterLocation.php');
@@ -641,6 +643,17 @@ $checks = [
         && !str_contains($js, "type:'portal'")
         && !str_contains($js, "type:'dungeon'")
         && !str_contains($js, "type:'raid'"),
+    'map_sounds_use_the_saved_interface_preference' => str_contains($layout, 'ui-sounds.js')
+        && str_contains($layout, 'data-page-sound-setting')
+        && str_contains($interfaceOptionsJs, 'yaniel_page_sounds_enabled_v1')
+        && str_contains($interfaceOptionsJs, 'yaniel:ui-sounds-setting')
+        && str_contains($uiSoundsJs, 'AudioContext')
+        && str_contains($uiSoundsJs, 'yaniel:ui-sound')
+        && str_contains($js, "playMapSound('map-open')")
+        && str_contains($js, "playMapSound('map-select')")
+        && str_contains($js, "playMapSound('map-back')")
+        && str_contains($js, "playMapSound('map-tab')")
+        && str_contains($js, "playMapSound('map-zoom')"),
 ];
 $failed = array_keys(array_filter($checks, static fn(bool $ok): bool => !$ok));
 foreach ($checks as $name => $ok) echo ($ok ? '[OK] ' : '[FAIL] ') . $name . PHP_EOL;
