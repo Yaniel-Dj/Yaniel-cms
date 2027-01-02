@@ -1,4 +1,4 @@
-name: Package WotLK world map sounds
+name: Package YanielCMS interface backgrounds
 
 on:
   push:
@@ -7,8 +7,18 @@ on:
       - 'app/Views/layouts/main.php'
       - 'assets/js/interface-options.js'
       - 'assets/js/ui-sounds.js'
-      - 'assets/js/world-map.js'
+      - 'assets/css/interface-options.css'
+      - 'assets/css/page-background.css'
+      - 'assets/css/wow-cursor.css'
       - 'tests/world-map.php'
+      - 'Img/cursor/cursordefault.png'
+      - 'Img/cursor/cursorpointer.png'
+      - 'Img/fondo.jpeg'
+      - 'assets/img/guias/pvp/IMG_3924.jpeg'
+      - 'assets/images/wintergrasp.webp'
+      - 'assets/img/calculador-talentos/shared/global/talents/warrior/images/arms/background.jpg'
+      - 'assets/img/calculador-talentos/shared/global/talents/druid/images/balance/background.jpg'
+      - 'assets/img/calculador-talentos/shared/global/talents/warlock/images/destruction/background.jpg'
       - '.github/workflows/package-world-map-zone-levels.yml'
   workflow_dispatch:
 
@@ -20,25 +30,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Validate JavaScript and PHP syntax
+      - name: Validate interface assets and PHP
         run: |
           node --check assets/js/interface-options.js
           node --check assets/js/ui-sounds.js
-          node --check assets/js/world-map.js
           php -l app/Views/layouts/main.php
           php -l tests/world-map.php
+          php tests/world-map.php
+          test -f Img/cursor/cursordefault.png
+          test -f Img/cursor/cursorpointer.png
       - name: Create focused patch ZIP
         run: |
-          git archive --format=zip --output=/tmp/YanielCMS-Sonidos-Mapa.zip HEAD \
+          git archive --format=zip --output=/tmp/YanielCMS-Fondos-Interfaz.zip HEAD \
             app/Views/layouts/main.php \
             assets/js/interface-options.js \
             assets/js/ui-sounds.js \
-            assets/js/world-map.js \
+            assets/css/interface-options.css \
+            assets/css/page-background.css \
+            assets/css/wow-cursor.css \
+            Img/cursor/cursordefault.png \
+            Img/cursor/cursorpointer.png \
+            Img/fondo.jpeg \
+            assets/img/guias/pvp/IMG_3924.jpeg \
+            assets/images/wintergrasp.webp \
+            assets/img/calculador-talentos/shared/global/talents/warrior/images/arms/background.jpg \
+            assets/img/calculador-talentos/shared/global/talents/druid/images/balance/background.jpg \
+            assets/img/calculador-talentos/shared/global/talents/warlock/images/destruction/background.jpg \
             tests/world-map.php
       - name: Upload patch ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: YanielCMS-Sonidos-Mapa
-          path: /tmp/YanielCMS-Sonidos-Mapa.zip
+          name: YanielCMS-Fondos-Interfaz
+          path: /tmp/YanielCMS-Fondos-Interfaz.zip
           if-no-files-found: error
           retention-days: 14
