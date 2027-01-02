@@ -8,6 +8,7 @@ $recovery = $read('app/Controllers/PasswordRecoveryController.php');
 $recoveryService = $read('app/Services/PasswordRecoveryService.php');
 $activation = $read('app/Models/AccountActivationRepository.php');
 $mail = $read('app/Services/MailService.php');
+$emailTemplate = $read('app/Services/EmailTemplateService.php');
 $accountMail = $read('app/Services/AccountMailService.php');
 $accountService = $read('app/Services/AccountService.php');
 $accountController = $read('app/Controllers/AccountController.php');
@@ -31,6 +32,8 @@ $checks = [
     [$resetMethod !== '' && $schemaPreparePosition !== false && $transactionStartPosition !== false && $schemaPreparePosition < $transactionStartPosition && str_contains($resetMethod, '$this->rollbackIfActive($pdo);') && str_contains($recoveryService, 'private function rollbackIfActive(PDO $pdo)'), 'El esquema de activación debe prepararse antes de la transacción y las reversiones deben comprobar que siga activa.'],
     [str_contains($recoveryService, "new MailService())->send") && str_contains($mail, 'hash_hmac') && str_contains($mail, 'YANIEL_MAIL_API_URL') && str_contains($mail, "'html_body' => trim(\$html)"), 'Los mensajes deben enviar HTML y texto plano por la API HMAC de Yaniel Mail.'],
     [str_contains($mail, "'from' => 'noreply@'"), 'El remitente técnico debe ser noreply@yaniel.mail.'],
+    [str_contains($recoveryService, 'EmailTemplateService::render') && str_contains($accountMail, 'EmailTemplateService::render') && str_contains($mail, 'EmailTemplateService::render'), 'Las notificaciones automáticas deben compartir una plantilla HTML de YanielCMS.'],
+    [str_contains($emailTemplate, 'background-color:#142238') && str_contains($emailTemplate, 'display:inline-block') && str_contains($emailTemplate, 'max-width:610px'), 'La plantilla debe tener cabecera de marca, tarjeta adaptable y botón HTML.'],
     [str_contains($accountService, 'web_account_email_tokens') && str_contains($accountService, 'confirmEmailChange') && str_contains($accountService, 'isEmailChangeTokenValid') && str_contains($accountService, 'sendEmailChangeConfirmation'), 'El cambio de correo debe enviar un mensaje HTML con botón de confirmación.'],
     [str_contains($accountController, 'emailConfirmForm') && str_contains($accountController, 'emailConfirmAction') && str_contains($confirmView, 'Confirmar y vincular correo'), 'Mi cuenta debe ofrecer el flujo de confirmación de correo.'],
     [str_contains($accountView, 'Sin correo vinculado') && str_contains($accountView, 'Enviar enlace para vincular'), 'Una cuenta sin correo debe mostrar la opción Vincular correo.'],
