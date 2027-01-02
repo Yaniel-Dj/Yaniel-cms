@@ -16,10 +16,14 @@ jobs:
       - name: Validate JavaScript and world map zone ranges
         run: |
           node --check assets/js/world-map.js
+          php -l app/Views/world-map/index.php
+          php -l tests/world-map-level-ranges.php
           php tests/world-map-level-ranges.php
       - name: Create focused patch ZIP
         run: |
           git archive --format=zip --output=/tmp/YanielCMS-Niveles-Zonas-Mapa.zip HEAD \
+            app/Views/world-map/index.php \
+            assets/css/world-map.css \
             assets/js/world-map.js
       - name: Upload patch ZIP
         uses: actions/upload-artifact@v4
