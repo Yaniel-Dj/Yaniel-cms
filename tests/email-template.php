@@ -4,7 +4,6 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 require_once $root . '/storage/yaniel-mail/app/bootstrap.php';
 
-use Yaniel\Services\EmailTemplateService;
 
 $html = \Yaniel\Services\EmailTemplateService::render(
     'Restablecer contraseña',
