@@ -7,7 +7,11 @@ foreach($required as $p)if(!is_file($root.'/'.$p))$fail[]='Falta archivo: '.$p;
 $layout=(string)@file_get_contents($root.'/app/Views/layouts/main.php');
 if(!str_contains($layout,'href="/correo/"')||!str_contains($layout,'href="/correo/register.php"'))$fail[]='Faltan enlaces de Mail en el menú.';
 $boot=(string)@file_get_contents($root.'/storage/yaniel-mail/app/bootstrap.php');
-foreach(["Database::connection('shop')","session_name('yaniel_mail_session')","YANIEL_MAIL_API_SECRET"] as $s)if(!str_contains($boot,$s))$fail[]='Bootstrap incompleto: '.$s;
+foreach(["Database::connection('shop')","session_name('yaniel_mail_session')","YANIEL_MAIL_API_SECRET","YANIEL_MAIL_SKIP_CMS_SESSION"] as $s)if(!str_contains($boot,$s))$fail[]='Bootstrap incompleto: '.$s;
+$cmsBootstrap=(string)@file_get_contents($root.'/app/bootstrap.php');
+if(!str_contains($cmsBootstrap,'if (!defined(\'YANIEL_MAIL_SKIP_CMS_SESSION\'))'))$fail[]='El bootstrap del CMS no permite omitir la sesión principal al cargar Mail.';
+if(str_contains($boot,'session_write_close()'))$fail[]='Mail aún intenta cambiar de sesión después de iniciar la sesión del CMS.';
+if(!str_contains($boot,"ini_set('session.use_strict_mode', '1')")||!str_contains($boot,'session_start()'))$fail[]='Mail no inicia su sesión independiente con el modo estricto.';
 $sql=(string)@file_get_contents($root.'/database/migrations/019_yaniel_mail.sql');
 foreach(['CREATE TABLE IF NOT EXISTS yaniel_mail_users','CREATE TABLE IF NOT EXISTS yaniel_mail_messages','noreply@yaniel.mail'] as $s)if(!str_contains($sql,$s))$fail[]='Migración incompleta: '.$s;
 $tableExpectations=[
