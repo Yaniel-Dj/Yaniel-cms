@@ -17,6 +17,11 @@
   const playMapSound = name => document.dispatchEvent(new CustomEvent('yaniel:ui-sound', {detail:{name}}));
   const MAP_WIDTH = 1002;
   const MAP_HEIGHT = 668;
+  // WotLK world atlas: Outland occupies a separate rectangle east of Azeroth.
+  const OUTLAND_WORLD_RECT = Object.freeze({left:1224,top:204,right:1615.54,bottom:465.03});
+  const OUTLAND_WORLD_WIDTH = OUTLAND_WORLD_RECT.right - OUTLAND_WORLD_RECT.left;
+  const OUTLAND_WORLD_HEIGHT = OUTLAND_WORLD_RECT.bottom - OUTLAND_WORLD_RECT.top;
+  const WORLD_OVERVIEW_WIDTH = 1616;
   let players = [];
   let mapAreas = [];
   let zmpZoneGrids = null;
@@ -119,6 +124,8 @@
   let baseWidth = MAP_WIDTH;
   let baseHeight = MAP_HEIGHT;
   let currentView = {level:'world', continent:'', zone:null};
+  const isCombinedWorldOverview = () => currentView.level === 'world' && activeMap === 'azeroth';
+  const getMapCanvasWidth = () => isCombinedWorldOverview() ? WORLD_OVERVIEW_WIDTH : baseWidth;
   const viewHistory = [];
   let dragging = false;
   let dragStart = null;
@@ -585,11 +592,16 @@
     if (!anchor) return null;
     let x = Number(anchor.x) / 100 * MAP_WIDTH;
     let y = Number(anchor.y) / 100 * MAP_HEIGHT;
-    if (!localContinent && currentView.level === 'world' && activeMap === 'azeroth') {
-      const bounds = regionTargetBounds(region);
-      if (bounds) {
-        x = (bounds.left + Number(anchor.x) / 100 * bounds.width) * MAP_WIDTH;
-        y = (bounds.top + Number(anchor.y) / 100 * bounds.height) * MAP_HEIGHT;
+    if (!localContinent && isCombinedWorldOverview()) {
+      if(region==='outland'){
+        x=OUTLAND_WORLD_RECT.left+Number(anchor.x)/100*OUTLAND_WORLD_WIDTH;
+        y=OUTLAND_WORLD_RECT.top+Number(anchor.y)/100*OUTLAND_WORLD_HEIGHT;
+      }else{
+        const bounds=regionTargetBounds(region);
+        if(bounds){
+          x=(bounds.left+Number(anchor.x)/100*bounds.width)*MAP_WIDTH;
+          y=(bounds.top+Number(anchor.y)/100*bounds.height)*MAP_HEIGHT;
+        }
       }
     }
     return {x,y};
@@ -664,11 +676,20 @@
     {key:'kalimdor',label:'Kalimdor',shortLabel:'KALIMDOR',x:23.5,y:58.5,width:30,height:67,points:[[35,0],[68,2],[84,10],[91,22],[84,35],[91,48],[83,63],[88,77],[72,90],[56,100],[35,95],[17,98],[5,86],[0,65],[8,43],[6,23],[20,7]]},
     {key:'eastern-kingdoms',label:'Reinos del Este',shortLabel:'REINOS DEL ESTE',x:82.5,y:57,width:27,height:72,points:[[36,0],[65,4],[83,17],[96,32],[88,49],[96,64],[84,80],[76,95],[48,100],[24,93],[5,76],[0,55],[12,34],[18,16]]},
     {key:'northrend',label:'Rasganorte',shortLabel:'RASGANORTE',x:51.5,y:20.8,width:33,height:36,points:[[12,22],[28,4],[49,0],[69,7],[87,20],[100,41],[90,67],[76,88],[55,100],[36,92],[14,78],[0,56]]},
-    {key:'outland',label:'Terrallende',shortLabel:'TERRALLENDE',x:16.85,y:16.15,width:23.5,height:30.3,points:[[23,10],[41,6],[56,0],[80,2],[96,15],[100,31],[99,52],[90,67],[88,81],[75,91],[61,100],[49,94],[35,91],[28,97],[17,90],[7,82],[3,71],[0,55],[3,42],[9,29],[10,19]]}
+    {key:'outland',label:'Terrallende',shortLabel:'TERRALLENDE',
+      x:(OUTLAND_WORLD_RECT.left+OUTLAND_WORLD_WIDTH/2)/MAP_WIDTH*100,
+      y:(OUTLAND_WORLD_RECT.top+OUTLAND_WORLD_HEIGHT/2)/MAP_HEIGHT*100,
+      width:OUTLAND_WORLD_WIDTH/MAP_WIDTH*100,height:OUTLAND_WORLD_HEIGHT/MAP_HEIGHT*100,
+      points:[[0,0],[100,0],[100,100],[0,100]]}
   ];
   function regionTargetBounds(region){
-    const bounds={kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},northrend:{left:0.355,top:0.025,width:0.32,height:0.36},outland:{left:0,top:0,width:0.34,height:0.34}};
+    const bounds={kalimdor:{left:0.085,top:0.24,width:0.31,height:0.68},'eastern-kingdoms':{left:0.68,top:0.13,width:0.29,height:0.80},northrend:{left:0.355,top:0.025,width:0.32,height:0.36}};
     return bounds[region]||null;
+  }
+  function getOverviewRegionBounds(region){
+    if(region==='outland')return{left:OUTLAND_WORLD_RECT.left,top:OUTLAND_WORLD_RECT.top,width:OUTLAND_WORLD_WIDTH,height:OUTLAND_WORLD_HEIGHT};
+    const bounds=regionTargetBounds(region);
+    return bounds?{left:bounds.left*MAP_WIDTH,top:bounds.top*MAP_HEIGHT,width:bounds.width*MAP_WIDTH,height:bounds.height*MAP_HEIGHT}:null;
   }
   function pointInPolygon(x,y,points){
     let inside=false;
@@ -680,10 +701,9 @@
   // Standalone continent maps keep a scale of 1; only the combined Azeroth
   // overview compresses each continent into its own rectangle.
   function regionOverviewScale(region) {
-    const bounds = currentView.level === 'world' && activeMap === 'azeroth'
-      ? regionTargetBounds(region)
-      : null;
-    return {x:bounds?.width ?? 1,y:bounds?.height ?? 1};
+    if(isCombinedWorldOverview()&&region==='outland')return{x:OUTLAND_WORLD_WIDTH/MAP_WIDTH,y:OUTLAND_WORLD_HEIGHT/MAP_HEIGHT};
+    const bounds=isCombinedWorldOverview()?regionTargetBounds(region):null;
+    return{x:bounds?.width??1,y:bounds?.height??1};
   }
 
   function getPrimaryMapIdForRegion(region) {
@@ -865,7 +885,7 @@
         return;
       }
       const point = {
-        x:(pending.clientX-rect.left)/rect.width*MAP_WIDTH,
+        x:(pending.clientX-rect.left)/rect.width*getMapCanvasWidth(),
         y:(pending.clientY-rect.top)/rect.height*MAP_HEIGHT
       };
       let result = null;
@@ -1086,7 +1106,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'world-map-marker ' + extraClass;
-    button.style.left = (x / MAP_WIDTH * 100) + '%';
+    button.style.left = (x / getMapCanvasWidth() * 100) + '%';
     button.style.top = (y / MAP_HEIGHT * 100) + '%';
     button.setAttribute('aria-label',label);
     button.addEventListener('pointerenter',event=>showMapTooltip(label,event,button));
@@ -1169,7 +1189,7 @@
       continent.cities.forEach(city => {
         const area = getAreaForZoneSlug(city.slug,region);
         const point = area ? projectAreaCenter(area) : mapPointForRegion(region,city);
-        if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+        if (!point || point.x < 0 || point.x > getMapCanvasWidth() || point.y < 0 || point.y > MAP_HEIGHT) return;
         makeMarker([],point.x,point.y,'capital.svg',city.label,
           () => openZone(region,city),'is-capital');
         visibleCapitals++;
@@ -1384,7 +1404,7 @@
       if (!mapIds.has(mapId)) { noPosition.push(player); return; }
       const point = projectForCurrentView(player.position_x,player.position_y,mapId,player);
       if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)
-          || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) {
+          || point.x < 0 || point.x > getMapCanvasWidth() || point.y < 0 || point.y > MAP_HEIGHT) {
         noPosition.push(player);
         return;
       }
@@ -1428,7 +1448,7 @@
       : activeMap;
     const defaultLayerIndex = currentMapKey === 'outland' ? 1 : currentMapKey === 'northrend' ? 2 : 0;
     const instanceLayerIndices = currentView.level === 'world' && activeMap === 'azeroth'
-      ? [0,2]
+      ? [0,1,2]
       : [defaultLayerIndex];
     const instanceGroupsByLayer = new Map(instanceLayerIndices.map(index => [index,new Map()]));
     noPosition.forEach(player => {
@@ -1453,7 +1473,7 @@
             : currentView.level === 'world'
               ? {x:oldX*(MAP_WIDTH/966),y:oldY*(MAP_HEIGHT/732)}
               : mapPointForRegion(region,areaAnchor(area,region));
-          if (!point || point.x < 0 || point.x > MAP_WIDTH || point.y < 0 || point.y > MAP_HEIGHT) return;
+          if (!point || point.x < 0 || point.x > getMapCanvasWidth() || point.y < 0 || point.y > MAP_HEIGHT) return;
           if (entries.length > 1) {
             makeMarker(entries,point.x,point.y,'group-icon.gif',
               entries.length + ' personajes\\n' + entries.map(playerTooltip).join('\\n'),
@@ -1476,7 +1496,7 @@
         : activeMap;
       const visibleWorldMarkers = worldMapMarkers.filter(marker => (marker.map === mapMarkerKey
         || (currentView.level === 'world' && activeMap === 'azeroth'
-          && marker.type !== 'flight' && (marker.map === 'northrend' || marker.showInWorldOverview === true)))
+          && marker.type !== 'flight' && (marker.map === 'northrend' || marker.map === 'outland' || marker.showInWorldOverview === true)))
         && marker.type !== 'flight' && activeLayers.has(marker.type) && markerMatchesMapFilters(marker));
       if (activeLayers.has('flight') && currentView.level === 'continent' && currentView.continent === 'northrend') {
         northrendFlightMarkers.forEach(marker => {
@@ -1548,20 +1568,21 @@
   }
 
   function calculateFitZoom() {
-    const availableWidth = Math.max(240, viewport?.clientWidth || MAP_WIDTH);
+    const canvasWidth=getMapCanvasWidth();
+    const availableWidth = Math.max(240, viewport?.clientWidth || canvasWidth);
     const availableHeight = Math.max(240, viewport?.clientHeight || Math.min(560, MAP_HEIGHT));
     // Los minimapas conservan su escala nativa: nunca se agrandan artificialmente.
-    // Los mapas de continente sí se ajustan al espacio disponible.
-    const calculated = Math.min(availableWidth / baseWidth, availableHeight / baseHeight);
+    const calculated = Math.min(availableWidth / canvasWidth, availableHeight / baseHeight);
     const maximumScale = currentView.level === 'zone' ? 1 : 2.8;
     return Math.max(0.1, Math.min(maximumScale, calculated));
   }
 
   function getViewportCenterMapPoint(){
-    if(!viewport)return{x:MAP_WIDTH/2,y:MAP_HEIGHT/2};
-    const ox=zoom<=fitZoom+0.001?Math.max(0,(viewport.clientWidth-baseWidth*zoom)/2):0;
+    const canvasWidth=getMapCanvasWidth();
+    if(!viewport)return{x:canvasWidth/2,y:MAP_HEIGHT/2};
+    const ox=zoom<=fitZoom+0.001?Math.max(0,(viewport.clientWidth-canvasWidth*zoom)/2):0;
     const oy=zoom<=fitZoom+0.001?Math.max(0,(viewport.clientHeight-baseHeight*zoom)/2):0;
-    return{x:Math.max(0,Math.min(baseWidth,(viewport.scrollLeft+viewport.clientWidth/2-ox)/zoom)),
+    return{x:Math.max(0,Math.min(canvasWidth,(viewport.scrollLeft+viewport.clientWidth/2-ox)/zoom)),
       y:Math.max(0,Math.min(baseHeight,(viewport.scrollTop+viewport.clientHeight/2-oy)/zoom))};
   }
   function getRegionAtOverviewPoint(point){
@@ -1607,14 +1628,16 @@
       pendingAutomaticLevelPoint=null;
       const ratio=zoom/Math.max(fitZoom,0.1);
       if((currentView.level==='zone'&&ratio<=0.72)||(currentView.level==='continent'&&ratio<=0.66)){if(viewHistory.length)goBack();return;}
-      if(currentView.level==='world'&&activeMap==='azeroth'){
-        const region=getRegionAtOverviewPoint(point),bounds=region&&regionTargetBounds(region),shape=region&&overviewContinentShapes.find(s=>s.key===region);
-        if(region&&bounds&&shape){
-          const coverage=Math.max(shape.width/100*MAP_WIDTH*zoom/Math.max(1,viewport.clientWidth),shape.height/100*MAP_HEIGHT*zoom/Math.max(1,viewport.clientHeight));
+      if(isCombinedWorldOverview()){
+        const region=getRegionAtOverviewPoint(point),bounds=region&&getOverviewRegionBounds(region);
+        if(region&&bounds){
+          const coverage=Math.max(bounds.width*zoom/Math.max(1,viewport.clientWidth),bounds.height*zoom/Math.max(1,viewport.clientHeight));
           if(coverage>=0.85){
             preloadMapImage('continents/'+region+'.webp');
-            const x=Math.max(0,Math.min(1,(point.x/MAP_WIDTH-bounds.left)/bounds.width)),y=Math.max(0,Math.min(1,(point.y/MAP_HEIGHT-bounds.top)/bounds.height));
-            openContinent(region,{x:x*MAP_WIDTH,y:y*MAP_HEIGHT,zoom:zoom*Math.sqrt(bounds.width*bounds.height)});
+            const x=Math.max(0,Math.min(1,(point.x-bounds.left)/bounds.width));
+            const y=Math.max(0,Math.min(1,(point.y-bounds.top)/bounds.height));
+            const localScale=Math.sqrt((bounds.width/MAP_WIDTH)*(bounds.height/MAP_HEIGHT));
+            openContinent(region,{x:x*MAP_WIDTH,y:y*MAP_HEIGHT,zoom:zoom*localScale});
           }
         }
         return;
@@ -1653,13 +1676,14 @@
   }
   function setZoom(next, focalX=null, focalY=null, allowAutomaticLevelTransition=false) {
     const previousZoom = zoom;
+    const canvasWidth=getMapCanvasWidth();
     const viewportRect = viewport.getBoundingClientRect();
     const focusLocalX = (Number.isFinite(focalX) ? focalX : viewportRect.left + viewport.clientWidth / 2) - viewportRect.left;
     const focusLocalY = (Number.isFinite(focalY) ? focalY : viewportRect.top + viewport.clientHeight / 2) - viewportRect.top;
     const wasZoomed = previousZoom > fitZoom + 0.001;
-    const oldOriginX = wasZoomed ? 0 : Math.max(0,(viewport.clientWidth-baseWidth*previousZoom)/2);
+    const oldOriginX = wasZoomed ? 0 : Math.max(0,(viewport.clientWidth-canvasWidth*previousZoom)/2);
     const oldOriginY = wasZoomed ? 0 : Math.max(0,(viewport.clientHeight-baseHeight*previousZoom)/2);
-    const imagePointX = previousZoom > 0 ? (focusLocalX + viewport.scrollLeft - oldOriginX) / previousZoom : baseWidth/2;
+    const imagePointX = previousZoom > 0 ? (focusLocalX + viewport.scrollLeft - oldOriginX) / previousZoom : canvasWidth/2;
     const imagePointY = previousZoom > 0 ? (focusLocalY + viewport.scrollTop - oldOriginY) / previousZoom : baseHeight/2;
 
     zoom = Math.min(8,Math.max(fitZoom*0.28,next));
@@ -1670,11 +1694,13 @@
     // Maintain a correctly sized scroll area for the current zoom. Only the
     // map plane is transformed; the inner images, SVGs and markers stay laid out once.
     if(stage){
-      stage.style.width=(baseWidth*zoom)+'px';
+      stage.style.width=(canvasWidth*zoom)+'px';
       stage.style.height=(baseHeight*zoom)+'px';
       stage.style.transform='';
     }
     if (mapContent) {
+      mapContent.style.width=canvasWidth+'px';
+      mapContent.style.height=baseHeight+'px';
       mapContent.style.transform = 'translate3d(0,0,0) scale(' + zoom + ')';
     }
 
@@ -1689,22 +1715,24 @@
     syncMapOverlayScale();
     if(allowAutomaticLevelTransition&&Math.abs(zoom-previousZoom)>0.001){
       const automaticPoint={
-        x:Math.max(0,Math.min(MAP_WIDTH,imagePointX/Math.max(1,baseWidth)*MAP_WIDTH)),
-        y:Math.max(0,Math.min(MAP_HEIGHT,imagePointY/Math.max(1,baseHeight)*MAP_HEIGHT))
+        x:Math.max(0,Math.min(canvasWidth,imagePointX)),
+        y:Math.max(0,Math.min(MAP_HEIGHT,imagePointY))
       };
       scheduleAutomaticLevelTransition(automaticPoint);
     }
   }
 
   function syncMapStageSize() {
-    const width=Math.max(1,baseWidth*Math.max(fitZoom,0.01));
+    const canvasWidth=getMapCanvasWidth();
+    const width=Math.max(1,canvasWidth*Math.max(fitZoom,0.01));
     const height=Math.max(1,baseHeight*Math.max(fitZoom,0.01));
     if(stage){stage.style.width=width+'px';stage.style.height=height+'px';stage.style.transform='';}
     if(mapContent){
-      mapContent.style.width=baseWidth+'px';
+      mapContent.style.width=canvasWidth+'px';
       mapContent.style.height=baseHeight+'px';
       mapContent.style.transform='translate3d(0,0,0) scale('+fitZoom+')';
     }
+    routesLayer?.setAttribute('viewBox','0 0 '+canvasWidth+' '+baseHeight);
   }
 
   function fitMapToViewport() {
@@ -1722,16 +1750,18 @@
     baseWidth = MAP_WIDTH;
     baseHeight = MAP_HEIGHT;
     viewport?.classList.remove('is-map-zoomed');
+    const canvasWidth=getMapCanvasWidth();
     if (stage) {
-      stage.style.width = MAP_WIDTH + 'px';
+      stage.style.width = canvasWidth + 'px';
       stage.style.height = MAP_HEIGHT + 'px';
       stage.style.transform = '';
     }
     if (mapContent) {
-      mapContent.style.width = MAP_WIDTH + 'px';
+      mapContent.style.width = canvasWidth + 'px';
       mapContent.style.height = MAP_HEIGHT + 'px';
       mapContent.style.transform = 'translate3d(0,0,0) scale(1)';
     }
+    routesLayer?.setAttribute('viewBox','0 0 '+canvasWidth+' '+MAP_HEIGHT);
     viewport?.scrollTo({left:0,top:0,behavior:'auto'});
     if (zoomLabel) zoomLabel.textContent = '100%';
   }
@@ -1830,10 +1860,18 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'world-map-hotspot is-' + kind;
-    button.style.left = config.x + '%';
-    button.style.top = config.y + '%';
-    button.style.width = (config.width || (kind === 'city' ? 3.2 : 2.8)) + '%';
-    button.style.height = (config.height || (kind === 'city' ? 4.3 : 4)) + '%';
+    if(kind==='continent'&&isCombinedWorldOverview()){
+      const canvasWidth=getMapCanvasWidth();
+      button.style.left=(Number(config.x)*MAP_WIDTH/canvasWidth)+'%';
+      button.style.top=config.y+'%';
+      button.style.width=(Number(config.width||2.8)*MAP_WIDTH/canvasWidth)+'%';
+      button.style.height=(config.height||4)+'%';
+    }else{
+      button.style.left = config.x + '%';
+      button.style.top = config.y + '%';
+      button.style.width = (config.width || (kind === 'city' ? 3.2 : 2.8)) + '%';
+      button.style.height = (config.height || (kind === 'city' ? 4.3 : 4)) + '%';
+    }
     if (config.clipPath) button.style.clipPath = config.clipPath;
     button.dataset.label = config.label;
     button.setAttribute('aria-label', config.label);
@@ -2363,85 +2401,52 @@
   }
 
   function syncOverviewOutlandLayer() {
-    const shouldShow = currentView.level === 'world' && activeMap === 'azeroth' && mapContent;
-    if (!shouldShow) {
-      overviewLandmassSvg?.remove();
-      overviewLandmassSvg = null;
+    const shouldShow=isCombinedWorldOverview()&&mapContent;
+    if(!shouldShow){
+      overviewLandmassSvg?.remove();overviewLandmassSvg=null;
       mapContent?.classList.remove('is-world-overview-art');
-      if (mapContent) {
-        mapContent.style.removeProperty('--world-map-ocean-texture');
-        mapContent.style.removeProperty('background-image');
-      }
+      mapContent?.style.removeProperty('--world-map-ocean-texture');
+      routesLayer?.setAttribute('viewBox','0 0 '+MAP_WIDTH+' '+MAP_HEIGHT);
       return;
     }
-    if (overviewLandmassSvg?.parentNode === mapContent) return;
-
+    if(overviewLandmassSvg?.parentNode===mapContent)return;
     overviewLandmassSvg?.remove();
     mapContent.classList.add('is-world-overview-art');
-    if (oceanTexture) {
-      mapContent.style.setProperty('--world-map-ocean-texture', 'url(' + JSON.stringify(oceanTexture) + ')');
-      mapContent.style.backgroundImage = 'var(--world-map-ocean-texture)';
-    }
-
-    const svg = document.createElementNS(svgNs,'svg');
+    if(oceanTexture)mapContent.style.setProperty('--world-map-ocean-texture','url('+JSON.stringify(oceanTexture)+')');
+    const svg=document.createElementNS(svgNs,'svg');
     svg.setAttribute('class','world-map-overview-art');
-    svg.setAttribute('viewBox','0 0 '+MAP_WIDTH+' '+MAP_HEIGHT);
+    svg.setAttribute('viewBox','0 0 '+WORLD_OVERVIEW_WIDTH+' '+MAP_HEIGHT);
     svg.setAttribute('preserveAspectRatio','none');
     svg.setAttribute('aria-hidden','true');
     svg.setAttribute('focusable','false');
-
-    const defs = document.createElementNS(svgNs,'defs');
-    const azerothClip = document.createElementNS(svgNs,'clipPath');
-    azerothClip.setAttribute('id','yaniel-world-overview-azeroth-land');
-    azerothClip.setAttribute('clipPathUnits','userSpaceOnUse');
+    const defs=document.createElementNS(svgNs,'defs');
+    const landClip=document.createElementNS(svgNs,'clipPath');
+    landClip.setAttribute('id','yaniel-world-overview-azeroth-land');
+    landClip.setAttribute('clipPathUnits','userSpaceOnUse');
     overviewContinentShapes.filter(shape=>shape.key!=='outland').forEach(shape=>{
-      const left=(shape.x-shape.width/2)/100*MAP_WIDTH;
-      const top=(shape.y-shape.height/2)/100*MAP_HEIGHT;
-      const width=shape.width/100*MAP_WIDTH;
-      const height=shape.height/100*MAP_HEIGHT;
+      const left=(shape.x-shape.width/2)/100*MAP_WIDTH,top=(shape.y-shape.height/2)/100*MAP_HEIGHT;
+      const width=shape.width/100*MAP_WIDTH,height=shape.height/100*MAP_HEIGHT;
       const polygon=document.createElementNS(svgNs,'polygon');
-      polygon.setAttribute('points',shape.points.map(([x,y])=>
-        (left+x/100*width)+','+(top+y/100*height)
-      ).join(' '));
-      azerothClip.appendChild(polygon);
+      polygon.setAttribute('points',shape.points.map(([x,y])=>(left+x/100*width)+','+(top+y/100*height)).join(' '));
+      landClip.appendChild(polygon);
     });
-    defs.appendChild(azerothClip);
-
-    const outlandClip=document.createElementNS(svgNs,'clipPath');
-    outlandClip.setAttribute('id','yaniel-world-overview-outland-land');
-    outlandClip.setAttribute('clipPathUnits','userSpaceOnUse');
-    const outlandPolygon=document.createElementNS(svgNs,'polygon');
-    outlandPolygon.setAttribute('points',[
-      [22,10],[38,6],[52,2],[68,4],[80,11],[87,23],[91,37],[89,54],
-      [84,69],[78,80],[68,91],[59,98],[49,94],[42,90],[34,94],[26,86],
-      [18,82],[12,70],[10,56],[12,44],[16,31],[17,19]
-    ].map(([x,y])=>(x/100*MAP_WIDTH*.34)+','+(y/100*MAP_HEIGHT*.34)).join(' '));
-    outlandClip.appendChild(outlandPolygon);
-    defs.appendChild(outlandClip);
-    svg.appendChild(defs);
-
+    defs.appendChild(landClip);svg.appendChild(defs);
     const azerothImage=document.createElementNS(svgNs,'image');
-    azerothImage.setAttribute('x','0');
-    azerothImage.setAttribute('y','0');
-    azerothImage.setAttribute('width',String(MAP_WIDTH));
-    azerothImage.setAttribute('height',String(MAP_HEIGHT));
+    azerothImage.setAttribute('x','0');azerothImage.setAttribute('y','0');
+    azerothImage.setAttribute('width',String(MAP_WIDTH));azerothImage.setAttribute('height',String(MAP_HEIGHT));
     azerothImage.setAttribute('preserveAspectRatio','none');
     azerothImage.setAttribute('href',localAssetUrl(imageBase,'continents/azeroth.webp'));
     azerothImage.setAttribute('clip-path','url(#yaniel-world-overview-azeroth-land)');
     svg.appendChild(azerothImage);
-
     const outlandImage=document.createElementNS(svgNs,'image');
-    outlandImage.setAttribute('x','0');
-    outlandImage.setAttribute('y','0');
-    outlandImage.setAttribute('width',String(MAP_WIDTH*.34));
-    outlandImage.setAttribute('height',String(MAP_HEIGHT*.34));
+    outlandImage.setAttribute('x',String(OUTLAND_WORLD_RECT.left));outlandImage.setAttribute('y',String(OUTLAND_WORLD_RECT.top));
+    outlandImage.setAttribute('width',String(OUTLAND_WORLD_WIDTH));outlandImage.setAttribute('height',String(OUTLAND_WORLD_HEIGHT));
     outlandImage.setAttribute('preserveAspectRatio','none');
     outlandImage.setAttribute('href',localAssetUrl(imageBase,'continents/outland.webp'));
-    outlandImage.setAttribute('clip-path','url(#yaniel-world-overview-outland-land)');
     svg.appendChild(outlandImage);
-
     overviewLandmassSvg=svg;
-    mapContent.insertBefore(svg,routesLayer || hotspotsLayer || markersLayer || null);
+    mapContent.insertBefore(svg,routesLayer||hotspotsLayer||markersLayer||null);
+    routesLayer?.setAttribute('viewBox','0 0 '+WORLD_OVERVIEW_WIDTH+' '+MAP_HEIGHT);
   }
 
     function renderCurrentView(camera=null) {
