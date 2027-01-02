@@ -70,3 +70,109 @@
     transition: none;
   }
 }
+
+/* Cenefa clásica superior y filigrana inferior inspiradas en la referencia. */
+.site-header {
+  position: sticky;
+  isolation: isolate;
+  border-bottom: 0;
+  background-color: rgba(5,11,19,.94);
+  background-image:
+    linear-gradient(180deg, rgba(5,11,19,.32), rgba(5,11,19,.92) 28px),
+    url("/assets/images/brand/classic-band.webp");
+  background-position: center top, center top;
+  background-repeat: no-repeat, repeat-x;
+  background-size: 100% 100%, auto 17px;
+  padding-top: 16px;
+  padding-bottom: 13px;
+}
+
+.site-header::before,
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.site-header::before {
+  top: 0;
+  height: 17px;
+  background: url("/assets/images/brand/classic-band.webp") center top / auto 17px repeat-x;
+  opacity: .94;
+}
+
+.site-header::after {
+  bottom: 0;
+  height: 7px;
+  background: url("/assets/images/brand/ornament.webp") center center / auto 7px repeat-x;
+  opacity: .9;
+  filter: drop-shadow(0 -1px 2px rgba(0,0,0,.5));
+}
+
+.site-header > .brand-logo-link,
+.site-header > .header-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.site-header > .brand-logo-link {
+  align-self: center;
+  height: 51px;
+  padding: 2px 0 3px;
+}
+
+.site-header > .brand-logo-link .brand-logo {
+  object-position: center center;
+  filter:
+    drop-shadow(0 2px 5px rgba(0,0,0,.5))
+    drop-shadow(0 0 5px rgba(192,168,112,.18));
+}
+
+.site-header > .brand-logo-link:hover .brand-logo {
+  filter:
+    drop-shadow(0 2px 7px rgba(0,0,0,.55))
+    drop-shadow(0 0 8px rgba(231,189,84,.34));
+}
+
+@media (max-width: 980px) {
+  .site-header {
+    padding-top: 15px;
+    padding-bottom: 12px;
+  }
+
+  .site-header > .brand-logo-link {
+    height: 46px;
+  }
+}
+
+@media (max-width: 620px) {
+  .site-header {
+    padding-top: 13px;
+    padding-bottom: 10px;
+    background-size: 100% 100%, auto 14px;
+  }
+
+  .site-header::before {
+    height: 14px;
+    background-size: auto 14px;
+  }
+
+  .site-header::after {
+    height: 6px;
+    background-size: auto 6px;
+  }
+
+  .site-header > .brand-logo-link {
+    height: 41px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header > .brand-logo-link {
+    height: 37px;
+  }
+}
