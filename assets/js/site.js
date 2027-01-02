@@ -404,14 +404,18 @@ document.addEventListener('change', function (event) {
 })();
 
 
-// WoW cursor preference: enabled by default, with a persistent user toggle.
+// Interface options: persistent WoW cursor preference and a future sound setting slot.
 (() => {
-  const button = document.querySelector('[data-wow-cursor-toggle]');
-  if (!button) return;
+  const cursorToggle = document.querySelector('[data-wow-cursor-toggle]');
+  const options = document.querySelector('[data-interface-options]');
+  if (!cursorToggle) return;
 
-  const label = button.querySelector('[data-wow-cursor-label]');
+  const optionsTrigger = options?.querySelector('.interface-options-trigger');
+  const closeButton = options?.querySelector('[data-interface-options-close]');
+  const status = options?.querySelector('[data-wow-cursor-status]');
   const storageKey = 'yaniel_wow_cursor_enabled_v1';
   let enabled = true;
+
   try {
     const saved = window.localStorage.getItem(storageKey);
     if (saved === '0') enabled = false;
@@ -420,17 +424,42 @@ document.addEventListener('change', function (event) {
 
   const render = () => {
     document.documentElement.dataset.wowCursor = enabled ? 'on' : 'off';
-    button.setAttribute('aria-pressed', String(enabled));
-    if (label) label.textContent = enabled ? 'Activado' : 'Desactivado';
-    const actionLabel = enabled ? 'Desactivar el cursor de World of Warcraft' : 'Activar el cursor de World of Warcraft';
-    button.title = actionLabel;
-    button.setAttribute('aria-label', actionLabel);
+    cursorToggle.checked = enabled;
+    if (status) status.textContent = enabled ? 'Cursor de WoW activado' : 'Cursor de WoW desactivado';
+  };
+
+  const closeOptions = () => {
+    if (!options || !options.open) return;
+    options.open = false;
+    optionsTrigger?.focus();
   };
 
   render();
-  button.addEventListener('click', () => {
-    enabled = !enabled;
-    try { window.localStorage.setItem(storageKey, enabled ? '1' : '0'); } catch (_) {}
+
+  cursorToggle.addEventListener('change', () => {
+    enabled = cursorToggle.checked;
+    try {
+      window.localStorage.setItem(storageKey, enabled ? '1' : '0');
+    } catch (_) {}
     render();
+  });
+
+  closeButton?.addEventListener('click', closeOptions);
+
+  options?.addEventListener('toggle', () => {
+    optionsTrigger?.setAttribute('aria-expanded', String(options.open));
+  });
+
+  document.addEventListener('click', event => {
+    if (options?.open && !options.contains(event.target)) {
+      options.open = false;
+    }
+  });
+
+  options?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && options.open) {
+      event.preventDefault();
+      closeOptions();
+    }
   });
 })();
